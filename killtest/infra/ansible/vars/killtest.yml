@@ -1,0 +1,28 @@
+# Kill-test variables. killtest.yml loads this file in every play AFTER the campaign's group_vars/all.yml:
+#   vars_files: [../../../infra/ansible/group_vars/all.yml, vars/killtest.yml]
+# Ansible precedence: a later vars_files entry wins over an earlier one, and vars_files beat inventory variables,
+# play vars and role defaults. Two things still beat this file: role vars (roles/<role>/vars/main.yml) and extra
+# vars (-e). The first play of killtest.yml asserts the values below; the "Checks" play verifies the rendered result
+# on the hosts (cluster membership, cluster name, time sync, Jolokia on, SIG-φ agent off, commitlog cap).
+
+# ---- campaign variables, overridden for the kill test -----------------------------------------------------------
+# Chrony on c0 serves only private_net_cidr. The kill-test VPC comes from Terraform (inventory: kt_vpc_cidr).
+private_net_cidr: "{{ kt_vpc_cidr }}"
+# No SIG-φ agent during the kill test: nodes log raw counters and the curves are replayed offline (port 9114 stays off).
+sigphi_enabled: false
+# Two separate clusters, kt-shared and kt-dedicated, each seeded inside its own arm. The campaign's cassandra.yaml
+# template takes inventory host names in cassandra_seed_hosts and writes their private_ip.
+cassandra_cluster_name: "kt-{{ kt_arm | default('none') }}"
+cassandra_seed_hosts: "{{ (groups['kt_' ~ kt_arm] if kt_arm is defined else [])[:1] }}"
+
+# ---- kill-test settings used by several plays ---------------------------------------------------------------------
+kt_cassandra_home: /opt/cassandra            # checked against the campaign: group_vars/all.yml:31
+kt_cassandra_unit: cassandra                 # checked against the campaign: roles/cassandra/tasks/main.yml:170-182
+                                             # (without .service; node/kt-collector.service names it in After= too)
+kt_data_dir: /var/lib/cassandra/data         # data directory on the dm-delay device (checked against the campaign repo)
+kt_keyspace: keyspace1                       # cassandra-stress keyspace; it exists from kt-runner populate on
+kt_jolokia_port: 8778                        # 127.0.0.1 only
+# Amendment A6 (PREREG.md §11): the disk co-tenant's fio file sits outside the dm-delay device, on the same physical
+# disk. Revert A6: a path on the data file system, e.g. /var/lib/cassandra/kt-fio.dat (then fio's own I/O is
+# counted as Cassandra's in field 7). kt-fio-baseline.sh checks which physical disk the file is on.
+kt_fio_file: /var/lib/sigphi-kt/kt-fio.dat

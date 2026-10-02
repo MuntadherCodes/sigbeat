@@ -1,0 +1,100 @@
+- name: The VPC interface is kt_iface (the campaign finds the interface that carries private_ip; the kill test names it)
+  ansible.builtin.assert:
+    that:
+      - ansible_facts[kt_iface | replace('-', '_')] is defined
+      - ((ansible_facts[kt_iface | replace('-', '_')].ipv4 | default({})).address | default('')) == private_ip
+    fail_msg: >-
+      {{ inventory_hostname }}: {{ kt_iface }} does not carry {{ private_ip }}. Set kt_iface (roles/kt_node/defaults)
+      to the interface that does: netem, the collector's network fields and its VPC listener use it.
+    quiet: true
+
+- name: No weekly fstrim (it would trim the data file system through dm-0 on a test or fault day)
+  ansible.builtin.systemd:
+    name: fstrim.timer
+    state: stopped
+    enabled: false
+    masked: true
+
+- name: Fault and measurement tools
+  ansible.builtin.apt:
+    name: [stress-ng, fio, iproute2, dmsetup, python3-yaml, sysstat]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Old campaign collector off (only if the campaign has one; see defaults)
+  ansible.builtin.systemd:
+    name: "{{ kt_old_collector_unit }}"
+    state: stopped
+    enabled: false
+  when: kt_old_collector_unit | length > 0
+
+- name: Directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: [/opt/sigphi/killtest/node, /etc/sigphi-kt, /var/lib/sigphi-kt/raw]
+
+- name: Node scripts
+  ansible.builtin.copy:
+    src: "{{ kt_package_dir }}/node/{{ item }}"
+    dest: "/opt/sigphi/killtest/node/{{ item }}"
+    mode: "0755"
+  loop: [kt_collector.py, kt-fault.sh, kt-lib.sh, kt-fio-baseline.sh]
+
+- name: Collector configuration
+  ansible.builtin.template:
+    src: collector.json.j2
+    dest: /etc/sigphi-kt/collector.json
+    mode: "0644"
+  notify: restart kt-collector
+
+- name: Fault script settings (a re-run updates them; kt-fio-baseline.sh keeps its KT_DISK_IOPS line below the block)
+  ansible.builtin.blockinfile:
+    path: /etc/sigphi-kt/fault.env
+    create: true
+    mode: "0644"
+    marker: "# {mark} KT SETTINGS (Ansible: change infra/ansible/vars/killtest.yml, not this file)"
+    block: "{{ lookup('ansible.builtin.template', 'fault.env.j2') }}"
+
+- name: Node scripts on the PATH
+  ansible.builtin.copy:
+    dest: "/usr/local/bin/{{ item }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec /opt/sigphi/killtest/node/{{ item }} "$@"
+  loop: [kt-fault.sh, kt-fio-baseline.sh]
+
+- name: Collector unit
+  ansible.builtin.copy:
+    src: "{{ kt_package_dir }}/node/kt-collector.service"
+    dest: /etc/systemd/system/kt-collector.service
+    mode: "0644"
+  notify: restart kt-collector
+
+- name: Collector running
+  ansible.builtin.systemd:
+    name: kt-collector
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Fault scripts may be run with sudo by the remote user (no password; not needed for root)
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/sigphi-kt
+    mode: "0440"
+    content: |
+      {{ kt_ssh_user }} ALL=(root) NOPASSWD: /opt/sigphi/killtest/node/kt-fault.sh, /opt/sigphi/killtest/node/kt-fio-baseline.sh
+    validate: /usr/sbin/visudo -cf %s
+  when: kt_ssh_user != 'root'
+
+- name: Collector answers on the VPC
+  ansible.builtin.uri:
+    url: "http://{{ private_ip }}:9115/status"
+    return_content: true
+  register: kt_st
+  retries: 10
+  delay: 3
+  until: kt_st.status == 200

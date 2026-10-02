@@ -1,0 +1,10 @@
+# Jolokia 1.7.2 JVM agent (works with Cassandra 4.1 on Java 8/11).
+kt_jolokia_url: https://repo1.maven.org/maven2/org/jolokia/jolokia-jvm/1.7.2/jolokia-jvm-1.7.2.jar
+# C2 (PREREG.md §11), pinned on day 0 (2 Oct 2026): the jar's sha1 equals Maven Central's published .sha1
+# (eb128accc033e2f771c02d1337ae2f06d2457697) and its manifest has Premain-Class: org.jolokia.jvmagent.JvmAgent.
+kt_jolokia_checksum: "sha256:65d5645b07f7bdc22c7a1dbf060b5345b564674cc263d14f75ade2dabe80f1f2"
+# Markers of the SIG-φ agent block the campaign's cassandra role writes into cassandra-env.sh. With
+# sigphi_enabled: false the block should not be there at all; removing it is belt and braces, and the "Checks" play
+# confirms that nothing listens on 9114. Checked against the campaign: roles/cassandra/tasks/main.yml:129.
+kt_sigphi_block_marker: "# {mark} SIGPHI"
+# kt_cassandra_home, kt_cassandra_unit and kt_jolokia_port are set in ../../vars/killtest.yml

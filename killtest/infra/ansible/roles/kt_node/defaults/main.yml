@@ -1,0 +1,8 @@
+kt_package_dir: "{{ playbook_dir }}/../.."      # the killtest/ folder
+# The campaign has no separate collector unit: its :9114 endpoint is the SIG-φ Java agent inside Cassandra, which
+# sigphi_enabled: false and kt_jolokia keep off. Set a unit name here only if a campaign collector service exists.
+kt_old_collector_unit: ""
+kt_iface: eth1                                   # VPC interface on DigitalOcean droplets
+kt_dm_name: ""                                   # dmsetup name of the dm-delay device ("" = auto-detect)
+kt_ssh_user: root                                # the inventory sets it from Terraform's ssh_user
+# kt_data_dir, kt_cassandra_unit, kt_keyspace, kt_jolokia_port and kt_fio_file (A6) are set in ../../vars/killtest.yml

@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""kt-runner - the pre-registered load schedule (runs on the arm's load generator, w1 or w2).
+
+  kt-runner plan     --arm shared --day 2                  print one day's steps
+  kt-runner populate --arm shared --hosts hosts.json       day 1: keyspace1, RF 3, 2.5 M partitions
+  kt-runner run      --arm shared --hosts hosts.json --capacity capacity-shared.json --start <UTC> --days 2 3 4 5
+  kt-runner hold     --arm shared --hosts hosts.json --capacity ... --level 60 --seconds 1500 --tag ep3
+  kt-runner status   --arm shared
+
+Every step is one open-loop cassandra-stress run at a fixed rate (`-rate fixed`), started at its planned wall-clock
+time; a restarted runner skips finished steps and joins the current one for its remaining time. Each step is logged
+to steps.jsonl (planned and actual times, offered and achieved rate, p99, errors); repairs to repairs.jsonl; guard
+checks to health.jsonl. The disk stop rule halts the run (STOP file) before compaction can fill the disk.
+"""
+from __future__ import annotations
+
+import argparse
+import calendar
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from ktlib import collector_client as CC  # noqa: E402
+from ktlib import config as KC  # noqa: E402
+from ktlib import remote  # noqa: E402
+from ktlib.dayplan import day_plan, day_seconds  # noqa: E402
+from ktlib.stress import mixed_cmd, parse_output, populate_cmd, shell  # noqa: E402
+
+STOP = False
+CHILD = None
+
+
+def _sig(*_):
+    """Stop after terminating the running cassandra-stress (a fault-day hold is ended this way)."""
+    global STOP
+    STOP = True
+    if CHILD is not None and CHILD.poll() is None:
+        CHILD.terminate()
+
+
+def parse_time(s: str) -> float:
+    try:
+        return float(s)
+    except ValueError:
+        return float(calendar.timegm(time.strptime(s.replace("Z", ""), "%Y-%m-%dT%H:%M:%S")))
+
+
+def log_dir(cfg, arm, override=None) -> str:
+    d = override or os.path.join(cfg["paths"]["data"], "runner", arm)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def append(path: str, rec: dict) -> None:
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def cpu_sample():
+    with open("/proc/stat") as f:
+        p = f.readline().split()[1:]
+    v = [int(x) for x in p]
+    idle = v[3] + (v[4] if len(v) > 4 else 0)
+    return sum(v), idle
+
+
+def cpu_busy(a, b) -> float | None:
+    dt = b[0] - a[0]
+    return None if dt <= 0 else 1.0 - (b[1] - a[1]) / dt
+
+
+def schedule(cfg, arm, days, start, hotspot_pct):
+    """Absolute steps for consecutive 24-h days from `start` (the start of the first listed day)."""
+    out = []
+    t = start
+    for d in days:
+        plan = day_plan(cfg, d, hotspot_pct)
+        if abs(day_seconds(plan) - 86400) > 1 and not cfg.get("synthetic_scale"):
+            raise SystemExit(f"day {d} plan is {day_seconds(plan)} s, not 24 h")
+        for st in plan:
+            r = st.as_dict()
+            r.update(arm=arm, day=d, planned_start=t + st.offset_s, planned_end=t + st.offset_s + st.dur_s,
+                     hotspot_node=KC.hotspot_node(cfg, arm, d) if st.hotspot else None)
+            out.append(r)
+        t += day_seconds(plan)
+    return out
+
+
+def disk_guard(cfg, arm, hosts) -> tuple[bool, list]:
+    """Disk stop rule: free space below 1.5 x the largest SSTable, or use above 90%, on any node. Judged on the
+    fuller of the data file system and the root disk that holds its loop file (CC.disk_pressure)."""
+    g = cfg["guards"]
+    bad = []
+    for n in cfg["arms"][arm]["nodes"]:
+        try:
+            st = CC.status(hosts[n], int(cfg["collector"]["port"]), timeout=5)
+        except Exception as e:  # noqa: BLE001 - a dead collector must not stop the load
+            bad.append({"node": n, "warning": f"collector unreachable: {e}"})
+            continue
+        d = st.get("disk") or {}
+        p = CC.disk_pressure(d)
+        uf, free, big = p["used_frac"], p["free_bytes"], d.get("largest_sstable_bytes") or 0
+        if uf is not None and uf > g["disk_stop_used_frac"]:
+            return False, [{"node": n, "used_frac": uf, "fs": p["used_fs"]}]
+        if free is not None and big and free < g["disk_stop_free_vs_largest_sstable"] * big:
+            return False, [{"node": n, "free_bytes": free, "fs": p["free_fs"], "largest_sstable_bytes": big}]
+    return True, bad
+
+
+def run_repairs(cfg, arm, hosts, user, path, day, dry):
+    """Full repair (-full -pr) on each node in turn. A start record is written first, so an interval is flagged
+    even if the runner restarts mid-repair; a restarted runner does not repeat a repair already started."""
+    ks = cfg["workload"]["keyspace"]
+    nt = cfg["workload"]["nodetool_bin"]
+    done = set()
+    if os.path.exists(path):
+        for l in open(path):
+            if l.strip():
+                r = json.loads(l)
+                if r.get("day") == day:
+                    done.add(r.get("node"))
+    for n in cfg["arms"][arm]["nodes"]:
+        if n in done:
+            continue
+        t0 = time.time()
+        append(path, {"arm": arm, "day": day, "node": n, "start": t0, "end": None, "event": "start"})
+        r = remote.run(user, hosts[n], f"{nt} repair -full -pr {ks}", timeout=4 * 3600, dry_run=dry)
+        append(path, {"arm": arm, "day": day, "node": n, "start": t0, "end": time.time(), "rc": r.returncode,
+                      "event": "end", "tail": (r.stdout or "")[-400:] + (r.stderr or "")[-400:]})
+
+
+def run_step(cfg, arm, st, contact, whitelist, rate, dur, logdir, dry, speed):
+    """One cassandra-stress run; returns (summary, rc, stdout path)."""
+    tag = f"d{st['day']}-s{st['seq']:03d}"
+    outp = os.path.join(logdir, "stress", f"{tag}.out")
+    os.makedirs(os.path.dirname(outp), exist_ok=True)
+    if st.get("idle") or dur <= 5:
+        time.sleep(max(0.0, dur / speed))
+        return None, 0, None
+    cmd = mixed_cmd(cfg, rate, int(dur - cfg["schedule"]["stop_before_step_end_s"]), contact, st.get("mix", "normal"),
+                    whitelist, os.path.join(logdir, "stress", f"{tag}.log"))
+    if dry:
+        with open(outp, "w") as f:
+            f.write(shell(cmd) + "\n")
+        time.sleep(max(0.0, dur / speed))
+        return None, 0, outp
+    global CHILD
+    with open(outp, "w") as f:
+        p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
+        CHILD = p
+        try:
+            rc = p.wait(timeout=dur + 120)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            rc = -9
+        finally:
+            CHILD = None
+    with open(outp, errors="replace") as f:
+        return parse_output(f.read()), rc, outp
+
+
+def cmd_run(args, cfg, hold: dict | None = None):
+    arm = args.arm
+    hosts = json.load(open(args.hosts))
+    cap = json.load(open(args.capacity))
+    c100 = float(cap["client_ops_100"])
+    contact = [hosts[n] for n in cfg["arms"][arm]["nodes"]]
+    logdir = log_dir(cfg, arm, args.log_dir)
+    stp, rep, hl = (os.path.join(logdir, x) for x in ("steps.jsonl", "repairs.jsonl", "health.jsonl"))
+    if hold:
+        steps = [{"arm": arm, "day": hold["day"], "seq": hold["seq"], "seg": "fault", "level_pct": hold["level"],
+                  "dur_s": hold["seconds"], "mix": "normal", "idle": False, "hotspot": False, "repair": False,
+                  "phase": hold["tag"], "planned_start": time.time(), "planned_end": time.time() + hold["seconds"],
+                  "hotspot_node": None}]
+    else:
+        steps = schedule(cfg, arm, [int(d) for d in args.days], parse_time(args.start), float(cap.get("hotspot_pct", 60)))
+    signal.signal(signal.SIGTERM, _sig)
+    signal.signal(signal.SIGINT, _sig)
+    stopf = os.path.join(logdir, "STOP")
+    rep_threads = []
+    for st in steps:
+        if STOP or os.path.exists(stopf):
+            print("stop requested", flush=True)
+            break
+        now = time.time()
+        if st["planned_end"] <= now and not args.dry_run:
+            continue
+        if not args.dry_run and st["planned_start"] > now:
+            time.sleep(st["planned_start"] - now)
+        start = time.time() if not args.dry_run else st["planned_start"]
+        remaining = st["planned_end"] - (time.time() if not args.dry_run else st["planned_start"])
+        ok, notes = disk_guard(cfg, arm, hosts) if not args.dry_run else (True, [])
+        if not ok:
+            append(hl, {"t": time.time(), "event": "disk_stop", "detail": notes})
+            open(stopf, "w").write(json.dumps(notes))
+            print(f"DISK STOP RULE: {notes}", flush=True)
+            break
+        if st.get("repair"):
+            th = threading.Thread(target=run_repairs, args=(cfg, arm, hosts, args.user, rep, st["day"], args.dry_run),
+                                  daemon=True)
+            th.start()
+            rep_threads.append(th)
+        rate = c100 * float(st["level_pct"]) / 100.0
+        wl = hosts[st["hotspot_node"]] if st.get("hotspot_node") else None
+        c0 = cpu_sample()
+        summ, rc, outp = run_step(cfg, arm, st, contact, wl, rate, remaining, logdir, args.dry_run, args.speed)
+        busy = cpu_busy(c0, cpu_sample())
+        ach = summ.achieved(skip_s=10) if summ else None
+        rec = dict(st, start=start, end=time.time() if not args.dry_run else st["planned_end"],
+                   offered_rate=rate if not st.get("idle") else 0.0, achieved_rate=ach,
+                   achieved_ratio=(ach / rate) if (ach and rate) else None,
+                   p99_ms=summ.p99_ms if summ else None, p99_max_interval_ms=summ.p99_max_interval() if summ else None,
+                   errors=summ.errors if summ else None, rc=rc, loadgen_cpu=busy, dry_run=bool(args.dry_run))
+        append(stp, rec)
+        g = cfg["guards"]
+        warn = []
+        if busy is not None and busy > g["loadgen_cpu_max"]:
+            warn.append(f"loadgen CPU {busy:.2f} > {g['loadgen_cpu_max']}")
+        if rec["achieved_ratio"] is not None and rec["achieved_ratio"] < g["achieved_min_step"]:
+            warn.append(f"achieved/offered {rec['achieved_ratio']:.3f} < {g['achieved_min_step']}")
+        if rc not in (0, None):
+            warn.append(f"cassandra-stress exit code {rc}")
+        if warn or notes:
+            append(hl, {"t": time.time(), "day": st["day"], "seq": st["seq"], "warnings": warn, "notes": notes})
+        if warn:
+            print(f"[{st['day']}/{st['seq']}] " + "; ".join(warn), flush=True)
+    for th in rep_threads:
+        th.join(timeout=1)
+    return 0
+
+
+def cmd_plan(args, cfg):
+    cap = json.load(open(args.capacity)) if args.capacity else {}
+    for s in day_plan(cfg, int(args.day), float(cap.get("hotspot_pct", 60))):
+        print(json.dumps(s.as_dict()))
+
+
+def cmd_populate(args, cfg):
+    hosts = json.load(open(args.hosts))
+    contact = [hosts[n] for n in cfg["arms"][args.arm]["nodes"]]
+    logdir = log_dir(cfg, args.arm, args.log_dir)
+    cmd = populate_cmd(cfg, contact)
+    print(shell(cmd), flush=True)
+    if args.dry_run:
+        return 0
+    t0 = time.time()
+    with open(os.path.join(logdir, "populate.out"), "w") as f:
+        rc = subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT)
+    append(os.path.join(logdir, "populate.jsonl"), {"start": t0, "end": time.time(), "rc": rc})
+    print(f"populate rc={rc} in {time.time() - t0:.0f}s; wait for pending compactions to reach 0 before calibrating")
+    return rc
+
+
+def cmd_status(args, cfg):
+    logdir = log_dir(cfg, args.arm, args.log_dir)
+    p = os.path.join(logdir, "steps.jsonl")
+    if not os.path.exists(p):
+        print("no steps logged yet")
+        return 0
+    rows = [json.loads(l) for l in open(p) if l.strip()]
+    last = rows[-1]
+    bad = [r for r in rows if (r.get("achieved_ratio") or 1) < cfg["guards"]["achieved_min_step"]]
+    print(f"{len(rows)} steps logged; last: day {last['day']} seq {last['seq']} {last['seg']} {last['level_pct']}% "
+          f"ended {time.strftime('%H:%M:%S', time.gmtime(last['end']))} UTC, achieved/offered "
+          f"{last.get('achieved_ratio')}, p99 {last.get('p99_ms')} ms, loadgen CPU {last.get('loadgen_cpu')}")
+    print(f"steps under the achieved guard: {len(bad)}")
+    if os.path.exists(os.path.join(logdir, "STOP")):
+        print("STOP file present: " + open(os.path.join(logdir, "STOP")).read())
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="kt-runner", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=None)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    def sp(name):
+        p = sub.add_parser(name)
+        p.add_argument("--arm", required=True)
+        p.add_argument("--log-dir", default=None)
+        p.add_argument("--dry-run", action="store_true")
+        return p
+    p = sp("plan"); p.add_argument("--day", required=True); p.add_argument("--capacity", default=None)
+    p = sp("populate"); p.add_argument("--hosts", required=True)
+    p = sp("run")
+    p.add_argument("--hosts", required=True); p.add_argument("--capacity", required=True)
+    p.add_argument("--start", required=True, help="UTC start of the first day, ISO (2026-10-05T08:00:00Z) or epoch")
+    p.add_argument("--days", nargs="+", default=["2", "3", "4", "5"])
+    p.add_argument("--user", default=None, help="ssh user for nodetool repair (default: paths.ssh_user)")
+    p.add_argument("--speed", type=float, default=1.0, help="dry-run only: time compression")
+    p = sp("hold")
+    p.add_argument("--hosts", required=True); p.add_argument("--capacity", required=True)
+    p.add_argument("--level", type=float, required=True); p.add_argument("--seconds", type=int, required=True)
+    p.add_argument("--tag", default="hold"); p.add_argument("--day", type=int, default=6)
+    p.add_argument("--seq", type=int, default=9000)
+    p.add_argument("--user", default=None); p.add_argument("--speed", type=float, default=1.0)
+    sp("status")
+    args = ap.parse_args(argv)
+    cfg = KC.load(args.config)
+    if getattr(args, "user", None) is None and hasattr(args, "user"):
+        args.user = cfg["paths"]["ssh_user"]
+    if args.cmd == "plan":
+        return cmd_plan(args, cfg)
+    if args.cmd == "populate":
+        return cmd_populate(args, cfg)
+    if args.cmd == "run":
+        return cmd_run(args, cfg)
+    if args.cmd == "hold":
+        return cmd_run(args, cfg, hold={"level": args.level, "seconds": args.seconds, "tag": args.tag,
+                                        "day": args.day, "seq": args.seq})
+    if args.cmd == "status":
+        return cmd_status(args, cfg)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

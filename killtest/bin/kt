@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""kt - the SIG-φ kill-test analysis (runs on the laptop or on c0).
+
+Stages, in pre-registered order (see PREREG.md):
+  kt ingest   --days 2          raw collector files + runner logs -> 10-s interval tables (later days stay unread)
+  kt power                      sample-size rule after day 2: how many test days are needed
+  kt choose                     day 3: alternatives and knee threshold, against the day-2 curve
+  kt freeze                     early day 4: refit on days 2-3, thresholds, hashes -> frozen/model.json
+  kt ingest   --days 2 3 4      only after the freeze
+  kt verdict  --days 4          frozen analysis of the held-out day(s)
+  kt confirm  --days 4 5        conditional fields, pooled days, 95% interval
+  kt faults   --faults-log F    day-6 real-fault checks
+  kt report                     KILLTEST_REPORT.md and figures
+
+Helpers: kt plancheck, kt synth, kt dryrun, kt oc, kt gate, kt status.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+# Single-threaded BLAS unless the caller sets otherwise: on a many-core laptop OpenBLAS's idle threads spin and make
+# the analysis several times slower (docs/REVIEW_FIXES_v2.md, day 0); results do not change. Before numpy is imported.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from ktlib import config as KC  # noqa: E402
+
+
+def _cfg(args):
+    """The package's config/killtest.yaml, or --config (synthetic dry runs). A snapshot is written into the work
+    dir for the record; it is never read back, so a later edit of the YAML is caught by the freeze hash."""
+    cfg = KC.load(args.config)
+    if getattr(args, "work", None):
+        os.makedirs(args.work, exist_ok=True)
+        with open(os.path.join(args.work, "config.json"), "w") as f:
+            json.dump(cfg, f, indent=1)
+    return cfg
+
+
+def _synthetic(cfg) -> bool:
+    return bool(cfg.get("synthetic_scale"))
+
+
+def cmd_ingest(args):
+    from ktlib.analysis.ingest import ingest
+    cfg = _cfg(args)
+    hosts = json.load(open(args.hosts))
+    cap = {}
+    for arm in cfg["arms"]:
+        p = os.path.join(args.capacity_dir, f"capacity-{arm}.json")
+        if os.path.exists(p):
+            cap[arm] = json.load(open(p))
+        else:
+            print(f"warning: {p} missing; load bins fall back to the 95% blocks", file=sys.stderr)
+    days = [int(d) for d in args.days]
+    from ktlib.analysis.stages import model_committed, read_json, stage_path
+    if args.unsealed_ok and not _synthetic(cfg):
+        raise SystemExit("--unsealed-ok is for synthetic dry runs only")
+    if any(d >= 4 for d in days) and not args.unsealed_ok:
+        if not os.path.exists(os.path.join(args.work, "frozen", "model.json")):
+            raise SystemExit("refusing to ingest a sealed test day before `kt freeze`")
+        if not _synthetic(cfg) and model_committed(args.work) is False:
+            raise SystemExit("commit frozen/model.json before opening a test day (the report carries its commit)")
+        n_test = 1
+        pp = stage_path(args.work, "power")
+        if os.path.exists(pp):
+            n_test = int(read_json(pp)["recommendation"]["test_days"])
+        later = [d for d in days if d >= 4 + n_test]
+        if later and not os.path.exists(stage_path(args.work, "verdict")):
+            raise SystemExit(f"days {later} are confirmation days: they stay sealed until `kt verdict` on days "
+                             f"{list(range(4, 4 + n_test))} has been written")
+    t = time.time()
+    s = ingest(args.raw, args.runner, hosts, cap, cfg, args.work, days, allow_unsealed=args.unsealed_ok)
+    for n, v in s.items():
+        print(f"{n}: {v['intervals']} intervals, days {v['days']}, x100 {v['x100']:.0f}/s, {v['links']} link rows")
+    print(f"ingest done in {time.time() - t:.0f}s -> {args.work}")
+
+
+def cmd_power(args):
+    from ktlib.analysis.stages import stage_power
+    cfg = _cfg(args)
+    out = stage_power(args.work, cfg)
+    print(json.dumps({"worst_pass_prob": out["worst_pass_prob"], "recommendation": out["recommendation"]}, indent=1))
+
+
+def cmd_choose(args):
+    from ktlib.analysis.stages import stage_choose
+    cfg = _cfg(args)
+    out = stage_choose(args.work, cfg, reps=args.reps)
+    for arm, r in out["arms"].items():
+        for fid, c in r.items():
+            print(f"{arm:9s} {fid:6s} -> {c['variant']}{' knee ' + str(c['knee']) if c['knee'] else ''}"
+                  f"{'  (' + c['note'] + ')' if c.get('note') else ''}")
+
+
+def cmd_freeze(args):
+    from ktlib.analysis.stages import stage_freeze
+    cfg = _cfg(args)
+    m = stage_freeze(args.work, cfg, reps=args.reps, force_days=args.force)
+    meta = m["meta"]
+    print(f"frozen: code {meta['code_sha256'][:12]}, config {meta['config_sha256'][:12]}, git {meta['git']}")
+    for arm, am in m["arms"].items():
+        for fid, fm in am.items():
+            for pn, pm in fm["parts"].items():
+                hs = [u["model"].get("h") for u in pm["units"].values()]
+                ks = [float(h) / 2.302585 for h in hs if isinstance(h, (int, float))]
+                print(f"{arm:9s} {pn:6s} {fm['variant']:11s} k = {', '.join(f'{k:.2f}' for k in ks)}")
+    if meta["git"].get("dirty") or not meta["git"].get("commit"):
+        print("WARNING: commit the analysis code and model.json now; the report carries the commit hash.")
+
+
+def cmd_verdict(args):
+    from ktlib.analysis.stages import stage_verdict
+    cfg = _cfg(args)
+    out = stage_verdict(args.work, cfg, [int(d) for d in args.days], reps=args.reps, deviation=args.deviation)
+    _print_verdict(out)
+
+
+def cmd_confirm(args):
+    from ktlib.analysis.stages import stage_confirm
+    cfg = _cfg(args)
+    out = stage_confirm(args.work, cfg, [int(d) for d in args.days], reps=args.reps, deviation=args.deviation)
+    _print_verdict(out, key="final")
+
+
+def _print_verdict(out, key="verdict"):
+    for arm, ar in out["arms"].items():
+        print(f"== {arm} (days {out['test_days']}, {int(out['ci'] * 100)}% intervals)")
+        for fid, r in ar["fields"].items():
+            parts = r["parts"]
+            st = " ".join(f"{pn}:" + ",".join(f"{k[0]}={p.get(k, {}).get('status', '-')}"
+                                              for k in ("bias", "counts", "noise", "fa", "detection") if k in p)
+                          for pn, p in parts.items())
+            print(f"  {fid:6s} {str(r.get(key, r.get('verdict'))):45s} {st}")
+        for res, v in ar["resources"].items():
+            print(f"  [{res}] {v['status']} ({', '.join(v['passing']) or 'no passing field'})")
+
+
+def cmd_faults(args):
+    from ktlib.analysis.stages import stage_faults
+    cfg = _cfg(args)
+    out = stage_faults(args.work, cfg, args.faults_log, deviation=args.deviation, day=args.day)
+    for arm, s in out["summary"].items():
+        print(f"== {arm}")
+        for k, v in s.items():
+            lv = "; ".join(f"{l}%: " + (f"lb {x['lb_D0']:.2f} D0" if x["kind"] == "cont" else f"lb x{x['lb']:.1f}")
+                           + f", T_D {x.get('td_km_median_s')}" for l, x in sorted(v["levels"].items()))
+            print(f"  {k:14s} {v['status']:8s} {lv}")
+
+
+def cmd_report(args):
+    from ktlib.analysis.report import write_report
+    cfg = _cfg(args)
+    p = write_report(args.work, cfg, args.out)
+    print(f"report: {p}")
+
+
+def cmd_plancheck(args):
+    from ktlib.dayplan import day_plan, day_seconds, summary
+    cfg = _cfg(args)
+    for d in sorted(cfg["schedule"]["day_seeds"]):
+        st = day_plan(cfg, d, args.hotspot)
+        s = summary(st)
+        print(f"day {d}: {len(st)} steps, {day_seconds(st) / 3600:.2f} h; "
+              + ", ".join(f"{k} {v:.0f}m" for k, v in sorted(s.items())))
+        if abs(day_seconds(st) - 86400) > 1 and not cfg.get("synthetic_scale"):
+            raise SystemExit(f"day {d} is not 24 h")
+    if args.show:
+        for s in day_plan(cfg, args.show, args.hotspot):
+            print(json.dumps(s.as_dict()))
+
+
+def cmd_synth(args):
+    from ktlib.synth import generate
+    cfg = KC.load(args.config)
+    s = generate(args.out, cfg, scale=args.scale, seed=args.seed, noise=args.noise, bias=args.bias or [],
+                 faults=not args.no_faults)
+    print(json.dumps(s["arms"], indent=1))
+    print(f"synthetic data in {args.out}; config with scaled schedule: {args.out}/config-synth.json")
+
+
+def cmd_dryrun(args):
+    """Synthetic end to end: every stage in order, with the sealing rules."""
+    import subprocess
+    out = os.path.abspath(args.out)
+    work = os.path.join(out, "work")
+    if os.path.exists(work):
+        if not args.reuse:
+            raise SystemExit(f"{work} exists: use a new --out, or --reuse to keep the synthetic data with a fresh work dir")
+        i = 2
+        while os.path.exists(f"{work}-{i}"):
+            i += 1
+        work = f"{work}-{i}"
+        print(f"reusing the synthetic data; analysis in {work}")
+    me = [sys.executable, str(Path(__file__).resolve())]
+    def run(*a):
+        print("$ kt " + " ".join(a), flush=True)
+        subprocess.run(me + list(a), check=True)
+    if not args.reuse:
+        run("synth", "--out", out, "--scale", str(args.scale), "--noise", str(args.noise),
+            *sum([["--bias", b] for b in (args.bias or [])], []))
+    c = ["--config", os.path.join(out, "config-synth.json")]
+    common = ["--raw", os.path.join(out, "raw"), "--runner", os.path.join(out, "runner"),
+              "--hosts", os.path.join(out, "hosts.json"), "--capacity-dir", out, "--work", work]
+    reps = ["--reps", str(args.reps)]
+    run("ingest", *c, *common, "--days", "2")
+    run("power", *c, "--work", work)
+    from ktlib.analysis.stages import read_json, stage_path
+    n_test = int(read_json(stage_path(work, "power"))["recommendation"]["test_days"])
+    if n_test > 2:
+        print(f"the sample-size rule asks for {n_test} test days; the synthetic set has days 4-5 only: using 2")
+        n_test = 2
+    test = [str(d) for d in range(4, 4 + n_test)]
+    run("ingest", *c, *common, "--days", "2", "3")
+    run("choose", *c, "--work", work, *reps)
+    run("freeze", *c, "--work", work, *reps)
+    run("ingest", *c, *common, "--days", "2", "3", *test)
+    run("verdict", *c, "--work", work, "--days", *test, *reps)
+    run("ingest", *c, *common, "--days", "2", "3", "4", "5", "6")
+    if n_test == 1:
+        run("confirm", *c, "--work", work, "--days", "4", "5", *reps)
+    else:
+        print("two test days were used: conditional fields would need an added healthy day to be confirmed")
+    run("faults", *c, "--work", work, "--faults-log", os.path.join(out, "faults", "faults.jsonl"))
+    run("report", *c, "--work", work, "--out", os.path.join(out, "KILLTEST_REPORT.md"))
+
+
+def cmd_oc(args):
+    from ktlib.analysis import oc
+    import numpy as np
+    cfg = _cfg(args)
+    a = cfg["analysis"]
+    sig = [float(x) for x in args.sigma.split(",")]
+    if len(sig) == 1:
+        sig = sig * len(a["load_bins_pct"])
+    rows = np.full(len(sig), float(args.rows))
+    for k in (1, 2, 3, 4):
+        p = oc.bias_pass_prob(sig, args.rho, 2 * rows, k * rows, nodes=3, ci=a["bias"]["ci"],
+                              go_pooled=a["bias"]["go_pooled"], go_node=a["bias"]["go_node"],
+                              delta0=KC.delta0(cfg), reps=int(a["power"]["oc_reps"]), r_nodes=args.r_nodes)
+        print(f"{k} test day(s): P(go | stable) = {p:.3f}")
+
+
+def cmd_gate(args):
+    from ktlib.analysis.gate import gate_phi
+    cfg = _cfg(args)
+    r = gate_phi(args.work, cfg, args.arm, json.load(open(args.hosts)), args.seconds)
+    print(json.dumps(r, indent=1))
+    sys.exit(0 if r.get("pass") else 3)
+
+
+def cmd_status(args):
+    from ktlib.analysis.stages import ingested_days
+    w = args.work
+    print(f"work dir: {w}")
+    print(f"ingested days: {ingested_days(w)}")
+    from ktlib.analysis.stages import ingest_log
+    for e in ingest_log(w):
+        print(f"  ingest {time.strftime('%Y-%m-%d %H:%M', time.gmtime(e['time']))} UTC days {e['days']}")
+    for n in ("power", "choose", "verdict", "confirm", "faults"):
+        p = os.path.join(w, "stages", f"{n}.json")
+        print(f"  {n:8s} {'done ' + time.ctime(os.path.getmtime(p)) if os.path.exists(p) else '-'}")
+    p = os.path.join(w, "frozen", "model.json")
+    print(f"  frozen   {'yes ' + time.ctime(os.path.getmtime(p)) if os.path.exists(p) else 'no'}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="kt", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=None, help="killtest.yaml (default: <work>/config.json, then the package's)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def p(name, fn, work=True):
+        sp = sub.add_parser(name)
+        sp.set_defaults(fn=fn)
+        sp.add_argument("--config", default=argparse.SUPPRESS)
+        if work:
+            sp.add_argument("--work", required=True, help="analysis work directory")
+        return sp
+
+    sp = p("ingest", cmd_ingest)
+    sp.add_argument("--raw", required=True)
+    sp.add_argument("--runner", required=True)
+    sp.add_argument("--hosts", required=True)
+    sp.add_argument("--capacity-dir", required=True)
+    sp.add_argument("--days", nargs="+", required=True)
+    sp.add_argument("--unsealed-ok", action="store_true")
+    p("power", cmd_power)
+    sp = p("choose", cmd_choose); sp.add_argument("--reps", type=int)
+    sp = p("freeze", cmd_freeze); sp.add_argument("--reps", type=int); sp.add_argument("--force", action="store_true")
+    for name, fn in (("verdict", cmd_verdict), ("confirm", cmd_confirm)):
+        sp = p(name, fn)
+        sp.add_argument("--days", nargs="+", required=True)
+        sp.add_argument("--reps", type=int)
+        sp.add_argument("--deviation", default=None)
+    sp = p("faults", cmd_faults)
+    sp.add_argument("--faults-log", required=True)
+    sp.add_argument("--deviation", default=None)
+    sp.add_argument("--day", type=int, default=6, help="the fault day (8 if two healthy days were added)")
+    sp = p("report", cmd_report)
+    sp.add_argument("--out", default=None)
+    sp = p("plancheck", cmd_plancheck, work=False)
+    sp.add_argument("--hotspot", type=float, default=60.0)
+    sp.add_argument("--show", type=int, default=0)
+    sp.add_argument("--work", default=None)
+    sp = p("synth", cmd_synth, work=False)
+    sp.add_argument("--out", required=True)
+    sp.add_argument("--scale", type=float, default=0.25)
+    sp.add_argument("--seed", type=int, default=7)
+    sp.add_argument("--noise", type=float, default=0.06)
+    sp.add_argument("--bias", action="append", help="field:node:day:amount_in_D0, e.g. F3:n02:4:0.3")
+    sp.add_argument("--no-faults", action="store_true")
+    sp = p("dryrun", cmd_dryrun, work=False)
+    sp.add_argument("--out", required=True)
+    sp.add_argument("--scale", type=float, default=0.25)
+    sp.add_argument("--noise", type=float, default=0.06)
+    sp.add_argument("--reps", type=int, default=200)
+    sp.add_argument("--bias", action="append")
+    sp.add_argument("--reuse", action="store_true", help="keep the synthetic data in --out, analyse into a fresh work dir")
+    sp = p("oc", cmd_oc, work=False)
+    sp.add_argument("--sigma", default="0.1", help="noise per bin (one value or a comma list)")
+    sp.add_argument("--rho", type=float, default=0.5)
+    sp.add_argument("--rows", type=float, default=300, help="usable 10-s intervals per node and bin per day")
+    sp.add_argument("--r-nodes", type=float, default=0.0, help="correlation of residual means between nodes")
+    sp.add_argument("--work", default=None)
+    sp = p("gate", cmd_gate)
+    sp.add_argument("--arm", required=True)
+    sp.add_argument("--hosts", required=True)
+    sp.add_argument("--seconds", type=int, default=900)
+    p("status", cmd_status)
+    args = ap.parse_args(argv)
+    if not hasattr(args, "config"):
+        args.config = None
+    if not hasattr(args, "work"):
+        args.work = None
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""kt-health - one-screen status of the kill test (run on c0): collectors, disk stop rule, load generators.
+
+  kt-health --hosts /opt/sigphi/killtest/hosts.json [--json]
+
+Exit code 0 when everything is healthy, 1 when something needs attention (a collector silent for more than 30 s,
+Cassandra not found, disk near the stop rule, a runner STOP file). Collector error counters are shown in --json.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from ktlib import collector_client as CC  # noqa: E402
+from ktlib import config as KC  # noqa: E402
+from ktlib import remote  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="kt-health", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--hosts", required=True)
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    cfg = KC.load(args.config)
+    hosts = json.load(open(args.hosts))
+    port = int(cfg["collector"]["port"])
+    g = cfg["guards"]
+    out, bad = {"nodes": {}, "loadgens": {}}, []
+    now = time.time()
+    for arm, spec in cfg["arms"].items():
+        for n in spec["nodes"]:
+            try:
+                st = CC.status(hosts[n], port, timeout=5)
+            except Exception as e:  # noqa: BLE001
+                out["nodes"][n] = {"error": repr(e)}
+                bad.append(f"{n}: collector unreachable")
+                continue
+            last = (st.get("last") or {}).get("t") or 0
+            d = st.get("disk") or {}
+            p = CC.disk_pressure(d)      # the fuller of the data file system and the root disk, as the stop rule
+            row = {"arm": arm, "age_s": round(now - last, 1), "records": st.get("records"), "pid": st.get("pid"),
+                   "jmx_ok": st.get("jmx_ok"), "errors": st.get("errors"), "used_frac": p["used_frac"],
+                   "disk_fs": p["used_fs"], "free_gb": (p["free_bytes"] or 0) / 1e9, "free_fs": p["free_fs"],
+                   "largest_sstable_gb": (d.get("largest_sstable_bytes") or 0) / 1e9}
+            out["nodes"][n] = row
+            if row["age_s"] > 30:
+                bad.append(f"{n}: no record for {row['age_s']:.0f} s")
+            if not st.get("pid"):
+                bad.append(f"{n}: Cassandra process not found")
+            if row["used_frac"] and row["used_frac"] > g["disk_stop_used_frac"] - 0.05:
+                bad.append(f"{n}: {row['disk_fs']} disk {row['used_frac']:.0%} used (stop at {g['disk_stop_used_frac']:.0%})")
+            if row["largest_sstable_gb"] and row["free_gb"] < 2 * row["largest_sstable_gb"]:
+                bad.append(f"{n}: {row['free_fs']} free {row['free_gb']:.1f} GB < 2 x largest SSTable (stop at 1.5 x)")
+        lg = spec["loadgen"]
+        if lg in hosts:
+            r = remote.run(cfg["paths"]["ssh_user"], hosts[lg],
+                           f"{cfg['paths']['base']}/bin/kt-runner status --arm {arm}", timeout=30)
+            txt = (r.stdout or r.stderr or "").strip()
+            out["loadgens"][lg] = txt
+            if "STOP file present" in txt:
+                bad.append(f"{lg}: runner stopped ({txt.splitlines()[-1][:120]})")
+    if args.json:
+        print(json.dumps({"status": out, "attention": bad}, indent=1))
+    else:
+        print(f"{'node':5s} {'arm':10s} {'age':>5s} {'records':>9s} {'jmx':>4s} {'disk':>5s} {'fs':4s} {'free GB':>8s} {'max SST GB':>10s}")
+        for n, r in out["nodes"].items():
+            if "error" in r:
+                print(f"{n:5s} {r['error']}")
+                continue
+            print(f"{n:5s} {r['arm']:10s} {r['age_s']:5.0f} {r['records'] or 0:9d} {str(r['jmx_ok'])[:4]:>4s} "
+                  f"{(r['used_frac'] or 0):5.0%} {str(r['disk_fs'] or '-'):4s} {r['free_gb']:8.1f} {r['largest_sstable_gb']:10.2f}")
+        for lg, txt in out["loadgens"].items():
+            print(f"[{lg}] {txt}")
+        print("ATTENTION:\n  " + "\n  ".join(bad) if bad else "all healthy")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

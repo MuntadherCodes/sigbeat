@@ -1,0 +1,18 @@
+# Imported by the guard play at the top of killtest.yml and by the two Cassandra plays. The base and Cassandra plays
+# re-run the campaign's roles and restart Cassandra on every node. That is fine on day 1 before the populate, and
+# breaks the test afterwards (the healthy-run rules forbid it on days 2-5).
+- name: Stress keyspace present? (it exists from kt-runner populate on)
+  ansible.builtin.stat:
+    path: "{{ kt_data_dir }}/{{ kt_keyspace }}"
+  register: kt_guard_ks
+
+- name: Refuse to restart a populated cluster
+  ansible.builtin.assert:
+    that:
+      - not kt_guard_ks.stat.exists or (kt_allow_cassandra_restart | default(false) | bool)
+    fail_msg: >-
+      {{ inventory_hostname }} already holds {{ kt_keyspace }}, so the populate has run. This run includes the base
+      or Cassandra plays, which re-run the campaign's roles and restart Cassandra. Re-run with --tags kt (kill-test
+      tooling only, day 1) or --tags check (read-only). If a restart is really intended, and it is not day 2-5,
+      pass -e kt_allow_cassandra_restart=true.
+    quiet: true

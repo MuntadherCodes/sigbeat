@@ -1,0 +1,48 @@
+- name: Python YAML for the runner
+  ansible.builtin.apt:
+    name: [python3-yaml]
+    state: present
+
+- name: Kill-test package
+  ansible.posix.synchronize:
+    src: "{{ kt_package_dir }}/"
+    dest: /opt/sigphi/killtest/
+    # never the laptop venv (~400 MB), results or caches
+    rsync_opts: ["--exclude=.git", "--exclude=.venv", "--exclude=infra", "--exclude=results", "--exclude=work",
+                 "--exclude=__pycache__", "--exclude=.pytest_cache"]
+
+- name: Kill-test commands on the PATH (standard library and PyYAML only)
+  ansible.builtin.copy:
+    dest: "/usr/local/bin/{{ item }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec /usr/bin/python3 /opt/sigphi/killtest/bin/{{ item }} "$@"
+  loop: [kt-runner, kt-calibrate]
+
+- name: Data directory
+  ansible.builtin.file:
+    path: /var/lib/sigphi-kt
+    state: directory
+    owner: "{{ kt_ssh_user }}"
+    mode: "0755"
+
+- name: ssh key for nodetool repair on the arm's nodes
+  ansible.builtin.user:
+    name: "{{ kt_ssh_user }}"
+    generate_ssh_key: true
+    ssh_key_type: ed25519
+  register: kt_lg_user
+
+- name: Authorise the load generator on its arm's nodes
+  ansible.posix.authorized_key:
+    user: "{{ kt_ssh_user }}"
+    key: "{{ kt_lg_user.ssh_public_key }}"
+  delegate_to: "{{ item }}"
+  loop: "{{ groups['kt_' ~ kt_arm] }}"
+
+- name: hosts.json (VPC addresses of every host)
+  ansible.builtin.copy:
+    dest: /opt/sigphi/killtest/hosts.json
+    content: "{{ dict(groups['all'] | zip(groups['all'] | map('extract', hostvars, 'private_ip'))) | to_nice_json }}"
+    mode: "0644"

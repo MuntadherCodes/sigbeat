@@ -1,0 +1,15 @@
+{
+  "host": "{{ inventory_hostname }}",
+  "arm": "{{ kt_arm }}",
+  "out_dir": "/var/lib/sigphi-kt/raw",
+  "port": 9115,
+  "bind": "{{ private_ip }}",
+  "iface": "{{ kt_iface }}",
+  "data_dir": "{{ kt_data_dir }}",
+  "data_dm": "auto",
+  "cassandra_unit": "{{ kt_cassandra_unit }}.service",
+  "jolokia_url": "http://127.0.0.1:{{ kt_jolokia_port }}/jolokia/",
+  "keyspace": "{{ kt_keyspace }}",
+  "table": "standard1",
+  "internode_port": 7000
+}

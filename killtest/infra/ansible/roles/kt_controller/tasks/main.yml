@@ -1,0 +1,62 @@
+- name: Python venv tools
+  ansible.builtin.apt:
+    name: [python3-venv, python3-pip, rsync, python3-yaml]
+    state: present
+
+- name: Kill-test package
+  ansible.posix.synchronize:
+    src: "{{ kt_package_dir }}/"
+    dest: /opt/sigphi/killtest/
+    # never the laptop venv (~400 MB), results or caches
+    rsync_opts: ["--exclude=.git", "--exclude=.venv", "--exclude=infra", "--exclude=results", "--exclude=work",
+                 "--exclude=__pycache__", "--exclude=.pytest_cache"]
+
+- name: Analysis venv (the gate and the fault runner use the frozen analysis code)
+  ansible.builtin.pip:
+    requirements: /opt/sigphi/killtest/requirements.txt
+    virtualenv: /opt/sigphi/killtest/venv
+    virtualenv_command: python3 -m venv
+
+- name: Kill-test commands on the PATH (run with the analysis venv's python)
+  ansible.builtin.copy:
+    dest: "/usr/local/bin/{{ item }}"
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec /opt/sigphi/killtest/venv/bin/python /opt/sigphi/killtest/bin/{{ item }} "$@"
+  loop: [kt, kt-faults, kt-probe, kt-health]
+
+- name: kt-sync on the PATH
+  ansible.builtin.copy:
+    dest: /usr/local/bin/kt-sync
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      exec /opt/sigphi/killtest/bin/kt-sync "$@"
+
+- name: Results directory
+  ansible.builtin.file:
+    path: /opt/sigphi/results/killtest
+    state: directory
+    owner: "{{ kt_ssh_user }}"
+    mode: "0755"
+
+- name: Controller ssh key
+  ansible.builtin.user:
+    name: "{{ kt_ssh_user }}"
+    generate_ssh_key: true
+    ssh_key_type: ed25519
+  register: kt_c0_user
+
+- name: Authorise c0 on every node and load generator (faults, probes, holds)
+  ansible.posix.authorized_key:
+    user: "{{ kt_ssh_user }}"
+    key: "{{ kt_c0_user.ssh_public_key }}"
+  delegate_to: "{{ item }}"
+  loop: "{{ groups['cassandra'] + groups['loadgen'] }}"
+
+- name: hosts.json
+  ansible.builtin.copy:
+    dest: /opt/sigphi/killtest/hosts.json
+    content: "{{ dict(groups['all'] | zip(groups['all'] | map('extract', hostvars, 'private_ip'))) | to_nice_json }}"
+    mode: "0644"

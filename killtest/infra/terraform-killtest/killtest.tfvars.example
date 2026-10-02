@@ -1,0 +1,14 @@
+# cp killtest.tfvars.example killtest.tfvars   (killtest.tfvars is git-ignored)
+# The token comes from the environment, never from this file:  export TF_VAR_do_token=dop_v1_...
+#   terraform -chdir=infra/terraform-killtest plan -var-file=killtest.tfvars -out=kt.plan   (Claude may run this)
+#   terraform -chdir=infra/terraform-killtest apply kt.plan                                  (you run this, after your yes)
+region          = "fra1"
+ssh_key_name    = "CHANGE-ME"            # the key's name in DigitalOcean: Settings > Security > SSH keys
+ssh_user        = "root"                 # the campaign runs everything as root
+ssh_allow_cidrs = ["203.0.113.7/32"]     # your public IP (curl -s https://ifconfig.me), as /32
+# vpc_cidr      = "10.130.0.0/20"        # change only if it overlaps another VPC in your account (Ansible follows it)
+# sizes are the plan's, with the dedicated arm amended to c2-2vcpu-4gb (PREREG.md A8); change only with a logged deviation
+shared_size     = "s-2vcpu-4gb"
+dedicated_size  = "c2-2vcpu-4gb"
+loadgen_size    = "s-4vcpu-8gb"
+controller_size = "s-1vcpu-2gb"

@@ -73,3 +73,5 @@ results/                       campaigns rsync'ed from c0:/opt/sigphi/results/<c
 
 `/preflight`, `/node-check <node>`, `/campaign-status <id>`, `/episode-explain <id> <episode>`,
 `/collect-and-analyze <id>`, `/agreement-check <id>`, `/cost`. Each describes exactly what it runs.
+
+Kill test: follow killtest/CLAUDE_KILLTEST.md for anything under killtest/ or on the kill-test droplets.

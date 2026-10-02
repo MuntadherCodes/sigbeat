@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# kt-sync - copy raw collector files, runner logs and calibration output to one place (run on c0, or on the laptop
+# with c0 as a jump host). Copying is not opening: sealed days stay unread until `kt ingest` asks for them.
+#
+#   kt-sync [--hosts /opt/sigphi/killtest/hosts.json] [--dest /opt/sigphi/results/killtest] [--user root]
+#   (the default user is paths.ssh_user in config/killtest.yaml next to this script, else root)
+#
+# Layout written:  DEST/raw/<node>/<node>-<UTC>.jsonl.gz   DEST/runner/<arm>/{steps,repairs,health}.jsonl
+#                  DEST/capacity-<arm>.json                DEST/fio/<node>-fio-baseline.json
+# Only completed hourly files are copied (*.jsonl.gz); the open *.part file is skipped.
+set -euo pipefail
+HOSTS=/opt/sigphi/killtest/hosts.json
+DEST=/opt/sigphi/results/killtest
+CFG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/config/killtest.yaml"
+USER_=$(python3 -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['paths']['ssh_user'])" "$CFG" 2>/dev/null || echo root)
+JUMP=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --hosts) HOSTS=$2; shift 2 ;;
+    --dest) DEST=$2; shift 2 ;;
+    --user) USER_=$2; shift 2 ;;
+    --jump) JUMP=$2; shift 2 ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+done
+SSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new${JUMP:+ -J $JUMP}"
+ip() { python3 -c "import json,sys; print(json.load(open('$HOSTS'))[sys.argv[1]])" "$1"; }
+nodes=$(python3 -c "import json; h=json.load(open('$HOSTS')); print(' '.join(k for k in h if k[0] in 'nd' and k[1:].isdigit()))")
+mkdir -p "$DEST/raw" "$DEST/runner" "$DEST/fio"
+for n in $nodes; do
+  mkdir -p "$DEST/raw/$n"
+  rsync -a -e "$SSH" --include='*.jsonl.gz' --exclude='*' "$USER_@$(ip "$n"):/var/lib/sigphi-kt/raw/" "$DEST/raw/$n/" &
+  rsync -a -e "$SSH" "$USER_@$(ip "$n"):/var/lib/sigphi-kt/fio-baseline.json" "$DEST/fio/$n-fio-baseline.json" 2>/dev/null &
+done
+for lg in w1 w2; do
+  python3 -c "import json; json.load(open('$HOSTS'))['$lg']" 2>/dev/null || continue
+  rsync -a -e "$SSH" --include='*/' --include='*.jsonl' --include='*.json' --exclude='stress/***' --exclude='*' \
+    "$USER_@$(ip "$lg"):/var/lib/sigphi-kt/runner/" "$DEST/runner/" &
+  rsync -a -e "$SSH" --include='capacity-*.json' --exclude='*' "$USER_@$(ip "$lg"):/var/lib/sigphi-kt/" "$DEST/" &
+done
+wait
+echo "synced to $DEST: $(find "$DEST/raw" -name '*.jsonl.gz' | wc -l) raw files, $(find "$DEST/runner" -name steps.jsonl | wc -l) step logs"
+du -sh "$DEST/raw" 2>/dev/null || true

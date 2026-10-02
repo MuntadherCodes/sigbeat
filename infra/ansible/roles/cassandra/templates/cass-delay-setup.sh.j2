@@ -31,7 +31,7 @@ up() {
 
     LOOP="$(losetup -j "$IMG" | head -n1 | cut -d: -f1 || true)"
     if [ -z "$LOOP" ]; then
-        LOOP="$(losetup --find --show "$IMG")"
+        LOOP="$(losetup --find --show --direct-io=on "$IMG")"
     fi
 
     SECTORS="$(blockdev --getsz "$LOOP")"

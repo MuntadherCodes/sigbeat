@@ -1,0 +1,239 @@
+# SIG-φ kill test overlay (kill-test plan, "Changes to the existing package", item 2).
+#
+# Uses the campaign's roles (sigphi-experiment/infra/ansible/roles: common, chrony, cassandra, workload) through
+# roles_path in ansible.cfg, and the campaign's variables (infra/ansible/group_vars/all.yml) through vars_files.
+# vars/killtest.yml is loaded after them in every play, so the kill-test values win (see that file). The kill test
+# adds only:
+#   kt_jolokia     Jolokia JVM agent on 127.0.0.1:8778, no SIG-φ agent block, commitlog_total_space 1024MiB
+#   (start play)   the campaign's cassandra role installs and configures Cassandra but does not start it (the
+#                  campaign starts nodes in a separate play of site.yml); this playbook starts them itself, one node at
+#                  a time, seed first, each UN before the next
+#   kt_node        kt-collector v2, node fault scripts, stress-ng, fio
+#   kt_loadgen     the kill-test package on w1 / w2 (cassandra-stress comes from the campaign's workload role)
+#   kt_controller  analysis venv and the package on c0, ssh key to every node and load generator
+#
+# Run from this directory (ansible.cfg sets the inventory and the roles path):
+#   ansible-playbook killtest.yml --syntax-check
+#   ansible-playbook -i inventory.sample.ini check-vars.yml   # offline: the kill-test values win (no connection)
+#   ansible-playbook killtest.yml                 # day 1, once, before the populate: everything (about 40 min)
+#   ansible-playbook killtest.yml --tags kt       # a later re-run on day 1: kill-test tooling and checks only
+#   ansible-playbook killtest.yml --tags check    # the checks alone (read-only; the only run allowed on days 2-5)
+#
+# Tags: base (campaign common, chrony, workload), cassandra (campaign cassandra role), kt_cassandra (kt_jolokia and
+# the start of Cassandra), kt (kill-test tooling), check (read-only checks). The Cassandra plays configure and start
+# Cassandra, and restart it when its configuration changes; the base plays re-run the campaign's common, chrony and
+# workload roles. A guard play runs first whenever any of them is selected (an untagged run included) and refuses
+# once the stress keyspace exists (after kt-runner populate), unless -e kt_allow_cassandra_restart=true.
+
+- name: Kill-test values in effect (no connection; fails before anything changes)
+  ansible.builtin.import_playbook: check-vars.yml
+
+- name: Guard, before anything changes (runs with the base and Cassandra plays, not with --tags kt or check)
+  hosts: cassandra
+  become: true
+  gather_facts: false
+  vars_files: &kt_vars
+    - ../../../infra/ansible/group_vars/all.yml     # the campaign's variables (checked against the campaign: this path)
+    - vars/killtest.yml                              # kill-test values; must stay last
+  tags: [base, cassandra, kt_cassandra]
+  tasks:
+    - name: Refuse once the cluster is populated
+      ansible.builtin.import_tasks: tasks/cassandra-guard.yml
+
+- name: Base system (campaign roles)
+  hosts: all
+  become: true
+  vars_files: *kt_vars
+  roles:
+    - role: common                 # packages, 2 GB swap, unattended-upgrades masked
+    - role: chrony                 # c0 serves time to private_net_cidr, every other host follows it
+  tags: [base]
+
+- name: Load generators, campaign workload role (cassandra-stress from the Cassandra tarball)
+  hosts: loadgen
+  become: true
+  vars_files: *kt_vars
+  roles:
+    - role: workload
+  tags: [base]
+
+- name: Cassandra, one cluster per arm (campaign role; installs and configures, does not start)
+  hosts: cassandra
+  become: true
+  serial: 1
+  vars_files: *kt_vars
+  pre_tasks:
+    - name: Guard against restarting a populated cluster
+      ansible.builtin.import_tasks: tasks/cassandra-guard.yml
+  roles:
+    - role: cassandra              # Cassandra 4.1 on the dm-delay data device
+  tags: [cassandra]
+
+- name: Jolokia on, SIG-φ agent off, commitlog cap (a change restarts Cassandra, or starts it)
+  hosts: cassandra
+  become: true
+  serial: 1
+  vars_files: *kt_vars
+  pre_tasks:
+    - name: Guard against restarting a populated cluster
+      ansible.builtin.import_tasks: tasks/cassandra-guard.yml
+  roles:
+    - role: kt_jolokia
+  tags: [kt_cassandra]
+
+- name: Start Cassandra, one node at a time, seed first, each UN before the next
+  hosts: cassandra                 # inventory order: n01 n02 n03 d01 d02 d03; n01 and d01 are the seeds
+  become: true
+  serial: 1
+  vars_files: *kt_vars
+  tags: [kt_cassandra]
+  tasks:
+    - name: Cassandra running and enabled (no restart if it already runs)
+      ansible.builtin.systemd:
+        name: "{{ kt_cassandra_unit }}"
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Native transport up on the VPC address
+      ansible.builtin.wait_for:
+        host: "{{ private_ip }}"
+        port: 9042
+        timeout: 600
+
+    - name: This node is UN in its own cluster before the next node starts
+      ansible.builtin.command: "{{ kt_cassandra_home }}/bin/nodetool status"
+      register: kt_start_ns
+      changed_when: false
+      retries: 30
+      delay: 10
+      until: >-
+        kt_start_ns.rc == 0 and
+        (kt_start_ns.stdout | regex_search('(?m)^UN\s+' ~ (private_ip | regex_escape) ~ '\s')) is not none
+
+- name: Kill-test node tooling
+  hosts: cassandra
+  become: true
+  vars_files: *kt_vars
+  roles:
+    - role: kt_node
+  tags: [kt]
+
+- name: Load generators, kill-test tooling
+  hosts: loadgen
+  become: true
+  vars_files: *kt_vars
+  roles:
+    - role: kt_loadgen
+  tags: [kt]
+
+- name: Controller
+  hosts: controller
+  become: true
+  vars_files: *kt_vars
+  roles:
+    - role: kt_controller
+  tags: [kt]
+
+- name: Checks (read-only; safe on any day)
+  hosts: all
+  become: true
+  gather_facts: false
+  vars_files: *kt_vars
+  tags: [kt, check]
+  tasks:
+    - name: Time sync, a selected chrony source (without it the hosts' clocks drift apart silently)
+      ansible.builtin.command: chronyc -n sources
+      register: kt_chk_chrony
+      changed_when: false
+      retries: 18
+      delay: 10
+      until: >-
+        kt_chk_chrony.rc == 0 and
+        (kt_chk_chrony.stdout_lines | select('match', '^\^\*') | list | length) > 0
+
+    - name: Cassandra membership, 3 x UN
+      ansible.builtin.command: "{{ kt_cassandra_home }}/bin/nodetool status"
+      register: kt_chk_ns
+      changed_when: false
+      retries: 30
+      delay: 10
+      until: >-
+        kt_chk_ns.rc == 0 and
+        (kt_chk_ns.stdout | regex_findall('(?m)^UN\s+(\S+)') | length) == 3
+      when: inventory_hostname in groups['cassandra']
+
+    - name: Cassandra membership is exactly this arm (the arms never see each other)
+      ansible.builtin.assert:
+        that:
+          - >-
+            (kt_chk_ns.stdout | regex_findall('(?m)^[UD][NLJM]\s+(\S+)') | sort) ==
+            (groups['kt_' ~ kt_arm] | map('extract', hostvars, 'private_ip') | sort)
+        fail_msg: "{{ kt_chk_ns.stdout_lines }}"
+        quiet: true
+      when: inventory_hostname in groups['cassandra']
+
+    - name: Cassandra cluster name
+      ansible.builtin.command: "{{ kt_cassandra_home }}/bin/nodetool describecluster"
+      register: kt_chk_dc
+      changed_when: false
+      when: inventory_hostname in groups['cassandra']
+
+    - name: Cluster name is kt-<arm>
+      ansible.builtin.assert:
+        that:
+          - "('Name: kt-' ~ kt_arm) in kt_chk_dc.stdout"
+        fail_msg: "{{ kt_chk_dc.stdout_lines }}"
+        quiet: true
+      when: inventory_hostname in groups['cassandra']
+
+    - name: Jolokia answers on 127.0.0.1 (kt-collector reads it)
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ kt_jolokia_port }}/jolokia/version"
+        return_content: true
+      register: kt_chk_jol
+      retries: 6
+      delay: 10
+      until: kt_chk_jol.status == 200
+      when: inventory_hostname in groups['cassandra']
+
+    - name: SIG-φ agent port and commitlog setting
+      ansible.builtin.shell: |
+        if ss -Hltn | awk '{print $4}' | grep -qE ':9114$'; then echo "9114 LISTENING"; fi
+        grep -E '^commitlog_total_space' {{ kt_cassandra_home }}/conf/cassandra.yaml || echo "commitlog_total_space MISSING"
+      args:
+        executable: /bin/bash
+      register: kt_chk_misc
+      changed_when: false
+      when: inventory_hostname in groups['cassandra']
+
+    - name: SIG-φ agent off (nothing on 9114) and commitlog_total_space 1024MiB
+      ansible.builtin.assert:
+        that:
+          - "'9114 LISTENING' not in kt_chk_misc.stdout"
+          - "'commitlog_total_space: 1024MiB' in kt_chk_misc.stdout"
+        fail_msg: "{{ kt_chk_misc.stdout_lines }}"
+        quiet: true
+      when: inventory_hostname in groups['cassandra']
+
+    - name: kt-collector answers on the VPC
+      ansible.builtin.uri:
+        url: "http://{{ private_ip }}:9115/status"
+      register: kt_chk_col
+      retries: 6
+      delay: 5
+      until: kt_chk_col.status == 200
+      when: inventory_hostname in groups['cassandra']
+
+- name: Next steps
+  hosts: controller
+  gather_facts: false
+  vars_files: *kt_vars
+  tags: [kt, check]
+  tasks:
+    - name: Summary
+      ansible.builtin.debug:
+        msg:
+          - "Checks passed: kt-shared {{ groups['kt_shared'] | join(',') }} and kt-dedicated {{ groups['kt_dedicated'] | join(',') }}, 3 x UN each"
+          - "Time synced, Jolokia on, SIG-φ agent off, commitlog capped, collectors answering"
+          - "Next: /kt-day1 step 3 (kt-probe static), then the populate. From now on re-run only with --tags kt or --tags check"

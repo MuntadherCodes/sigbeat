@@ -1,0 +1,21 @@
+[Unit]
+Description=SIG-phi kill test: raw-counter collector (kt-collector v2)
+After=network-online.target cassandra.service
+Wants=network-online.target
+# the data directory's file system must be mounted before the data device is looked up (the campaign's mount point)
+RequiresMountsFor=/var/lib/cassandra
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/sigphi/killtest/node/kt_collector.py --config /etc/sigphi-kt/collector.json
+Restart=always
+RestartSec=2
+# Low priority: the measurement must not shift what it measures. Reads need root for other processes' schedstat.
+Nice=5
+IOSchedulingClass=idle
+CPUAccounting=yes
+MemoryMax=256M
+User=root
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+- name: restart cassandra (kt)
+  ansible.builtin.systemd:
+    name: "{{ kt_cassandra_unit }}"
+    state: restarted
+  notify: wait for cassandra (kt)
+
+- name: wait for cassandra (kt)
+  ansible.builtin.wait_for:
+    host: "{{ private_ip }}"
+    port: 9042
+    timeout: 600

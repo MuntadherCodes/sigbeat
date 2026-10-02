@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""kt-probe - day-1 checks before the healthy run (runs on c0, after populate and calibration).
+
+  kt-probe static --hosts hosts.json --arm shared        RF 3, thread names, schedstat, Jolokia, disk_access_mode,
+                                                         disk budget, work per op (capacity file), collector overhead
+  kt-probe fio    --hosts hosts.json --arm shared        kt-fio-baseline.sh on every node (IOPS, dm-delay QD1 latency)
+  kt-probe faults --hosts hosts.json --arm shared        2-minute probes on the middle node under 20% load:
+                                                         CPU burn, dm-delay 1 ms, netem 1 ms, memory hog (5 min)
+
+Writes <results>/probe-<arm>-<what>.json and prints PASS/FAIL per check (the plan's day-1 checklist).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from ktlib import collector_client as CC  # noqa: E402
+from ktlib import config as KC  # noqa: E402
+from ktlib import remote  # noqa: E402
+
+RESULTS = []
+
+
+def check(name, ok, detail):
+    RESULTS.append({"check": name, "ok": bool(ok) if ok is not None else None, "detail": detail})
+    tag = "PASS" if ok else ("----" if ok is None else "FAIL")
+    print(f"[{tag}] {name}: {detail}", flush=True)
+
+
+# ---------------------------------------------------------------- metrics from collector records
+def _delta(recs, getter):
+    pts = [(r["t"], getter(r)) for r in recs if getter(r) is not None]
+    if len(pts) < 2:
+        return None, None
+    return pts[-1][1] - pts[0][1], pts[-1][0] - pts[0][0]
+
+
+def work(r):
+    return CC.work_count(r)
+
+
+def thr_wait(r):
+    t = r.get("thr") or {}
+    return (t.get("all") or [None] * 4)[3]
+
+
+def proc_cpu(r):
+    p = r.get("proc") or {}
+    return (p["ut"] + p["st"]) if "ut" in p else None
+
+
+def majflt(r):
+    v = r.get("vm") or {}
+    return (v.get("pgmajfault", 0) + v.get("pswpin", 0)) if v else None
+
+
+def disk_ms_ios(dev):
+    def ms(r):
+        d = (r.get("disk") or {}).get(dev)
+        return (d[3] + d[7]) if d else None
+    def ios(r):
+        d = (r.get("disk") or {}).get(dev)
+        return (d[0] + d[4]) if d else None
+    return ms, ios
+
+
+def per(recs, num, den):
+    a, _ = _delta(recs, num)
+    b, _ = _delta(recs, den)
+    return (a / b) if (a is not None and b) else None
+
+
+def window(host, port, t0, t1):
+    recs = CC.boundary_records(CC.recent(host, port, int(time.time() - t0) + 20))
+    return [r for r in recs if t0 <= r["t"] <= t1]
+
+
+def rtt_to(host_ip, recs):
+    """Mean RTT of the outbound internode sockets to host_ip (inbound sockets keep a stale handshake RTT)."""
+    v = [s["rtt"] for r in recs for s in (r.get("ss") or []) if s.get("peer") == host_ip and s.get("rtt") is not None
+         and (s.get("dir") == "out" or s.get("rport") == 7000)]
+    return sum(v) / len(v) if v else None
+
+
+# ---------------------------------------------------------------- static checks
+def cmd_static(cfg, arm, hosts, args):
+    user, port = cfg["paths"]["ssh_user"], int(cfg["collector"]["port"])
+    nodes = cfg["arms"][arm]["nodes"]
+    n0 = nodes[0]
+    ks = cfg["workload"]["keyspace"]
+    cqlsh = f"{cfg['paths']['cassandra_home']}/bin/cqlsh"
+    r = remote.run(user, hosts[n0], f"{cqlsh} {hosts[n0]} -e 'DESCRIBE KEYSPACE {ks}'", timeout=60, dry_run=args.dry_run)
+    out = r.stdout or ""
+    rf = cfg["workload"]["replication_factor"]
+    check("keyspace1 has replication factor 3", (f"'replication_factor': '{rf}'" in out) if out else None,
+          out.strip().splitlines()[1][:160] if out.count("\n") > 1 else "no output (dry run or cqlsh missing)")
+    for n in nodes:
+        try:
+            st = CC.status(hosts[n], port)
+        except Exception as e:  # noqa: BLE001
+            check(f"{n}: collector reachable", False, repr(e))
+            continue
+        tc = st.get("thread_classes") or {}
+        named = sum(v for k, v in tc.items() if k not in ("other",))
+        check(f"{n}: Java thread names visible (request-thread alternatives possible)",
+              tc.get("request", 0) > 0 and named > 0, tc)
+        recs = CC.boundary_records(CC.recent(hosts[n], port, 60))
+        w = _delta(recs, thr_wait)[0]
+        check(f"{n}: run_delay read from task/*/schedstat", w is not None and w > 0, f"wait delta {w} ns over 60 s")
+        check(f"{n}: Jolokia bulk read", bool(st.get("jmx_ok")), f"jmx_ok={st.get('jmx_ok')}")
+        d = st.get("disk") or {}
+        proj, data, uf = CC.data_budget(d), d.get("data_bytes"), d.get("used_frac")
+        if proj is not None:
+            check(f"{n}: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+                  proj < cfg["guards"]["disk_budget_max_frac"], f"projected {proj:.0%} (now {uf:.0%}, data {data / 1e9:.2f} GB)")
+        else:
+            check(f"{n}: disk budget", None, "no disk usage from the collector")
+        r, rproj = d.get("root") or {}, CC.root_budget(d)
+        if rproj is not None:
+            lf, la = (r.get("loop_file_bytes") or 0) / 1e9, (r.get("loop_alloc_bytes") or 0) / 1e9
+            check(f"{n}: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+                  rproj < cfg["guards"]["disk_budget_max_frac"],
+                  f"projected {rproj:.0%} of {r['total_bytes'] / 1e9:.0f} GB (now {r['used_frac']:.0%}; "
+                  f"loop file {r.get('loop_file') or 'none'}: {la:.1f} of {lf:.1f} GB allocated)")
+        else:
+            check(f"{n}: root disk budget", None, "no root-disk usage from the collector")
+        me = [r.get("self") for r in recs if r.get("self")]
+        if len(me) >= 2:
+            ticks = (me[-1][0] + me[-1][1]) - (me[0][0] + me[0][1])
+            secs = recs[-1]["t"] - recs[0]["t"]
+            frac = ticks / 100.0 / secs if secs > 0 else None
+            check(f"{n}: collector overhead < 1% of a vCPU", frac is not None and frac < 0.01, f"{frac:.4f} vCPU" if frac else "?")
+        r = remote.run(user, hosts[n], "grep -h -m1 -i 'DiskAccessMode' /var/log/cassandra/system.log* 2>/dev/null | tail -1",
+                       timeout=30, dry_run=args.dry_run)
+        check(f"{n}: disk_access_mode recorded", None, (r.stdout or "not found").strip()[:200])
+        r = remote.run(user, hosts[n], "uname -r", timeout=30, dry_run=args.dry_run)
+        check(f"{n}: kernel", None, (r.stdout or "").strip())
+    capf = args.capacity or os.path.join(cfg["paths"]["results"], f"capacity-{arm}.json")
+    if os.path.exists(capf):
+        cap = json.load(open(capf))
+        sp = cap.get("work_per_op_spread")
+        check("work per client operation flat from 5% to 95% (spread <= 10%)", sp is not None and sp <= 0.10,
+              f"{cap.get('work_per_op')} spread {sp}")
+    else:
+        check("work per client operation flat", None, f"{capf} missing: run kt-calibrate first")
+
+
+# ---------------------------------------------------------------- fio baseline
+def cmd_fio(cfg, arm, hosts, args):
+    user, base = cfg["paths"]["ssh_user"], cfg["paths"]["base"]
+    for n in cfg["arms"][arm]["nodes"]:
+        r = remote.run(user, hosts[n], f"sudo {base}/node/kt-fio-baseline.sh", timeout=900, dry_run=args.dry_run)
+        if args.dry_run:
+            check(f"{n}: fio baseline", None, "dry run")
+            continue
+        j = remote.run(user, hosts[n], "cat /var/lib/sigphi-kt/fio-baseline.json", timeout=60)
+        try:
+            res = json.loads(j.stdout)
+        except ValueError:
+            res = {}
+        iops = (res.get("iops_qd4") or {}).get("iops")
+        check(f"{n}: fio baseline ran (IOPS of the co-tenant's disk)", bool(iops),
+              f"IOPS {iops}, kernel {res.get('kernel')}, rc {r.returncode} {r.stderr.strip()[-200:]}")
+        add = res.get("added_delay_ms")
+        check(f"{n}: dm-delay 1 ms adds a real delay at queue depth 1", add is not None and add > 0.3,
+              f"added {add} ms (QD1 {((res.get('qd1_0ms') or {}).get('clat_mean_us'))} -> "
+              f"{((res.get('qd1_1ms') or {}).get('clat_mean_us'))} us)")
+        check(f"{n}: disk co-tenant shares dm-0's physical disk (A6)", res.get("same_physical_disk") is True,
+              f"co-tenant {res.get('cotenant_disk')}, dm-0 backing {res.get('dm_backing_disk')}")
+        if res.get("loop_device"):
+            check(f"{n}: loop device uses direct I/O", res.get("loop_direct_io") == "1",
+                  f"{res.get('loop_device')} dio={res.get('loop_direct_io')}")
+
+
+# ---------------------------------------------------------------- 2-minute fault probes
+def cmd_faults(cfg, arm, hosts, args):
+    user, base, port = cfg["paths"]["ssh_user"], cfg["paths"]["base"], int(cfg["collector"]["port"])
+    nodes = cfg["arms"][arm]["nodes"]
+    tgt = nodes[1]
+    others = [n for n in nodes if n != tgt]
+    lg = cfg["arms"][arm]["loadgen"]
+    cap = os.path.join(cfg["paths"]["data"], f"capacity-{arm}.json")      # on the load generator
+    hold_s = 4 * 120 + 300 + 6 * 60 + 600
+    remote.run(user, hosts.get(lg, lg), f"nohup {base}/bin/kt-runner hold --arm {arm} --hosts {base}/hosts.json "
+               f"--capacity {cap} --level 20 --seconds {hold_s} --tag probe --day 1 > /tmp/kt-probe-hold.log 2>&1 &",
+               timeout=60, dry_run=args.dry_run)
+    if args.dry_run:
+        print("[dry-run] probes skipped")
+        return
+
+    def cleanup(*_):
+        remote.run(user, hosts[tgt], f"sudo {base}/node/kt-fault.sh revert-all", timeout=120)
+        remote.run(user, hosts.get(lg, lg), f"pkill -TERM -f 'kt-runner hold --arm {arm}' || true", timeout=30)
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    signal.signal(signal.SIGHUP, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    try:
+        _probes(cfg, arm, hosts, tgt, others, port, user, base)
+    finally:
+        cleanup()
+
+
+def _probes(cfg, arm, hosts, tgt, others, port, user, base):
+    time.sleep(120)
+    dev = (CC.status(hosts[tgt], port).get("devices") or {}).get("data")
+    ms, ios = disk_ms_ios(dev)
+    f = cfg["faults"]
+
+    def probe(fault, a, secs):
+        t0 = time.time()
+        time.sleep(secs)
+        before = window(hosts[tgt], port, t0, time.time())
+        peers_before = sum((window(hosts[o], port, t0, time.time()) for o in others), [])
+        remote.run(user, hosts[tgt], f"sudo {base}/node/kt-fault.sh {fault} start {a}", timeout=300, check=True)
+        t1 = time.time()
+        try:
+            time.sleep(secs)
+        finally:
+            remote.run(user, hosts[tgt], f"sudo {base}/node/kt-fault.sh {fault} stop", timeout=300)
+        during = window(hosts[tgt], port, t1 + 20, time.time())
+        peers_during = sum((window(hosts[o], port, t1 + 20, time.time()) for o in others), [])
+        time.sleep(60)
+        return before, during, peers_before, peers_during
+
+    b, d, _, _ = probe("cpu", f"100 200 1", 120)
+    w0, w1 = per(b, thr_wait, work), per(d, thr_wait, work)
+    check("CPU burn moves run-queue wait per request (field 3)", bool(w0 and w1 and w1 > 1.3 * w0), f"{w0} -> {w1} ns/req")
+    b, d, _, _ = probe("ddelay", "1", 120)
+    l0, l1 = per(b, ms, ios), per(d, ms, ios)
+    check("dm-delay 1 ms moves latency per I/O (field 7)", bool(l0 is not None and l1 and l1 > l0 + 0.3), f"{l0} -> {l1} ms/IO")
+    b, d, pb, pd = probe("net", f"{f['net']['delay_ms']} 0", 120)
+    r0, r1 = rtt_to(hosts[tgt], pb), rtt_to(hosts[tgt], pd)
+    check("netem 1 ms moves link RTT (monitor side)", bool(r0 is not None and r1 and r1 > r0 + 0.5), f"{r0} -> {r1} ms")
+    b, d, _, _ = probe("mem", f"{f['mem']['leave_cache_mb']} {f['mem']['cgroup_slack_mb']}", 300)
+    m0, m1 = per(b, majflt, work), per(d, majflt, work)
+    check("memory hog moves major faults per request (field 5)", bool(m1 is not None and m0 is not None and m1 > 2 * m0 + 1e-6),
+          f"{m0} -> {m1} /req")
+    w0, w1 = per(b, thr_wait, work), per(d, thr_wait, work)
+    check("memory hog leaves run-queue wait unchanged (field 3, within 30%)", bool(w0 and w1 and abs(w1 / w0 - 1) < 0.3),
+          f"{w0} -> {w1}")
+    cached = [((r.get("mem") or {}).get("Cached") or 0) / 2 ** 20 for r in d]
+    if cached:
+        check("page cache stays near 300 MB during the hog", 150 < min(cached) and max(cached) < 600,
+              f"Cached {min(cached):.0f}-{max(cached):.0f} MB")
+    rd = per(b, lambda r: (r.get("disk") or {}).get(dev, [None])[0], lambda r: (r.get("jmx") or {}).get("cr_read_count"))
+    check("disk reads per client read >= 0.2 (reads exercise the disk)", rd is not None and rd >= 0.2, f"{rd}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="kt-probe", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["static", "fio", "faults"])
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--hosts", required=True)
+    ap.add_argument("--arm", required=True)
+    ap.add_argument("--capacity", default=None)
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args(argv)
+    cfg = KC.load(args.config)
+    hosts = json.load(open(args.hosts))
+    {"static": cmd_static, "fio": cmd_fio, "faults": cmd_faults}[args.what](cfg, args.arm, hosts, args)
+    out = os.path.join(cfg["paths"]["results"], f"probe-{args.arm}-{args.what}.json")
+    try:
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        json.dump({"time": time.time(), "arm": args.arm, "what": args.what, "results": RESULTS}, open(out, "w"), indent=1)
+        print(f"wrote {out}")
+    except OSError as e:
+        print(f"could not write {out}: {e}")
+    fails = [r for r in RESULTS if r["ok"] is False]
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

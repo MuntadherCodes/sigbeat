@@ -1,0 +1,11 @@
+arm,signal,day2_p999,test_share_above
+shared,psi_cpu_frac,0.2302128,0.0008455467869222097
+shared,psi_io_frac,0.1440051483,0.0012213453588876362
+shared,psi_mem_frac,0.0001,0.0
+shared,cpu_busy_frac,0.876,0.0008455467869222097
+shared,disk_util,0.4320142,0.0012213453588876362
+dedicated,psi_cpu_frac,0.3,0.0
+dedicated,psi_io_frac,0.1981743069,0.0005636978579481398
+dedicated,psi_mem_frac,0.0001,0.0
+dedicated,cpu_busy_frac,1.0,0.0
+dedicated,disk_util,0.5945142,0.0005636978579481398

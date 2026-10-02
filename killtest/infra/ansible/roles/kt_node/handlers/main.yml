@@ -1,0 +1,5 @@
+- name: restart kt-collector
+  ansible.builtin.systemd:
+    name: kt-collector
+    state: restarted
+    daemon_reload: true

@@ -1,0 +1,43 @@
+- name: Jolokia agent directory
+  ansible.builtin.file:
+    path: /opt/jolokia
+    state: directory
+    mode: "0755"
+
+- name: Jolokia JVM agent jar
+  ansible.builtin.get_url:
+    url: "{{ kt_jolokia_url }}"
+    dest: /opt/jolokia/jolokia-agent.jar
+    checksum: "{{ kt_jolokia_checksum | default(omit, true) }}"
+    mode: "0644"
+
+- name: Jolokia agent in cassandra-env.sh (localhost only, fixed MBean list read by kt-collector)
+  ansible.builtin.blockinfile:
+    path: "{{ kt_cassandra_home }}/conf/cassandra-env.sh"
+    marker: "# {mark} KT JOLOKIA"
+    block: |
+      JVM_OPTS="$JVM_OPTS -javaagent:/opt/jolokia/jolokia-agent.jar=port={{ kt_jolokia_port }},host=127.0.0.1,discoveryEnabled=false"
+  notify: restart cassandra (kt)
+
+- name: No SIG-φ agent during the kill test (curves are replayed offline)
+  ansible.builtin.blockinfile:
+    path: "{{ kt_cassandra_home }}/conf/cassandra-env.sh"
+    marker: "{{ kt_sigphi_block_marker }}"
+    state: absent
+  notify: restart cassandra (kt)
+
+- name: Commitlog capped at 1 GiB (the plan's disk budget)
+  ansible.builtin.lineinfile:
+    path: "{{ kt_cassandra_home }}/conf/cassandra.yaml"
+    regexp: '^#?\s*commitlog_total_space(_in_mb)?\s*:'
+    line: "commitlog_total_space: 1024MiB"
+  notify: restart cassandra (kt)
+
+- name: Record disk_access_mode (the campaign setting is kept; this only makes it visible)
+  ansible.builtin.shell: "grep -E '^#?\\s*disk_access_mode' {{ kt_cassandra_home }}/conf/cassandra.yaml || echo 'disk_access_mode: (default auto = mmap)'"
+  register: kt_dam
+  changed_when: false
+
+- name: Show disk_access_mode
+  ansible.builtin.debug:
+    var: kt_dam.stdout

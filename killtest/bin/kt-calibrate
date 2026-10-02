@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""kt-calibrate - day-1 capacity calibration for one arm (runs on the arm's load generator).
+
+100% is the highest client rate the arm sustains for 10 minutes: achieved >= 99% of offered, pending compactions
+not rising, client p99 < 100 ms. A 5-minute closed-loop saturation run gives a first estimate S; 10-minute open-loop
+holds at 70, 80, 90 and 100% of S settle the value (fallback 60, 50%). Then short holds at 5, 20 and 95% measure
+each node's work per client operation (field 1 / client requests, which must be flat) and each node's request
+rate at 95% (its x100). Finally the hotspot level: the highest candidate (60..20%) that one coordinator sustains with
+its work at most 0.9 x its work at 95% normal load.
+
+  kt-calibrate --arm shared --hosts hosts.json [--out capacity-shared.json] [--dry-run]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from ktlib import collector_client as CC  # noqa: E402
+from ktlib import config as KC  # noqa: E402
+from ktlib.stress import mixed_cmd, parse_output, shell  # noqa: E402
+
+
+class Arm:
+    def __init__(self, cfg, arm, hosts, logdir, dry):
+        self.cfg, self.arm, self.hosts, self.dry = cfg, arm, hosts, dry
+        self.nodes = cfg["arms"][arm]["nodes"]
+        self.contact = [hosts[n] for n in self.nodes]
+        self.logdir = logdir
+        self.port = int(cfg["collector"]["port"])
+        self.log = []
+
+    def stress(self, rate, secs, tag, whitelist=None, threads=None):
+        """Run one cassandra-stress step; returns (summary, t_start, t_end)."""
+        cmd = mixed_cmd(self.cfg, rate, secs, self.contact, "normal", whitelist, None, threads)
+        out = os.path.join(self.logdir, f"cal-{tag}.out")
+        t0 = time.time()
+        if self.dry:
+            print("[dry-run] " + shell(cmd), flush=True)
+            fake = rate if rate else 5000.0
+            txt = f"Op rate : {fake:,.0f} op/s\nLatency 99th percentile : 12.0 ms\nTotal errors : 0\n"
+            open(out, "w").write(txt)
+            return parse_output(txt), t0, t0 + secs
+        with open(out, "w") as f:
+            subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT)
+        t1 = time.time()
+        return parse_output(open(out, errors="replace").read()), t0, t1
+
+    def node_rates(self, t0, t1):
+        """Per node: field-1 work rate, client rate, and the pending-compaction trend over [t0, t1]."""
+        out = {}
+        if self.dry:
+            return {n: {"work": 1000.0, "client": 333.0, "cp_slope": 0.0} for n in self.nodes}
+        secs = int(time.time() - t0) + 30
+        for n in self.nodes:
+            recs = CC.recent(self.hosts[n], self.port, secs)
+            w = CC.rate(recs, CC.work_count, t0 + 30, t1)
+            c = CC.rate(recs, CC.client_count, t0 + 30, t1)
+            cp = [(r["t"], (r.get("jmx") or {}).get("cp_pending")) for r in CC.boundary_records(recs)
+                  if t0 + 30 <= r["t"] <= t1 and (r.get("jmx") or {}).get("cp_pending") is not None]
+            slope = 0.0
+            if len(cp) >= 6:
+                import statistics
+                xs = [x for x, _ in cp]; ys = [y for _, y in cp]
+                mx, my = statistics.mean(xs), statistics.mean(ys)
+                den = sum((x - mx) ** 2 for x in xs)
+                slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den * 600 if den else 0.0
+            out[n] = {"work": w, "client": c, "cp_slope_per_10min": slope}
+        return out
+
+    def sustained(self, s, rate, nr) -> tuple[bool, dict]:
+        c = self.cfg["calibration"]
+        ach = s.achieved(skip_s=30) if s else None
+        p99 = s.p99_ms if s and s.p99_ms is not None else (s.p99_max_interval(skip_s=30) if s else None)   # whole hold
+        cp_ok = all((v.get("cp_slope_per_10min") or 0.0) <= 1.0 for v in nr.values())
+        ok = (ach is not None and ach >= c["achieved_min"] * rate and p99 is not None and p99 < c["p99_max_ms"]
+              and cp_ok)
+        return ok, {"offered": rate, "achieved": ach, "p99_ms": p99, "compactions_stable": cp_ok}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="kt-calibrate", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--arm", required=True)
+    ap.add_argument("--hosts", required=True)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--skip-saturation", type=float, default=None, help="use this op/s as S (re-runs)")
+    args = ap.parse_args(argv)
+    cfg = KC.load(args.config)
+    c = cfg["calibration"]
+    hosts = json.load(open(args.hosts))
+    logdir = os.path.join(cfg["paths"]["data"], "calibration", args.arm)
+    os.makedirs(logdir, exist_ok=True)
+    A = Arm(cfg, args.arm, hosts, logdir, args.dry_run)
+    res = {"arm": args.arm, "time": time.time(), "holds": [], "checks": {}, "hotspot": []}
+
+    # 1. closed-loop saturation
+    if args.skip_saturation:
+        S = float(args.skip_saturation)
+    else:
+        s, t0, t1 = A.stress(None, int(c["saturation_s"]), "saturation", threads=int(c["saturation_threads"]))
+        S = s.achieved(skip_s=30) or s.op_rate or 0.0
+    res["saturation_ops"] = S
+    print(f"saturation estimate S = {S:.0f} op/s", flush=True)
+
+    # 2. open-loop holds: the highest fraction sustained before the first failure; fallbacks if 70% fails
+    def hold(frac):
+        rate = frac * S
+        s, t0, t1 = A.stress(rate, int(c["hold_s"]), f"hold-{int(frac * 100)}")
+        ok, d = A.sustained(s, rate, A.node_rates(t0, t1))
+        d.update(fraction=frac, sustained=ok)
+        res["holds"].append(d)
+        print(f"hold {frac:.0%} of S ({rate:.0f}/s): {'sustained' if ok else 'not sustained'} {d}", flush=True)
+        return ok
+
+    best = None
+    for frac in c["hold_fractions"]:
+        if hold(frac):
+            best = frac
+        else:
+            break
+    if best is None:
+        for frac in c["fallback_fractions"]:
+            if hold(frac):
+                best = frac
+                break
+    if best is None:
+        raise SystemExit("no hold sustained: check the cluster before going on")
+    c100 = best * S
+    res["client_ops_100"] = c100
+    print(f"100% = {c100:.0f} client op/s ({best:.0%} of S)", flush=True)
+
+    # 3. work per operation and per-node x100
+    wpo, x100 = {}, {}
+    for lvl in c["check_levels_pct"]:
+        rate = c100 * lvl / 100.0
+        s, t0, t1 = A.stress(rate, int(c["check_hold_s"]), f"check-{lvl}")
+        nr = A.node_rates(t0, t1)
+        tot_w = sum(v["work"] or 0 for v in nr.values())
+        tot_c = sum(v["client"] or 0 for v in nr.values())
+        wpo[str(lvl)] = tot_w / tot_c if tot_c else None
+        if lvl == 95:
+            x100 = {n: (v["work"] or 0) / 0.95 for n, v in nr.items()}
+        res["checks"][f"level_{lvl}"] = {"nodes": nr, "achieved": s.achieved(skip_s=20) if s else None}
+    vals = [v for v in wpo.values() if v]
+    flat = (max(vals) / min(vals) - 1.0) if len(vals) >= 2 else None
+    res["work_per_op"] = wpo
+    res["work_per_op_spread"] = flat
+    res["x100"] = x100
+    print(f"work per client op: {wpo} (spread {flat if flat is None else round(flat, 3)}); x100 {x100}", flush=True)
+
+    # 4. hotspot level
+    coord = cfg["arms"][args.arm]["nodes"][0]
+    ref = x100.get(coord, 0) * 0.95
+    hot = None
+    for pct in c["hotspot_candidates_pct"]:
+        rate = c100 * pct / 100.0
+        s, t0, t1 = A.stress(rate, int(c["hotspot_hold_s"]), f"hotspot-{pct}", whitelist=hosts[coord])
+        nr = A.node_rates(t0, t1)
+        ok, d = A.sustained(s, rate, nr)
+        cw = nr.get(coord, {}).get("work") or 0
+        ok = ok and (not ref or cw <= c["hotspot_coordinator_max_frac"] * ref)
+        d.update(pct=pct, coordinator_work=cw, coordinator_ref=ref, ok=ok)
+        res["hotspot"].append(d)
+        print(f"hotspot {pct}%: {'ok' if ok else 'no'} {d}", flush=True)
+        if ok:
+            hot = pct
+            break
+    res["hotspot_pct"] = hot if hot is not None else min(c["hotspot_candidates_pct"])
+    out = args.out or os.path.join(cfg["paths"]["data"], f"capacity-{args.arm}.json")
+    with open(out, "w") as f:
+        json.dump(res, f, indent=1)
+    print(f"wrote {out}")
+    if flat is not None and flat > 0.10:
+        print("WARNING: work per client operation is not flat (>10% spread): check field 1 before day 2")
+
+
+if __name__ == "__main__":
+    main()

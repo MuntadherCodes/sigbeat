@@ -1,0 +1,11 @@
+# Line endings stay LF on every checkout, whatever core.autocrlf says. The node scripts run on Linux droplets, and the
+# freeze hashes the code byte for byte (ktlib/analysis/stages.py code_hash also normalises CRLF, as a second guard).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.jar binary
+*.docx binary
+*.xlsx binary

@@ -1,0 +1,49 @@
+# The kill-test values are in effect: run first by killtest.yml, and on its own offline before day 1 with the sample
+# inventory (no connection is made: gather_facts is off and assert runs on the control machine):
+#   ansible-playbook -i inventory.sample.ini check-vars.yml
+# It loads the variables exactly as killtest.yml does, so it shows whether vars/killtest.yml beats the campaign's
+# group_vars/all.yml. Role vars of the campaign roles are not visible here; the "Checks" play of killtest.yml
+# verifies the rendered result on the hosts.
+
+- name: Kill-test values in effect (no connection; fails before anything changes)
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - ../../../infra/ansible/group_vars/all.yml     # the campaign's variables (checked against the campaign: this path)
+    - vars/killtest.yml                              # kill-test values; must stay last
+  tags: [always]
+  tasks:
+    - name: Two arms of three nodes, two load generators, one controller
+      ansible.builtin.assert:
+        that:
+          - groups['kt_shared'] | default([]) | length == 3
+          - groups['kt_dedicated'] | default([]) | length == 3
+          - groups['loadgen'] | default([]) | length == 2
+          - groups['controller'] | default([]) | length == 1
+        fail_msg: "killtest-inventory.ini is not the kill-test inventory written by terraform-killtest"
+        quiet: true
+      run_once: true
+
+    - name: Campaign variables overridden for the kill test
+      ansible.builtin.assert:
+        that:
+          - kt_vpc_cidr is defined
+          - private_net_cidr == kt_vpc_cidr
+          - not (sigphi_enabled | bool)
+        fail_msg: >-
+          private_net_cidr={{ private_net_cidr | default('undefined') }} (want {{ kt_vpc_cidr | default('?') }}),
+          sigphi_enabled={{ sigphi_enabled | default('undefined') }} (want false). Something with higher precedence
+          than vars_files (role vars, -e) sets them.
+        quiet: true
+
+    - name: One cluster per arm, seeded inside the arm
+      ansible.builtin.assert:
+        that:
+          - kt_arm in ['shared', 'dedicated']
+          - cassandra_cluster_name == 'kt-' ~ kt_arm
+          - cassandra_seed_hosts | list == groups['kt_' ~ kt_arm][:1]
+        fail_msg: >-
+          cassandra_cluster_name={{ cassandra_cluster_name | default('undefined') }},
+          cassandra_seed_hosts={{ cassandra_seed_hosts | default('undefined') }} on {{ inventory_hostname }}
+        quiet: true
+      when: inventory_hostname in groups['cassandra']

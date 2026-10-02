@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Terraform: state, plans and the provider cache stay local; killtest.tfvars holds your IP and key name
+infra/terraform-killtest/.terraform/
+infra/terraform-killtest/*.tfstate
+infra/terraform-killtest/*.tfstate.*
+infra/terraform-killtest/*.plan
+infra/terraform-killtest/killtest.tfvars
+infra/terraform-killtest/crash.log
+
+# written by terraform apply (droplet addresses)
+infra/ansible/killtest-inventory.ini
+config/hosts.json
+infra/ssh_config
+
+# data: archive separately, never commit (CLAUDE_KILLTEST.md rule 8)
+results/killtest/raw/
+results/killtest/work*/intervals/
+results/killtest/work*/links/

@@ -1,0 +1,160 @@
+# SIG-φ kill test — pre-registered configuration.
+#
+# This file is frozen by the day-0 pre-registration commit. Changing any value after that commit is a
+# protocol deviation: log it in PREREG.md (section "Deviations") with the reason, before any affected
+# data are analysed. Source of every number: the "SIG-φ Kill-Test Plan" doc (1 Oct 2026).
+
+version: 1
+region: fra1
+interval_s: 10                      # non-overlapping analysis interval
+
+arms:
+  shared:
+    cluster_name: kt-shared
+    droplet_size: s-2vcpu-4gb       # campaign hardware (shared vCPU)
+    nodes: [n01, n02, n03]
+    loadgen: w1
+  dedicated:
+    cluster_name: kt-dedicated
+    droplet_size: c2-2vcpu-4gb      # A8: CPU-Optimized 2x SSD (dedicated vCPU), same vCPU count and RAM, 50 GB disk
+    nodes: [d01, d02, d03]
+    loadgen: w2
+controller: c0
+loadgen_size: s-4vcpu-8gb
+controller_size: s-1vcpu-2gb
+
+paths:
+  base: /opt/sigphi/killtest               # this folder, on c0, w1 and w2
+  data: /var/lib/sigphi-kt                 # raw data on every host
+  results: /opt/sigphi/results/killtest    # on c0 (and copied to the laptop)
+  cassandra_home: /opt/cassandra           # checked against the campaign: group_vars/all.yml:31 (= kt_cassandra_home)
+  cassandra_data: /var/lib/cassandra/data  # the data directory on the dm-delay device (checked against the campaign repo)
+  ssh_user: root                           # the campaign runs everything as root; no role creates another user
+
+collector:
+  port: 9115                   # VPC only; the DigitalOcean firewall blocks it from the internet
+  bind: 0.0.0.0
+  thread_every_s: 10           # per-thread files read at each 10-s boundary
+  jolokia_every_s: 10          # Jolokia read at each 10-s boundary (it runs inside the JVM)
+  ss_every_s: 10
+  platform_every_s: 60
+  disk_every_s: 60
+  rotate_minutes: 60
+  recent_buffer_s: 1800
+  iface: eth1                  # VPC interface
+  data_dm: auto                # auto = the device-mapper device under cassandra_data
+  cassandra_unit: cassandra.service      # checked against the campaign: roles/cassandra/tasks/main.yml:170-182 (= kt_cassandra_unit)
+  jolokia_url: http://127.0.0.1:8778/jolokia/
+  internode_port: 7000
+
+workload:
+  partitions: 2500000          # about 2.75 GB per node with RF 3 on 3 nodes
+  value_bytes: 1024
+  consistency: QUORUM
+  normal_mix: {write: 1, read: 3}
+  burst_mix: {write: 3, read: 1}
+  change_mix: {write: 1, read: 1}
+  population: "gaussian(1..2500000,1.5)"   # stdev = a third of the key range
+  threads: 512
+  populate_threads: 128
+  replication_factor: 3
+  stress_bin: /opt/cassandra/tools/bin/cassandra-stress   # checked against the campaign: roles/workload/tasks/main.yml:24
+  nodetool_bin: /opt/cassandra/bin/nodetool              # checked against the campaign: roles/cassandra/tasks/start.yml:18
+  keyspace: keyspace1
+  table: standard1
+
+schedule:
+  levels_pct: [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95]
+  block_step_min: 8
+  blocks_per_day: 10
+  sweep: {levels_pct: [20, 30, 40, 50, 60, 70, 80, 90, 95, 90, 80, 70, 60, 50, 40, 30, 20], step_min: 5}
+  diurnal: {minutes: 240, step_min: 5, mid_pct: 55, amp_pct: 30, period_min: 120}
+  trough: {low_pct: 5, low_min: 20, idle_min: 10}
+  burst: {burst_pct: 80, burst_min: 10, drain_pct: 40, drain_min: 30}
+  repair: {level_pct: 50, minutes: 60}
+  spikes: {base_pct: 40, base_min: 10, spike_pct: 95, spike_min: 3, count: 3}
+  mix_change: {level_pct: 50, minutes: 30}
+  hotspot: {minutes: 20}       # level from calibration; coordinator rotates n01 -> n02 -> n03 by day
+  buffer: {level_pct: 50, minutes: 16}
+  transient_s: 60
+  healthy_days: [2, 3, 4, 5]   # 6 and 7 only if the sample-size rule or a conditional re-judgement adds days
+  day_seeds: {2: 20261005, 3: 20261006, 4: 20261007, 5: 20261008, 6: 20261009, 7: 20261010}
+  stop_before_step_end_s: 3    # cassandra-stress is started with duration = step - this
+
+calibration:
+  saturation_threads: 64
+  saturation_s: 300
+  hold_fractions: [0.7, 0.8, 0.9, 1.0]
+  fallback_fractions: [0.6, 0.5]
+  hold_s: 600
+  check_levels_pct: [5, 20, 95]      # short holds for the work-per-operation and hotspot checks
+  check_hold_s: 180
+  achieved_min: 0.99
+  p99_max_ms: 100
+  hotspot_candidates_pct: [60, 50, 40, 30, 20]
+  hotspot_hold_s: 300
+  hotspot_coordinator_max_frac: 0.9  # coordinator work <= 0.9 x its work at 95% normal load
+
+guards:
+  loadgen_cpu_max: 0.70
+  achieved_min_step: 0.98
+  disk_stop_used_frac: 0.90
+  disk_stop_free_vs_largest_sstable: 1.5
+  disk_budget_max_frac: 0.80         # OS + swap + commitlog + 5 copies of the data
+
+faults:
+  baseline_s: 300
+  fault_s: 300
+  recovery_s: 300
+  recovery_long_s: 600
+  gate_phi_max: 1.0
+  gate_timeout_s: 900
+  gate_window_s: 900
+  stress_settle_s: 120               # load running before the gate is evaluated
+  cpu: {quota_pct: 50, period_ms: 200, workers: 2}        # 0.5 vCPU = 25% of a 2-vCPU node
+  cpu_large: {quota_pct: 100, period_ms: 200, workers: 2} # 1 vCPU = 50%
+  mem: {leave_cache_mb: 300, cgroup_slack_mb: 64}
+  disk: {iops_frac: 0.25, bs: 4k, iodepth: 4, file_mb: 1024}
+  ddelay: {ms: 1}
+  net: {delay_ms: 1, loss_pct: 0.5}
+
+analysis:
+  design_loss: 0.25            # Δ0 = ln(1/(1-0.25)) = 0.2877
+  min_req_per_interval: 50     # per-request fields need at least this many requests in 10 s
+  min_ios_per_interval: 10
+  bin_width_lnx: 0.1
+  range_margin_frac: 0.10
+  min_intervals_per_curve_bin: 6
+  load_bins_pct: [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95]
+  segment_intervals: 42        # 7 minutes
+  bootstrap_reps: 1000
+  huber_c: 3.0
+  knee: {fields: [F3, F7, LINK], candidates: [5, 3, 2]}
+  # Day-0 amendments and choices (PREREG.md §11). Each line says how to revert to the plan.
+  choice_rule: go_column       # C1: chosen when the day-3 check passes the go column (the plan); kill_column = kept unless broken
+  centre_curves: true          # A4: curves centred on the training mean per load bin; false = the plan's median curve
+  exclude_hotspot_coordinator: true   # A7: the coordinator's own hotspot intervals out of fitting and checks; false = kept
+  count_design_ratio: 3.0
+  count_llr_min_mu: 0.1        # A3: count CUSUM LLR uses max(mu0, 0.1 events per interval), so sparse fields alarm on bursts; 0 = the plan
+  count_floor_per_node_day: 1.0
+  target_fa_per_pair_week: 1.0
+  n_cusums_per_pair: 9
+  threshold_allowance: 0.27
+  chain_states: 600
+  fa_check:
+    k_values: [2, 3]
+    ratio_ub_max: 1.3            # the plan's line; see ratio_go_mode
+    ratio_go_mode: bias_equivalent   # A2: line = max(1.3, k=2 excursion ratio of a 0.1 D0 bias); fixed = the plan's 1.3
+    min_ref_excursions: 10       # A3: fewer k=2 excursions on day 3 make the ratio line n/a (the implied rate decides); 0 = the plan
+    implied_max_factor: 2.0
+    kill_threshold_factor: 1.70
+  bias: {go_pooled: 0.10, go_node: 0.15, kill: 0.20, ci: 0.90, kill_family_alpha: 0.10, min_cell_intervals: 20,
+         peer_rule: node_interval}  # A5: peer variants need every node's interval inside go_node; pooled = the plan's pooled line
+  noise: {go_ratio_max: 1.10}
+  counts: {go_mult_max: 11.4, kill_mult_min: 118.0,
+           cost_reference: budget}  # A3: count cost as a multiple of the per-CUSUM budget; own_rate = the plan (vs the field's own rate)
+  detection: {losses: [0.10, 0.25, 0.50], onsets_per_node: 200, go_median_s: 120, kill_median_s_at_50: 120, seed: 4242}
+  real_faults: {go_lb: 1.0, kill_lb: 0.75, count_go_lb: 3.0, count_kill_lb: 1.82, ci_one_sided: 0.90, censor_s: 300, skip_first_s: 60}
+  coverage: {conditional_below: 0.95, no_claim_below: 0.80}
+  power: {min_pass_prob: 0.90, max_extra_days: 2, oc_reps: 2000}
+  confirm_ci: 0.95
