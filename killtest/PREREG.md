@@ -402,4 +402,24 @@ reverts to the plan. `ktlib/config.py` refuses any other value.
 
 ## Deviations
 
-(none yet — add dated entries here: what changed, why, which data were already open)
+Dated entries: what changed, why, which data were already open.
+
+- **2 October 2026 (day 1, before the healthy run): `vm.swappiness` 60 → 1 on the six Cassandra nodes.**
+  - *What changed:* `vm.swappiness = 1` in the campaign's `infra/ansible/roles/common/templates/sysctl.conf.j2`
+    (was 60), applied live on n01–n03 and d01–d03 with `sysctl -w vm.swappiness=1`; then `swapoff -a && swapon -a`
+    brought Cassandra's swapped pages back to memory (swap used 202–229 MB → 0 MB on every node). The 2 GB swapfile
+    stays active; the 1 GB heap and the on-heap memtables are unchanged; Cassandra was not restarted (same PID).
+  - *Why:* the first calibration (13:36–14:12) failed every hold on both arms on the pre-registered client
+    p99 < 100 ms: whole-hold p99 of 125–1,446 ms at 70, 60 and 50% of S, while every hold reached its offered rate.
+    The tails came from GC pauses: on each node about one pause every 5 s (median about 40 ms, p90 67–98 ms) and
+    G1 Remark pauses of 0.4–1.1 s, with 93–124 MB of Cassandra's memory in swap (Cassandra's mlockall at start-up
+    does not cover memory allocated later, such as thread stacks). Cassandra's own production advice is to disable
+    swap, or to set `vm.swappiness=1` where a swapfile stays.
+  - *Data already open:* none from the healthy days; only day-1 populate, probe and calibration data. The
+    calibration is re-run with the same saturation estimates (`--skip-saturation` 3595 shared, 6546 dedicated).
+  - *For the kill test's own faults:* the memory hog keeps `MemorySwapMax=0` and leaves about 300 MB of page cache;
+    with swappiness 1 the kernel reclaims page cache rather than Cassandra's anonymous memory, so the hog shows up
+    mainly as major faults, and the F5 alternative "swap-ins + anonymous refaults" sees fewer swap-ins.
+  - *For the campaign:* it should adopt the same setting (the template changed here is the campaign's) and re-check
+    its memory-fault severities: its sysctl comment says the mem fault relies on the 2 GB swapfile actually being used
+    under `memory.high` pressure, which swappiness 1 makes less likely.
