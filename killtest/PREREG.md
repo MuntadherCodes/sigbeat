@@ -404,22 +404,34 @@ reverts to the plan. `ktlib/config.py` refuses any other value.
 
 Dated entries: what changed, why, which data were already open.
 
-- **2 October 2026 (day 1, before the healthy run): `vm.swappiness` 60 → 1 on the six Cassandra nodes.**
-  - *What changed:* `vm.swappiness = 1` in the campaign's `infra/ansible/roles/common/templates/sysctl.conf.j2`
-    (was 60), applied live on n01–n03 and d01–d03 with `sysctl -w vm.swappiness=1`; then `swapoff -a && swapon -a`
-    brought Cassandra's swapped pages back to memory (swap used 202–229 MB → 0 MB on every node). The 2 GB swapfile
-    stays active; the 1 GB heap and the on-heap memtables are unchanged; Cassandra was not restarted (same PID).
+- **2 October 2026 (day 1, before the healthy run): swap off on the six Cassandra nodes (first `vm.swappiness`
+  60 → 1, which did not hold; then swap off).**
   - *Why:* the first calibration (13:36–14:12) failed every hold on both arms on the pre-registered client
     p99 < 100 ms: whole-hold p99 of 125–1,446 ms at 70, 60 and 50% of S, while every hold reached its offered rate.
     The tails came from GC pauses: on each node about one pause every 5 s (median about 40 ms, p90 67–98 ms) and
     G1 Remark pauses of 0.4–1.1 s, with 93–124 MB of Cassandra's memory in swap (Cassandra's mlockall at start-up
-    does not cover memory allocated later, such as thread stacks). Cassandra's own production advice is to disable
+    does not cover memory allocated later, such as thread stacks). Cassandra's production advice is to disable
     swap, or to set `vm.swappiness=1` where a swapfile stays.
+  - *Step 1, about 14:25: `vm.swappiness` 60 → 1* in the campaign's `infra/ansible/roles/common/templates/sysctl.conf.j2`
+    and in the nodes' `/etc/sysctl.d/90-sigphi.conf`, applied live (`sysctl -w`); `swapoff -a && swapon -a` emptied
+    swap (202–229 MB → 0 MB). It did not hold. The kernel (Ubuntu 24.04, 6.8.0-142-generic) runs the
+    multi-generational LRU (`/sys/kernel/mm/lru_gen/enabled` = 0x0007), which went on evicting Cassandra's cold
+    anonymous memory while its memory-mapped SSTables were re-read: under load Cassandra's `VmSwap` was back to
+    111–124 MB within 10 minutes (swap used 161–248 MB per node). The re-run's first hold (70% of S) failed again:
+    p99 1,041 ms on the shared arm (one 8-second stall with CPU steal up to 17%, swap-ins, and n03 near 100% CPU)
+    and 256 ms on the dedicated arm, with Remark pauses of 0.45–0.65 s on every node. That run was stopped.
+  - *Step 2, about 14:45: swap off.* `swapoff -a` on n01–n03 and d01–d03, and the `/swapfile` line in `/etc/fstab`
+    commented out, so swap stays off after a reboot. Swap total 0 MB and Cassandra's `VmSwap` 0 on every node. The
+    swapfile stays on disk, swappiness stays 1, the 1 GB heap and the on-heap memtables are unchanged, and Cassandra
+    was not restarted (same PID and start time). The campaign's roles change only in the swappiness line.
   - *Data already open:* none from the healthy days; only day-1 populate, probe and calibration data. The
-    calibration is re-run with the same saturation estimates (`--skip-saturation` 3595 shared, 6546 dedicated).
-  - *For the kill test's own faults:* the memory hog keeps `MemorySwapMax=0` and leaves about 300 MB of page cache;
-    with swappiness 1 the kernel reclaims page cache rather than Cassandra's anonymous memory, so the hog shows up
-    mainly as major faults, and the F5 alternative "swap-ins + anonymous refaults" sees fewer swap-ins.
-  - *For the campaign:* it should adopt the same setting (the template changed here is the campaign's) and re-check
-    its memory-fault severities: its sysctl comment says the mem fault relies on the 2 GB swapfile actually being used
-    under `memory.high` pressure, which swappiness 1 makes less likely.
+    calibration is re-run with the same saturation estimates (`--skip-saturation` 3595 shared, 6546 dedicated); the
+    outputs of the two failed runs stay on w1 and w2 (`/var/lib/sigphi-kt/calibration/<arm>-run1`, `<arm>-run2`).
+  - *For the kill test's own faults:* the memory hog does not need swap. It runs with `MemorySwapMax=0`, takes
+    MemAvailable − 300 MB and squeezes the page cache, which F5 counts as major faults. Without swap, F5's swap-in
+    term and the alternative "swap-ins + anonymous refaults" stay at or near zero.
+  - *For the campaign (recommendation):* turn swap off as well (Cassandra's first-choice production advice; on this
+    kernel swappiness 1 alone does not keep Cassandra out of swap), together with a re-check of its memory-fault
+    severities: its sysctl comment said the mem fault relies on the 2 GB swapfile being used under `memory.high`
+    pressure, and without swap that fault reclaims page cache instead. Until then its template sets only
+    `vm.swappiness = 1`.

@@ -2,8 +2,9 @@
 # Cassandra recommendations, kept modest for 4 GB hosts.
 vm.max_map_count = 1048575
 fs.file-max = 1048576
-# The mem fault relies on the 2 GB swapfile actually being used under
-# memory.high pressure, so swappiness is left at the kernel default (not 0/1).
+# Swappiness 1, not the kernel default of 60: at 60, Cassandra memory went to swap and GC pauses failed every
+# hold of the kill test's calibration (killtest/PREREG.md, Deviations, 2 October 2026). The 2 GB swapfile stays;
+# re-check the mem fault's severities, which were designed around swap being used under memory.high pressure.
 vm.swappiness = 1
 vm.zone_reclaim_mode = 0
 net.core.rmem_max = 16777216
