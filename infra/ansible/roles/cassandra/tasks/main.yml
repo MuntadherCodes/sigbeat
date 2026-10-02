@@ -1,0 +1,182 @@
+---
+# cassandra: install + configure a node. Does NOT start the service;
+# site.yml starts nodes one at a time via tasks/start.yml (seeds first).
+# The cassandra_tarball dependency (meta/main.yml) has already unpacked
+# the distribution into {{ cassandra_home }} and created the user.
+
+# --- dm-delay backed data volume -------------------------------------------
+
+- name: Load dm_delay now (fail fast if the kernel lacks it)
+  ansible.builtin.command: modprobe dm_delay
+  changed_when: false
+  register: cassandra_modprobe
+  failed_when: false
+
+- name: Install extra kernel modules if dm_delay is missing
+  ansible.builtin.apt:
+    name: "linux-modules-extra-{{ ansible_kernel }}"
+    state: present
+    lock_timeout: 600
+  when: cassandra_modprobe.rc != 0
+
+- name: Assert dm_delay loads
+  ansible.builtin.command: modprobe dm_delay
+  changed_when: false
+
+- name: Load dm_delay at boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/sigphi.conf
+    mode: "0644"
+    content: |
+      dm_delay
+      loop
+
+- name: Install the data-volume setup script
+  ansible.builtin.template:
+    src: cass-delay-setup.sh.j2
+    dest: /usr/local/sbin/cass-delay-setup.sh
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install cassandra-datadev.service (oneshot, before cassandra.service)
+  ansible.builtin.template:
+    src: cassandra-datadev.service.j2
+    dest: /etc/systemd/system/cassandra-datadev.service
+    mode: "0644"
+  register: cassandra_datadev_unit
+
+- name: Bring up the dm-delay volume
+  ansible.builtin.systemd:
+    name: cassandra-datadev.service
+    daemon_reload: "{{ cassandra_datadev_unit.changed }}"
+    enabled: true
+    state: started
+
+- name: Verify {{ cassandra_data_dir }} is a mounted dm-delay target
+  ansible.builtin.shell: |
+    set -e
+    findmnt -n -o SOURCE {{ cassandra_data_dir }} | grep -q '/dev/mapper/{{ cassandra_dm_name }}'
+    dmsetup table {{ cassandra_dm_name }} | grep -q ' delay '
+  changed_when: false
+
+- name: Cassandra data subdirectories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    mode: "0750"
+  loop:
+    - "{{ cassandra_data_dir }}"
+    - "{{ cassandra_data_dir }}/data"
+    - "{{ cassandra_data_dir }}/commitlog"
+    - "{{ cassandra_data_dir }}/saved_caches"
+    - "{{ cassandra_data_dir }}/hints"
+
+- name: Log directories (system.log, gc.log, SIG-phi jsonl)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    mode: "0755"
+  loop:
+    - "{{ cassandra_log_dir }}"
+    - /var/log/cassandra
+    - "{{ sigphi_log_dir }}"
+
+# --- configuration ---------------------------------------------------------
+
+- name: cassandra.yaml
+  ansible.builtin.template:
+    src: cassandra.yaml.j2
+    dest: "{{ cassandra_home }}/conf/cassandra.yaml"
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    mode: "0644"
+  notify: cassandra-restart
+
+- name: "jvm-server.options: fixed heap {{ cassandra_heap }}"
+  ansible.builtin.blockinfile:
+    path: "{{ cassandra_home }}/conf/jvm-server.options"
+    marker: "# {mark} SIGPHI heap"
+    block: |
+      -Xms{{ cassandra_heap }}
+      -Xmx{{ cassandra_heap }}
+  notify: cassandra-restart
+
+- name: "jvm11-server.options: disable the CMS block shipped in the tarball"
+  ansible.builtin.replace:
+    path: "{{ cassandra_home }}/conf/jvm11-server.options"
+    regexp: '^(-XX:\+UseConcMarkSweepGC|-XX:\+CMS\S*|-XX:CMS\S*|-XX:\+UseCMSInitiatingOccupancyOnly)\s*$'
+    replace: '#\1'
+  notify: cassandra-restart
+
+- name: "jvm11-server.options: G1"
+  ansible.builtin.blockinfile:
+    path: "{{ cassandra_home }}/conf/jvm11-server.options"
+    marker: "# {mark} SIGPHI gc"
+    block: |
+      -XX:+UseG1GC
+      -XX:+ParallelRefProcEnabled
+      -XX:MaxGCPauseMillis=300
+  notify: cassandra-restart
+
+- name: "cassandra-env.sh: SIG-phi detector JVM options"
+  ansible.builtin.blockinfile:
+    path: "{{ cassandra_home }}/conf/cassandra-env.sh"
+    marker: "# {mark} SIGPHI"
+    block: |
+      JVM_OPTS="$JVM_OPTS -Dsigphi.enabled={{ sigphi_enabled | lower }} -Dsigphi.node={{ inventory_hostname }} -Dsigphi.out={{ sigphi_log_dir }} -Dsigphi.mode={{ sigphi_mode }}"
+      JVM_OPTS="$JVM_OPTS -Dsigphi.metrics.port={{ sigphi_metrics_port }} -Dsigphi.listen_address={{ private_ip }} -Dsigphi.datadir={{ cassandra_data_dir | default('/var/lib/cassandra') }}"
+      JVM_OPTS="$JVM_OPTS -Dsigphi.nodemap={{ sigphi_nodemap }}"
+      # the module is a Java agent: it needs -javaagent, being on the classpath is not enough
+      if [ -f "{{ cassandra_home }}/lib/{{ sigphi_jar | basename }}" ]; then
+        JVM_OPTS="$JVM_OPTS -javaagent:{{ cassandra_home }}/lib/{{ sigphi_jar | basename }}"
+      fi
+  notify: cassandra-restart
+
+# --- SIG-phi detector jar --------------------------------------------------
+
+- name: Check for the detector jar on the control machine
+  ansible.builtin.stat:
+    path: "{{ sigphi_jar }}"
+  delegate_to: localhost
+  become: false
+  run_once: true
+  register: sigphi_jar_stat
+
+- name: Copy the detector jar into {{ cassandra_home }}/lib
+  ansible.builtin.copy:
+    src: "{{ sigphi_jar }}"
+    dest: "{{ cassandra_home }}/lib/{{ sigphi_jar | basename }}"
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    mode: "0644"
+  when: sigphi_jar_stat.stat.exists
+  notify: cassandra-restart
+
+- name: Warn if the detector jar is absent
+  ansible.builtin.debug:
+    msg: >-
+      SIG-phi jar not found at {{ sigphi_jar }}; Cassandra will run WITHOUT the shadow
+      detectors. Build detector/sigphi-cassandra and re-run with --tags cassandra.
+  when: not sigphi_jar_stat.stat.exists
+  run_once: true
+
+# --- service ---------------------------------------------------------------
+
+- name: cassandra.service
+  ansible.builtin.template:
+    src: cassandra.service.j2
+    dest: /etc/systemd/system/cassandra.service
+    mode: "0644"
+  register: cassandra_unit
+  notify: cassandra-restart
+
+- name: systemd daemon-reload + enable (not started here)
+  ansible.builtin.systemd:
+    name: cassandra.service
+    daemon_reload: "{{ cassandra_unit.changed }}"
+    enabled: true

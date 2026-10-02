@@ -1,0 +1,118 @@
+---
+# common: base OS for every host (Cassandra nodes, controller, workload)
+
+- name: Wait for cloud-init to finish (first boot holds the apt lock)
+  ansible.builtin.command: cloud-init status --wait
+  changed_when: false
+  failed_when: false
+  timeout: 600
+
+- name: Assert cgroup v2 (unified hierarchy) is mounted at /sys/fs/cgroup
+  ansible.builtin.command: stat -f -c %T /sys/fs/cgroup
+  register: common_cgroup_fs
+  changed_when: false
+
+- name: Fail fast if the host is not on cgroup v2
+  ansible.builtin.assert:
+    that: common_cgroup_fs.stdout == "cgroup2fs"
+    fail_msg: >-
+      {{ inventory_hostname }}: /sys/fs/cgroup is '{{ common_cgroup_fs.stdout }}', not cgroup2fs.
+      The cpu/mem faults write cpu.max / memory.high under the unified hierarchy; boot with
+      systemd.unified_cgroup_hierarchy=1 or use Ubuntu >= 22.04.
+
+- name: Assert PSI is available (signature collector reads /proc/pressure/*)
+  ansible.builtin.stat:
+    path: /proc/pressure/cpu
+  register: common_psi
+
+- name: Fail fast if PSI is disabled
+  ansible.builtin.assert:
+    that: common_psi.stat.exists
+    fail_msg: "{{ inventory_hostname }}: /proc/pressure/cpu missing; boot the kernel with psi=1."
+
+- name: Disable unattended upgrades and apt timers (no background load during campaigns)
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+    masked: true
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+    - unattended-upgrades.service
+  failed_when: false
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 600
+
+- name: Set hostname to the inventory name
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Populate /etc/hosts with every node's private IP
+  ansible.builtin.template:
+    src: hosts.j2
+    dest: /etc/hosts
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Kernel parameters
+  ansible.builtin.template:
+    src: sysctl.conf.j2
+    dest: /etc/sysctl.d/90-sigphi.conf
+    mode: "0644"
+  register: common_sysctl
+
+- name: Apply sysctl
+  ansible.builtin.command: sysctl --system
+  when: common_sysctl.changed
+  changed_when: true
+
+- name: Create swapfile ({{ swapfile_size_mb }} MB)
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ swapfile_size_mb }}M {{ swapfile_path }}"
+    creates: "{{ swapfile_path }}"
+
+- name: Swapfile permissions
+  ansible.builtin.file:
+    path: "{{ swapfile_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Check whether the swapfile is formatted
+  ansible.builtin.command: "file -b {{ swapfile_path }}"
+  register: common_swap_type
+  changed_when: false
+
+- name: mkswap
+  ansible.builtin.command: "mkswap {{ swapfile_path }}"
+  when: "'swap file' not in common_swap_type.stdout"
+  changed_when: true
+
+- name: Persist swapfile in /etc/fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "{{ swapfile_path }} none swap sw 0 0"
+    regexp: "^{{ swapfile_path | regex_escape }}\\s"
+
+- name: Check active swap
+  ansible.builtin.command: swapon --show=NAME --noheadings
+  register: common_swapon
+  changed_when: false
+
+- name: Enable swapfile
+  ansible.builtin.command: "swapon {{ swapfile_path }}"
+  when: swapfile_path not in common_swapon.stdout_lines
+  changed_when: true
+
+- name: Ensure chrony is enabled (configured by the chrony role)
+  ansible.builtin.systemd:
+    name: chrony
+    enabled: true

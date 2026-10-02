@@ -1,0 +1,113 @@
+---
+# SIG-phi testbed: full deployment.
+#   ansible-playbook site.yml
+# Plays are tagged so parts can be re-run: common, chrony, controller,
+# cassandra, cassandra_start, faults, workload, populate.
+
+- name: Base OS on every host
+  hosts: all
+  become: true
+  tags: [common]
+  roles:
+    - common
+
+- name: Time synchronisation (c0 -> public NTP, everyone else -> c0)
+  hosts: all
+  become: true
+  tags: [chrony]
+  roles:
+    - chrony
+
+- name: Controller
+  hosts: controller
+  become: true
+  tags: [controller]
+  roles:
+    - controller
+
+- name: Authorise the controller's ssh key on every node
+  hosts: all
+  become: true
+  tags: [controller]
+  tasks:
+    - name: The controller play must have run in this invocation (no --limit excluding c0)
+      ansible.builtin.assert:
+        that: hostvars[controller_host].sigphi_controller_pubkey is defined
+        fail_msg: "controller public key unknown; run without --limit or with --limit including {{ controller_host }}"
+      run_once: true
+
+    - name: Authorised-keys file of {{ node_ssh_user }}
+      ansible.builtin.file:
+        path: "{{ '/root/.ssh' if node_ssh_user == 'root' else '/home/' ~ node_ssh_user ~ '/.ssh' }}"
+        state: directory
+        owner: "{{ node_ssh_user }}"
+        mode: "0700"
+
+    - name: Add the controller key
+      ansible.builtin.lineinfile:
+        path: "{{ '/root/.ssh' if node_ssh_user == 'root' else '/home/' ~ node_ssh_user ~ '/.ssh' }}/authorized_keys"
+        line: "{{ hostvars[controller_host].sigphi_controller_pubkey }}"
+        create: true
+        owner: "{{ node_ssh_user }}"
+        mode: "0600"
+
+- name: Cassandra install and configuration (no start)
+  hosts: cassandra
+  become: true
+  # Set -e cassandra_serial=1 when reconfiguring a live cluster so the
+  # restart handler touches one node at a time.
+  serial: "{{ cassandra_serial | default('100%') }}"
+  tags: [cassandra]
+  roles:
+    - cassandra
+
+- name: Start Cassandra nodes one at a time (seeds n01..n03 first, inventory order)
+  hosts: cassandra
+  become: true
+  serial: 1
+  order: inventory
+  tags: [cassandra, cassandra_start]
+  tasks:
+    - name: Start and wait for UN
+      ansible.builtin.include_role:
+        name: cassandra
+        tasks_from: start
+
+- name: Fault-injection prerequisites on Cassandra nodes
+  hosts: cassandra
+  become: true
+  tags: [faults]
+  roles:
+    - faults_prereq
+
+- name: Workload generator
+  hosts: workload
+  become: true
+  tags: [workload]
+  roles:
+    - workload
+
+- name: One-time data population
+  hosts: workload
+  become: true
+  tags: [workload, populate]
+  tasks:
+    - name: Populate keyspace1 (skip with -e workload_populate=false)
+      ansible.builtin.include_role:
+        name: workload
+        tasks_from: populate
+      when: workload_populate | bool
+
+- name: Summary
+  hosts: controller
+  become: false
+  gather_facts: false
+  tags: [always]
+  tasks:
+    - name: Next steps
+      ansible.builtin.debug:
+        msg:
+          - "Cluster deployed. Verify with:"
+          - "  ssh {{ ansible_user | default('root') }}@{{ ansible_host }} 'ssh n01 {{ cassandra_home }}/bin/nodetool status'   # 12 UN"
+          - "  ssh {{ ansible_user | default('root') }}@{{ ansible_host }} 'ssh n05 chronyc tracking'                          # offset < 5 ms"
+          - "  ssh {{ ansible_user | default('root') }}@{{ ansible_host }} 'ssh n01 ls -la {{ sigphi_log_dir }}'               # trace/events jsonl"

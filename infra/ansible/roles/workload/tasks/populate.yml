@@ -1,0 +1,10 @@
+---
+# One-time population of keyspace1.standard1 (cassandra-stress write n=...).
+# Runs after the cluster is up; idempotent via a marker file.
+
+- name: Populate the cluster with {{ workload_populate_n }} rows
+  ansible.builtin.command:
+    cmd: "{{ workload_dir }}/workload.sh populate"
+    creates: "{{ workload_dir }}/run/.populated"
+  async: 3600
+  poll: 15

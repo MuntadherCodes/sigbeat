@@ -1,0 +1,20 @@
+---
+# "cassandra-restart" restarts the service only if it is already running: on
+# first deployment the sequential start play in site.yml brings the nodes up
+# one at a time. When reconfiguring a live cluster run site.yml with
+# -e cassandra_serial=1 so the restart happens on one node at a time.
+
+- name: cassandra-check-active
+  ansible.builtin.command: systemctl is-active cassandra.service
+  register: cassandra_active
+  changed_when: false
+  failed_when: false
+  listen: cassandra-restart
+
+- name: cassandra-do-restart
+  ansible.builtin.systemd:
+    name: cassandra.service
+    state: restarted
+    daemon_reload: true
+  when: cassandra_active.rc == 0
+  listen: cassandra-restart

@@ -1,0 +1,45 @@
+# Managed by Ansible (roles/cassandra) -- SIG-phi testbed
+[Unit]
+Description=Apache Cassandra {{ cassandra_version }} (SIG-phi testbed)
+Documentation=https://cassandra.apache.org/doc/4.1/
+Requires=cassandra-datadev.service
+After=network-online.target chrony.service cassandra-datadev.service
+Wants=network-online.target
+# A node that died under a fault must stay down until the orchestrator (or
+# reset.yml) restarts it; systemd must not race the crash-episode script.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User={{ cassandra_user }}
+Group={{ cassandra_group }}
+Environment=JAVA_HOME={{ java_home }}
+Environment=CASSANDRA_HOME={{ cassandra_home }}
+Environment=CASSANDRA_CONF={{ cassandra_home }}/conf
+Environment=CASSANDRA_LOG_DIR={{ cassandra_log_dir }}
+Environment=CASSANDRA_HEAPDUMP_DIR={{ cassandra_log_dir }}
+WorkingDirectory={{ cassandra_home }}
+ExecStart={{ cassandra_home }}/bin/cassandra -f
+Restart=no
+SuccessExitStatus=143
+KillMode=control-group
+TimeoutStopSec=120
+
+# Resource limits per Cassandra docs
+LimitNOFILE=100000
+LimitNPROC=32768
+LimitMEMLOCK=infinity
+LimitAS=infinity
+
+# cgroup v2: the fault scripts write cpu.max and memory.high to
+#   {{ cassandra_cgroup }}
+# CPUAccounting/MemoryAccounting turn accounting on; CPUWeight (at its default
+# value) forces systemd to enable the cpu controller for this unit so that
+# cpu.max exists. Delegate=no keeps systemd in charge of the cgroup.
+Delegate=no
+CPUAccounting=yes
+MemoryAccounting=yes
+CPUWeight=100
+
+[Install]
+WantedBy=multi-user.target

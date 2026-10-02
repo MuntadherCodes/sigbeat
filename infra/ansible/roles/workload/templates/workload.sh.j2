@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/workload) -- SIG-phi testbed
+#
+# Background load and spike control for the SIG-phi campaigns
+# (docs/PROTOCOL.md section 3). Called by the orchestrator over ssh.
+#
+#   workload.sh populate     one-time: cassandra-stress write n={{ workload_populate_n }}
+#   workload.sh background   start the {{ workload_rate }} ops/s mixed load (nohup, pid file)
+#   workload.sh spike        60 s unthrottled burst, threads={{ workload_spike_threads }} (background, self-terminating)
+#   workload.sh spike-single <coordinator-ip>
+#                            the same burst driven through ONE coordinator node only
+#                            (PROTOCOL.md section 11, amendment A1: single-node load-spike control)
+#   workload.sh stop         stop background load and any running spike / spike-single
+#   workload.sh status       show what is running
+#
+# `spike` and `spike-single` print "started pid <pid>, log <file>" on success; the
+# orchestrator appends `&& date +%s%3N` and parses the last line as t_start.
+set -euo pipefail
+
+export JAVA_HOME="{{ java_home }}"
+STRESS="{{ cassandra_home }}/tools/bin/cassandra-stress"
+RUN="{{ workload_dir }}/run"
+LOG="{{ workload_dir }}/logs"
+NODES="{{ cassandra_ips | join(',') }}"
+RF={{ workload_replication_factor }}
+RATE={{ workload_rate }}
+THREADS={{ workload_threads }}
+DURATION="{{ workload_duration }}"
+POP_N={{ workload_populate_n }}
+SPIKE_THREADS={{ workload_spike_threads }}
+SPIKE_DURATION="{{ workload_spike_duration }}"
+
+BG_PID="$RUN/background.pid"
+SPIKE_PID="$RUN/spike.pid"
+SPIKE_SINGLE_PID="$RUN/spike-single.pid"
+mkdir -p "$RUN" "$LOG"
+
+# The keys populated by `populate`; mixed reads draw from this range so that
+# read=3 in the ratio actually hits existing rows.
+POP="dist=UNIFORM(1..$POP_N)"
+SCHEMA="replication(factor=$RF)"
+
+alive() { # alive <pidfile>
+    [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null
+}
+
+start_bg() { # start_bg <pidfile> <logfile> <args...>
+    local pidfile=$1 logfile=$2; shift 2
+    if alive "$pidfile"; then
+        echo "already running (pid $(cat "$pidfile"))"; return 0
+    fi
+    # setsid: own process group so `stop` can kill the wrapper and its JVM.
+    setsid nohup "$STRESS" "$@" >"$logfile" 2>&1 < /dev/null &
+    echo $! > "$pidfile"
+    sleep 1
+    if ! alive "$pidfile"; then
+        echo "failed to start, see $logfile" >&2; return 1
+    fi
+    echo "started pid $(cat "$pidfile"), log $logfile"
+}
+
+stop_bg() { # stop_bg <pidfile>
+    local pidfile=$1
+    if [ -f "$pidfile" ]; then
+        local pid; pid=$(cat "$pidfile")
+        kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+        for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+        kill -KILL -- "-$pid" 2>/dev/null || true
+        rm -f "$pidfile"
+    fi
+}
+
+case "${1:-}" in
+    populate)
+        "$STRESS" write n="$POP_N" cl=QUORUM \
+            -node "$NODES" -schema "$SCHEMA" -rate threads="$THREADS" \
+            -log file="$LOG/populate.log"
+        touch "$RUN/.populated"
+        ;;
+    background)
+        start_bg "$BG_PID" "$LOG/background.out" \
+            mixed "ratio(write=1,read=3)" duration="$DURATION" cl=QUORUM \
+            -pop "$POP" \
+            -rate threads="$THREADS" fixed="${RATE}/s" \
+            -node "$NODES" -schema "$SCHEMA" \
+            -log file="$LOG/background.log" interval=10s
+        ;;
+    spike)
+        start_bg "$SPIKE_PID" "$LOG/spike-$(date +%Y%m%dT%H%M%S).out" \
+            mixed "ratio(write=1,read=3)" duration="$SPIKE_DURATION" cl=QUORUM \
+            -pop "$POP" \
+            -rate threads="$SPIKE_THREADS" \
+            -node "$NODES" -schema "$SCHEMA" \
+            -log file="$LOG/spike.log" interval=5s
+        ;;
+    spike-single)
+        # Same burst as `spike`, but every request goes through one coordinator
+        # (the episode's healthy target); replicas still see RF=3 writes and
+        # QUORUM reads, so the coordinator is the only node whose load rises
+        # disproportionately. No fault is injected anywhere.
+        # `-node whitelist <ip>`: without `whitelist` the driver would only use
+        # the ip as a contact point, discover the ring and spread the load again.
+        COORD="${2:-}"
+        if [ -z "$COORD" ]; then
+            echo "usage: $0 spike-single <coordinator-ip>" >&2
+            exit 2
+        fi
+        case ",$NODES," in
+            *",$COORD,"*) ;;
+            *) echo "warning: $COORD is not one of the configured Cassandra nodes ($NODES)" >&2 ;;
+        esac
+        start_bg "$SPIKE_SINGLE_PID" "$LOG/spike-single-$(date +%Y%m%dT%H%M%S).out" \
+            mixed "ratio(write=1,read=3)" duration="$SPIKE_DURATION" cl=QUORUM \
+            -pop "$POP" \
+            -rate threads="$SPIKE_THREADS" \
+            -node whitelist "$COORD" -schema "$SCHEMA" \
+            -log file="$LOG/spike-single.log" interval=5s
+        ;;
+    stop)
+        stop_bg "$SPIKE_SINGLE_PID"
+        stop_bg "$SPIKE_PID"
+        stop_bg "$BG_PID"
+        # belt and braces: anything else left from this tool
+        pkill -f 'org.apache.cassandra.stress' 2>/dev/null || true
+        echo "stopped"
+        ;;
+    status)
+        for n in background spike spike-single; do
+            if alive "$RUN/$n.pid"; then echo "$n: running (pid $(cat "$RUN/$n.pid"))"; else echo "$n: stopped"; fi
+        done
+        [ -f "$RUN/.populated" ] && echo "populated: yes" || echo "populated: no"
+        ;;
+    *)
+        echo "usage: $0 {populate|background|spike|spike-single <coordinator-ip>|stop|status}" >&2
+        exit 2
+        ;;
+esac

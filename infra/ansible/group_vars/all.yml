@@ -1,0 +1,118 @@
+---
+# ---------------------------------------------------------------------------
+# SIG-phi testbed: versions, addresses, and protocol constants
+# (docs/PROTOCOL.md section 3; docs/ALGORITHM.md section 5)
+# ---------------------------------------------------------------------------
+
+# --- Addressing -------------------------------------------------------------
+# Per-host private IPs live in host_vars/<name>.yml (n01=10.0.1.11 ... n12=10.0.1.22,
+# c0=10.0.1.10, w0=10.0.1.30). Everything below derives from those.
+private_net_cidr: 10.0.1.0/24
+controller_host: "{{ groups['controller'][0] }}"
+controller_ip: "{{ hostvars[controller_host].private_ip }}"
+cassandra_hosts: "{{ groups['cassandra'] | sort }}"
+cassandra_ips: "{{ cassandra_hosts | map('extract', hostvars, 'private_ip') | list }}"
+# SSH user the controller uses to reach the nodes (its key is authorised there).
+node_ssh_user: root
+
+# --- Versions ---------------------------------------------------------------
+cassandra_version: "4.1.9"
+cassandra_download_base: "https://archive.apache.org/dist/cassandra"
+cassandra_tarball_url: "{{ cassandra_download_base }}/{{ cassandra_version }}/apache-cassandra-{{ cassandra_version }}-bin.tar.gz"
+cassandra_sha512_url: "{{ cassandra_tarball_url }}.sha512"
+java_package: openjdk-11-jdk # Cassandra 4.1 needs Java 11
+java_home: "/usr/lib/jvm/java-11-openjdk-{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+sigphi_version: "1.0.0"
+
+# --- Cassandra layout and settings (fixed across all runs) -----------------
+cassandra_user: cassandra
+cassandra_group: cassandra
+cassandra_dist_root: /opt/dist # tarball is unpacked here
+cassandra_home: /opt/cassandra # symlink -> {{ cassandra_dist_root }}/apache-cassandra-<ver>
+cassandra_data_dir: /var/lib/cassandra # mounted from the dm-delay device
+cassandra_log_dir: "{{ cassandra_home }}/logs" # system.log lives here (collect.yml)
+cassandra_backing_img: /var/lib/cassandra-backing.img
+cassandra_backing_size: 20G # sparse
+cassandra_dm_name: cass-delay # dmsetup target name used by faults/inject.sh
+cassandra_cluster_name: SIGPHI
+cassandra_seed_hosts: [n01, n02, n03]
+cassandra_seeds: "{{ cassandra_seed_hosts | map('extract', hostvars, 'private_ip') | list }}"
+cassandra_num_tokens: 16
+cassandra_phi_convict_threshold: 8
+cassandra_heap: 1G
+cassandra_storage_port: 7000
+cassandra_native_port: 9042
+# how long the sequential start waits for a node to reach UN (retries x delay)
+cassandra_join_retries: 60
+cassandra_join_delay: 10
+
+# --- SIG-phi detector inside Cassandra -------------------------------------
+# Built by detector/sigphi-cassandra; copied into {{ cassandra_home }}/lib when present.
+sigphi_jar: "{{ playbook_dir }}/../../detector/sigphi-cassandra/target/sigphi-cassandra-{{ sigphi_version }}-all.jar"
+sigphi_enabled: true
+sigphi_mode: shadow # shadow = all detectors evaluated, none convicts (main matrix)
+sigphi_log_dir: /var/log/sigphi
+sigphi_metrics_port: 9114 # phi-oob scrape endpoint served by the collector
+# name=ip map handed to the agent so trace/events use short node names without DNS lookups
+sigphi_nodemap: "{% for h in groups['cassandra'] %}{{ h }}={{ hostvars[h].private_ip }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+# --- Fault-injection environment (faults_prereq role) ----------------------
+sigphi_etc_dir: /etc/sigphi
+cassandra_cgroup: /sys/fs/cgroup/system.slice/cassandra.service
+
+# --- OS (common role) -------------------------------------------------------
+swapfile_path: /swapfile
+swapfile_size_mb: 2048 # the mem fault needs an active 2 GB swapfile
+common_packages:
+  - "{{ java_package }}"
+  - chrony
+  - stress-ng
+  - fio
+  - iproute2
+  - jq
+  - python3
+  - sysstat
+  - dmsetup
+  - util-linux
+  - kmod
+  - rsync
+  - curl
+  - ca-certificates
+  - tar
+  - gzip
+  - file
+
+# --- Chrony (chrony role) ---------------------------------------------------
+chrony_pools:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+  - 2.pool.ntp.org
+  - ntp.ubuntu.com
+chrony_clock_gate_ms: 5 # orchestrator refuses to start an episode above this
+
+# --- Workload (workload role) ----------------------------------------------
+workload_dir: /opt/sigphi
+workload_rate: 1500 # ops/s, cluster-wide background load
+workload_duration: 24h
+workload_threads: 32 # cassandra-stress requires threads= with fixed=
+workload_populate_n: 200000
+workload_spike_threads: 64
+workload_spike_duration: 60s
+workload_replication_factor: 3
+workload_populate: true # run the one-time populate at the end of site.yml
+
+# --- Controller (controller role) ------------------------------------------
+controller_dir: /opt/sigphi
+controller_results_dir: /opt/sigphi/results
+controller_ssh_key: /root/.ssh/id_ed25519
+controller_apt_packages:
+  - python3
+  - python3-pip
+  - python3-venv
+  - python3-paramiko
+  - python3-yaml
+  - rsync
+  - openssh-client
+controller_pip_packages: # installed into {{ controller_dir }}/venv
+  - paramiko
+  - pyyaml

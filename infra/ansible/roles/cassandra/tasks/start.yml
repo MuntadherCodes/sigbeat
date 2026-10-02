@@ -1,0 +1,45 @@
+---
+# Start (or restart-after-crash) one Cassandra node and wait until it reports
+# itself Up/Normal. Meant to be run with serial: 1, seeds (n01..n03) first.
+
+- name: Clear a failed state left by a crash episode
+  ansible.builtin.command: systemctl reset-failed cassandra.service
+  changed_when: false
+  failed_when: false
+
+- name: Start cassandra.service
+  ansible.builtin.systemd:
+    name: cassandra.service
+    state: started
+    enabled: true
+
+- name: Wait for {{ inventory_hostname }} ({{ private_ip }}) to be UN in nodetool status
+  ansible.builtin.shell: >-
+    {{ cassandra_home }}/bin/nodetool status 2>/dev/null | grep -E '^UN +{{ private_ip }} '
+  environment:
+    JAVA_HOME: "{{ java_home }}"
+  register: cassandra_un
+  until: cassandra_un.rc == 0
+  retries: "{{ cassandra_join_retries }}"
+  delay: "{{ cassandra_join_delay }}"
+  changed_when: false
+
+- name: Ensure no node is still joining/leaving before the next one starts
+  ansible.builtin.shell: >-
+    ! {{ cassandra_home }}/bin/nodetool status 2>/dev/null | grep -Eq '^(UJ|UL|UM|DJ|DL) '
+  environment:
+    JAVA_HOME: "{{ java_home }}"
+  register: cassandra_settled
+  until: cassandra_settled.rc == 0
+  retries: 30
+  delay: 5
+  changed_when: false
+
+- name: Verify the cgroup files the fault scripts write are present
+  ansible.builtin.stat:
+    path: "{{ cassandra_cgroup }}/{{ item }}"
+  loop:
+    - cpu.max
+    - memory.high
+  register: cassandra_cgroup_files
+  failed_when: not cassandra_cgroup_files.stat.exists

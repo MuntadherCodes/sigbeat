@@ -1,0 +1,24 @@
+# Managed by Ansible (roles/chrony) -- SIG-phi testbed
+{% if inventory_hostname in groups['controller'] %}
+# Controller: sync to public pools, serve the private network.
+{% for p in chrony_pools %}
+pool {{ p }} iburst maxsources 4
+{% endfor %}
+allow {{ private_net_cidr }}
+# Keep serving (stratum 10) even if the upstream pools become unreachable,
+# so the cluster stays mutually consistent, which is what T_D needs.
+local stratum 10
+makestep 1.0 3
+{% else %}
+# Cluster node: sync to the controller only, poll every 4-16 s,
+# always step (never slew) offsets above 1 s.
+server {{ controller_ip }} iburst minpoll 2 maxpoll 4
+makestep 1.0 -1
+{% endif %}
+driftfile /var/lib/chrony/chrony.drift
+ntsdumpdir /var/lib/chrony
+logdir /var/log/chrony
+log tracking measurements statistics
+maxupdateskew 100.0
+rtcsync
+leapsectz right/UTC

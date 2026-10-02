@@ -1,0 +1,2 @@
+# kill test (make-repo.sh): LF on every checkout; the droplets run these files and the freeze hashes them
+* text=auto eol=lf

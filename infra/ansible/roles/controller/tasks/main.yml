@@ -1,0 +1,68 @@
+---
+# controller: orchestrator host c0 -- python, ssh key that reaches every node,
+# rsync, /opt/sigphi with results/.
+
+- name: Controller packages
+  ansible.builtin.apt:
+    name: "{{ controller_apt_packages }}"
+    state: present
+    lock_timeout: 600
+
+- name: Controller directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ controller_dir }}"
+    - "{{ controller_results_dir }}"
+    - "{{ controller_dir }}/bin"
+    - "{{ controller_dir }}/orchestration"
+
+- name: Copy the orchestrator and the fault scripts onto the controller
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../{{ item.src }}"
+    dest: "{{ controller_dir }}/{{ item.dest }}"
+    mode: "preserve"
+  loop:
+    - { src: "orchestration/run_campaign.py", dest: "orchestration/run_campaign.py" }
+    - { src: "orchestration/matrix.yaml", dest: "orchestration/matrix.yaml" }
+    - { src: "faults/", dest: "faults/" }   # run_campaign.py deploy reads ../faults by default
+
+- name: Python virtualenv with the orchestrator's dependencies
+  ansible.builtin.pip:
+    name: "{{ controller_pip_packages }}"
+    virtualenv: "{{ controller_dir }}/venv"
+    virtualenv_command: "python3 -m venv"
+
+- name: ~/.ssh for the controller user
+  ansible.builtin.file:
+    path: "{{ controller_ssh_key | dirname }}"
+    state: directory
+    mode: "0700"
+
+- name: Generate the controller's ssh key (ed25519, no passphrase)
+  ansible.builtin.command:
+    cmd: "ssh-keygen -t ed25519 -N '' -C sigphi-controller -f {{ controller_ssh_key }}"
+    creates: "{{ controller_ssh_key }}"
+
+- name: Read the controller public key
+  ansible.builtin.slurp:
+    src: "{{ controller_ssh_key }}.pub"
+  register: controller_pubkey_raw
+
+- name: Expose the public key as a fact (used by site.yml to authorise it on all nodes)
+  ansible.builtin.set_fact:
+    sigphi_controller_pubkey: "{{ controller_pubkey_raw.content | b64decode | trim }}"
+
+- name: ssh client config for the cluster (no host-key prompts on the private net)
+  ansible.builtin.template:
+    src: ssh_config.j2
+    dest: "{{ controller_ssh_key | dirname }}/config"
+    mode: "0600"
+
+- name: Cluster node list for the orchestrator
+  ansible.builtin.template:
+    src: nodes.json.j2
+    dest: "{{ controller_dir }}/nodes.json"
+    mode: "0644"

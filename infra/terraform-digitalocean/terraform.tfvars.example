@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars. Keep the token out of files where you can:
+#   export TF_VAR_do_token=dop_v1_...
+region              = "fra1"
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+# cassandra_size  = "s-2vcpu-4gb"
+# workload_size   = "s-4vcpu-8gb"

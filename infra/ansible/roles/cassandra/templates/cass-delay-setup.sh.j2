@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/cassandra) -- SIG-phi testbed
+#
+# Builds the data volume for Cassandra on top of a device-mapper "delay" target
+# so faults/inject.sh can add I/O latency later with
+#   dmsetup reload {{ cassandra_dm_name }} --table "0 <sectors> delay <loop> 0 <ms>"; dmsetup resume {{ cassandra_dm_name }}
+#
+#   {{ cassandra_backing_img }} ({{ cassandra_backing_size }}, sparse)
+#     -> /dev/loopN  (losetup)
+#     -> /dev/mapper/{{ cassandra_dm_name }}  (dm-delay, 0 ms read / 0 ms write)
+#     -> ext4 mounted at {{ cassandra_data_dir }}
+#
+# Idempotent; run by cassandra-datadev.service before cassandra.service.
+set -euo pipefail
+
+IMG="{{ cassandra_backing_img }}"
+SIZE="{{ cassandra_backing_size }}"
+DM="{{ cassandra_dm_name }}"
+MNT="{{ cassandra_data_dir }}"
+DEV="/dev/mapper/$DM"
+OWNER="{{ cassandra_user }}:{{ cassandra_group }}"
+
+up() {
+    modprobe dm_delay
+    modprobe loop
+
+    if [ ! -f "$IMG" ]; then
+        truncate -s "$SIZE" "$IMG"
+        chmod 600 "$IMG"
+    fi
+
+    LOOP="$(losetup -j "$IMG" | head -n1 | cut -d: -f1 || true)"
+    if [ -z "$LOOP" ]; then
+        LOOP="$(losetup --find --show "$IMG")"
+    fi
+
+    SECTORS="$(blockdev --getsz "$LOOP")"
+
+    if ! dmsetup info "$DM" >/dev/null 2>&1; then
+        dmsetup create "$DM" --table "0 $SECTORS delay $LOOP 0 0"
+    fi
+
+    # Wait for udev to create the mapper node.
+    for _ in $(seq 1 50); do
+        [ -b "$DEV" ] && break
+        sleep 0.1
+    done
+    [ -b "$DEV" ] || { echo "cass-delay-setup: $DEV did not appear" >&2; exit 1; }
+
+    if ! blkid -o value -s TYPE "$DEV" | grep -qx ext4; then
+        mkfs.ext4 -q -L cassandra "$DEV"
+    fi
+
+    mkdir -p "$MNT"
+    if ! mountpoint -q "$MNT"; then
+        mount -o noatime "$DEV" "$MNT"
+    fi
+
+    if id -u "${OWNER%%:*}" >/dev/null 2>&1; then
+        chown "$OWNER" "$MNT"
+    fi
+
+    echo "cass-delay-setup: $IMG -> $LOOP -> $DEV ($SECTORS sectors) mounted at $MNT"
+    dmsetup table "$DM"
+}
+
+down() {
+    if mountpoint -q "$MNT"; then
+        umount "$MNT" || umount -l "$MNT"
+    fi
+    if dmsetup info "$DM" >/dev/null 2>&1; then
+        dmsetup remove "$DM"
+    fi
+    LOOP="$(losetup -j "$IMG" | head -n1 | cut -d: -f1 || true)"
+    if [ -n "$LOOP" ]; then
+        losetup -d "$LOOP"
+    fi
+}
+
+status() {
+    echo "table: $(dmsetup table "$DM" 2>/dev/null || echo '<absent>')"
+    losetup -j "$IMG" || true
+    findmnt -n "$MNT" || echo "$MNT not mounted"
+}
+
+case "${1:-up}" in
+    up) up ;;
+    down) down ;;
+    status) status ;;
+    *) echo "usage: $0 {up|down|status}" >&2; exit 2 ;;
+esac

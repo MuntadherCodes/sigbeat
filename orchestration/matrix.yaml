@@ -1,0 +1,72 @@
+# SIG-phi campaign matrix -- read by orchestration/run_campaign.py.
+# Values are those pre-registered in docs/PROTOCOL.md (sections 2, 3, 4, 8,
+# and amendment A1 in section 11); change them only together with the protocol.
+#
+# Planned episodes per campaign: 4 resources x 3 severities x 5 reps = 60 faults
+# + 10 crash + 10 spike + 5 spike-single = 85 (PROTOCOL section 11, A1 change 3).
+# Validity threshold: >= 90 % ok, i.e. >= 77 of 85.
+
+matrix:
+  resources: [cpu, mem, disk, net]
+  severities: [low, med, high]
+  reps: 5                       # per (resource, severity) cell
+  controls:
+    crash: 10                   # kill -9 of the JVM, restarted at the end of the fault window
+    spike: 10                   # 60 s unthrottled workload burst through all Cassandra nodes, no target node
+    spike_single: 5             # the same 60 s burst through ONE coordinator (A1 change 2). The coordinator
+                                # is the episode's target: a healthy node, no fault injected, rotated
+                                # round-robin over the Cassandra nodes together with the fault targets.
+                                # The smoke campaign gets one spike-single episode.
+
+timings:
+  baseline_s: 60
+  fault_s: 120
+  recovery_s: 90
+  clock_gate_ms: 5              # abort the episode if any node's |Last offset| exceeds this
+  clock_gate_retries: 5         # ... wait clock_gate_wait_s and retry this many times
+  clock_gate_wait_s: 30
+  quiescence_timeout_s: 300     # every monitor must report sigphi and phi-cassandra < quiescence_level
+  quiescence_poll_s: 5
+  quiescence_level: 1.0
+  spike_duration_s: 60          # workload.sh spike / spike-single self-terminate after this; t_end = t_start + 60 s
+  max_requeues: 1               # an aborted episode is re-scheduled at the end this many times
+
+# `smoke`: one episode per resource at high severity + one crash + one spike + one spike-single.
+smoke:
+  severity: high
+  fault_s: 60
+
+# `overhead`: idle cluster, signature toggled off/on, port-7000 bytes over a window.
+overhead:
+  repeats: 5
+  window_s: 60
+  settle_s: 30                  # after toggling the signature, before measuring
+  idle_wait_s: 60               # after stopping the background workload
+
+workload_rate: 1500             # ops/s, background cassandra-stress (recorded in the manifest)
+
+# Remote paths and endpoints (must match infra/ansible group_vars and roles).
+remote:
+  faults_dir: /opt/sigphi/faults
+  workload_script: /opt/sigphi/workload.sh
+  nodes_file: /opt/sigphi/nodes.json
+  nodetool: /opt/cassandra/bin/nodetool
+  sigphi_log_dir: /var/log/sigphi
+  cassandra_log_dir: /opt/cassandra/logs
+  metrics_port: 9114
+  ssh_connect_timeout_s: 10
+  ssh_cmd_timeout_s: 120        # inject/revert over a netem-degraded link can be slow
+  ssh_start_timeout_s: 420      # revert crash waits up to 300 s for port 7000
+
+# Detector parameters recorded in manifest.json (docs/DATA_FORMATS.md).
+detectors:
+  sigphi: {window: 200, fusion: max, tau_s: 3.0, gamma: 0.5, threshold: 8.0}
+  phi-cassandra: {threshold: 8.0}
+  phi-normal: {threshold: 8.0}
+  timeout: {timeout_s: 5.0}
+  phi-oob: {threshold: 8.0, scale: 1.0}
+  iaso: {ratio: 0.5, deadline_ms: 100, window_s: 10}
+
+versions:                       # fallbacks when nodes.json does not carry them
+  cassandra_version: "4.1.9"
+  sigphi_version: "1.0.0"

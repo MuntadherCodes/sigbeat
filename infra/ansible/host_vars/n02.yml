@@ -1,0 +1,3 @@
+---
+# Fixed private IP of n02 (PROTOCOL.md section 3; must match infra/terraform)
+private_ip: 10.0.1.12

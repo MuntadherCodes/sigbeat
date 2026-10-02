@@ -1,0 +1,92 @@
+---
+# faults_prereq: everything faults/inject.sh and faults/revert.sh (written
+# separately) need on a Cassandra node, plus /etc/sigphi/node.env.
+
+- name: Ensure fault tooling is installed
+  ansible.builtin.apt:
+    name:
+      - stress-ng
+      - fio
+      - dmsetup
+      - iproute2
+      - util-linux
+      - procps
+    state: present
+    lock_timeout: 600
+
+- name: Check the binaries the fault scripts call
+  ansible.builtin.shell: "command -v {{ item }}"
+  loop:
+    - stress-ng
+    - fio
+    - dmsetup
+    - tc
+    - losetup
+    - blockdev
+  changed_when: false
+
+- name: Check that passwordless sudo works for the Ansible user
+  ansible.builtin.command: sudo -n true
+  become: false
+  changed_when: false
+
+- name: Load the netem and dm-delay modules now and at boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/sigphi-faults.conf
+    mode: "0644"
+    content: |
+      sch_netem
+      dm_delay
+  register: faults_modules
+
+- name: modprobe sch_netem
+  ansible.builtin.command: modprobe sch_netem
+  changed_when: false
+
+- name: Discover the private interface (the one carrying {{ private_ip }})
+  ansible.builtin.set_fact:
+    private_iface: "{{ item }}"
+  loop: "{{ ansible_facts.interfaces }}"
+  when:
+    - private_iface is not defined
+    - ansible_facts[item | replace('-', '_')] is defined
+    - ((ansible_facts[item | replace('-', '_')].ipv4 | default({})).address | default('')) == private_ip
+
+- name: Fail if no interface carries the private IP
+  ansible.builtin.assert:
+    that: private_iface is defined
+    fail_msg: "{{ inventory_hostname }}: no interface has {{ private_ip }}; check host_vars and the private network attachment."
+
+- name: Create {{ sigphi_etc_dir }}
+  ansible.builtin.file:
+    path: "{{ sigphi_etc_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Write {{ sigphi_etc_dir }}/node.env
+  ansible.builtin.template:
+    src: node.env.j2
+    dest: "{{ sigphi_etc_dir }}/node.env"
+    mode: "0644"
+
+- name: Directory for the fault scripts (populated by the faults deployment)
+  ansible.builtin.file:
+    path: /opt/sigphi/faults
+    state: directory
+    mode: "0755"
+
+- name: Check the Cassandra cgroup files exist when the service is running
+  ansible.builtin.command: systemctl is-active cassandra.service
+  register: faults_cass_active
+  changed_when: false
+  failed_when: false
+
+- name: Verify cpu.max and memory.high are writable knobs
+  ansible.builtin.stat:
+    path: "{{ cassandra_cgroup }}/{{ item }}"
+  loop:
+    - cpu.max
+    - memory.high
+  register: faults_cgroup_files
+  failed_when: not faults_cgroup_files.stat.exists
+  when: faults_cass_active.rc == 0

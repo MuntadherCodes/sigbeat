@@ -1,0 +1,15 @@
+# Managed by Ansible (roles/controller) -- SIG-phi testbed
+# Node names resolve through /etc/hosts to the private IPs.
+Host {{ groups['all'] | difference(groups['controller']) | sort | join(' ') }} {{ private_net_cidr.split('/')[0] | regex_replace('\.0$', '.*') }}
+    User {{ node_ssh_user }}
+    IdentityFile {{ controller_ssh_key }}
+    IdentitiesOnly yes
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
+    ConnectTimeout 10
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    ControlPersist 600

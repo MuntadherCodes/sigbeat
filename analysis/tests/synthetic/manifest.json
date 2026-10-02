@@ -1,0 +1,107 @@
+{
+ "campaign_id": "synthetic-2026-09-22",
+ "created": 1758556800000,
+ "git_hash": "synthetic",
+ "cassandra_version": "4.1.9",
+ "sigphi_version": "1.0.0",
+ "seed": 20260915,
+ "nodes": {
+  "n01": "10.0.1.11",
+  "n02": "10.0.1.12",
+  "n03": "10.0.1.13",
+  "c0": "10.0.1.10",
+  "w0": "10.0.1.30"
+ },
+ "cassandra_nodes": [
+  "n01",
+  "n02",
+  "n03"
+ ],
+ "params": {
+  "baseline_s": 60,
+  "fault_s": 120,
+  "recovery_s": 90,
+  "clock_gate_ms": 5,
+  "workload_rate": 1500,
+  "spike_duration_s": 60,
+  "detectors": {
+   "sigphi": {
+    "window": 200,
+    "fusion": "max",
+    "tau_s": 3.0,
+    "gamma": 0.5,
+    "threshold": 8.0
+   },
+   "sigphi-rel": {
+    "window": 200,
+    "fusion": "max",
+    "tau_s": 3.0,
+    "gamma": 0.5,
+    "threshold": 8.0,
+    "min_peers": 3
+   },
+   "phi-cassandra": {
+    "threshold": 8.0
+   },
+   "phi-normal": {
+    "threshold": 8.0
+   },
+   "timeout": {
+    "timeout_s": 5.0
+   },
+   "phi-oob": {
+    "threshold": 8.0,
+    "scale": 1.0
+   },
+   "iaso": {
+    "ratio": 0.5,
+    "deadline_ms": 100,
+    "window_s": 10
+   }
+  }
+ },
+ "episodes": [
+  {
+   "episode_id": 1,
+   "target": "n01",
+   "fault": "cpu",
+   "severity": "high"
+  },
+  {
+   "episode_id": 2,
+   "target": "n02",
+   "fault": "disk",
+   "severity": "med"
+  },
+  {
+   "episode_id": 3,
+   "target": "n03",
+   "fault": "net",
+   "severity": "low"
+  },
+  {
+   "episode_id": 4,
+   "target": "n01",
+   "fault": "mem",
+   "severity": "high"
+  },
+  {
+   "episode_id": 5,
+   "target": "n02",
+   "fault": "crash",
+   "severity": null
+  },
+  {
+   "episode_id": 6,
+   "target": null,
+   "fault": "spike",
+   "severity": null
+  },
+  {
+   "episode_id": 7,
+   "target": "n02",
+   "fault": "spike-single",
+   "severity": null
+  }
+ ]
+}

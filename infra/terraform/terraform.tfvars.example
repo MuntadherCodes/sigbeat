@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (git-ignored) or export TF_VAR_hcloud_token instead.
+# hcloud_token        = "..."            # better: export TF_VAR_hcloud_token=...
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+location            = "nbg1"
+network_zone        = "eu-central"
+
+# Server types (check `hcloud server-type list` for availability in your location)
+cassandra_server_type  = "cx22"
+controller_server_type = "cx22"
+workload_server_type   = "cpx21"

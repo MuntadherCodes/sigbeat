@@ -1,0 +1,158 @@
+# ---------------------------------------------------------------------------
+# AWS variant of the SIG-phi testbed (sketch, NOT active).
+#
+# To use it:
+#   1. mkdir ../terraform-aws && cp aws.tf.example ../terraform-aws/main.tf
+#      cp inventory.tftpl ../terraform-aws/            (same inventory template)
+#   2. Uncomment everything below, remove the hcloud provider/resources
+#      (do not mix the two in one root module), `terraform init`, `apply`.
+#   3. The Ansible side is unchanged: the generated inventory has the same
+#      groups and the same fixed private IPs, and the playbooks discover the
+#      private interface from facts.
+#
+# Sizing: t3.medium = 2 vCPU / 4 GB (Cassandra nodes and controller),
+#         t3.medium for w0 too (AWS has no 3 vCPU shape; c5.large also works).
+#         The 20 GB dm-delay backing image needs a >= 40 GB root volume.
+#
+# Cost (eu-central-1, on-demand, 2025 list): t3.medium ~ $0.048/h ->
+#         14 x 0.048 = ~$0.67/h, ~$16/day, ~$110 per week if left running;
+#         gp3 40 GB x 14 ~ $45/month. Roughly 8x Hetzner.
+# ---------------------------------------------------------------------------
+
+# terraform {
+#   required_version = ">= 1.6.0"
+#   required_providers {
+#     aws   = { source = "hashicorp/aws",   version = "~> 5.80" }
+#     local = { source = "hashicorp/local", version = "~> 2.5" }
+#   }
+# }
+#
+# provider "aws" {
+#   region = var.aws_region
+# }
+#
+# variable "aws_region"          { type = string; default = "eu-central-1" }
+# variable "instance_type"       { type = string; default = "t3.medium" }
+# variable "ssh_public_key_path" { type = string; default = "~/.ssh/id_ed25519.pub" }
+# variable "subnet_cidr"         { type = string; default = "10.0.1.0/24" }
+# variable "cassandra_node_count"{ type = number; default = 12 }
+# variable "ansible_user"        { type = string; default = "ubuntu" }   # Ubuntu AMIs log in as `ubuntu`
+#
+# locals {
+#   cassandra_nodes = {
+#     for i in range(1, var.cassandra_node_count + 1) :
+#     format("n%02d", i) => { ip = cidrhost(var.subnet_cidr, 10 + i), role = "cassandra" }
+#   }
+#   servers = merge(local.cassandra_nodes, {
+#     c0 = { ip = cidrhost(var.subnet_cidr, 10), role = "controller" }
+#     w0 = { ip = cidrhost(var.subnet_cidr, 30), role = "workload" }
+#   })
+# }
+#
+# data "aws_ami" "ubuntu_2404" {
+#   most_recent = true
+#   owners      = ["099720109477"] # Canonical
+#   filter {
+#     name   = "name"
+#     values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+#   }
+#   filter {
+#     name   = "virtualization-type"
+#     values = ["hvm"]
+#   }
+# }
+#
+# resource "aws_vpc" "sigphi" {
+#   cidr_block           = "10.0.0.0/16"
+#   enable_dns_hostnames = true
+#   tags                 = { Name = "sigphi" }
+# }
+#
+# resource "aws_internet_gateway" "igw" {
+#   vpc_id = aws_vpc.sigphi.id
+# }
+#
+# resource "aws_subnet" "private" {
+#   vpc_id                  = aws_vpc.sigphi.id
+#   cidr_block              = var.subnet_cidr
+#   map_public_ip_on_launch = true          # single subnet with public IPs, like Hetzner
+#   tags                    = { Name = "sigphi" }
+# }
+#
+# resource "aws_route_table" "public" {
+#   vpc_id = aws_vpc.sigphi.id
+#   route {
+#     cidr_block = "0.0.0.0/0"
+#     gateway_id = aws_internet_gateway.igw.id
+#   }
+# }
+#
+# resource "aws_route_table_association" "public" {
+#   subnet_id      = aws_subnet.private.id
+#   route_table_id = aws_route_table.public.id
+# }
+#
+# resource "aws_security_group" "nodes" {
+#   name   = "sigphi-nodes"
+#   vpc_id = aws_vpc.sigphi.id
+#   ingress {                                     # SSH from anywhere
+#     from_port = 22
+#     to_port   = 22
+#     protocol  = "tcp"
+#     cidr_blocks = ["0.0.0.0/0"]
+#   }
+#   ingress {                                     # everything inside the VPC
+#     from_port = 0
+#     to_port   = 0
+#     protocol  = "-1"
+#     cidr_blocks = [aws_vpc.sigphi.cidr_block]
+#   }
+#   egress {
+#     from_port = 0
+#     to_port   = 0
+#     protocol  = "-1"
+#     cidr_blocks = ["0.0.0.0/0"]
+#   }
+# }
+#
+# resource "aws_key_pair" "default" {
+#   key_name   = "sigphi-key"
+#   public_key = file(pathexpand(var.ssh_public_key_path))
+# }
+#
+# resource "aws_instance" "node" {
+#   for_each = local.servers
+#
+#   ami                    = data.aws_ami.ubuntu_2404.id
+#   instance_type          = var.instance_type
+#   subnet_id              = aws_subnet.private.id
+#   private_ip             = each.value.ip
+#   key_name               = aws_key_pair.default.key_name
+#   vpc_security_group_ids = [aws_security_group.nodes.id]
+#
+#   root_block_device {
+#     volume_type = "gp3"
+#     volume_size = 40
+#   }
+#
+#   # t3 burstable credits would distort CPU faults; pin to unlimited or use c5.large.
+#   credit_specification {
+#     cpu_credits = "unlimited"
+#   }
+#
+#   tags = { Name = each.key, role = each.value.role, project = "sigphi" }
+# }
+#
+# resource "local_file" "inventory" {
+#   filename        = "${path.module}/../ansible/inventory.ini"
+#   file_permission = "0644"
+#   content = templatefile("${path.module}/inventory.tftpl", {
+#     ansible_user = var.ansible_user
+#     hosts = {
+#       for name, inst in aws_instance.node :
+#       name => { public_ip = inst.public_ip, private_ip = local.servers[name].ip, role = local.servers[name].role }
+#     }
+#   })
+# }
+#
+# output "public_ips" { value = { for n, i in aws_instance.node : n => i.public_ip } }

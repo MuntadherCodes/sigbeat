@@ -1,0 +1,20 @@
+{
+  "cluster_name": "{{ cassandra_cluster_name }}",
+  "cassandra_version": "{{ cassandra_version }}",
+  "sigphi_version": "{{ sigphi_version }}",
+  "nodes": {
+{% for h in groups['all'] | sort %}
+    "{{ h }}": "{{ hostvars[h].private_ip }}"{{ "," if not loop.last else "" }}
+{% endfor %}
+  },
+  "cassandra_nodes": {{ cassandra_hosts | to_json }},
+  "controller": "{{ controller_host }}",
+  "workload": "{{ groups['workload'][0] }}",
+  "ssh_user": "{{ node_ssh_user }}",
+  "sigphi_log_dir": "{{ sigphi_log_dir }}",
+  "cassandra_log_dir": "{{ cassandra_log_dir }}",
+  "metrics_port": {{ sigphi_metrics_port }},
+  "clock_gate_ms": {{ chrony_clock_gate_ms }},
+  "workload_script": "{{ workload_dir }}/workload.sh",
+  "faults_dir": "/opt/sigphi/faults"
+}

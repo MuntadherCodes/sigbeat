@@ -1,0 +1,52 @@
+Pluggable failure detector for Apache Cassandra 4.1 (validation run, PROTOCOL.md §9 "convict mode").
+
+Cassandra 4.1 hard-wires `FailureDetector.instance = new FailureDetector()`. This patch lets the
+instance be created from a class named by `-Dcassandra.failuredetector.class` so that
+`io.sigphi.cassandra.SigPhiFailureDetector` can take over the convict decision. The default is unchanged.
+It is NOT needed for the main experiment matrix, which runs in shadow mode without touching Cassandra.
+
+Apply on the cassandra-4.1.9 source tag:
+
+    git clone https://github.com/apache/cassandra.git && cd cassandra && git checkout cassandra-4.1.9
+    git apply /path/to/cassandra-4.1-pluggable-fd.patch
+    ant -Dversion=4.1.9-sigphi artifacts          # produces build/apache-cassandra-4.1.9-sigphi-bin.tar.gz
+
+then point `cassandra_version`/tarball variables of infra/ansible at that tarball and add
+`-Dcassandra.failuredetector.class=io.sigphi.cassandra.SigPhiFailureDetector -Dsigphi.mode=convict`
+to cassandra-env.sh (the agent must still be loaded so the signature is published).
+
+--- a/src/java/org/apache/cassandra/gms/FailureDetector.java
++++ b/src/java/org/apache/cassandra/gms/FailureDetector.java
+@@
+-    public static final IFailureDetector instance = new FailureDetector();
++    public static final IFailureDetector instance = createInstance();
++
++    /**
++     * SIG-phi experiment: allow the failure detector implementation to be replaced with
++     * -Dcassandra.failuredetector.class=<fully qualified class with a public no-arg constructor>.
++     */
++    private static IFailureDetector createInstance()
++    {
++        String cls = System.getProperty("cassandra.failuredetector.class");
++        if (cls == null || cls.isEmpty())
++            return new FailureDetector();
++        try
++        {
++            IFailureDetector fd = (IFailureDetector) Class.forName(cls).getDeclaredConstructor().newInstance();
++            logger.info("Using failure detector implementation {}", cls);
++            return fd;
++        }
++        catch (Exception e)
++        {
++            throw new RuntimeException("Cannot instantiate failure detector " + cls, e);
++        }
++    }
+
+Notes for the reviewer of this patch:
+ * `FailureDetector` also registers itself as an MBean (`org.apache.cassandra.net:type=FailureDetector`) in its
+   constructor; with a replacement class that MBean is simply absent, which `nodetool gossipinfo` tolerates.
+ * Call sites use the `IFailureDetector` interface only (Gossiper, StorageService, MessagingService checks
+   via `FailureDetector.instance.isAlive`), so no other change is needed; `FailureDetector.isEndpointAlive`
+   style static helpers do not exist in 4.1.
+ * The hunk has no line numbers on purpose: apply with `git apply --recount` or by hand; it is one line
+   replaced plus one method added directly below it.

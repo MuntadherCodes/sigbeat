@@ -1,0 +1,44 @@
+---
+# chrony: c0 syncs to public NTP pools and serves the private net;
+# every other host syncs to c0 only, with fast stepping and short polling.
+
+- name: Install chrony
+  ansible.builtin.apt:
+    name: chrony
+    state: present
+    lock_timeout: 600
+
+- name: Disable systemd-timesyncd (conflicts with chrony)
+  ansible.builtin.systemd:
+    name: systemd-timesyncd
+    state: stopped
+    enabled: false
+  failed_when: false
+
+- name: Write chrony.conf
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart chrony
+
+- name: Enable and start chrony
+  ansible.builtin.systemd:
+    name: chrony
+    state: started
+    enabled: true
+
+- name: Flush handlers so the new config is active before verification
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for chrony to synchronise
+  ansible.builtin.command: chronyc waitsync 30 0.5 0 2
+  register: chrony_waitsync
+  changed_when: false
+  failed_when: false
+
+- name: Report sync state
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }}: chronyc waitsync rc={{ chrony_waitsync.rc }} ({{ 'synchronised' if chrony_waitsync.rc == 0 else 'NOT yet synchronised, check chronyc tracking' }})"

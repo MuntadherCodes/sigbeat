@@ -1,0 +1,96 @@
+---
+# cassandra_tarball: download + verify (sha512) + unpack the official Apache
+# Cassandra binary tarball into {{ cassandra_dist_root }}, symlink {{ cassandra_home }}.
+# Shared by the cassandra role (n01..n12) and the workload role (w0, cassandra-stress).
+
+- name: Create cassandra group
+  ansible.builtin.group:
+    name: "{{ cassandra_group }}"
+    system: true
+
+- name: Create cassandra user
+  ansible.builtin.user:
+    name: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ cassandra_home }}"
+    create_home: false
+
+- name: Create distribution root
+  ansible.builtin.file:
+    path: "{{ cassandra_dist_root }}"
+    state: directory
+    mode: "0755"
+
+- name: Fetch the published sha512 checksum
+  ansible.builtin.get_url:
+    url: "{{ cassandra_sha512_url }}"
+    dest: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}-bin.tar.gz.sha512"
+    mode: "0644"
+    timeout: 60
+  register: tarball_sha_dl
+  retries: 3
+  delay: 5
+  until: tarball_sha_dl is succeeded
+
+- name: Read the checksum (file may be bare hex or "hex  filename")
+  ansible.builtin.shell: >-
+    grep -oiE '[0-9a-f]{128}' {{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}-bin.tar.gz.sha512 | head -n1
+  register: tarball_sha
+  changed_when: false
+  failed_when: tarball_sha.stdout | length != 128
+
+- name: Download the Cassandra tarball (sha512-verified)
+  ansible.builtin.get_url:
+    url: "{{ cassandra_tarball_url }}"
+    dest: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}-bin.tar.gz"
+    checksum: "sha512:{{ tarball_sha.stdout | lower }}"
+    mode: "0644"
+    timeout: 300
+  register: tarball_dl
+  retries: 3
+  delay: 10
+  until: tarball_dl is succeeded
+
+- name: Unpack the tarball
+  ansible.builtin.unarchive:
+    src: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}-bin.tar.gz"
+    dest: "{{ cassandra_dist_root }}"
+    remote_src: true
+    creates: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}/bin/cassandra"
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+
+- name: Symlink {{ cassandra_home }} -> versioned directory
+  ansible.builtin.file:
+    src: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}"
+    dest: "{{ cassandra_home }}"
+    state: link
+    force: true
+
+- name: Ensure the install tree is owned by cassandra
+  ansible.builtin.file:
+    path: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}"
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    recurse: true
+  changed_when: false
+
+- name: Ensure log dir exists
+  ansible.builtin.file:
+    path: "{{ cassandra_dist_root }}/apache-cassandra-{{ cassandra_version }}/logs"
+    state: directory
+    owner: "{{ cassandra_user }}"
+    group: "{{ cassandra_group }}"
+    mode: "0755"
+
+- name: Put cassandra tools on the PATH
+  ansible.builtin.copy:
+    dest: /etc/profile.d/cassandra.sh
+    mode: "0644"
+    content: |
+      # SIG-phi: Cassandra tarball install
+      export CASSANDRA_HOME={{ cassandra_home }}
+      export JAVA_HOME={{ java_home }}
+      export PATH="$PATH:{{ cassandra_home }}/bin:{{ cassandra_home }}/tools/bin"

@@ -1,0 +1,29 @@
+---
+# workload: cassandra-stress (from the same tarball, via the cassandra_tarball
+# dependency) and /opt/sigphi/workload.sh on w0.
+
+- name: Workload directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ workload_dir }}"
+    - "{{ workload_dir }}/run"
+    - "{{ workload_dir }}/logs"
+
+- name: Install workload.sh
+  ansible.builtin.template:
+    src: workload.sh.j2
+    dest: "{{ workload_dir }}/workload.sh"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Check cassandra-stress runs
+  ansible.builtin.command: "{{ cassandra_home }}/tools/bin/cassandra-stress version"
+  environment:
+    JAVA_HOME: "{{ java_home }}"
+  register: workload_stress_check
+  changed_when: false
+  failed_when: workload_stress_check.rc not in [0, 1]

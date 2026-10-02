@@ -1,0 +1,77 @@
+---
+# Bring the cluster back to a clean baseline between campaigns / after an
+# aborted run:
+#   1. revert any leftover fault on every Cassandra node (faults/revert.sh all)
+#   2. restart Cassandra where it is not running (one node at a time)
+#   3. truncate {{ sigphi_log_dir }}/*.jsonl
+#
+#   ansible-playbook reset.yml
+#   ansible-playbook reset.yml -e keep_logs=true       # skip step 3
+#   ansible-playbook reset.yml -e stop_workload=true   # also stop cassandra-stress on w0
+
+- name: Revert leftover faults
+  hosts: cassandra
+  become: true
+  tasks:
+    - name: Is /opt/sigphi/faults/revert.sh deployed?
+      ansible.builtin.stat:
+        path: /opt/sigphi/faults/revert.sh
+      register: reset_revert_script
+
+    - name: Revert all faults
+      ansible.builtin.command: /opt/sigphi/faults/revert.sh all
+      when: reset_revert_script.stat.exists
+      register: reset_revert
+      changed_when: true
+
+    - name: Warn when the fault scripts are not deployed
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: /opt/sigphi/faults/revert.sh missing, nothing reverted (deploy faults/ first)."
+      when: not reset_revert_script.stat.exists
+
+- name: Restart crashed Cassandra services, one node at a time
+  hosts: cassandra
+  become: true
+  serial: 1
+  order: inventory
+  tasks:
+    - name: Service state
+      ansible.builtin.command: systemctl is-active cassandra.service
+      register: reset_cass_active
+      changed_when: false
+      failed_when: false
+
+    - name: Start and wait for UN
+      ansible.builtin.include_role:
+        name: cassandra
+        tasks_from: start
+      when: reset_cass_active.rc != 0
+
+- name: Truncate detector output
+  hosts: cassandra
+  become: true
+  tasks:
+    - name: Find *.jsonl in {{ sigphi_log_dir }}
+      ansible.builtin.find:
+        paths: "{{ sigphi_log_dir }}"
+        patterns: "*.jsonl"
+      register: reset_jsonl
+      when: not (keep_logs | default(false) | bool)
+
+    - name: Truncate to zero length (writers keep their O_APPEND handles)
+      ansible.builtin.command: "truncate -s 0 {{ item.path }}"
+      loop: "{{ reset_jsonl.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path }}"
+      when: not (keep_logs | default(false) | bool)
+      changed_when: true
+
+- name: Stop the workload (opt-in, -e stop_workload=true)
+  hosts: workload
+  become: true
+  tasks:
+    - name: workload.sh stop
+      ansible.builtin.command: "{{ workload_dir }}/workload.sh stop"
+      when: stop_workload | default(false) | bool
+      changed_when: true
+      failed_when: false

@@ -1,0 +1,91 @@
+# Managed by Ansible (roles/cassandra) -- SIG-phi testbed
+# Apache Cassandra {{ cassandra_version }}; settings fixed by docs/PROTOCOL.md section 3.
+# Anything not listed here takes the Cassandra 4.1 default.
+
+cluster_name: '{{ cassandra_cluster_name }}'
+num_tokens: {{ cassandra_num_tokens }}
+allocate_tokens_for_local_replication_factor: {{ workload_replication_factor }}
+
+# Recovery after a fault must not create a second load event.
+hinted_handoff_enabled: false
+max_hint_window: 3h
+hints_directory: {{ cassandra_data_dir }}/hints
+
+authenticator: AllowAllAuthenticator
+authorizer: AllowAllAuthorizer
+role_manager: CassandraRoleManager
+network_authorizer: AllowAllNetworkAuthorizer
+
+partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+
+# Everything under {{ cassandra_data_dir }} sits on the dm-delay device.
+data_file_directories:
+  - {{ cassandra_data_dir }}/data
+commitlog_directory: {{ cassandra_data_dir }}/commitlog
+saved_caches_directory: {{ cassandra_data_dir }}/saved_caches
+cdc_enabled: false
+
+disk_failure_policy: stop
+commit_failure_policy: stop
+
+commitlog_sync: periodic
+commitlog_sync_period: 10000ms
+commitlog_segment_size: 32MiB
+
+seed_provider:
+  - class_name: org.apache.cassandra.locator.SimpleSeedProvider
+    parameters:
+      - seeds: "{% for ip in cassandra_seeds %}{{ ip }}:{{ cassandra_storage_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+concurrent_reads: 32
+concurrent_writes: 32
+concurrent_counter_writes: 32
+concurrent_materialized_view_writes: 32
+memtable_allocation_type: heap_buffers
+trickle_fsync: false
+
+storage_port: {{ cassandra_storage_port }}
+ssl_storage_port: 7001
+listen_address: {{ private_ip }}
+start_native_transport: true
+native_transport_port: {{ cassandra_native_port }}
+rpc_address: {{ private_ip }}
+
+incremental_backups: false
+snapshot_before_compaction: false
+auto_snapshot: false
+compaction_throughput: 16MiB/s
+
+read_request_timeout: 5000ms
+range_request_timeout: 10000ms
+write_request_timeout: 2000ms
+counter_write_request_timeout: 5000ms
+cas_contention_timeout: 1000ms
+truncate_request_timeout: 60000ms
+request_timeout: 10000ms
+slow_query_log_timeout: 500ms
+
+# PROTOCOL.md: cross_node_timeout = true. In 4.1 the setting is called
+# internode_timeout (cross_node_timeout is the deprecated alias, Config.java
+# @Replaces): drop requests whose remaining time is exhausted, judged with
+# cross-node clocks (chrony keeps them within 5 ms).
+internode_timeout: true
+
+# Failure detector under test. SIG-phi runs in shadow mode alongside this.
+phi_convict_threshold: {{ cassandra_phi_convict_threshold }}
+
+endpoint_snitch: SimpleSnitch
+dynamic_snitch: true
+
+server_encryption_options:
+  internode_encryption: none
+  keystore: conf/.keystore
+  keystore_password: cassandra
+  truststore: conf/.truststore
+  truststore_password: cassandra
+
+client_encryption_options:
+  enabled: false
+
+internode_compression: dc
+inter_dc_tcp_nodelay: false

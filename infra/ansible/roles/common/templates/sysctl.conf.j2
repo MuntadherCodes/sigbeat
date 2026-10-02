@@ -1,0 +1,17 @@
+# Managed by Ansible (roles/common) -- SIG-phi testbed
+# Cassandra recommendations, kept modest for 4 GB hosts.
+vm.max_map_count = 1048575
+fs.file-max = 1048576
+# The mem fault relies on the 2 GB swapfile actually being used under
+# memory.high pressure, so swappiness is left at the kernel default (not 0/1).
+vm.swappiness = 60
+vm.zone_reclaim_mode = 0
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.core.rmem_default = 16777216
+net.core.wmem_default = 16777216
+net.ipv4.tcp_rmem = 4096 87380 16777216
+net.ipv4.tcp_wmem = 4096 65536 16777216
+net.ipv4.tcp_keepalive_time = 60
+net.ipv4.tcp_keepalive_probes = 3
+net.ipv4.tcp_keepalive_intvl = 10

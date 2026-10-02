@@ -1,0 +1,15 @@
+# Managed by Ansible (roles/cassandra) -- SIG-phi testbed
+[Unit]
+Description=SIG-phi: dm-delay backed data volume for Cassandra ({{ cassandra_data_dir }})
+After=local-fs.target systemd-modules-load.service
+Before=cassandra.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/cass-delay-setup.sh up
+ExecStop=-/usr/local/sbin/cass-delay-setup.sh down
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

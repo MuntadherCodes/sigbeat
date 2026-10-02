@@ -1,0 +1,68 @@
+---
+# Collect detector output and Cassandra logs from every node into
+#   {{ controller_results_dir }}/<campaign_id>/nodes/<node>/   on c0
+# (layout of docs/DATA_FORMATS.md).
+#
+#   ansible-playbook collect.yml -e campaign_id=c1-2026-09-22
+#
+# The copy is done by rsync *from the controller* over its own ssh key, so it
+# also works from a laptop that can only reach c0.
+
+- name: Collect campaign traces on the controller
+  hosts: controller
+  become: true
+  vars:
+    campaign_dir: "{{ controller_results_dir }}/{{ campaign_id | default('') }}"
+    rsync_ssh: "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
+  pre_tasks:
+    - name: campaign_id is required
+      ansible.builtin.assert:
+        that:
+          - campaign_id is defined
+          - campaign_id | length > 0
+          - campaign_id is match('^[A-Za-z0-9._-]+$')
+        fail_msg: "pass -e campaign_id=<id> (letters, digits, . _ -)"
+
+  tasks:
+    - name: Per-node result directories
+      ansible.builtin.file:
+        path: "{{ campaign_dir }}/nodes/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ cassandra_hosts }}"
+
+    - name: rsync {{ sigphi_log_dir }}/ from every node
+      ansible.builtin.command: >-
+        rsync -az --timeout=120 -e "{{ rsync_ssh }}"
+        {{ node_ssh_user }}@{{ item }}:{{ sigphi_log_dir }}/
+        {{ campaign_dir }}/nodes/{{ item }}/
+      loop: "{{ cassandra_hosts }}"
+      register: collect_sigphi
+      # 23/24 = partial transfer (file vanished / rotated while copying)
+      failed_when: collect_sigphi.rc not in [0, 23, 24]
+      changed_when: true
+
+    - name: rsync Cassandra system.log from every node
+      ansible.builtin.command: >-
+        rsync -az --timeout=120 -e "{{ rsync_ssh }}"
+        {{ node_ssh_user }}@{{ item }}:{{ cassandra_log_dir }}/system.log
+        {{ campaign_dir }}/nodes/{{ item }}/system.log
+      loop: "{{ cassandra_hosts }}"
+      register: collect_syslog
+      failed_when: collect_syslog.rc not in [0, 23, 24]
+      changed_when: true
+
+    - name: Record collection time and inventory
+      ansible.builtin.copy:
+        dest: "{{ campaign_dir }}/collected.json"
+        mode: "0644"
+        content: "{{ {'campaign_id': campaign_id, 'collected_at_ms': (ansible_date_time.epoch | int) * 1000, 'nodes': cassandra_hosts, 'from': sigphi_log_dir} | to_nice_json }}\n"
+
+    - name: Sizes
+      ansible.builtin.command: "du -sh {{ campaign_dir }}/nodes"
+      register: collect_du
+      changed_when: false
+
+    - name: Collected
+      ansible.builtin.debug:
+        msg: "{{ collect_du.stdout }}"

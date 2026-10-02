@@ -1,0 +1,35 @@
+{"t": 1758556822000, "episode_id": 1, "node": "n01", "offset_ms": -0.492, "stratum": 3, "ok": true}
+{"t": 1758556822000, "episode_id": 1, "node": "n02", "offset_ms": -0.965, "stratum": 3, "ok": true}
+{"t": 1758556822000, "episode_id": 1, "node": "n03", "offset_ms": 0.612, "stratum": 3, "ok": true}
+{"t": 1758556822000, "episode_id": 1, "node": "w0", "offset_ms": -0.297, "stratum": 3, "ok": true}
+{"t": 1758556822000, "episode_id": 1, "node": "c0", "offset_ms": 0.61, "stratum": 2, "ok": true, "gated": false}
+{"t": 1758557102055, "episode_id": 2, "node": "n01", "offset_ms": -0.082, "stratum": 3, "ok": true}
+{"t": 1758557102055, "episode_id": 2, "node": "n02", "offset_ms": 0.364, "stratum": 3, "ok": true}
+{"t": 1758557102055, "episode_id": 2, "node": "n03", "offset_ms": 0.234, "stratum": 3, "ok": true}
+{"t": 1758557102055, "episode_id": 2, "node": "w0", "offset_ms": 0.19, "stratum": 3, "ok": true}
+{"t": 1758557102055, "episode_id": 2, "node": "c0", "offset_ms": 0.093, "stratum": 2, "ok": true, "gated": false}
+{"t": 1758557382117, "episode_id": 3, "node": "n01", "offset_ms": -0.424, "stratum": 3, "ok": true}
+{"t": 1758557382117, "episode_id": 3, "node": "n02", "offset_ms": 0.682, "stratum": 3, "ok": true}
+{"t": 1758557382117, "episode_id": 3, "node": "n03", "offset_ms": 0.951, "stratum": 3, "ok": true}
+{"t": 1758557382117, "episode_id": 3, "node": "w0", "offset_ms": -0.193, "stratum": 3, "ok": true}
+{"t": 1758557382117, "episode_id": 3, "node": "c0", "offset_ms": 0.299, "stratum": 2, "ok": true, "gated": false}
+{"t": 1758557662139, "episode_id": 4, "node": "n01", "offset_ms": 0.074, "stratum": 3, "ok": true}
+{"t": 1758557662139, "episode_id": 4, "node": "n02", "offset_ms": 0.136, "stratum": 3, "ok": true}
+{"t": 1758557662139, "episode_id": 4, "node": "n03", "offset_ms": -0.663, "stratum": 3, "ok": true}
+{"t": 1758557662139, "episode_id": 4, "node": "w0", "offset_ms": 0.39, "stratum": 3, "ok": true}
+{"t": 1758557662139, "episode_id": 4, "node": "c0", "offset_ms": -0.227, "stratum": 2, "ok": true, "gated": false}
+{"t": 1758557942189, "episode_id": 5, "node": "n01", "offset_ms": 1.181, "stratum": 3, "ok": true}
+{"t": 1758557942189, "episode_id": 5, "node": "n02", "offset_ms": 1.078, "stratum": 3, "ok": true}
+{"t": 1758557942189, "episode_id": 5, "node": "n03", "offset_ms": -0.15, "stratum": 3, "ok": true}
+{"t": 1758557942189, "episode_id": 5, "node": "w0", "offset_ms": -0.053, "stratum": 3, "ok": true}
+{"t": 1758557942189, "episode_id": 5, "node": "c0", "offset_ms": 1.412, "stratum": 2, "ok": true, "gated": false}
+{"t": 1758558257235, "episode_id": 6, "node": "n01", "offset_ms": 0.035, "stratum": 3, "ok": true}
+{"t": 1758558257235, "episode_id": 6, "node": "n02", "offset_ms": 0.635, "stratum": 3, "ok": true}
+{"t": 1758558257235, "episode_id": 6, "node": "n03", "offset_ms": -0.461, "stratum": 3, "ok": true}
+{"t": 1758558257235, "episode_id": 6, "node": "w0", "offset_ms": 0.266, "stratum": 3, "ok": true}
+{"t": 1758558257235, "episode_id": 6, "node": "c0", "offset_ms": 1.324, "stratum": 2, "ok": true, "gated": false}
+{"t": 1758558537241, "episode_id": 7, "node": "n01", "offset_ms": 0.003, "stratum": 3, "ok": true}
+{"t": 1758558537241, "episode_id": 7, "node": "n02", "offset_ms": 0.106, "stratum": 3, "ok": true}
+{"t": 1758558537241, "episode_id": 7, "node": "n03", "offset_ms": 0.492, "stratum": 3, "ok": true}
+{"t": 1758558537241, "episode_id": 7, "node": "w0", "offset_ms": 0.653, "stratum": 3, "ok": true}
+{"t": 1758558537241, "episode_id": 7, "node": "c0", "offset_ms": 0.914, "stratum": 2, "ok": true, "gated": false}

@@ -1,0 +1,26 @@
+# Static inventory template for non-Terraform deployments.
+# Copy to inventory.ini and fill in the public (reachable) addresses.
+# The private IPs are fixed by the protocol and duplicated in host_vars/.
+
+[cassandra]
+n01 ansible_host=203.0.113.11 private_ip=10.0.1.11
+n02 ansible_host=203.0.113.12 private_ip=10.0.1.12
+n03 ansible_host=203.0.113.13 private_ip=10.0.1.13
+n04 ansible_host=203.0.113.14 private_ip=10.0.1.14
+n05 ansible_host=203.0.113.15 private_ip=10.0.1.15
+n06 ansible_host=203.0.113.16 private_ip=10.0.1.16
+n07 ansible_host=203.0.113.17 private_ip=10.0.1.17
+n08 ansible_host=203.0.113.18 private_ip=10.0.1.18
+n09 ansible_host=203.0.113.19 private_ip=10.0.1.19
+n10 ansible_host=203.0.113.20 private_ip=10.0.1.20
+n11 ansible_host=203.0.113.21 private_ip=10.0.1.21
+n12 ansible_host=203.0.113.22 private_ip=10.0.1.22
+
+[controller]
+c0 ansible_host=203.0.113.10 private_ip=10.0.1.10
+
+[workload]
+w0 ansible_host=203.0.113.30 private_ip=10.0.1.30
+
+[all:vars]
+ansible_user=root

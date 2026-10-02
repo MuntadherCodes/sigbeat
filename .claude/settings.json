@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ssh c0:*)",
+      "Bash(ssh n01:*)", "Bash(ssh n02:*)", "Bash(ssh n03:*)", "Bash(ssh n04:*)",
+      "Bash(ssh n05:*)", "Bash(ssh n06:*)", "Bash(ssh n07:*)", "Bash(ssh n08:*)",
+      "Bash(ssh n09:*)", "Bash(ssh n10:*)", "Bash(ssh n11:*)", "Bash(ssh n12:*)",
+      "Bash(ssh w0:*)",
+      "Bash(rsync:*)",
+      "Bash(terraform output:*)",
+      "Bash(terraform plan:*)",
+      "Bash(terraform show:*)",
+      "Bash(python3 analysis/*)",
+      "Bash(python3 -m pytest:*)",
+      "Bash(python3 run_analysis.py:*)",
+      "Bash(python3 replay.py:*)",
+      "Bash(java -jar:*)",
+      "Bash(jq:*)",
+      "Bash(grep:*)", "Bash(tail:*)", "Bash(head:*)", "Bash(wc:*)", "Bash(ls:*)", "Bash(cat:*)"
+    ],
+    "deny": [
+      "Bash(terraform destroy:*)",
+      "Bash(terraform apply:*)",
+      "Bash(ansible-playbook:*)",
+      "Bash(rm -rf results:*)"
+    ]
+  }
+}
