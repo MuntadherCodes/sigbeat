@@ -435,3 +435,16 @@ Dated entries: what changed, why, which data were already open.
     severities: its sysctl comment said the mem fault relies on the 2 GB swapfile being used under `memory.high`
     pressure, and without swap that fault reclaims page cache instead. Until then its template sets only
     `vm.swappiness = 1`.
+- **2 October 2026 (day 1, before the healthy run): calibration fallback ladder extended below 50% of S
+  (procedure only).**
+  - *What changed:* `calibration.fallback_fractions` in `config/killtest.yaml`, from `[0.6, 0.5]` to
+    `[0.6, 0.5, 0.45, 0.40, 0.35, 0.30]`. No criterion changes: a hold still counts as sustained only with achieved
+    ≥ 99% of offered, pending compactions not rising and client p99 < 100 ms, and S is kept (`--skip-saturation 6546`).
+  - *Why:* with swap off (entry above) the shared arm sustained 70% of S (p99 81 ms), but the dedicated arm failed 70,
+    60 and 50% of S (p99 203, 137 and 119 ms) while its GC pauses stayed at or below 121 ms. Its latency fell steadily
+    with the load, so its limit is load, not pauses, and its closed-loop estimate S (6,546 op/s) overstates what it
+    sustains. The plan defines 100% as the highest client rate the arm sustains for 10 minutes; searching lower finds
+    that rate instead of stopping at 50%.
+  - *Effect:* only the dedicated arm is calibrated again; kt-calibrate runs its ladder from the top (70%, then the
+    fallbacks in order). The shared arm's result (100% = 70% of S) is unchanged: it never reached a fallback.
+  - *Data already open:* none from the healthy days; only day-1 calibration data.

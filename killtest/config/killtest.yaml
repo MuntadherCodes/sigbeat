@@ -85,7 +85,7 @@ calibration:
   saturation_threads: 64
   saturation_s: 300
   hold_fractions: [0.7, 0.8, 0.9, 1.0]
-  fallback_fractions: [0.6, 0.5]
+  fallback_fractions: [0.6, 0.5, 0.45, 0.40, 0.35, 0.30]   # extended on day 1 (PREREG.md, Deviations, 2 Oct 2026)
   hold_s: 600
   check_levels_pct: [5, 20, 95]      # short holds for the work-per-operation and hotspot checks
   check_hold_s: 180
