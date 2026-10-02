@@ -3,6 +3,12 @@
     name: [python3-yaml]
     state: present
 
+- name: Package directory (rsync creates only the last path component; do not rely on the campaign's workload role)
+  ansible.builtin.file:
+    path: /opt/sigphi/killtest
+    state: directory
+    mode: "0755"
+
 - name: Kill-test package
   ansible.posix.synchronize:
     src: "{{ kt_package_dir }}/"
