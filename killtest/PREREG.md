@@ -464,6 +464,12 @@ Dated entries: what changed, why, which data were already open.
     dedicated). The compaction gives both arms the same clean starting state.
   - *Why `-s`:* split output leaves SSTables in size tiers instead of one 2.75 GB SSTable that size-tiered compaction
     would not touch again for days, so compaction during the run is closer to its steady state.
+  - *Second pass:* the first `-s` pass (18:16:56–18:25:58) sized its output files from the input estimate (about
+    7.7 GB on the dedicated nodes, 4.4 GB on the shared nodes), which left one 2,529 MB SSTable on each dedicated node
+    and 2,088 + 440 MB (n03: 2,170 + 358 MB) on the shared nodes. A second `nodetool compact -s keyspace1 standard1` on
+    all six nodes, with the input now equal to the data, splits into tiers of about 1.25, 0.63 and 0.31 GB and so on;
+    the layouts are checked to be the same on all six nodes before the probes, and the 2-hour settling time counts
+    from the end of this second pass.
   - *Calibrations kept:* both were measured before the compaction. The dedicated arm's 100% (1,964 client op/s, 30% of
     S) was measured with 10 SSTables and is conservative: its healthy run covers less of its high-load range than
     intended. The shared arm's (2,516 client op/s, 70% of S) was measured with 5 SSTables.
