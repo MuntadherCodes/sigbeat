@@ -448,3 +448,23 @@ Dated entries: what changed, why, which data were already open.
   - *Effect:* only the dedicated arm is calibrated again; kt-calibrate runs its ladder from the top (70%, then the
     fallbacks in order). The shared arm's result (100% = 70% of S) is unchanged: it never reached a fallback.
   - *Data already open:* none from the healthy days; only day-1 calibration data.
+- **2 October 2026 (day 1, before the healthy run): major compaction on all six nodes, and the healthy run starts at
+  least 2 hours after it.**
+  - *What changed:* after both arms were calibrated, `nodetool compact -s keyspace1 standard1` (split output) on
+    n01–n03 and d01–d03, as detached units, until no compaction is pending anywhere. Then `kt-probe faults` and
+    `kt-probe static` (with the capacity files) are re-run on both arms. The 96-hour run starts at the first whole
+    hour at least 2 hours after the compaction finished: the plan's settling rule after the populate, applied to the
+    compaction. Day 1, so rule 4's ban on hand compaction (days 2–5) does not apply.
+  - *Why:* the calibrations' overwrites (one run on the shared arm; four on the dedicated arm, at higher rates) were
+    spread over SSTables that size-tiered compaction had not merged: 5 SSTables and 4.4 GB on disk per shared node,
+    10 SSTables and 7.7 GB per dedicated node, for about 2.75 GB of distinct data per node. On the dedicated arm a read
+    merged versions from several SSTables (7.7 disk reads per client read, against 1.8 on the shared arm; 1.06 major
+    faults per request before any fault), so its day-1 memory-hog probe failed (field 5 ×1.4; the probe requires ×2),
+    and the disk-budget projection (five times the on-disk size) failed on both arms (105–109% shared, 181–186%
+    dedicated). The compaction gives both arms the same clean starting state.
+  - *Why `-s`:* split output leaves SSTables in size tiers instead of one 2.75 GB SSTable that size-tiered compaction
+    would not touch again for days, so compaction during the run is closer to its steady state.
+  - *Calibrations kept:* both were measured before the compaction. The dedicated arm's 100% (1,964 client op/s, 30% of
+    S) was measured with 10 SSTables and is conservative: its healthy run covers less of its high-load range than
+    intended. The shared arm's (2,516 client op/s, 70% of S) was measured with 5 SSTables.
+  - *Data already open:* none from the healthy days; only day-1 data.
