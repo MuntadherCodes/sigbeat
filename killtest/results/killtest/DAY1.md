@@ -334,3 +334,9 @@ lines are explained above: replication factor 3 (verified with nodetool) and `di
 - **Fixes:** fc3ef42 (package directory on c0 and the load generators).
 - **For the campaign:** turn swap off (swappiness 1 alone does not keep Cassandra out of swap on this kernel) and
   re-check its memory-fault severities; cqlsh of Cassandra 4.1.9 does not run on Ubuntu 24.04's Python 3.12.
+
+**Start confirmed** (watcher at 21:02 and 21:18): both `kt-runner` units active with no restart; stress at
+`fixed=1258/s` (shared) and `fixed=982/s` (dedicated), mix write 1 : read 3. The first day-2 step (buffer at 50%,
+ended 21:16) achieved 0.9998 (shared) and 1.0002 (dedicated) of offered, p99 53.2 and 16.4 ms, load-generator CPU 0.23
+and 0.18; no step under the achieved guard. `kt-health` on c0: all healthy, every collector fresh, the fuller file
+system on every node is the root disk (27–31% shared, 50% dedicated), 16.1–16.5 GB free, largest SSTable 1.33 GB.
