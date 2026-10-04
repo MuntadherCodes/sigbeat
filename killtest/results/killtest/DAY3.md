@@ -74,3 +74,22 @@ Both at 95% of 100% (2,516/s). Not the load generator (CPU well under 0.70). w2:
   freeze and before 2026-10-06 21:00 (the end of day 5):
   `kt-runner run --start 2026-10-06T21:00:00Z --days 6 7` on w1 and w2. Fields still short of 0.9 after day 7 are
   reported as undecided (plan, "Undecided").
+
+## The `divide by zero encountered in log` warning in `kt power` (traced read-only, 20:44–20:54)
+
+- Source: one call, dedicated/F7 (`ktlib/analysis/fields.py:166`, `_disk()`):
+  `z = np.log((sect * 512.0 / ios).where(ios > 0))`, the covariate log bytes per I/O, is log(0) when an interval has
+  I/Os but no sectors.
+- Rows: four day-2 intervals on d01 only, all in the idle step 19 (bin 0): 2026-10-02 23:01:50, 23:04:50, 23:06:20 and
+  23:06:50, each 1 write, 0 sectors (probably a cache flush counted as a write; not confirmed). None on the other five
+  nodes.
+- Effect: none. Which flag does what:
+  - `iv["ok"]` (the interval table's flag) is True for these rows; it does **not** apply the I/O minimum.
+  - `_disk()` builds a local mask `ok = iv["ok"] & (ios >= min_ios_per_interval)` (10, `config/killtest.yaml`) and
+    passes it to `_cont()`, which sets the field's **`valid`** column: invalid rows get `y`, `lnx` and `z` = NaN
+    (the `-inf` never survives), and `valid` also requires a finite `z`.
+  - `valid` is what drops them: curve training uses `usable & valid` (`checks.py:230`); residuals are NaN where not
+    valid (`checks.py:291`), so they carry no evidence, are left out of peer means, and the CUSUM holds its value
+    over a NaN step (`cusum.py`, `run_windows`). The same `_disk()` serves every F7 variant (rw, read, write, slave).
+- Day 2, every node: 0 usable intervals have fewer than 10 I/Os; the 51–58 per node that do are all idle (not usable).
+  So the minimum removed no usable interval from F7 on day 2, and `power.json` is unaffected.
