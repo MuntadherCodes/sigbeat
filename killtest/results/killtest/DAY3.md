@@ -60,3 +60,17 @@ Both at 95% of 100% (2,516/s). Not the load generator (CPU well under 0.70). w2:
   < 1.5 × the largest SSTable (`config/killtest.yaml`, `guards`).
 - An unreachable collector gives a warning, not a stop. `kt-health` warns earlier (use > 85% or free < 2 × the
   largest SSTable) but only when it is run.
+
+## Sample-size rule (`kt power`, after day 2)
+
+- `kt-sync` on c0 (unit `kt-sync-d2`, 20:38, 342 raw files, 2 step logs), rsync to the laptop (370 files, 546 MB).
+- `kt ingest --days 2` (20:39:56–20:42:44, exit 0): 8,640–8,641 intervals per node; x100 as on day 1.
+- `kt power` (20:42:53–20:43:01, exit 0, `work/stages/power.json`, `previous_runs` 0):
+  `worst_pass_prob` 0.0 for k = 1, 2, 3 and 4 (target 0.90); `recommendation`: `test_days` 4, `extra_days` 2,
+  `reached` false. Only dedicated/F7 reaches 0.9 (k = 3: 0.9435); shared/F3, shared/LINK and dedicated/F3 are 0.0000
+  at every k. The run printed `RuntimeWarning: divide by zero encountered in log` (pandas); its source is being traced.
+- **Decision (the author), as PREREG §10 says:** no k reaches 0.9, so **2 extra healthy days: days 6–7, and the faults
+  move to day 8** (`kt-faults run --day 8`, `kt faults --day 8`). About $23 more. The runners are extended after the
+  freeze and before 2026-10-06 21:00 (the end of day 5):
+  `kt-runner run --start 2026-10-06T21:00:00Z --days 6 7` on w1 and w2. Fields still short of 0.9 after day 7 are
+  reported as undecided (plan, "Undecided").
