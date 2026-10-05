@@ -486,3 +486,30 @@ Dated entries: what changed, why, which data were already open.
     k = 3–4. Re-judging days 4–7 at 95% would re-test the verdict's own data, not confirm it on new data.
   - *Data already open:* days 2 and 3 (training and choice days), ingested on 4 and 5 October. No test day (4 or later)
     has been ingested or read.
+- **5 October 2026 (day 4, after the first `kt choose`, before `kt freeze`): a definition with no variation on days
+  2–3 is skipped at the choice; a field left without an informative definition is undecided.**
+  - *What changed:* `kt choose` skips a definition when any of its parts is constant over every usable, valid
+    interval of days 2–3; for a count part, that means no event at all. It then goes on to the next definition in the
+    pre-registered order (section 3). If every definition of a field is skipped, the field gets no curve and no CUSUM
+    at the freeze and is reported as **undecided** (section 9: "the field has no data or model"), not go. If no
+    informative definition passes the day-3 check, the first informative one is kept (the primary, unless it was
+    skipped). Code: `ktlib/analysis/stages.py` (`_uninformative`, `stage_choose`, `stage_freeze`, `judge_field`,
+    `stage_faults`), `ktlib/analysis/gate.py` and the printout of `bin/kt choose`; commit 77a836d. No threshold, alternative,
+    order of alternatives, interval level, load bin or false-alarm budget changes; each CUSUM's share of the budget
+    (`|C|` = 9) stays as it was.
+  - *Why:* the first `kt choose` (11:18–11:30 UTC) chose F5 = `swapanon` on both arms, and F10 passed with its primary,
+    both on a count of zero (day-3 check ratio 0.0, `mult_hi` 0.0). Over the usable intervals of days 2–3 (41,806 on
+    the shared arm, 42,021 on the dedicated arm), swap-ins plus anonymous refaults, and interface drops plus errors,
+    are 0 on all six nodes. A count with no events has a zero rate on both days, so it passes the day-3 check whatever
+    it could detect: the pass carries no evidence. For `swapanon` this follows from the swap-off deviation of
+    2 October, which said this alternative would stay at or near zero; the memory hog (`MemorySwapMax=0`) cannot
+    raise it either. The four `ConstantInputWarning` lines of that run come from exactly these fits: the curve
+    direction of a zero rate, in 12 unit fits (F5/`swapanon` and F10/primary on n01–n03 and d01–d03).
+  - *Effect:* F5 goes on to `filerefault` (non-zero in 41,105 of 41,106 shared and 41,903 of 41,903 dedicated
+    intervals), then `cgmajor`. F10 has a primary only, so it is undecided on both arms; it is not the target of any
+    real fault (`ktlib/episodes.py`, `TARGETS`: net → F11, LINK), and the network resource keeps F11, LINK and LINKR.
+    Every other field follows the same path as in the first run (the same per-field seeds, nothing skipped), so its
+    choice is unchanged. The first run's output is kept as `work/stages/choose.run1.json`.
+  - *Data already open:* days 2 and 3 only, including the first choice's day-3 check results. No test day (4 or
+    later) has been ingested or read. The rule was written after the first choice, but it depends only on whether a
+    definition varies at all, not on any check's result.
