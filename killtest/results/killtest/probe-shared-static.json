@@ -1,0 +1,169 @@
+{
+ "time": 1790971448.6912131,
+ "arm": "shared",
+ "what": "static",
+ "results": [
+  {
+   "check": "keyspace1 has replication factor 3",
+   "ok": null,
+   "detail": "no output (dry run or cqlsh missing)"
+  },
+  {
+   "check": "n01: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 3,
+    "flush": 2,
+    "messaging": 3,
+    "netio": 4,
+    "request": 194
+   }
+  },
+  {
+   "check": "n01: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 2958154610 ns over 60 s"
+  },
+  {
+   "check": "n01: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "n01: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 74% (now 16%, data 3.03 GB)"
+  },
+  {
+   "check": "n01: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 33% of 82 GB (now 31%; loop file /var/lib/cassandra-backing.img: 20.2 of 21.5 GB allocated)"
+  },
+  {
+   "check": "n01: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0060 vCPU"
+  },
+  {
+   "check": "n01: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "n01: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "n02: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 3,
+    "flush": 2,
+    "messaging": 3,
+    "repair": 1,
+    "netio": 4,
+    "request": 194
+   }
+  },
+  {
+   "check": "n02: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 1659230829 ns over 60 s"
+  },
+  {
+   "check": "n02: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "n02: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 74% (now 16%, data 3.03 GB)"
+  },
+  {
+   "check": "n02: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 33% of 82 GB (now 27%; loop file /var/lib/cassandra-backing.img: 16.9 of 21.5 GB allocated)"
+  },
+  {
+   "check": "n02: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0054 vCPU"
+  },
+  {
+   "check": "n02: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "n02: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "n03: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 3,
+    "flush": 2,
+    "messaging": 3,
+    "repair": 2,
+    "netio": 4,
+    "request": 194
+   }
+  },
+  {
+   "check": "n03: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 2990372539 ns over 60 s"
+  },
+  {
+   "check": "n03: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "n03: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 74% (now 16%, data 3.03 GB)"
+  },
+  {
+   "check": "n03: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 33% of 82 GB (now 30%; loop file /var/lib/cassandra-backing.img: 19.0 of 21.5 GB allocated)"
+  },
+  {
+   "check": "n03: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0078 vCPU"
+  },
+  {
+   "check": "n03: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "n03: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "work per client operation flat from 5% to 95% (spread <= 10%)",
+   "ok": true,
+   "detail": "{'5': 3.2624589990477197, '20': 3.255975008468516, '95': 3.2631357422715075} spread 0.002199259448972146"
+  }
+ ]
+}

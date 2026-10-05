@@ -1,0 +1,67 @@
+{
+ "time": 1790947500.768588,
+ "arm": "shared",
+ "what": "fio",
+ "results": [
+  {
+   "check": "n01: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 19119.948001, kernel 6.8.0-142-generic, rc 0 ms\n[13:20:46] dm-delay cass-delay: '0 41943040 delay 7:0 0 1' -> '0 41943040 delay 7:0 0 0'\n[13:20:47] measured 19119 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "n01: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.9228510975169999 ms (QD1 221.108248976 -> 1143.9593464929999 us)"
+  },
+  {
+   "check": "n01: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "n01: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "n02: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 23426.059566, kernel 6.8.0-142-generic, rc 0 ms\n[13:22:52] dm-delay cass-delay: '0 41943040 delay 7:0 0 1' -> '0 41943040 delay 7:0 0 0'\n[13:22:52] measured 23426 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "n02: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.800633150507 ms (QD1 200.364567652 -> 1000.997718159 us)"
+  },
+  {
+   "check": "n02: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "n02: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "n03: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 8219.642679, kernel 6.8.0-142-generic, rc 0  ms\n[13:24:58] dm-delay cass-delay: '0 41943040 delay 7:0 0 1' -> '0 41943040 delay 7:0 0 0'\n[13:24:59] measured 8219 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "n03: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.683035048208 ms (QD1 456.047540306 -> 1139.082588514 us)"
+  },
+  {
+   "check": "n03: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "n03: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  }
+ ]
+}

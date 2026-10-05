@@ -1,0 +1,140 @@
+{
+ "arm": "shared",
+ "time": 1790952401.163519,
+ "holds": [
+  {
+   "offered": 2516.5,
+   "achieved": 2515.984238178634,
+   "p99_ms": 81.0,
+   "compactions_stable": true,
+   "fraction": 0.7,
+   "sustained": true
+  },
+  {
+   "offered": 2876.0,
+   "achieved": 2875.791958041958,
+   "p99_ms": 2052.1,
+   "compactions_stable": true,
+   "fraction": 0.8,
+   "sustained": false
+  }
+ ],
+ "checks": {
+  "level_5": {
+   "nodes": {
+    "n01": {
+     "work": 111.76,
+     "client": 41.84,
+     "cp_slope_per_10min": 0.0
+    },
+    "n02": {
+     "work": 158.66666666666666,
+     "client": 42.36666666666667,
+     "cp_slope_per_10min": 0.0
+    },
+    "n03": {
+     "work": 140.68666666666667,
+     "client": 41.806666666666665,
+     "cp_slope_per_10min": 0.0
+    }
+   },
+   "achieved": 126.0060606060606
+  },
+  "level_20": {
+   "nodes": {
+    "n01": {
+     "work": 527.69375,
+     "client": 165.30625,
+     "cp_slope_per_10min": 0.0
+    },
+    "n02": {
+     "work": 581.68125,
+     "client": 165.93125,
+     "cp_slope_per_10min": 0.0
+    },
+    "n03": {
+     "work": 512.65,
+     "client": 166.93125,
+     "cp_slope_per_10min": -0.2941239905734497
+    }
+   },
+   "achieved": 503.01851851851853
+  },
+  "level_95": {
+   "nodes": {
+    "n01": {
+     "work": 2006.9857142857143,
+     "client": 795.4285714285714,
+     "cp_slope_per_10min": -0.8571497961382326
+    },
+    "n02": {
+     "work": 3196.157142857143,
+     "client": 800.75,
+     "cp_slope_per_10min": -2.142865509453037
+    },
+    "n03": {
+     "work": 2599.382851388929,
+     "client": 794.9342491188063,
+     "cp_slope_per_10min": 0.0
+    }
+   },
+   "achieved": 2388.0931677018634
+  }
+ },
+ "hotspot": [
+  {
+   "offered": 1509.9,
+   "achieved": 1510.0258302583027,
+   "p99_ms": 152.6,
+   "compactions_stable": true,
+   "pct": 60,
+   "coordinator_work": 3020.6667423992844,
+   "coordinator_ref": 2006.9857142857143,
+   "ok": false
+  },
+  {
+   "offered": 1258.25,
+   "achieved": 1257.9448529411766,
+   "p99_ms": 96.9,
+   "compactions_stable": true,
+   "pct": 50,
+   "coordinator_work": 2516.703703703704,
+   "coordinator_ref": 2006.9857142857143,
+   "ok": false
+  },
+  {
+   "offered": 1006.6,
+   "achieved": 1007.0294117647059,
+   "p99_ms": 99.1,
+   "compactions_stable": true,
+   "pct": 40,
+   "coordinator_work": 2014.1555555555556,
+   "coordinator_ref": 2006.9857142857143,
+   "ok": false
+  },
+  {
+   "offered": 754.95,
+   "achieved": 754.9742647058823,
+   "p99_ms": 54.4,
+   "compactions_stable": true,
+   "pct": 30,
+   "coordinator_work": 1510.174074074074,
+   "coordinator_ref": 2006.9857142857143,
+   "ok": true
+  }
+ ],
+ "saturation_ops": 3595.0,
+ "client_ops_100": 2516.5,
+ "work_per_op": {
+  "5": 3.2624589990477197,
+  "20": 3.255975008468516,
+  "95": 3.2631357422715075
+ },
+ "work_per_op_spread": 0.002199259448972146,
+ "x100": {
+  "n01": 2112.6165413533836,
+  "n02": 3364.375939849624,
+  "n03": 2736.192475146241
+ },
+ "hotspot_pct": 30
+}

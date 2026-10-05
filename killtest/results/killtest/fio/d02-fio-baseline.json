@@ -1,0 +1,27 @@
+{
+ "kernel": "6.8.0-142-generic",
+ "data_source": "/dev/mapper/cass-delay",
+ "dm_delay_device": "cass-delay",
+ "loop_device": "loop0",
+ "loop_direct_io": "1",
+ "cotenant_disk": "vda",
+ "dm_backing_disk": "vda",
+ "cotenant_on_dm": false,
+ "same_physical_disk": true,
+ "iops_qd4": {
+  "iops": 21970.233829,
+  "clat_mean_us": 172.820906289,
+  "clat_p99_us": 288.768
+ },
+ "qd1_0ms": {
+  "iops": 5502.316589,
+  "clat_mean_us": 174.923764543,
+  "clat_p99_us": 268.288
+ },
+ "qd1_1ms": {
+  "iops": 985.233826,
+  "clat_mean_us": 1007.6360709789999,
+  "clat_p99_us": 1400.832
+ },
+ "added_delay_ms": 0.8327123064359998
+}
