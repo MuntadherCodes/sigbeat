@@ -474,3 +474,15 @@ Dated entries: what changed, why, which data were already open.
     S) was measured with 10 SSTables and is conservative: its healthy run covers less of its high-load range than
     intended. The shared arm's (2,516 client op/s, 70% of S) was measured with 5 SSTables.
   - *Data already open:* none from the healthy days; only day-1 data.
+- **5 October 2026 (day 4, before `kt choose` and `kt freeze`): no confirmation day with k = 4 (clarification; no rule
+  or code changed).**
+  - *What:* `kt power` (`work/stages/power.json`) recommends `test_days` 4 (`extra_days` 2, `reached` false), so the
+    first verdict uses days 4–7 (section 10: healthy days 6–7 are added and the faults move to day 8). Section 9
+    requires the pooled confirmation days to include at least one day the first verdict did not use. Days 4–7 are all
+    the verdict's and day 8 is the fault day, so no confirmation day is left: `kt confirm` is not run, and fields the
+    verdict leaves conditional are reported as conditional. `stage_confirm` already refuses days the verdict used
+    (`ktlib/analysis/stages.py`), so the code is unchanged.
+  - *Why:* section 10 names a confirmation day for k = 1 (day 5) and an added day for k = 2, but says nothing for
+    k = 3–4. Re-judging days 4–7 at 95% would re-test the verdict's own data, not confirm it on new data.
+  - *Data already open:* days 2 and 3 (training and choice days), ingested on 4 and 5 October. No test day (4 or later)
+    has been ingested or read.
