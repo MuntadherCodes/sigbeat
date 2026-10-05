@@ -98,7 +98,7 @@ def cmd_choose(args):
     out = stage_choose(args.work, cfg, reps=args.reps)
     for arm, r in out["arms"].items():
         for fid, c in r.items():
-            print(f"{arm:9s} {fid:6s} -> {c['variant']}{' knee ' + str(c['knee']) if c['knee'] else ''}"
+            print(f"{arm:9s} {fid:6s} -> {c['variant'] or 'undecided'}{' knee ' + str(c['knee']) if c['knee'] else ''}"
                   f"{'  (' + c['note'] + ')' if c.get('note') else ''}")
 
 

@@ -62,6 +62,8 @@ def phi_from_frames(model: dict, cfg: dict, arm: str, iv: dict, lk: pd.DataFrame
     ad = C.ArmData.from_frames(cfg, arm, iv, lk)
     out = {"arm": arm, "phi": {}, "max_phi": 0.0}
     for fid, fm in model["arms"][arm].items():
+        if fm["variant"] is None:                # undecided at the choice: no CUSUM
+            continue
         v = next(x for x in registry()[fid] if x.name == fm["variant"])
         for part in v.parts:
             pm = fm["parts"].get(part.name)

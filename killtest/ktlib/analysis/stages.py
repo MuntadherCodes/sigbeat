@@ -189,6 +189,25 @@ def _variant(fid: str, name: str):
     raise KeyError(f"{fid}.{name}")
 
 
+def _uninformative(ad: C.ArmData, cfg: dict, v, coefs) -> str | None:
+    """Why a definition carries no evidence on days 2-3, or None. A part whose values are constant over every usable
+    interval of days 2-3 (a count part: no event at all) cannot show a shift, so a pass of the day-3 check would be
+    empty; choose skips such a definition (PREREG.md, Deviations, 5 October 2026)."""
+    for part in v.parts:
+        F = C.part_frame(ad, v, part, coefs)
+        if F.empty:
+            return None                       # no data at all: _try_variant reports it as before
+        k = F["day"].isin([2, 3]) & F["usable"] & F["valid"]
+        if not k.any():
+            return None
+        if v.kind == "count":
+            if float(F.loc[k, "n"].sum()) == 0.0:
+                return f"{part.name}: no events in {int(k.sum())} usable intervals of days 2-3"
+        elif F.loc[k, "y"].nunique() <= 1:
+            return f"{part.name}: constant over {int(k.sum())} usable intervals of days 2-3"
+    return None
+
+
 def _costmodel_coefs(ad: C.ArmData, cfg: dict, days) -> dict:
     out = {}
     for n, iv in ad.iv.items():
@@ -292,6 +311,10 @@ def stage_choose(work: str, cfg: dict, arms=None, reps: int | None = None) -> di
             log, chosen = [], None
             for v in registry()[fid]:
                 coefs = _costmodel_coefs(ad, cfg, [2]) if v.needs_fit else None
+                why = _uninformative(ad, cfg, v, coefs)
+                if why:
+                    log.append({"variant": v.name, "skipped": why})
+                    continue
                 r = _try_variant(ad, cfg, v, reps, rng, coefs, a["bias"]["ci"])
                 log.append({"variant": v.name, "passed": {str(k): bool(p) for k, p in r["passed"].items()},
                             "diag": r["diag"]})
@@ -302,9 +325,17 @@ def stage_choose(work: str, cfg: dict, arms=None, reps: int | None = None) -> di
                 if chosen:
                     break
             note = None
+            tried = [e["variant"] for e in log if "skipped" not in e]
+            if chosen is None and not tried:
+                res[fid] = {"variant": None, "knee": None, "alternative_used": False, "knee_used": False, "log": log,
+                            "note": "no informative definition on days 2-3; the field is reported as undecided"}
+                continue
             if chosen is None:
-                chosen = (registry()[fid][0].name, None)
-                note = "no definition passed the day-3 go check; the primary is kept and judged as is"
+                chosen = (tried[0], None)
+                note = ("no definition passed the day-3 go check; the primary is kept and judged as is"
+                        if tried[0] == registry()[fid][0].name else
+                        f"no definition passed the day-3 go check; the first informative definition "
+                        f"'{tried[0]}' is kept and judged as is")
             res[fid] = {"variant": chosen[0], "knee": chosen[1], "alternative_used": chosen[0] != "primary",
                         "knee_used": chosen[1] is not None, "log": log, "note": note}
         out["arms"][arm] = res
@@ -350,6 +381,10 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
         am = {}
         for fid in CUSUM_FIELDS:
             ch = choice["arms"][arm][fid]
+            if ch["variant"] is None:            # no informative definition: no curve, no CUSUM, undecided
+                am[fid] = {"variant": None, "knee": None, "alternative_used": False, "knee_used": False,
+                           "coef": None, "parts": {}, "choice_note": ch.get("note")}
+                continue
             v = _variant(fid, ch["variant"])
             knee = ch["knee"]
             coefs23 = _costmodel_coefs(ad, cfg, [2, 3]) if v.needs_fit else None
@@ -471,6 +506,9 @@ def check_frozen(model: dict, cfg: dict, allow_deviation: str | None = None, wor
 def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: float, reps: int,
                 rng: np.random.Generator) -> dict:
     a = cfg["analysis"]
+    if fm["variant"] is None:
+        return {"field": fid, "variant": None, "knee": None, "verdict": "undecided",
+                "reasons": [fm.get("choice_note") or "no informative definition on days 2-3"], "parts": {}}
     v = _variant(fid, fm["variant"])
     knee = fm["knee"]
     coefs = fm.get("coef")
@@ -733,7 +771,7 @@ def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None =
                    "gate_flagged": ep.get("gate_flagged", False), "fields": {}}
             for fid in fields:
                 fm = model["arms"][arm].get(fid)
-                if not fm:
+                if not fm or fm["variant"] is None:
                     continue
                 v = _variant(fid, fm["variant"])
                 for part in v.parts:
