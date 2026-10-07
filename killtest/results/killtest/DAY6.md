@@ -12,3 +12,13 @@ All times UTC. Day 6 runs 2026-10-06 21:00 to 2026-10-07 21:00. Operational log 
   w1 line, day 2 seq 87, block 90%, ended 09:20:04 UTC.
 - Under the standing decision in DAY4.md, every shared-arm step under the guard is kept as recorded. Loadgen CPU is
   below 0.70. **No action.**
+
+## kt-health (16:03)
+
+`all healthy`, no ATTENTION line.
+
+- w1 (shared): 909 steps; last day 6 seq 149, block 90%, ended 15:57:04, achieved/offered 0.916, **p99 38.5 s**
+  (38486.9 ms), loadgen CPU 0.27. Steps under the achieved guard: 27 (21 at 09:48).
+- n01 data disk at 64% (6.4 GB free); no disk stop.
+- Under the standing decision in DAY4.md, every shared-arm step under the guard is kept as recorded. Loadgen CPU is
+  below 0.70. **No action.**
