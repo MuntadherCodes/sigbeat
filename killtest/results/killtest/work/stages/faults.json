@@ -1,0 +1,2310 @@
+{
+ "stage": "faults",
+ "time": 1791584047.499345,
+ "day": 8,
+ "issues": [],
+ "deviation": "- **9 October 2026 (day 8, during `kt-faults run --day 8`): c0 ran the pre-deviation `gate.py`, so the gate of episodes 1 and 2 crashed; c0 was brought to the frozen code at 12:33:52 UTC.** - *What happened:* the fault run started on c0 at 11:40:58 UTC (`kt-faults run --hosts \u2026 --work /opt/sigphi/results/killtest/work --day 8`, PID 32467). c0's `bin/kt`, `ktlib/analysis/gate.py` and `ktlib/analysis/stages.py` predated commit 77a836d (5 October deviation above): `gate.py` there had no skip for a field with no variant, and the frozen model has F10 = `None` on both arms, so every `kt gate` call ended in `StopIteration` (`gate.py`, line 65, `phi_from_frames`). `kt-faults` counts any non-zero exit as \"\u03c6 not yet below 1\" and discards the output, so the gate of episodes 1 and 2 on both arms timed out after 15 minutes (`gate_wait_s` 928\u2013929 s for episode 1; episode 2's gate 12:15:43\u201312:30:49 on the shared arm). Those episodes started anyway and are recorded with `gate_flagged: true`, as the plan provides for a timeout. - *Fix:* no code changed. c0's three files were replaced by their versions at the freeze commit 65c5f51 (sha256 `bin/kt` 631d6941\u2026, `gate.py` 84d7e4e5\u2026, `stages.py` 9d8b16fd\u2026); all 32 tracked files under `bin/`, `ktlib/`, `node/` and `config/` on c0 now match 65c5f51. The running `kt-faults` process was not touched: it imports only `ktlib.config`, `ktlib.remote` and `ktlib.episodes`, which were unchanged, and starts `bin/kt gate` as a new process at every poll. From episode 3 on, every gate is evaluated with the frozen code, as pre-registered. - *Why:* the 5 October deviation was committed and frozen but never copied to c0; only the laptop stages had used it. - *Data already open:* days 2\u20137 (ingested; verdict on days 4\u20137 written 8 October). Of day 8, only the gate's own output: two crash tracebacks (12:28 UTC) and one \u03c6 printout per arm at 12:34 UTC from the fixed gate (`max_phi` 22.30 shared, 34.25 dedicated, during episode 2's baseline load), which `kt-faults` computes at every poll anyway. No fault-stage statistic was computed. The treatment of flagged episodes is unchanged: `kt faults` carries `gate_flagged` into each episode record and does not use it in the summary or verdict.",
+ "episodes": [
+  {
+   "arm": "shared",
+   "n": 1,
+   "fault": "cpu",
+   "level_pct": 30,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 0.29187876559279236,
+       "se": 0.32973875853338086
+      }
+     },
+     "shift_D0": 1.0145879550478938,
+     "lb_D0": -0.4543156113709573,
+     "se_D0": 1.1461915430571339,
+     "td_s": [
+      10.362141847610474
+     ]
+    },
+    "F2": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": -0.10352759114615084,
+       "se": 0.04776638203070336
+      }
+     },
+     "shift_D0": -0.35986806638256325,
+     "lb_D0": -0.5726553323742937,
+     "se_D0": 0.16603878588475343,
+     "td_s": [
+      0.36214184761047363
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 2,
+   "fault": "cpu",
+   "level_pct": 60,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.4777898910635383,
+       "se": 0.23739047588240442
+      }
+     },
+     "shift_D0": 1.6608260882979489,
+     "lb_D0": 0.6033109869234426,
+     "se_D0": 0.8251834181366795,
+     "td_s": [
+      259.4714481830597
+     ]
+    },
+    "F2": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": -0.20388720142225683,
+       "se": 0.04048309055727018
+      }
+     },
+     "shift_D0": -0.7087240427761827,
+     "lb_D0": -0.8890660697909157,
+     "se_D0": 0.14072163139069313,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 3,
+   "fault": "cpu_large",
+   "level_pct": 60,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.1177664093309072,
+       "se": 0.27896203703394834
+      }
+     },
+     "shift_D0": 3.8854225423388487,
+     "lb_D0": 2.6427165501248586,
+     "se_D0": 0.9696886380735661,
+     "td_s": [
+      143.01404786109924
+     ]
+    },
+    "F2": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.24954386463915076,
+       "se": 0.03472793299371722
+      }
+     },
+     "shift_D0": -0.8674293205426538,
+     "lb_D0": -1.0221335623361218,
+     "se_D0": 0.12071636128642692,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 4,
+   "fault": "disk",
+   "level_pct": 30,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": -0.23952808609563042,
+       "se": 0.19980371853658122
+      }
+     },
+     "shift_D0": -0.8326138784187824,
+     "lb_D0": -1.7226893916751986,
+     "se_D0": 0.6945296133114824,
+     "td_s": [
+      8.800194263458252
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 5,
+   "fault": "disk",
+   "level_pct": 60,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.07797807084250594,
+       "se": 0.15099840793842548
+      }
+     },
+     "shift_D0": -0.27105641369284855,
+     "lb_D0": -0.943716494451501,
+     "se_D0": 0.5248794499133578,
+     "td_s": [
+      6.449216842651367
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 6,
+   "fault": "disk",
+   "level_pct": 85,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.03390379396349724,
+       "se": 0.19977606121420113
+      }
+     },
+     "shift_D0": -0.11785160498376188,
+     "lb_D0": -1.0078039117974098,
+     "se_D0": 0.6944334748133676,
+     "td_s": [
+      5.754018783569336
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 7,
+   "fault": "ddelay",
+   "level_pct": 60,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.9774917283570294,
+       "se": 0.15478183768905535
+      }
+     },
+     "shift_D0": 3.3978194053815063,
+     "lb_D0": 2.708305092870681,
+     "se_D0": 0.5380308768284431,
+     "td_s": [
+      6.219163179397583
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 8,
+   "fault": "net",
+   "level_pct": 30,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "fault_obs": 901.0,
+       "fault_exp": 329.4826038031984,
+       "base_obs": 285.0,
+       "base_exp": 477.48438450268355
+      }
+     },
+     "obs": [
+      901.0,
+      329.4826038031984,
+      285.0,
+      477.48438450268355
+     ],
+     "rate_ratio": 4.581488646521178,
+     "rate_ratio_lb": 4.191018580363462,
+     "td_s": [
+      83.89457631111145
+     ]
+    },
+    "LINK": {
+     "units": [
+      "n01>n02",
+      "n03>n02"
+     ],
+     "per_unit": {
+      "n01>n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.6988710260863943,
+       "se": 0.07521655554602369
+      },
+      "n03>n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.726622331630484,
+       "se": 0.13933418393596786
+      }
+     },
+     "shift_D0": 2.477549861845856,
+     "lb_D0": 2.124867418985137,
+     "se_D0": 0.2751995724111539,
+     "td_s": [
+      283.89457631111145,
+      null
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "n01>n02",
+      "n03>n02"
+     ],
+     "per_unit": {
+      "n01>n02": {
+       "fault_obs": 77.0,
+       "fault_exp": 139.70431910820224,
+       "base_obs": 143.0,
+       "base_exp": 173.42499809160407
+      },
+      "n03>n02": {
+       "fault_obs": 71.0,
+       "fault_exp": 75.74888742455498,
+       "base_obs": 103.0,
+       "base_exp": 97.05349735027603
+      }
+     },
+     "obs": [
+      148.0,
+      215.45320653275724,
+      246.0,
+      270.4784954418801
+     ],
+     "rate_ratio": 0.755277223836537,
+     "rate_ratio_lb": 0.6572194516020832,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 9,
+   "fault": "net",
+   "level_pct": 60,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "fault_obs": 2261.0,
+       "fault_exp": 441.4663397650611,
+       "base_obs": 575.0,
+       "base_exp": 572.9568534478511
+      }
+     },
+     "obs": [
+      2261.0,
+      441.4663397650611,
+      575.0,
+      572.9568534478511
+     ],
+     "rate_ratio": 5.103369814391955,
+     "rate_ratio_lb": 4.802412285196364,
+     "td_s": [
+      24.98561143875122
+     ]
+    },
+    "LINK": {
+     "units": [
+      "n01>n02",
+      "n03>n02"
+     ],
+     "per_unit": {
+      "n01>n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.39891541474173753,
+       "se": 0.16092854228812128
+      },
+      "n03>n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.5534349241718366,
+       "se": 0.19008952161609205
+      }
+     },
+     "shift_D0": 1.6552132199221419,
+     "lb_D0": 1.1004581757437044,
+     "se_D0": 0.43287766102700054,
+     "td_s": [
+      null,
+      null
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "n01>n02",
+      "n03>n02"
+     ],
+     "per_unit": {
+      "n01>n02": {
+       "fault_obs": 37.0,
+       "fault_exp": 93.11572356974469,
+       "base_obs": 135.0,
+       "base_exp": 111.88187307017273
+      },
+      "n03>n02": {
+       "fault_obs": 77.0,
+       "fault_exp": 176.11860180584856,
+       "base_obs": 200.0,
+       "base_exp": 248.8747750679336
+      }
+     },
+     "obs": [
+      114.0,
+      269.23432537559324,
+      335.0,
+      360.75664813810636
+     ],
+     "rate_ratio": 0.4559780731798477,
+     "rate_ratio_lb": 0.39419267275400005,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 10,
+   "fault": "net",
+   "level_pct": 85,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "fault_obs": 2632.0,
+       "fault_exp": 469.75024977796494,
+       "base_obs": 1002.0,
+       "base_exp": 659.2389425799689
+      }
+     },
+     "obs": [
+      2632.0,
+      469.75024977796494,
+      1002.0,
+      659.2389425799689
+     ],
+     "rate_ratio": 3.686328193565815,
+     "rate_ratio_lb": 3.5129134319780877,
+     "td_s": [
+      18.31014609336853
+     ]
+    },
+    "LINK": {
+     "units": [
+      "n01>n02",
+      "n03>n02"
+     ],
+     "per_unit": {
+      "n01>n02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.5035418137701646,
+       "se": 0.2306868511452924
+      },
+      "n03>n02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.5363107286624241,
+       "se": 0.23562954604611155
+      }
+     },
+     "shift_D0": 1.807294652687962,
+     "lb_D0": 1.0728089016171976,
+     "se_D0": 0.573122276791603,
+     "td_s": [
+      null,
+      null
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "n01>n02",
+      "n03>n02"
+     ],
+     "per_unit": {
+      "n01>n02": {
+       "fault_obs": 27.0,
+       "fault_exp": 103.97340922102451,
+       "base_obs": 141.0,
+       "base_exp": 135.07344324726807
+      },
+      "n03>n02": {
+       "fault_obs": 68.0,
+       "fault_exp": 179.93205996718476,
+       "base_obs": 205.0,
+       "base_exp": 285.79537542120033
+      }
+     },
+     "obs": [
+      95.0,
+      283.9054691882093,
+      346.0,
+      420.8688186684684
+     ],
+     "rate_ratio": 0.40702445037039925,
+     "rate_ratio_lb": 0.3481699264081187,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 11,
+   "fault": "cpu",
+   "level_pct": 60,
+   "node": "n03",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "n03"
+     ],
+     "per_unit": {
+      "n03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.4565384297046251,
+       "se": 0.2303460671072355
+      }
+     },
+     "shift_D0": 1.5869547442207985,
+     "lb_D0": 0.5608207192450206,
+     "se_D0": 0.8006966341145377,
+     "td_s": [
+      null
+     ]
+    },
+    "F2": {
+     "units": [
+      "n03"
+     ],
+     "per_unit": {
+      "n03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.17798079408315587,
+       "se": 0.0409597676845459
+      }
+     },
+     "shift_D0": -0.6186718295175926,
+     "lb_D0": -0.8011373337219648,
+     "se_D0": 0.14237858944585877,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 12,
+   "fault": "disk",
+   "level_pct": 60,
+   "node": "n03",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "n03"
+     ],
+     "per_unit": {
+      "n03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.3404894609034159,
+       "se": 0.1791834808869647
+      }
+     },
+     "shift_D0": -1.1835616241275733,
+     "lb_D0": -1.981779144230116,
+     "se_D0": 0.6228524404036269,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 13,
+   "fault": "net",
+   "level_pct": 60,
+   "node": "n03",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "n03"
+     ],
+     "per_unit": {
+      "n03": {
+       "fault_obs": 1776.0,
+       "fault_exp": 417.22036166040834,
+       "base_obs": 632.0,
+       "base_exp": 507.49716664319743
+      }
+     },
+     "obs": [
+      1776.0,
+      417.22036166040834,
+      632.0,
+      507.49716664319743
+     ],
+     "rate_ratio": 3.4181727678378366,
+     "rate_ratio_lb": 3.2181402597217263,
+     "td_s": [
+      22.758760452270508
+     ]
+    },
+    "LINK": {
+     "units": [
+      "n01>n03",
+      "n02>n03"
+     ],
+     "per_unit": {
+      "n01>n03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.4114587842789168,
+       "se": 0.25136470337084765
+      },
+      "n02>n03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.42954724665222416,
+       "se": 0.24434942024444115
+      }
+     },
+     "shift_D0": 1.4616935003346518,
+     "lb_D0": 0.6808696490166073,
+     "se_D0": 0.6092800885356731,
+     "td_s": [
+      null,
+      null
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "n01>n03",
+      "n02>n03"
+     ],
+     "per_unit": {
+      "n01>n03": {
+       "fault_obs": 156.0,
+       "fault_exp": 373.0035277270214,
+       "base_obs": 326.0,
+       "base_exp": 448.5979464326624
+      },
+      "n02>n03": {
+       "fault_obs": 69.0,
+       "fault_exp": 213.03094831854602,
+       "base_obs": 239.0,
+       "base_exp": 283.37002404804696
+      }
+     },
+     "obs": [
+      225.0,
+      586.0344760455674,
+      565.0,
+      731.9679704807094
+     ],
+     "rate_ratio": 0.49739679417392224,
+     "rate_ratio_lb": 0.44805711278906135,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 14,
+   "fault": "cpu",
+   "level_pct": 85,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.5279313449682882,
+       "se": 0.23844867672280926
+      }
+     },
+     "shift_D0": 1.835120765326022,
+     "lb_D0": 0.7728916442973757,
+     "se_D0": 0.8288617872174717,
+     "td_s": [
+      216.32248735427856
+     ]
+    },
+    "F2": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.2147652707344666,
+       "se": 0.041251924814895584
+      }
+     },
+     "shift_D0": -0.7465368589155447,
+     "lb_D0": -0.9303038499473499,
+     "se_D0": 0.14339414501336342,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 15,
+   "fault": "mem",
+   "level_pct": 30,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "fault_obs": 344817.0,
+       "fault_exp": 172820.05781127536,
+       "base_obs": 292536.0,
+       "base_exp": 216517.76096426786
+      }
+     },
+     "obs": [
+      344817.0,
+      172820.05781127536,
+      292536.0,
+      216517.76096426786
+     ],
+     "rate_ratio": 1.4767559575542257,
+     "rate_ratio_lb": 1.4720018506833221,
+     "td_s": [
+      285.89626145362854
+     ]
+    },
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.14974601195755577,
+       "se": 0.2750849177945203
+      }
+     },
+     "shift_D0": 0.5205260469703238,
+     "lb_D0": -0.7049083502890487,
+     "se_D0": 0.9562115409211953,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 16,
+   "fault": "mem",
+   "level_pct": 60,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "fault_obs": 1044968.0,
+       "fault_exp": 473016.85525107983,
+       "base_obs": 877392.0,
+       "base_exp": 581581.8666401112
+      }
+     },
+     "obs": [
+      1044968.0,
+      473016.85525107983,
+      877392.0,
+      581581.8666401112
+     ],
+     "rate_ratio": 1.4643455158236205,
+     "rate_ratio_lb": 1.4616291627647329,
+     "td_s": [
+      140.4243688583374
+     ]
+    },
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 0.3180712471826993,
+       "se": 0.2530915256726305
+      }
+     },
+     "shift_D0": 1.105634579422783,
+     "lb_D0": -0.021824765497627848,
+     "se_D0": 0.8797612013694452,
+     "td_s": [
+      160.4243688583374
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 17,
+   "fault": "mem",
+   "level_pct": 85,
+   "node": "n02",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "fault_obs": 902564.0,
+       "fault_exp": 655456.2684445714,
+       "base_obs": 1084024.0,
+       "base_exp": 984779.0058109895
+      }
+     },
+     "obs": [
+      902564.0,
+      655456.2684445714,
+      1084024.0,
+      984779.0058109895
+     ],
+     "rate_ratio": 1.250933346749783,
+     "rate_ratio_lb": 1.2486497727285013,
+     "td_s": [
+      null
+     ]
+    },
+    "F3": {
+     "units": [
+      "n02"
+     ],
+     "per_unit": {
+      "n02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 0.7644927778188826,
+       "se": 0.25265523805775797
+      }
+     },
+     "shift_D0": 2.6574223805587374,
+     "lb_D0": 1.531906587668185,
+     "se_D0": 0.8782446396624392,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "shared",
+   "n": 18,
+   "fault": "mem",
+   "level_pct": 60,
+   "node": "n03",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "n03"
+     ],
+     "per_unit": {
+      "n03": {
+       "fault_obs": 382512.0,
+       "fault_exp": 223489.94638754573,
+       "base_obs": 532033.0,
+       "base_exp": 348100.7626297784
+      }
+     },
+     "obs": [
+      382512.0,
+      223489.94638754573,
+      532033.0,
+      348100.7626297784
+     ],
+     "rate_ratio": 1.1198335554355046,
+     "rate_ratio_lb": 1.1167927991387205,
+     "td_s": [
+      211.30531930923462
+     ]
+    },
+    "F3": {
+     "units": [
+      "n03"
+     ],
+     "per_unit": {
+      "n03": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": -0.1071051338903714,
+       "se": 0.2535587389275192
+      }
+     },
+     "shift_D0": -0.37230381781375543,
+     "lb_D0": -1.5018444807431157,
+     "se_D0": 0.8813852624411236,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 1,
+   "fault": "cpu",
+   "level_pct": 30,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 0.8036258189847141,
+       "se": 0.169333432599232
+      }
+     },
+     "shift_D0": 2.793451159941195,
+     "lb_D0": 2.0391131374251747,
+     "se_D0": 0.5886130865092903,
+     "td_s": [
+      260.97114777565
+     ]
+    },
+    "F2": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 0.050396006646945976,
+       "se": 0.07024099808074362
+      }
+     },
+     "shift_D0": 0.17517951750501584,
+     "lb_D0": -0.13772653287419337,
+     "se_D0": 0.24416188844202968,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 2,
+   "fault": "cpu",
+   "level_pct": 60,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.3183151669564205,
+       "se": 0.18662462726587165
+      }
+     },
+     "shift_D0": 1.1064824590686795,
+     "lb_D0": 0.2751164959294815,
+     "se_D0": 0.648718307940973,
+     "td_s": [
+      249.0873773097992
+     ]
+    },
+    "F2": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": -0.18378661429080423,
+       "se": 0.06724576311887569
+      }
+     },
+     "shift_D0": -0.6388532059869987,
+     "lb_D0": -0.9384162349473144,
+     "se_D0": 0.23375027350773459,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 3,
+   "fault": "cpu_large",
+   "level_pct": 60,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.8557826165805598,
+       "se": 0.20240307919476822
+      }
+     },
+     "shift_D0": 2.974751291545982,
+     "lb_D0": 2.0730962777231094,
+     "se_D0": 0.7035651456129354,
+     "td_s": [
+      189.03565287590027
+     ]
+    },
+    "F2": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": -0.20589510654841353,
+       "se": 0.04148384158472153
+      }
+     },
+     "shift_D0": -0.7157036404585975,
+     "lb_D0": -0.9005037626025136,
+     "se_D0": 0.14420030150357996,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 4,
+   "fault": "disk",
+   "level_pct": 30,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.07516272688798059,
+       "se": 0.1991301938070512
+      }
+     },
+     "shift_D0": 0.26127011060301236,
+     "lb_D0": -0.6258050187080092,
+     "se_D0": 0.6921884012790819,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 5,
+   "fault": "disk",
+   "level_pct": 60,
+   "node": "d02",
+   "gate_flagged": false,
+   "fields": {
+    "F7": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": -0.0546428931739474,
+       "se": 0.08753497737669327
+      }
+     },
+     "shift_D0": -0.18994194774895556,
+     "lb_D0": -0.5798883435773412,
+     "se_D0": 0.3042767894108704,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 6,
+   "fault": "disk",
+   "level_pct": 85,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.06607010741413595,
+       "se": 0.03299873252788852
+      }
+     },
+     "shift_D0": 0.22966362433032783,
+     "lb_D0": 0.0826625374301654,
+     "se_D0": 0.11470555758534284,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 7,
+   "fault": "ddelay",
+   "level_pct": 60,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.573952108284716,
+       "se": 0.08154512085644156
+      }
+     },
+     "shift_D0": 1.9950916767012572,
+     "lb_D0": 1.6318285911518002,
+     "se_D0": 0.28345569176928653,
+     "td_s": [
+      42.75935339927673
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 8,
+   "fault": "net",
+   "level_pct": 30,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "fault_obs": 877.0,
+       "fault_exp": 37.257266584403354,
+       "base_obs": 54.0,
+       "base_exp": 52.23507636853175
+      }
+     },
+     "obs": [
+      877.0,
+      37.257266584403354,
+      54.0,
+      52.23507636853175
+     ],
+     "rate_ratio": 22.769687919866033,
+     "rate_ratio_lb": 18.89223755921165,
+     "td_s": [
+      15.018728971481323
+     ]
+    },
+    "LINK": {
+     "units": [
+      "d01>d02",
+      "d03>d02"
+     ],
+     "per_unit": {
+      "d01>d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.7861278068756072,
+       "se": 0.05627371625852968
+      },
+      "d03>d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.4234901556711805,
+       "se": 0.11669419112107489
+      }
+     },
+     "shift_D0": 5.578411499876761,
+     "lb_D0": 5.2898459646430505,
+     "se_D0": 0.22516888355645992,
+     "td_s": [
+      45.01872897148132,
+      65.01872897148132
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "d01>d02",
+      "d03>d02"
+     ],
+     "per_unit": {
+      "d01>d02": {
+       "fault_obs": 13.0,
+       "fault_exp": 18.398654433455363,
+       "base_obs": 21.0,
+       "base_exp": 30.51951844554696
+      },
+      "d03>d02": {
+       "fault_obs": 15.0,
+       "fault_exp": 15.67082108303581,
+       "base_obs": 12.0,
+       "base_exp": 18.095650982245818
+      }
+     },
+     "obs": [
+      28.0,
+      34.069475516491174,
+      33.0,
+      48.61516942779278
+     ],
+     "rate_ratio": 1.21073876367834,
+     "rate_ratio_lb": 0.8422922710034267,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 9,
+   "fault": "net",
+   "level_pct": 60,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "fault_obs": 1977.0,
+       "fault_exp": 113.25414855734083,
+       "base_obs": 167.0,
+       "base_exp": 120.18905480596082
+      }
+     },
+     "obs": [
+      1977.0,
+      113.25414855734083,
+      167.0,
+      120.18905480596082
+     ],
+     "rate_ratio": 12.563220971983048,
+     "rate_ratio_lb": 11.30243698316795,
+     "td_s": [
+      11.058610677719116
+     ]
+    },
+    "LINK": {
+     "units": [
+      "d01>d02",
+      "d03>d02"
+     ],
+     "per_unit": {
+      "d01>d02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 2.148970833664096,
+       "se": 0.18648407998437666
+      },
+      "d03>d02": {
+       "n_base": 29,
+       "n_fault": 24,
+       "shift": 1.6675704502707795,
+       "se": 0.10287270930064943
+      }
+     },
+     "shift_D0": 6.6332622874415925,
+     "lb_D0": 6.158883199011584,
+     "se_D0": 0.370159969511971,
+     "td_s": [
+      41.058610677719116,
+      121.05861067771912
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "d01>d02",
+      "d03>d02"
+     ],
+     "per_unit": {
+      "d01>d02": {
+       "fault_obs": 49.0,
+       "fault_exp": 68.18462645983523,
+       "base_obs": 49.0,
+       "base_exp": 68.73119541124144
+      },
+      "d03>d02": {
+       "fault_obs": 44.0,
+       "fault_exp": 41.253898062121436,
+       "base_obs": 36.0,
+       "base_exp": 46.0133956881459
+      }
+     },
+     "obs": [
+      93.0,
+      109.43852452195667,
+      85.0,
+      114.74459109938735
+     ],
+     "rate_ratio": 1.1471653384837128,
+     "rate_ratio_lb": 0.9361244489997549,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 10,
+   "fault": "net",
+   "level_pct": 85,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "fault_obs": 2443.0,
+       "fault_exp": 132.2103726184845,
+       "base_obs": 241.0,
+       "base_exp": 184.06526254984078
+      }
+     },
+     "obs": [
+      2443.0,
+      132.2103726184845,
+      241.0,
+      184.06526254984078
+     ],
+     "rate_ratio": 14.11278514428885,
+     "rate_ratio_lb": 12.919991558053937,
+     "td_s": [
+      16.802894592285156
+     ]
+    },
+    "LINK": {
+     "units": [
+      "d01>d02",
+      "d03>d02"
+     ],
+     "per_unit": {
+      "d01>d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.4504509260222544,
+       "se": 0.2409784762597389
+      },
+      "d03>d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.441408167788985,
+       "se": 0.14670751837662685
+      }
+     },
+     "shift_D0": 5.026137133199274,
+     "lb_D0": 4.397742166225364,
+     "se_D0": 0.4903391981007575,
+     "td_s": [
+      86.80289459228516,
+      96.80289459228516
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "d01>d02",
+      "d03>d02"
+     ],
+     "per_unit": {
+      "d01>d02": {
+       "fault_obs": 57.0,
+       "fault_exp": 61.26144295695402,
+       "base_obs": 101.0,
+       "base_exp": 94.42753130915403
+      },
+      "d03>d02": {
+       "fault_obs": 52.0,
+       "fault_exp": 51.936973956557694,
+       "base_obs": 88.0,
+       "base_exp": 82.12365652785427
+      }
+     },
+     "obs": [
+      109.0,
+      113.19841691351172,
+      189.0,
+      176.55118783700829
+     ],
+     "rate_ratio": 0.8994871933279155,
+     "rate_ratio_lb": 0.7650580456982186,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 11,
+   "fault": "cpu",
+   "level_pct": 60,
+   "node": "d03",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "d03"
+     ],
+     "per_unit": {
+      "d03": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": 0.7575225888746336,
+       "se": 0.12231955737209158
+      }
+     },
+     "shift_D0": 2.6331935890847142,
+     "lb_D0": 2.0882906032610102,
+     "se_D0": 0.42519005904545504,
+     "td_s": [
+      null
+     ]
+    },
+    "F2": {
+     "units": [
+      "d03"
+     ],
+     "per_unit": {
+      "d03": {
+       "n_base": 30,
+       "n_fault": 23,
+       "shift": -0.016132561201078994,
+       "se": 0.048236466146283206
+      }
+     },
+     "shift_D0": -0.05607774257043082,
+     "lb_D0": -0.2709591155363106,
+     "se_D0": 0.1676728262390012,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 12,
+   "fault": "disk",
+   "level_pct": 60,
+   "node": "d03",
+   "gate_flagged": true,
+   "fields": {
+    "F7": {
+     "units": [
+      "d03"
+     ],
+     "per_unit": {
+      "d03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.0038465029985798385,
+       "se": 0.0259140230738399
+      }
+     },
+     "shift_D0": 0.013370673277614688,
+     "lb_D0": -0.10206980779513225,
+     "se_D0": 0.09007868600565445,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 13,
+   "fault": "net",
+   "level_pct": 60,
+   "node": "d03",
+   "gate_flagged": true,
+   "fields": {
+    "F11": {
+     "units": [
+      "d03"
+     ],
+     "per_unit": {
+      "d03": {
+       "fault_obs": 1758.0,
+       "fault_exp": 90.17974602342306,
+       "base_obs": 105.0,
+       "base_exp": 97.32621450358373
+      }
+     },
+     "obs": [
+      1758.0,
+      90.17974602342306,
+      105.0,
+      97.32621450358373
+     ],
+     "rate_ratio": 18.069677256191497,
+     "rate_ratio_lb": 15.827704199950967,
+     "td_s": [
+      13.593149662017822
+     ]
+    },
+    "LINK": {
+     "units": [
+      "d01>d03",
+      "d02>d03"
+     ],
+     "per_unit": {
+      "d01>d03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.6214032380572476,
+       "se": 0.10592742985615393
+      },
+      "d02>d03": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 1.797497537467838,
+       "se": 0.11783182578633473
+      }
+     },
+     "shift_D0": 5.942151254660015,
+     "lb_D0": 5.589233868329715,
+     "se_D0": 0.2753828997745609,
+     "td_s": [
+      43.59314966201782,
+      33.59314966201782
+     ]
+    },
+    "LINKR": {
+     "units": [
+      "d01>d03",
+      "d02>d03"
+     ],
+     "per_unit": {
+      "d01>d03": {
+       "fault_obs": 36.0,
+       "fault_exp": 46.322144491299234,
+       "base_obs": 93.0,
+       "base_exp": 48.24891115827695
+      },
+      "d02>d03": {
+       "fault_obs": 30.0,
+       "fault_exp": 54.88948070231274,
+       "base_obs": 86.0,
+       "base_exp": 60.23001308263937
+      }
+     },
+     "obs": [
+      66.0,
+      101.21162519361198,
+      179.0,
+      108.47892424091631
+     ],
+     "rate_ratio": 0.39518993559671234,
+     "rate_ratio_lb": 0.3247618570733675,
+     "td_s": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 14,
+   "fault": "cpu",
+   "level_pct": 85,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.6582826115213429,
+       "se": 0.2216001062829667
+      }
+     },
+     "shift_D0": 2.288229523345357,
+     "lb_D0": 1.3010565628912902,
+     "se_D0": 0.770295153932853,
+     "td_s": [
+      null
+     ]
+    },
+    "F2": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": -0.11431506062433197,
+       "se": 0.0418990243404478
+      }
+     },
+     "shift_D0": -0.397365952108443,
+     "lb_D0": -0.5840156094216991,
+     "se_D0": 0.14564350146452246,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 15,
+   "fault": "mem",
+   "level_pct": 30,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "fault_obs": 99277.0,
+       "fault_exp": 90545.11694195263,
+       "base_obs": 201959.0,
+       "base_exp": 147211.40527447968
+      }
+     },
+     "obs": [
+      99277.0,
+      90545.11694195263,
+      201959.0,
+      147211.40527447968
+     ],
+     "rate_ratio": 0.7992117455843527,
+     "rate_ratio_lb": 0.7952451313796404,
+     "td_s": [
+      null
+     ]
+    },
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 23,
+       "shift": 0.11891450270173026,
+       "se": 0.15308674545255316
+      }
+     },
+     "shift_D0": 0.413353886421483,
+     "lb_D0": -0.2686092148132348,
+     "se_D0": 0.5321386353618279,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 16,
+   "fault": "mem",
+   "level_pct": 60,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "fault_obs": 146575.0,
+       "fault_exp": 173859.5591361278,
+       "base_obs": 660116.0,
+       "base_exp": 376521.84546399384
+      }
+     },
+     "obs": [
+      146575.0,
+      173859.5591361278,
+      660116.0,
+      376521.84546399384
+     ],
+     "rate_ratio": 0.4808739467587605,
+     "rate_ratio_lb": 0.4790955340645175,
+     "td_s": [
+      null
+     ]
+    },
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 21,
+       "shift": -0.34154912443661334,
+       "se": 0.18644816447139237
+      }
+     },
+     "shift_D0": -1.1872450776155379,
+     "lb_D0": -2.0178249432110205,
+     "se_D0": 0.6481049127683944,
+     "td_s": [
+      198.33319067955017
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 17,
+   "fault": "mem",
+   "level_pct": 85,
+   "node": "d02",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "fault_obs": 477923.0,
+       "fault_exp": 356105.84542951547,
+       "base_obs": 664764.0,
+       "base_exp": 582807.9340801928
+      }
+     },
+     "obs": [
+      477923.0,
+      356105.84542951547,
+      664764.0,
+      582807.9340801928
+     ],
+     "rate_ratio": 1.1766215324739697,
+     "rate_ratio_lb": 1.1737630980689533,
+     "td_s": [
+      null
+     ]
+    },
+    "F3": {
+     "units": [
+      "d02"
+     ],
+     "per_unit": {
+      "d02": {
+       "n_base": 29,
+       "n_fault": 21,
+       "shift": 0.5765746575961226,
+       "se": 0.22307099327889188
+      }
+     },
+     "shift_D0": 2.0042078141409516,
+     "lb_D0": 1.0104824205918994,
+     "se_D0": 0.7754080446437321,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 18,
+   "fault": "mem",
+   "level_pct": 60,
+   "node": "d03",
+   "gate_flagged": true,
+   "fields": {
+    "F5": {
+     "units": [
+      "d03"
+     ],
+     "per_unit": {
+      "d03": {
+       "fault_obs": 559192.0,
+       "fault_exp": 291326.8163753231,
+       "base_obs": 629996.0,
+       "base_exp": 448728.5887159913
+      }
+     },
+     "obs": [
+      559192.0,
+      291326.8163753231,
+      629996.0,
+      448728.5887159913
+     ],
+     "rate_ratio": 1.3671823220373231,
+     "rate_ratio_lb": 1.3639646483877423,
+     "td_s": [
+      206.520277261734
+     ]
+    },
+    "F3": {
+     "units": [
+      "d03"
+     ],
+     "per_unit": {
+      "d03": {
+       "n_base": 29,
+       "n_fault": 21,
+       "shift": 0.428569657449245,
+       "se": 0.107728015960543
+      }
+     },
+     "shift_D0": 1.489733627809146,
+     "lb_D0": 1.0098323036472518,
+     "se_D0": 0.37446899294915076,
+     "td_s": [
+      null
+     ]
+    }
+   }
+  }
+ ],
+ "summary": {
+  "dedicated": {
+   "cpu:F3": {
+    "field": "F3",
+    "levels": {
+     "30": {
+      "kind": "cont",
+      "shift_D0": 2.793451159941195,
+      "lb_D0": 2.0391131374251747,
+      "episodes": 1,
+      "td_km_median_s": 260.97114777565,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "cont",
+      "shift_D0": 1.8698380240766967,
+      "lb_D0": 1.3728247876770123,
+      "episodes": 2,
+      "td_km_median_s": 249.0873773097992,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "cont",
+      "shift_D0": 2.288229523345357,
+      "lb_D0": 1.3010565628912905,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "cpu_large:F3": {
+    "field": "F3",
+    "levels": {
+     "60": {
+      "kind": "cont",
+      "shift_D0": 2.974751291545982,
+      "lb_D0": 2.07309627772311,
+      "episodes": 1,
+      "td_km_median_s": 189.03565287590027,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "mem:F5": {
+    "field": "F5",
+    "levels": {
+     "30": {
+      "kind": "count",
+      "rate_ratio": 0.7992117455843527,
+      "lb": 0.7952451313796404,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "count",
+      "rate_ratio": 0.9704936721563788,
+      "lb": 0.9686528752998684,
+      "episodes": 2,
+      "td_km_median_s": 206.520277261734,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "count",
+      "rate_ratio": 1.1766215324739697,
+      "lb": 1.1737630980689533,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 1
+     }
+    },
+    "status": "kill"
+   },
+   "disk:F7": {
+    "field": "F7",
+    "levels": {
+     "30": {
+      "kind": "cont",
+      "shift_D0": 0.26127011060301236,
+      "lb_D0": -0.6258050187080091,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "cont",
+      "shift_D0": -0.08828563723567044,
+      "lb_D0": -0.29162322370817634,
+      "episodes": 2,
+      "td_km_median_s": null,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "cont",
+      "shift_D0": 0.22966362433032783,
+      "lb_D0": 0.08266253743016541,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 1
+     }
+    },
+    "status": "kill"
+   },
+   "ddelay:F7": {
+    "field": "F7",
+    "levels": {
+     "60": {
+      "kind": "cont",
+      "shift_D0": 1.9950916767012572,
+      "lb_D0": 1.6318285911518005,
+      "episodes": 1,
+      "td_km_median_s": 42.75935339927673,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "net:F11": {
+    "field": "F11",
+    "levels": {
+     "30": {
+      "kind": "count",
+      "rate_ratio": 22.769687919866033,
+      "lb": 18.89223755921165,
+      "episodes": 1,
+      "td_km_median_s": 15.018728971481323,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "count",
+      "rate_ratio": 14.682098657703825,
+      "lb": 13.526123086075993,
+      "episodes": 2,
+      "td_km_median_s": 11.058610677719116,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "count",
+      "rate_ratio": 14.11278514428885,
+      "lb": 12.919991558053937,
+      "episodes": 1,
+      "td_km_median_s": 16.802894592285156,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "net:LINK": {
+    "field": "LINK",
+    "levels": {
+     "30": {
+      "kind": "cont",
+      "shift_D0": 5.578411499876761,
+      "lb_D0": 5.2898459646430505,
+      "episodes": 1,
+      "td_km_median_s": 45.01872897148132,
+      "td_n": 2
+     },
+     "60": {
+      "kind": "cont",
+      "shift_D0": 6.287706771050804,
+      "lb_D0": 5.99207769555505,
+      "episodes": 2,
+      "td_km_median_s": 41.058610677719116,
+      "td_n": 4
+     },
+     "85": {
+      "kind": "cont",
+      "shift_D0": 5.026137133199274,
+      "lb_D0": 4.397742166225364,
+      "episodes": 1,
+      "td_km_median_s": 86.80289459228516,
+      "td_n": 2
+     }
+    },
+    "status": "go"
+   }
+  },
+  "shared": {
+   "cpu:F3": {
+    "field": "F3",
+    "levels": {
+     "30": {
+      "kind": "cont",
+      "shift_D0": 1.0145879550478938,
+      "lb_D0": -0.45431561137095744,
+      "episodes": 1,
+      "td_km_median_s": 10.362141847610474,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "cont",
+      "shift_D0": 1.6238904162593737,
+      "lb_D0": 0.8871256595615314,
+      "episodes": 2,
+      "td_km_median_s": 259.4714481830597,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "cont",
+      "shift_D0": 1.835120765326022,
+      "lb_D0": 0.7728916442973757,
+      "episodes": 1,
+      "td_km_median_s": 216.32248735427856,
+      "td_n": 1
+     }
+    },
+    "status": "between"
+   },
+   "cpu_large:F3": {
+    "field": "F3",
+    "levels": {
+     "60": {
+      "kind": "cont",
+      "shift_D0": 3.8854225423388487,
+      "lb_D0": 2.6427165501248586,
+      "episodes": 1,
+      "td_km_median_s": 143.01404786109924,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "mem:F5": {
+    "field": "F5",
+    "levels": {
+     "30": {
+      "kind": "count",
+      "rate_ratio": 1.4767559575542257,
+      "lb": 1.4720018506833221,
+      "episodes": 1,
+      "td_km_median_s": 285.89626145362854,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "count",
+      "rate_ratio": 1.351877737344702,
+      "lb": 1.3498210882484667,
+      "episodes": 2,
+      "td_km_median_s": 140.4243688583374,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "count",
+      "rate_ratio": 1.250933346749783,
+      "lb": 1.2486497727285013,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 1
+     }
+    },
+    "status": "kill"
+   },
+   "disk:F7": {
+    "field": "F7",
+    "levels": {
+     "30": {
+      "kind": "cont",
+      "shift_D0": -0.8326138784187824,
+      "lb_D0": -1.7226893916751986,
+      "episodes": 1,
+      "td_km_median_s": 8.800194263458252,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "cont",
+      "shift_D0": -0.7273090189102109,
+      "lb_D0": -1.2492340119994694,
+      "episodes": 2,
+      "td_km_median_s": 6.449216842651367,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "cont",
+      "shift_D0": -0.11785160498376188,
+      "lb_D0": -1.0078039117974098,
+      "episodes": 1,
+      "td_km_median_s": 5.754018783569336,
+      "td_n": 1
+     }
+    },
+    "status": "kill"
+   },
+   "ddelay:F7": {
+    "field": "F7",
+    "levels": {
+     "60": {
+      "kind": "cont",
+      "shift_D0": 3.3978194053815063,
+      "lb_D0": 2.708305092870681,
+      "episodes": 1,
+      "td_km_median_s": 6.219163179397583,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "net:F11": {
+    "field": "F11",
+    "levels": {
+     "30": {
+      "kind": "count",
+      "rate_ratio": 4.581488646521178,
+      "lb": 4.191018580363462,
+      "episodes": 1,
+      "td_km_median_s": 83.89457631111145,
+      "td_n": 1
+     },
+     "60": {
+      "kind": "count",
+      "rate_ratio": 4.208458336684603,
+      "lb": 4.0333053618469386,
+      "episodes": 2,
+      "td_km_median_s": 22.758760452270508,
+      "td_n": 2
+     },
+     "85": {
+      "kind": "count",
+      "rate_ratio": 3.686328193565815,
+      "lb": 3.5129134319780877,
+      "episodes": 1,
+      "td_km_median_s": 18.31014609336853,
+      "td_n": 1
+     }
+    },
+    "status": "go"
+   },
+   "net:LINK": {
+    "field": "LINK",
+    "levels": {
+     "30": {
+      "kind": "cont",
+      "shift_D0": 2.477549861845856,
+      "lb_D0": 2.124867418985137,
+      "episodes": 1,
+      "td_km_median_s": 283.89457631111145,
+      "td_n": 2
+     },
+     "60": {
+      "kind": "cont",
+      "shift_D0": 1.558453360128397,
+      "lb_D0": 1.0795381677851796,
+      "episodes": 2,
+      "td_km_median_s": null,
+      "td_n": 4
+     },
+     "85": {
+      "kind": "cont",
+      "shift_D0": 1.807294652687962,
+      "lb_D0": 1.0728089016171976,
+      "episodes": 1,
+      "td_km_median_s": null,
+      "td_n": 2
+     }
+    },
+    "status": "go"
+   }
+  }
+ },
+ "previous_runs": 0
+}

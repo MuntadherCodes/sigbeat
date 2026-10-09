@@ -1,0 +1,175 @@
+{
+ "stage": "final",
+ "time": 1791584069.6185665,
+ "arms": {
+  "shared": {
+   "fields": {
+    "F2": {
+     "healthy": "kill",
+     "real_faults": {},
+     "final": "kill"
+    },
+    "F3": {
+     "healthy": "kill",
+     "real_faults": {
+      "cpu:F3": "between",
+      "cpu_large:F3": "go"
+     },
+     "final": "kill"
+    },
+    "F4": {
+     "healthy": "go",
+     "real_faults": {},
+     "final": "go"
+    },
+    "F5": {
+     "healthy": "kill",
+     "real_faults": {
+      "mem:F5": "kill"
+     },
+     "final": "kill"
+    },
+    "F7": {
+     "healthy": "kill",
+     "real_faults": {
+      "disk:F7": "kill",
+      "ddelay:F7": "go"
+     },
+     "final": "kill"
+    },
+    "F10": {
+     "healthy": "undecided",
+     "real_faults": {},
+     "final": "undecided"
+    },
+    "F11": {
+     "healthy": "conditional",
+     "real_faults": {
+      "net:F11": "go"
+     },
+     "final": "conditional"
+    },
+    "LINK": {
+     "healthy": "kill",
+     "real_faults": {
+      "net:LINK": "go"
+     },
+     "final": "kill"
+    },
+    "LINKR": {
+     "healthy": "go",
+     "real_faults": {},
+     "final": "go"
+    }
+   },
+   "resources": {
+    "cpu": {
+     "passing": [
+      "F4"
+     ],
+     "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+    },
+    "memory": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   }
+  },
+  "dedicated": {
+   "fields": {
+    "F2": {
+     "healthy": "kill",
+     "real_faults": {},
+     "final": "kill"
+    },
+    "F3": {
+     "healthy": "kill",
+     "real_faults": {
+      "cpu:F3": "go",
+      "cpu_large:F3": "go"
+     },
+     "final": "kill"
+    },
+    "F4": {
+     "healthy": "go",
+     "real_faults": {},
+     "final": "go"
+    },
+    "F5": {
+     "healthy": "kill",
+     "real_faults": {
+      "mem:F5": "kill"
+     },
+     "final": "kill"
+    },
+    "F7": {
+     "healthy": "kill",
+     "real_faults": {
+      "disk:F7": "kill",
+      "ddelay:F7": "go"
+     },
+     "final": "kill"
+    },
+    "F10": {
+     "healthy": "undecided",
+     "real_faults": {},
+     "final": "undecided"
+    },
+    "F11": {
+     "healthy": "conditional",
+     "real_faults": {
+      "net:F11": "go"
+     },
+     "final": "conditional"
+    },
+    "LINK": {
+     "healthy": "kill",
+     "real_faults": {
+      "net:LINK": "go"
+     },
+     "final": "kill"
+    },
+    "LINKR": {
+     "healthy": "conditional",
+     "real_faults": {},
+     "final": "conditional"
+    }
+   },
+   "resources": {
+    "cpu": {
+     "passing": [
+      "F4"
+     ],
+     "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+    },
+    "memory": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   }
+  }
+ },
+ "previous_runs": 0
+}
