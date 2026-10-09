@@ -513,3 +513,24 @@ Dated entries: what changed, why, which data were already open.
   - *Data already open:* days 2 and 3 only, including the first choice's day-3 check results. No test day (4 or
     later) has been ingested or read. The rule was written after the first choice, but it depends only on whether a
     definition varies at all, not on any check's result.
+- **9 October 2026 (day 8, during `kt-faults run --day 8`): c0 ran the pre-deviation `gate.py`, so the gate of
+  episodes 1 and 2 crashed; c0 was brought to the frozen code at 12:33:52 UTC.**
+  - *What happened:* the fault run started on c0 at 11:40:58 UTC (`kt-faults run --hosts … --work
+    /opt/sigphi/results/killtest/work --day 8`, PID 32467). c0's `bin/kt`, `ktlib/analysis/gate.py` and
+    `ktlib/analysis/stages.py` predated commit 77a836d (5 October deviation above): `gate.py` there had no skip for a
+    field with no variant, and the frozen model has F10 = `None` on both arms, so every `kt gate` call ended in
+    `StopIteration` (`gate.py`, line 65, `phi_from_frames`). `kt-faults` counts any non-zero exit as "φ not yet below
+    1" and discards the output, so the gate of episodes 1 and 2 on both arms timed out after 15 minutes
+    (`gate_wait_s` 928–929 s for episode 1; episode 2's gate 12:15:43–12:30:49 on the shared arm). Those episodes
+    started anyway and are recorded with `gate_flagged: true`, as the plan provides for a timeout.
+  - *Fix:* no code changed. c0's three files were replaced by their versions at the freeze commit 65c5f51 (sha256
+    `bin/kt` 631d6941…, `gate.py` 84d7e4e5…, `stages.py` 9d8b16fd…); all 32 tracked files under `bin/`, `ktlib/`,
+    `node/` and `config/` on c0 now match 65c5f51. The running `kt-faults` process was not touched: it imports only
+    `ktlib.config`, `ktlib.remote` and `ktlib.episodes`, which were unchanged, and starts `bin/kt gate` as a new
+    process at every poll. From episode 3 on, every gate is evaluated with the frozen code, as pre-registered.
+  - *Why:* the 5 October deviation was committed and frozen but never copied to c0; only the laptop stages had used it.
+  - *Data already open:* days 2–7 (ingested; verdict on days 4–7 written 8 October). Of day 8, only the gate's own
+    output: two crash tracebacks (12:28 UTC) and one φ printout per arm at 12:34 UTC from the fixed gate
+    (`max_phi` 22.30 shared, 34.25 dedicated, during episode 2's baseline load), which `kt-faults` computes at every
+    poll anyway. No fault-stage statistic was computed. The treatment of flagged episodes is unchanged: `kt faults`
+    carries `gate_flagged` into each episode record and does not use it in the summary or verdict.
