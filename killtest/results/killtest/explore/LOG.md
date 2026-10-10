@@ -759,3 +759,26 @@ Run 20 is still running and has printed nothing; no candidate result has been se
   - mem: dedicated 30% d02, 60% d02, 60% d03, 85% d02; shared 85% n02;
   - disk: dedicated 60% d03, 85% d02; shared 60% n02, 85% n02.
 - The planned view over all mem/disk episodes is reported as well.
+
+## 2026-10-10 13:35: run 20 stopped (no result); rerun as run 24, single-threaded and per candidate
+
+**Stopped at 13:35:09** after 1 h 48 min (started 11:47:17), on the author's instruction, with nothing written: neither
+arm had finished building its 15 candidates, and no candidate result was produced or seen.
+- **Reason:** a read-only check of `/proc/<pid>/environ` found neither `OPENBLAS_NUM_THREADS` nor `OMP_NUM_THREADS`
+  set in either process (pids 20372, 20373). Each ran 23 threads at ~480–490% CPU.
+  - `bin/kt` sets both to 1 before numpy is imported, because on a many-core machine OpenBLAS's idle threads spin and
+    make the analysis several times slower; results do not change (`bin/kt:27–30`). Run 20 was started outside
+    `bin/kt` without them.
+  - Run 20 was also a child of the Claude Code session, not detached, and wrote nothing until an arm was complete.
+- **Code change (the only one):** `q5_candidates.py` `main` now loops over the candidates one at a time
+  (`ST.CUSUM_FIELDS = [cid]` → `freeze_like` → `judge(fields=[cid])` → `fault_shifts`), and after each one writes
+  `tables/q5_cand_<arm>_<cid>.json` and rewrites `q5_cand_checks_<arm>.csv` and `q5_cand_day8_<arm>.csv` with all
+  candidates done so far.
+  - Candidate definitions, `fault_shifts`, `summary` and the days are unchanged.
+  - Results equal the all-at-once version: `freeze_like` builds each field independently, and `judge` seeds its rng
+    per field (`ST._rng(cfg, f"verdict/{arm}/{fid}")`). The stages functions that loop over `CUSUM_FIELDS` (power,
+    choose, freeze, verdict) are not called.
+- **Run 24:** both arms in parallel, `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`, detached with `nohup setsid`, logs in
+  `explore/logs/q5_cand_<arm>.log`.
+- Started 13:35:46: pids 22743 (shared) and 22744 (dedicated), parent pid 1. Checked: both variables are 1 in each
+  process's environment and each runs 1 thread at ~99% CPU.

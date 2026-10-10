@@ -11,3 +11,16 @@ Gathered while exploring the kill-test data after the verdict. They do not chang
        append;
      - write the wall-clock start of each stress run into the steps log;
      - check after the first episode that its file is still there after the second starts.
+
+2. **Analysis scripts run outside `bin/kt` did not get its single-thread settings (found 2026-10-10, EXPLORE-05
+   run 20).**
+   - `bin/kt` sets `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1` before numpy is imported (`bin/kt:27–30`).
+     The explore scripts import numpy directly, so run 20 started with neither set. It ran 23 threads per process at
+     ~480% CPU, which is the spinning that setting exists to prevent. It was stopped after 1 h 48 min with nothing
+     written.
+   - Next time:
+     - run every script outside `bin/kt` with `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`, or set them at the top
+       of the script before numpy is imported, as `bin/kt` does;
+     - start long jobs detached (`nohup setsid`, log file) and have them write each unit of work as soon as it is
+       done, so a stop loses at most one unit;
+     - after starting, check `/proc/<pid>/environ` and the thread count once.
