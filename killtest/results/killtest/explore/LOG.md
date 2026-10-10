@@ -782,3 +782,36 @@ arm had finished building its 15 candidates, and no candidate result was produce
   `explore/logs/q5_cand_<arm>.log`.
 - Started 13:35:46: pids 22743 (shared) and 22744 (dedicated), parent pid 1. Checked: both variables are 1 in each
   process's environment and each runs 1 thread at ~99% CPU.
+
+## 2026-10-10 14:04: run 24 stopped by a container restart after M4; resumed at M5
+
+**Stop:** both arms' logs end at `M4: done at 439s` (the last file write was 13:43:14, `q5_cand_day8_<arm>.csv`), with
+no `M5: built` line, no `done in` line and no traceback. stderr was going to the same log (`> log 2>&1`), and no
+`nohup.out` exists. No q5_candidates process was alive at 14:02.
+- **Saved, both arms:** M1–M4 (`tables/q5_cand_<arm>_M1..M4.json`; 4 rows in `q5_cand_checks_<arm>.csv`, 32 in
+  `q5_cand_day8_<arm>.csv`). **Next:** M5, which was being built when the run stopped.
+
+**Cause: the container was restarted from outside, not a crash in the script.**
+- PID 1 (`docker-init -- sleep infinity`) started at **13:47:24**. All container processes started at or after that
+  time, so the run-24 pids 22743/22744 were killed with the container. The WSL kernel was not rebooted
+  (`uptime -s` 2026-10-09 20:16:07). `/tmp` files from 10-02 are still there, so the container was restarted, not
+  recreated.
+- **Not an OOM kill:** `/proc/vmstat` `oom_kill 0` since that kernel boot, which covers 13:43–13:47. 15.8 GB RAM, of
+  which 1.3 GB is used now. dmesg cannot be read in the container (`Operation not permitted`), and there is no
+  journal or docker socket, so the host-side reason for the restart cannot be seen from inside.
+- No Python exception (none in the logs), so there was no bug to fix.
+
+**Code change (resume only, no candidate definition changed):** `main(arm, start=None)` takes an optional second
+argument, the first unsaved candidate. It reloads the earlier candidates' rows from `q5_cand_checks_<arm>.csv` and
+`q5_cand_day8_<arm>.csv` (read with `float_precision="round_trip"`), so the rewritten CSVs keep them, and loops from
+`start`. Checked before launch: reading and rewriting these four CSVs gives byte-identical files. Without
+`round_trip`, pandas changed a last digit (`fa_ratio_k2` …173 → …171). `CANDS`, `fault_shifts`, `summary`, the days and
+the per-candidate loop are unchanged. Pre-resume copies of the four CSVs and the script are in the session scratchpad.
+
+**Resumed 14:03:56:** `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 nohup setsid .venv/bin/python -W ignore
+results/killtest/explore/q5_candidates.py <arm> M5 >> explore/logs/q5_cand_<arm>.log 2>&1`. The logs are appended
+to, after a `=== run 24 resumed at M5 ... ===` line. Pids 364 (shared) and 365 (dedicated), parent pid 1. Each has
+both variables at 1 and runs 1 thread at ~98% CPU. Both logged `resuming at M5; kept 4 check rows and 32 day-8 rows
+of ['M1', 'M2', 'M3', 'M4']`.
+- A detached process does not survive a container restart. If the container restarts again, resume at the first
+  candidate with no `tables/q5_cand_<arm>_<cid>.json`.
