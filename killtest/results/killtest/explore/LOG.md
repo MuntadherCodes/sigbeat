@@ -467,3 +467,95 @@ Fixed now, to judge it:
   - Judged with the frozen `judge_field`: training [3, 4], tests [5–7], the frozen peer rule (A5).
 - **Report:** every check's status and numbers next to primary A, including `noise.sd_test`. The verdict rules on
   `alternative_used` are the frozen ones (an alternative can at best be conditional).
+
+## 2026-10-10 10:47: run 15, `q4_audit.py` (Q4 part 1, planned audit): OK, 10:47:13–10:48:53
+
+Writes `tables/q4_audit_curves.csv`, `q4_audit_bins.csv`, `q4_centring_f7_dedicated.csv` and `q4_f3_bias_A.csv`.
+- **Stop rule: not triggered.** No F2 or F3 curve, frozen or A, has an all-clipped bin or an offset jump above
+  0.5.
+  - Largest F3 jumps: frozen shared n02 0.37 and n01 0.33; frozen dedicated d02 0.38; A ≤ 0.23.
+  - Largest F2 jumps: ≤ 0.09.
+  - Worst clipped share in any F2/F3 bin: 0.18.
+- **Artefacts elsewhere** (jump > 0.5; no bin reaches the 99% clipping line anywhere):
+  - **Frozen:** shared F7 n03 (1.76, worst clipped share 0.46); shared LINK n01>n03 and n02>n03 (0.58, 0.53);
+    dedicated LINK d01>d02 (3.31, 0.92 clipped) and d02>d03 (2.65, 0.89).
+  - **A:** dedicated F7 d01 (2.92, 0.97 clipped); shared LINK n01>n02, n01>n03, n02>n03 (0.55–0.60);
+    dedicated LINK d01>d02, d02>d01, d03>d01, d03>d02 (0.66–2.98, up to 0.97 clipped).
+  - So the frozen verdict's F7 and LINK curves also carry the artefact, on some units.
+- **A d01 F7 centring system,** rebuilt with the frozen fitter's data. It reproduces the stored offsets exactly.
+  - Diagonal weights 0.10–0.29 in bins 2–9: the ln x ranges of neighbouring bins overlap heavily, for example
+    bin 3 P10–P90 3.94–7.13 and bin 6 5.38–7.85.
+  - The knots of bins 6 and 5 are out of order (6.934 < 6.968). The condition number is 209.
+  - Frozen d01 has condition number 3393, yet smooth offsets.
+
+## 2026-10-10 10:50: run 16, `q4_rootcause.py` (added check, not in the plan): OK
+
+Solves the centring system without the frozen fallback (dedicated F7, A and frozen, d01–d03). Writes
+`tables/q4_rootcause.csv`.
+
+| Model, node | max \|raw solution\| | cap 10·(max\|target\| + 0.001) | Returned |
+| --- | --- | --- | --- |
+| A d01 | 1.573 | 1.722 | raw (oscillating) |
+| A d02 | 3.141 | 1.695 | fallback |
+| A d03 | 0.078 | 0.378 | raw (small) |
+| frozen d01 | 6.000 | 1.150 | fallback |
+| frozen d02 | 4.900 | 1.151 | fallback |
+| frozen d03 | 1.487 | 1.247 | fallback |
+
+**Root cause.** The ill-conditioned system, with heavily overlapping ln x per load bin, gives oscillating
+solutions on most units. `_centre_offsets` replaces a solution with the plain bin means only when its largest
+offset exceeds 10 × (largest target + 0.001). On A d01 the largest target (0.171, bin 10) sets the cap at 1.72,
+and the oscillating solution (1.57) falls just under it, so it is kept. The frozen fits were saved by the same
+fallback.
+
+## 2026-10-10 10:51: run 17, `q4_design.py design peer` (Q4 parts 2 and 3): OK, 10:51:50–11:30:19
+
+Writes `tables/q4_design.csv`, `q4_design_detection.csv`, `q4_cpu_lower_bounds.csv`, `q4_peer.csv`,
+`q4_design_<arm>_c<c>.json` and `q4_peer_<arm>.json`.
+
+**Check:** c = 1 reproduces EXPLORE-02's A F3 result exactly on both arms (0 differences at 1e-9).
+
+**F3 at design shift c·Δ₀.** The verdict is kill at every c on both arms. Bias and noise do not change with c.
+
+| | c | Implied FA factor at kill threshold | FA | Detection | k2 test / ref | h |
+| --- | --- | --- | --- | --- | --- | --- |
+| Shared | 1 | 1271 | kill | go | 37 / 10 | 7.5–8.1 |
+| Shared | 1.5 | 1003 | kill | go | 60 / 21 | 8.2–8.8 |
+| Shared | 2 | 682 | kill | between | 109 / 35 | 8.9–9.5 |
+| Dedicated | 1 | 636 | kill | kill | 104 / 41 | 8.0–9.4 |
+| Dedicated | 1.5 | 455 | kill | kill | 170 / 71 | 8.9–10.7 |
+| Dedicated | 2 | 300 | kill | kill | 196 / 80 | 9.8–11.7 |
+
+From c = 1 to c = 2 the implied factor falls ×0.54 (shared) and ×0.47 (dedicated).
+
+**Detection medians for injected 1 / 2 / 3 Δ₀** (frozen `checks.detection`, fresh rng with the verdict salt, 600
+onsets):
+- shared: c = 1: 10 / 10 / 10 s; c = 1.5: 10 / 10 / 10 s; c = 2: 160 / 80 / 70 s;
+- dedicated: c = 1: 440 / 170 / 120 s; c = 1.5: censored (50%) / 200 / 120 s; c = 2: censored (60%) / 210 / 120 s.
+
+**Day-8 CPU episodes, F3 lb_D0 (A curves; frozen in brackets):**
+- shared: n1 −0.03 (−0.45), n2 0.81 (0.60), n3 cpu_large 3.20 (2.64), n11 0.89 (0.56), n14 0.75 (0.77);
+- dedicated: n1 2.19 (2.04), n2 0.70 (0.28), n3 cpu_large 2.40 (2.07), n11 2.30 (2.09), n14 1.83 (1.30).
+- Reaching 1 / 1.5 / 2 Δ₀:
+  - shared: 1 / 1 / 1 (only cpu_large);
+  - dedicated under A: 4 / 4 / 3;
+  - dedicated frozen: 4 / 3 / 3.
+
+**Peer-relative F2 and F3 under the burn-in** (alternative, so conditional at best):
+
+| | Field | Verdict | Bias | Noise (sd_test vs primary) | FA (implied at kill) | Detection |
+| --- | --- | --- | --- | --- | --- | --- |
+| Shared | F2 | conditional | between | go (0.102 vs 0.102) | between (0.038) | go |
+| Shared | F3 | kill | kill (6 cells, pooled 0.18 Δ₀) | go (0.323 vs 0.440, ×0.73) | kill (209) | kill (50% loss median 150 s) |
+| Dedicated | F2 | conditional | between | go (0.106 vs 0.103) | between (0.025) | between |
+| Dedicated | F3 | kill | between | go (0.259 vs 0.286, ×0.91) | between (0.45) | kill (150 s) |
+
+## 2026-10-10 11:31: run 18, `q4_detcheck.py` (added check, not in the plan): OK
+
+Why: shared F3's detection medians are 10 s at every injected shift. `tables/q4_detcheck.csv` gives the share of
+day 5–7 exposure at which the undisturbed CUSUM already sits at or above h:
+- shared n01 / n02 / n03: 0.76 / 0.90 / 0.40 at c = 1; 0.67 / 0.59 / 0.12 at c = 2;
+- dedicated: 0.14–0.37 at c = 1; 0.04–0.10 at c = 2.
+
+The frozen detection check starts each onset from the running CUSUM. Where that is already above h, the onset is
+"detected" in the first interval. The shared F3 detection times reflect the standing bias, not sensitivity.
