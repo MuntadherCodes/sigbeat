@@ -262,3 +262,77 @@ false alarms and detection are kept as separate columns, with the numbers behind
   - (2) mostly not supported: relative to A, B cuts the F3 implied FA factor ×1.39 shared and ×1.92 dedicated;
     both still kill. F2 shows no status change;
   - (3) held at the verdict level.
+
+## 2026-10-10 10:10: Q3 (EXPLORE-03) plan, written before any Q3 computation
+
+Already seen: everything in EXPLORE-01 and EXPLORE-02 (summary statuses, implied FA factors and per-unit alarm
+counts of A and B). No alarm time, alarm tag, F7 day/bin mean or platform record has been looked at.
+Model A (`tables/q2_model_A_<arm>.json`, training [3, 4], tests [5, 6, 7]) is used throughout.
+
+### Expectation recorded by the author (verbatim), before any Q3 run
+
+> "Most F3 false alarms on both arms fall during or within 5 minutes after a large merge, far above the share of
+> time merges take up; on the shared arm, steal explains most of the rest."
+
+Fixed now, to judge it:
+- "most" means more than 50% of alarms carry the merge tag;
+- "far above" means the share of alarms divided by the share of exposure time is at least 2;
+- "steal explains most of the rest" (shared): among alarms without the merge tag, more than 50% carry the steal
+  tag, and that share is at least 2 times the steal tag's share of the non-merge exposure.
+
+### (1) Alarms of F3 and F7, both arms, days 5–7, at A's thresholds
+
+- **Alarms:** the frozen CUSUM path the false-alarm check builds (`checks.unit_series`, `cusum_path`/LN10), with
+  the PartSet and residuals that `judge_field` builds under A (`q2_lib` override, train [3, 4], tests [5–7]).
+  - Primary: alarms at A's h (`excursions(phi, h/LN10)`, the `frozen_alarms` count).
+  - If fewer than 30 alarms in a field and arm, the k = 2 excursions that the false-alarm check counts are used
+    for that field and arm. Both sets are reported in any case.
+  - Alarm time = start of the interval where φ first crosses.
+- **Tags, from the 5 minutes before the alarm (the 30 intervals ending at the alarm interval, inclusive):**
+  - **merge:** any interval with compacted bytes `d_j_cp_bytes` ≥ 25 MB in 10 s (2.5 MB/s).
+    - The threshold is fixed from EXPLORE-01 only: large merges move 3.2–7.4 GB in 200–560 s, at least
+      5.7 MB/s, so 2.5 MB/s sits below every large merge's mean rate.
+    - Secondary tag, **large merge:** the alarm falls inside [start, end + 5 min] of a merge in
+      `tables/events.csv` (≥ 2 GB in, same node).
+  - **steal:** the mean `steal_frac` over the 5 minutes is above that node's median `steal_frac` on days 3–4
+    (usable rows).
+  - **load level:** the load bin of the alarm interval.
+  - **minutes since the last schedule step:** (t0 − `step_start`)/60 at the alarm. Classes 0–5, 5–15, 15–30,
+    30–60, ≥ 60.
+- **Share of time:** each tag is computed the same way for every exposure interval (finite CUSUM increment) on
+  days 5–7. Per field and arm, report the share of alarms against the share of time, and their ratio, per tag.
+  Also report each alarm with all its tags (`tables/q3_alarms.csv`).
+- **Merge windows carrying no evidence (as the knee rule does):** set the residual to NaN in every exposure
+  interval that carries the merge tag, so the CUSUM holds there, as for a knee-excluded interval. Then recount:
+  - alarms at h and k = 2 excursions;
+  - the implied FA factor at the kill threshold (the frozen `implied_factor` with the frozen kill settings);
+  - the exposure removed.
+  - Repeated with the large-merge tag.
+  - Descriptive only: the CUSUM models and thresholds of A are not refitted.
+
+### (2) Dedicated F7
+
+- **Per node d01–d03:** the mean A residual (e/Δ₀) by day (3–7) and load bin. Days 3–4 are in-sample for A.
+  - Also hourly bin-demeaned means, as a figure.
+- **Step, trend, or one node?** Fixed now:
+  - **one node:** only one node's days 5–7 minus days 3–4 change (bin-matched) exceeds 0.20 Δ₀;
+  - **step:** the change appears at a day boundary or within one day, then the level is flat (each later day
+    within 0.10 Δ₀ of the new level);
+  - **trend:** the day means keep rising across days 3–7, each by more than 0.05 Δ₀.
+  - Otherwise: "none of these", with the numbers given.
+- **Platform:** the `plat` records (every 60 s) from the raw collector files, days 2–8, d01–d03, and for
+  comparison n01–n03.
+  - Any change in `model` or `kernel`, or in the set of `cpu MHz` values, is listed with its time.
+  - Unchanged values are reported as such.
+- **Added descriptive check** (motivated by EXPLORE-02's guess): the range of F7's covariate (log I/O size, the
+  `z` that A's curve uses) on days 3–4 against days 5–7, per node, as the share of test intervals inside the
+  training range.
+
+### (3) Disk-use slopes
+
+- B's final β for F2 and F3 (days 3–4, curve units), divided by Δ₀, against part 1's b (days 3–7 OLS of the
+  frozen residuals with bin effects, in Δ₀ per unit of used_frac). Per node:
+  - the ratio;
+  - whether B's β/Δ₀ falls inside part 1's 90% interval (effect_lo/hi divided by P95 − P5).
+- The two are not the same estimand: B is fitted jointly with the curve on 2 days, part 1 on frozen-model
+  residuals with bin effects on 5 days. Reported as is.
