@@ -559,3 +559,95 @@ day 5–7 exposure at which the undisturbed CUSUM already sits at or above h:
 
 The frozen detection check starts each onset from the running CUSUM. Where that is already above h, the onset is
 "detected" in the first interval. The shared F3 detection times reflect the standing bias, not sensitivity.
+
+## 2026-10-10 11:42: Q5 (EXPLORE-05) plan, written before any Q5 computation
+
+Already seen: everything in EXPLORE-01 to -04; the frozen `faults.json` episode table (shown on 9 October); the
+settings header and the first ~140 lines of `d8-s9000.out` (dedicated), read only to learn the file format.
+- Those lines show two cassandra-stress runs interleaved in one file. One had reached 2234–2244 s, while a new one
+  started at 1 s with a start-up spike to about 800 ms.
+- No day-8 latency, candidate or correlation number has been computed.
+
+Model A's burn-in is used throughout (training days 3–4, tests 5–7). Every result is reported. No F3 variants.
+
+### Expectation recorded by the author (verbatim), before any Q5 run
+
+> "(a) On the dedicated arm, F3's cross-node residual correlation rises with the averaging window, to above 0.8 at
+> 1 h; it is lower on the shared arm. (b) The fio episodes barely slowed Cassandra (mean client latency up less
+> than 10%), while the memory hog slowed it clearly at 60% and 85%. (c) At least one memory candidate reaches the
+> real-fault go line at 60% and 85% on the dedicated arm."
+
+Fixed now, to judge it:
+- **(a)** On dedicated, the mean pairwise correlation increases at each step 10 s → 1 min → 10 min → 1 h, and is
+  > 0.8 at 1 h. Shared's mean pairwise correlation at 1 h is below dedicated's.
+- **(b)** For every `disk` (fio) episode on both arms, the load generator's mean latency in the fault window is
+  < 1.10 × baseline. For the `mem` episodes at 60% and 85% on both arms it is ≥ 1.25 × baseline ("clearly").
+- **(c)** On dedicated, one and the same memory candidate (M1–M7 below) reaches the real-fault go line in both the
+  60% and the 85% `mem` episode. Go lines: continuous lb ≥ 1.0 Δ₀ (`go_lb`); counts rate-ratio lb ≥ 3.0
+  (`count_go_lb`).
+
+### (1) Ground truth, every day-8 episode (both arms, all six faults, all levels)
+
+- **Windows:** the real-fault check's own (`stages._episode_windows`): baseline [baseline_start, fault_start];
+  fault [fault_start + 60 s, fault_end].
+- **Client latency (load generator):** `runner/<arm>/stress/d8-s9000.out` on w1/w2, per-second `total,` lines.
+  - Runs are separated by elapsed time: a line continues the run whose last time is t − 1; a line at t ≤ 2 with
+    no such run starts a new run.
+  - Run k is matched to the arm's k-th episode by `load_start` order, and wall time = load_start + t.
+  - Start-up delay (ssh + JVM, a few s) is not corrected; error ≲ 10 s against 240–300-s windows.
+  - If the number of runs per arm is not 18, this sub-part stops and is logged.
+  - Per window: the ops-weighted mean of the per-second mean latency, and the median of the per-second p99. Both
+    are arm-wide (all three coordinators).
+- **Local read and write latency (Jolokia), faulted node:** Σ Δ`j_tbl_{read,write}_total_us` / Σ
+  Δ`j_tbl_{read,write}_count` over the window's intervals. Coordinator latency (`j_cr_*`) on the faulted node is
+  reported as an extra.
+- **Report:** fault/baseline ratios and differences for each.
+
+### (2) Explanation only: cross-node correlation of A's F3 residuals
+
+- A's F3 residuals (unwinsorised, usable, finite) on days 5–7, per node.
+- Averaged over clock-aligned windows of 10 s, 1 min, 10 min, 1 h; a window counts if it holds ≥ 1/3 of its
+  intervals.
+- Pearson correlation per node pair over windows present on both nodes; per arm the three pairs and their mean.
+
+### (3) Memory and disk-contention candidates (defined here, before looking)
+
+Each is a per-request (or per-I/O) cost, like the pre-registered fields:
+- **continuous:** y = ln(P), x = the field's load, `ok` as F2/F3 (≥ 50 requests per 10 s), or as F7 (≥ 10 I/Os)
+  for device fields;
+- **count:** n events with exposure w, like F5.
+
+"sys" means `/proc/pressure`; "cg" means the Cassandra cgroup. PSI is in µs per interval.
+
+| Id | Kind | P or n / w | x |
+| --- | --- | --- | --- |
+| M1 | cont | sys PSI memory some s / request | x_req |
+| M2 | cont | sys PSI memory full s / request | x_req |
+| M3 | cont | cg PSI memory some s / request (`d_cg_mem_some_us`) | x_req |
+| M4 | cont | cg PSI memory full s / request (raw `cg.memory_psi[1]`) | x_req |
+| M5 | count | reclaim scans (`pgscan_kswapd` + `pgscan_direct`) / requests | x_req |
+| M6 | count | sys file refaults / local reads (= F5 `filerefault`) | x_req |
+| M7 | count | cg file refaults (`d_cg_ws_ref_file`) / local reads | x_req |
+| D1 | cont | sys PSI io some s / request | x_req |
+| D2 | cont | sys PSI io full s / request | x_req |
+| D3 | cont | cg PSI io some s / request (raw `cg.io_psi[0]`) | x_req |
+| D4 | cont | cg PSI io full s / request (raw `cg.io_psi[1]`) | x_req |
+| D5 | cont | loop device (dm-0's slave, `sl`) ms per I/O, z = ln bytes/I/O (= F7 `slave`) | I/Os per s |
+| D6 | cont | loop device mean in-flight I/Os = Δweighted-ms / (dt·1000) | I/Os per s |
+| D7 | cont | vda (the disk holding the loop file, DAY1.md A6) ms per I/O, z = ln bytes/I/O (raw diskstats) | I/Os per s |
+| D8 | cont | vda mean in-flight I/Os (raw diskstats) | I/Os per s |
+
+Notes:
+- **Raw-derived inputs** (M4, D3, D4, D7, D8): per-second cumulative counters in `raw/<node>/*.jsonl.gz`. For an
+  interval [10g, 10g + 10) the value is the counter at the last record ≤ 10g + 10 minus that at the last record
+  ≤ 10g. Days 3–8 only.
+- **Zero values:** where P = 0 (likely for PSI full), the continuous definition marks the interval invalid, as the
+  frozen `_cont` does. Coverage is reported by the checks.
+- **Each candidate is built the A way:** `q2_lib.freeze_like` (curve day 3, models and references from day 4,
+  h = 1.27·h0, curves on days 3–4) and judged by the frozen `judge_field` (training [3, 4], tests [5–7], CI 0.90,
+  1000 reps, rng salt `verdict/<arm>/<id>`).
+  - The candidates enter as extra registry entries inside the Python process only. No knee, no peer, no
+    alternatives.
+- **Day-8 shift:** the frozen `stages._fault_field` with the candidate's A model and curves, on the faulted node,
+  for every `mem` and `disk` episode. Continuous: shift and one-sided lb in Δ₀; count: rate ratio and its lb.
+  Reported against go (1.0 / 3.0) and kill (0.75 / 1.82) lines.
