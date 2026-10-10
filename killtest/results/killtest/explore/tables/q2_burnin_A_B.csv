@@ -1,0 +1,37 @@
+version,arm,field,verdict,bias_or_counts,noise,fa,detection,max_abs_pooled_bias_D0,fa_implied_at_kill,counts_R
+A burn-in (3-4 -> 5-7),shared,F2,conditional,between,go,go,between,0.10356237777845209,0.0016558790750113867,
+A burn-in (3-4 -> 5-7),shared,F3,kill,kill,go,kill,go,0.8040403444009693,1270.9444904212237,
+A burn-in (3-4 -> 5-7),shared,F4,go,go,,go,n/a,,2.6554378765530195e-05,1.0157407956095388
+A burn-in (3-4 -> 5-7),shared,F5,go,go,,go,n/a,,0.00030659296831216917,1.051573124911293
+A burn-in (3-4 -> 5-7),shared,F7,kill,kill,go,kill,go,0.2332107876590188,1355.98537225795,
+A burn-in (3-4 -> 5-7),shared,F10,undecided,,,,,,,
+A burn-in (3-4 -> 5-7),shared,F11,conditional,between,,between,n/a,,0.0009284237743581351,1.158097380528342
+A burn-in (3-4 -> 5-7),shared,LINK,kill,kill,go,kill,go,2.057492816364183,489.1908851752677,
+A burn-in (3-4 -> 5-7),shared,LINKR,go,go,,go,n/a,,4.3226399001122684e-07,0.988571035419358
+B burn-in + disk use (3-4 -> 5-7),shared,F2,conditional,between,go,go,go,0.07161648123939306,0.00040900469955664593,
+B burn-in + disk use (3-4 -> 5-7),shared,F3,kill,kill,go,kill,go,0.4858416172079789,916.3129407859735,
+B burn-in + disk use (3-4 -> 5-7),shared,F4,go,go,,go,n/a,,2.6554378765530195e-05,1.0157407956095388
+B burn-in + disk use (3-4 -> 5-7),shared,F5,go,go,,go,n/a,,0.14211796896597964,1.0049630748594676
+B burn-in + disk use (3-4 -> 5-7),shared,F7,kill,kill,go,kill,go,0.2332107876590188,1355.98537225795,
+B burn-in + disk use (3-4 -> 5-7),shared,F10,undecided,,,,,,,
+B burn-in + disk use (3-4 -> 5-7),shared,F11,conditional,between,,between,n/a,,0.0009284237743581351,1.158097380528342
+B burn-in + disk use (3-4 -> 5-7),shared,LINK,kill,kill,go,kill,go,2.057492816364183,489.1908851752677,
+B burn-in + disk use (3-4 -> 5-7),shared,LINKR,go,go,,go,n/a,,4.3226399001122684e-07,0.988571035419358
+A burn-in (3-4 -> 5-7),dedicated,F2,conditional,between,go,between,between,0.06777396683052916,0.8677878398052821,
+A burn-in (3-4 -> 5-7),dedicated,F3,kill,between,go,kill,kill,0.18588045080555285,635.5008624039853,
+A burn-in (3-4 -> 5-7),dedicated,F4,go,go,,go,n/a,,5.043142566927603e-07,0.9675475618987726
+A burn-in (3-4 -> 5-7),dedicated,F5,go,go,,go,n/a,,3.3504554783653855e-05,1.0333462947018854
+A burn-in (3-4 -> 5-7),dedicated,F7,kill,kill,go,kill,between,1.4212218149520355,63.256683603016505,
+A burn-in (3-4 -> 5-7),dedicated,F10,undecided,,,,,,,
+A burn-in (3-4 -> 5-7),dedicated,F11,go,go,,go,n/a,,0.0,0.9304634288860077
+A burn-in (3-4 -> 5-7),dedicated,LINK,kill,kill,go,kill,kill,1.6543429743257454,179.906212580135,
+A burn-in (3-4 -> 5-7),dedicated,LINKR,go,go,,go,n/a,,5.367333514345469e-07,0.9847215508303278
+B burn-in + disk use (3-4 -> 5-7),dedicated,F2,conditional,between,go,between,between,0.055907634451193136,0.20741328335354026,
+B burn-in + disk use (3-4 -> 5-7),dedicated,F3,kill,between,go,kill,between,0.2000030789386168,330.92046742572194,
+B burn-in + disk use (3-4 -> 5-7),dedicated,F4,go,go,,go,n/a,,5.043142566927603e-07,0.9675475618987726
+B burn-in + disk use (3-4 -> 5-7),dedicated,F5,go,go,,go,n/a,,0.24850879241751833,1.0079534264923289
+B burn-in + disk use (3-4 -> 5-7),dedicated,F7,kill,kill,go,kill,between,1.4212218149520355,63.256683603016505,
+B burn-in + disk use (3-4 -> 5-7),dedicated,F10,undecided,,,,,,,
+B burn-in + disk use (3-4 -> 5-7),dedicated,F11,go,go,,go,n/a,,0.0,0.9304634288860077
+B burn-in + disk use (3-4 -> 5-7),dedicated,LINK,kill,kill,go,kill,kill,1.6543429743257454,179.906212580135,
+B burn-in + disk use (3-4 -> 5-7),dedicated,LINKR,go,go,,go,n/a,,5.367333514345469e-07,0.9847215508303278

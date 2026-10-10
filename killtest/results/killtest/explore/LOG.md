@@ -230,3 +230,35 @@ Training range per node: min 0.28–0.38, max 0.67–0.69. At interval level, di
   (relative tolerance 1e-9). Shared took 482 s, dedicated 521 s.
 
 ## 2026-10-10 00:39: run 9, `q2_burnin.py A B`
+
+- **Result (00:38:35–01:58:50): completed, exit 0.** Shared took 2410 s, dedicated 2403 s. Output files:
+  `tables/q2_burnin_A_B.csv`, `tables/q2_model_{A,B}_<arm>.json`, `tables/q2_result_{A,B}_<arm>.json`. A/B output
+  was first read at about 01:59, after commit `75ab990` (01:39:49).
+- Verdicts are the same in A and B on both arms:
+  - shared: F2 conditional, F3 kill, F4 go, F5 go, F7 kill, F10 undecided, F11 conditional, LINK kill, LINKR go;
+  - dedicated: F2 conditional, F3 kill, F4 go, F5 go, F7 kill, F10 undecided, F11 go, LINK kill, LINKR go.
+- B's fitted disk-use slopes (curve units per unit of used_frac, final fit on days 3–4):
+  - F2: n01 0.728, n02 0.884, n03 0.772; d01 1.058, d02 1.019, d03 1.028;
+  - F3: n01 4.049, n02 4.517, n03 3.599; d01 3.369, d02 3.429, d03 4.001.
+  - Divided by Δ₀ they give 2.5–3.7 (F2) and 11.7–15.7 (F3), the same size as run 5's slopes in Δ₀
+    (2.3–3.8 and 11.5–14.8).
+- F5 exposure b (log rate ratio per unit of used_frac), on days 3–4:
+  - n01 1.901, n02 2.572, n03 2.484; d01 2.593, d02 2.199, d03 2.530;
+  - on the day-3 curve only: 2.03–3.19.
+- Model checks:
+  - A and B use the same variant and knee as `frozen/model.json` for every field.
+  - All 30 thresholds per arm and version have h/h0 = 1.27 exactly.
+  - 56 of 60 thresholds differ from the frozen ones. The 4 that equal the frozen value to the bit are all
+    count-chain thresholds: shared F11 n02 and n03, shared LINKR n03>n01, dedicated F4 d01. Discrete count chains
+    can land on the same solution; these values were rebuilt, not copied.
+
+## 2026-10-10 01:59: run 10, `q2_compare.py` (reporting step, not in the plan)
+
+Puts the frozen verdict (`stages/verdict.json`), A and B side by side per field and arm. Bias, counts, noise,
+false alarms and detection are kept as separate columns, with the numbers behind them. Writes
+`tables/q2_burnin_compare.csv`. Results are in EXPLORE-02.md, section 4.
+- Against the expectations recorded at 00:13 (details in EXPLORE-02.md, section 5):
+  - (1) held;
+  - (2) mostly not supported: relative to A, B cuts the F3 implied FA factor ×1.39 shared and ×1.92 dedicated;
+    both still kill. F2 shows no status change;
+  - (3) held at the verdict level.

@@ -1,0 +1,19 @@
+version,arm,field,verdict,bias_or_counts,noise,fa,detection,max_abs_pooled_bias_D0,fa_implied_at_kill,counts_R
+"frozen (days 2-3 -> 4-7, rerun)",shared,F2,kill,kill,go,kill,go,0.35902460579172174,10.165307011048142,
+"frozen (days 2-3 -> 4-7, rerun)",shared,F3,kill,kill,go,kill,go,2.294738667514931,3268.0295831161734,
+"frozen (days 2-3 -> 4-7, rerun)",shared,F4,go,go,,go,n/a,,3.591897090745796e-05,1.077094532314018
+"frozen (days 2-3 -> 4-7, rerun)",shared,F5,kill,kill,,kill,n/a,,1.3749172520948412,1.3285180465549256
+"frozen (days 2-3 -> 4-7, rerun)",shared,F7,kill,kill,between,kill,go,0.5235398752635501,2796.776869016812,
+"frozen (days 2-3 -> 4-7, rerun)",shared,F10,undecided,,,,,,,
+"frozen (days 2-3 -> 4-7, rerun)",shared,F11,conditional,between,,between,n/a,,0.004539601519125799,1.1980377889419027
+"frozen (days 2-3 -> 4-7, rerun)",shared,LINK,kill,kill,go,kill,go,2.394051257721418,1118.0367332452404,
+"frozen (days 2-3 -> 4-7, rerun)",shared,LINKR,go,go,,go,n/a,,9.293907328555742e-07,1.0071655841134008
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F2,kill,kill,go,kill,between,0.42231389933974456,195.3916570561985,
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F3,kill,kill,go,kill,go,1.6956676666400108,1872.7064095206829,
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F4,go,go,,go,n/a,,2.064976994754431e-08,0.9058644179518026
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F5,kill,kill,,kill,n/a,,13.859156644186282,1.4118732058714327
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F7,kill,between,go,kill,go,0.25397192383684214,1.4069170663923019,
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F10,undecided,,,,,,,
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,F11,conditional,between,,between,n/a,,0.00021613596166662093,1.1409640247018409
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,LINK,kill,kill,go,kill,between,0.8514186366541631,800.4553060692825,
+"frozen (days 2-3 -> 4-7, rerun)",dedicated,LINKR,conditional,between,,between,n/a,,0.0006670329828605123,1.1741683794594697
