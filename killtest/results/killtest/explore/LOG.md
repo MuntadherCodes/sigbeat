@@ -651,3 +651,65 @@ Notes:
 - **Day-8 shift:** the frozen `stages._fault_field` with the candidate's A model and curves, on the faulted node,
   for every `mem` and `disk` episode. Continuous: shift and one-sided lb in Δ₀; count: rate ratio and its lb.
   Reported against go (1.0 / 3.0) and kill (0.75 / 1.82) lines.
+
+## 2026-10-10 11:43: run 19, `q5_raw.py` (Q5 part 3 inputs): OK, 11:43:35–11:46:25
+
+Writes `tables/q5_raw.csv.gz` (not committed; rebuilt by the script).
+- Per-interval deltas from 508–520 k raw records per node (days 3–8): 46.6 k of 46.8 k intervals per node.
+- Raw span per interval 10.0 s on average (8.7–30 s).
+- Inputs: cgroup PSI memory full and io some/full, and `vda` diskstats.
+
+## 2026-10-10 11:47: run 20, `q5_candidates.py shared` and `dedicated` (Q5 part 3), started in the background
+
+## 2026-10-10 11:47: run 21, `q5_truth.py` (Q5 part 1): PARTLY STOPPED by the plan's rule, 11:47:42–11:48:53
+
+Writes `tables/q5_truth.csv` and `q5_truth_runs.csv`.
+- **Client latency (load generator): stopped.** Each arm's `d8-s9000.out` and `.log` hold one cassandra-stress
+  run only (1 "Running" line, 1 settings block, runs starting at t ≤ 2: 1).
+  - Each episode's hold wrote the same file name (`--seq 9000`, `bin/kt-runner:145`), so every episode overwrote
+    the previous one.
+  - What survives is the last episode's run (episode 18 on each arm: mem 60% on n03 / d03, elapsed 1–2337 s
+    shared, 1–2311 s dedicated), plus the last ~100 s of episode 17's run interleaved at the top.
+  - Per the plan, no client latency is assigned to any episode.
+- **Jolokia local read/write and coordinator latency, faulted node: complete for all 36 episodes.** Fault/baseline
+  ratios:
+  - **disk (fio):** local read 0.93 / 1.49 / 1.76 (shared 30/60/85% on n02), 0.72 (n03 60%); dedicated 1.08 /
+    1.00 / 1.15, 1.08 (d03). Coordinator read: shared 1.03 / 1.31 / 2.41, 0.76; dedicated 0.64 / 1.04 / 1.13,
+    0.92.
+  - **mem:** local read shared 0.82 / 1.40 / 2.00, 1.06 (n03); dedicated 1.45 / 1.30 / 1.69, 1.55 (d03).
+    Coordinator read: shared 0.75 / 0.68 / 2.27, 0.63; dedicated 1.17 / 1.41 / 1.05, 1.15.
+  - All episodes are in `tables/q5_truth.csv`.
+
+## 2026-10-10 11:49: run 22, `q5_corr.py` (Q5 part 2): OK, 11:49:38–11:51:33
+
+`tables/q5_corr.csv`, `q5_corr_summary.csv`. Mean pairwise r of A's F3 residuals on days 5–7 (range over pairs):
+
+| Window | Shared | Dedicated |
+| --- | --- | --- |
+| 10 s | 0.68 (0.67–0.68) | 0.45 (0.37–0.57) |
+| 1 min | 0.66 (0.62–0.69) | 0.57 (0.47–0.72) |
+| 10 min | 0.73 (0.70–0.78) | 0.79 (0.74–0.88) |
+| 1 h | 0.75 (0.72–0.79) | 0.87 (0.85–0.91) |
+
+On dedicated the pair d02–d03 is the highest at every window.
+
+## 2026-10-10 12:07: switch from client latency to Jolokia (author's instruction, after the loss was found)
+
+- **Why:** the author switched ground truth (1) from the load generator's client latency, lost for 17 of 18
+  episodes per arm (run 21), to Jolokia on the faulted node. This was decided **after** the loss was found.
+- **Judging expectation (b):** on coordinator latency, the closest to what the client sees, with the criteria
+  fixed at 11:42 applied unchanged:
+  - every `disk` episode: fault < 1.10 × baseline, both arms;
+  - `mem` at 60% and 85%: ≥ 1.25 × baseline, both arms.
+- **Jolokia results seen before the switch: yes.** Run 21 had already printed the fault/baseline ratios of local
+  read, local write, coordinator read and coordinator write for all 36 episodes, and the disk and mem ratios were
+  written into this log (run 21 entry) before the instruction.
+  - The author's instruction came after that. The criteria for (b) were fixed at 11:42, before any of it.
+- **Defined now, before the new computation:**
+  - **Coordinator latency** = (Σ Δ`j_cr_read_total_us` + Σ Δ`j_cr_write_total_us`) / (Σ Δ`j_cr_read_count` +
+    Σ Δ`j_cr_write_count`) over the window; read and write are also given separately.
+  - **Local read / write** as in run 21.
+  - **Percent change** = 100 × (fault / baseline − 1).
+  - **90% interval:** moving-block bootstrap over the window's 10-s intervals (blocks of 6 = 1 min), baseline and
+    fault resampled independently, ratio of sums each time; 2000 reps, seed 4242.
+  - **Grouping:** by fault type, then load level, then node.
