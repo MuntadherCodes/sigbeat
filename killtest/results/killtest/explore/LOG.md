@@ -713,3 +713,49 @@ On dedicated the pair d02–d03 is the highest at every window.
   - **90% interval:** moving-block bootstrap over the window's 10-s intervals (blocks of 6 = 1 min), baseline and
     fault resampled independently, ratio of sums each time; 2000 reps, seed 4242.
   - **Grouping:** by fault type, then load level, then node.
+
+## 2026-10-10 12:07: run 23, `q5_jolokia.py` (Q5 part 1 after the switch): OK, 12:07:49–12:11:40
+
+Writes `tables/q5_jolokia.csv`: % change, fault vs own baseline, faulted node, with 90% moving-block bootstrap
+intervals, all 36 episodes.
+
+**Coordinator latency (read + write)** on the episodes that bear on (b):
+
+| Episode | Shared | Dedicated |
+| --- | --- | --- |
+| disk 30% | −5 [−26, +86] | −35 [−56, −15] |
+| disk 60% | +29 [−32, +162] (n02); −23 [−39, +14] (n03) | +4 [−6, +21] (d02); −8 [−24, +5] (d03) |
+| disk 85% | +137 [+119, +276] | +13 [+3, +22] |
+| mem 30% | −28 [−57, +29] | +17 [+10, +29] |
+| mem 60% | −32 [−62, +33] (n02); −37 [−62, +27] (n03) | +40 [+31, +63] (d02); +15 [+10, +23] (d03) |
+| mem 85% | +120 [+2, +341] | +6 [−6, +15] |
+
+**Expectation (b), judged on coordinator latency** with the 11:42 criteria: **not held**, in both halves.
+- **disk below +10%:** fails on shared (+29 at 60% on n02; +137 at 85%) and on dedicated (+13 at 85%).
+- **mem at 60% and 85% at or above +25%:** fails on 4 of 6. Only dedicated 60% on d02 (+40) and shared 85% (+120)
+  reach it.
+
+**Caveat:** the shared intervals are wide (baseline and fault windows of 24–30 intervals with heavy-tailed
+latency). In a few rows the percentile interval does not contain the point estimate (for example dedicated cpu
+30%: −20 [−21, −14]; shared disk 85%: +137 [+119, +276]). The resampled ratio of sums is skewed there, so those
+intervals are only rough.
+
+## 2026-10-10 12:16: correction to run 23's caveat (pointed out by the author)
+
+The caveat's examples were wrong: −20 lies inside [−21, −14] and +137 inside [+119, +276].
+- A check over all 36 episodes × 5 measures (local read, local write, coordinator, coordinator read, coordinator
+  write) finds **no** estimate outside its 90% interval.
+- The claim is withdrawn. What stands is that the shared intervals are wide.
+
+## 2026-10-10 12:16: added view (author's instruction, not in the plan), defined before any run-20 result exists
+
+Run 20 is still running and has printed nothing; no candidate result has been seen.
+- **"Node clearly slowed"** = the episode's local read latency change on the faulted node has its 90% interval
+  above zero (`local_read_pct_lo` > 0, run 23).
+- **The view:** each memory and disk candidate's day-8 shift (lb, against go and kill lines) on the `mem` and
+  `disk` episodes that clearly slowed only. A candidate is not judged on an episode where the node did not
+  measurably slow.
+- **Qualifying episodes:**
+  - mem: dedicated 30% d02, 60% d02, 60% d03, 85% d02; shared 85% n02;
+  - disk: dedicated 60% d03, 85% d02; shared 60% n02, 85% n02.
+- The planned view over all mem/disk episodes is reported as well.
