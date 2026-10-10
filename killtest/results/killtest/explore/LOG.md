@@ -395,3 +395,75 @@ Why: A's dedicated F7 bias cells for d01 reach 4.3 Δ₀, but the plain bin mean
   - Frozen d01, and A d02/d03, have smooth offsets (within ±0.17). The frozen d01 knots include pairs 0.06–0.14
     apart without oscillation, so close knots alone do not explain it. Not traced further.
 - The unwinsorised residual means of d01, days 5–7 (raw), are 0.01–0.17 per bin.
+
+## 2026-10-10 10:45: Q4 (EXPLORE-04) plan, written before any Q4 computation
+
+Already seen: everything in EXPLORE-01 to -03 (including the d01 F7 offsets and clipping in A; A's F3 bias and FA
+summaries; the frozen `faults.json` episode table shown on 9 October). No other curve's offsets or clipping, no
+design-shift run and no peer-variant run under A have been looked at.
+Model A's burn-in is used throughout (training days 3–4: curve on day 3, thresholds from day-4 residuals, ×1.27,
+final curves on days 3–4; tests 5–7). Every variant is reported, passing or not.
+
+### Expectation recorded by the author (verbatim), before any Q4 run
+
+> "With a 2Δ₀ design shift, F3's false-alarm factor falls at least tenfold on both arms; peer-relative F3 under the
+> burn-in has less than half the primary's noise."
+
+Fixed now, to judge it:
+- **"FA factor falls at least tenfold":** the implied FA factor at the kill threshold (the number the frozen FA
+  check kills on) at design shift 2Δ₀ is ≤ 1/10 of its value at 1Δ₀ (A as is: shared 1271, dedicated 636), on
+  each arm.
+- **"Less than half the primary's noise":** peer F3's pooled test-residual sd (`noise.sd_test`) under the burn-in
+  is < 0.5 × primary F3's `sd_test` under A, on each arm.
+
+### (1) Audit (run first; stop rule below)
+
+- **Scope:** every continuous field and node (F2, F3, F7, LINK; count fields have no offsets or winsorisation) in
+  `frozen/model.json` and in `q2_model_A_<arm>.json`.
+- **Offset jump:** the largest |Δ off_v| between neighbouring knots (sorted by off_x), in log units and in Δ₀.
+- **All-clipped bin:** a load bin with ≥ 50 test residuals of which ≥ 99% sit at one winsorisation bound.
+  - Residuals: the frozen model on days 4–7, and A on days 5–7, from the curve as stored.
+  - Also reported for every bin: the largest share clipped at one bound.
+- **Artefact:** a curve with any all-clipped bin, or an offset jump > 0.5 log units (1.7 Δ₀).
+  - For scale: frozen d01 F7 has jumps ≤ 0.06; A d01 F7 has 2.92.
+- **Root cause of d01's F7 oscillation:**
+  - Rebuild the centring step (`curves._centre_offsets`) for A d01 F7 from A's training data (days 3–4) by
+    calling the frozen fitter, not a copy.
+  - Report per bin: weight, mean ln x (the knot), the spread of ln x, and the winsorised mean (the target), plus
+    the linear system's condition number.
+  - Compare with frozen d01 F7 and A d02/d03 F7.
+  - Hypothesis to test, not assumed: bins whose ln x ranges overlap, or whose means nearly coincide, while their
+    target means differ, make the system ill-conditioned.
+- **F3 per-node bias by load bin under A,** beside the pooled bias: point and 90% interval, from
+  `q2_result_A_<arm>.json` (no new computation).
+- **STOP RULE:** if the artefact appears in any F2 or F3 curve (frozen or A), stop after the audit, log it, report,
+  and do not run (2) or (3).
+
+### (2) F3 design shift (only if the audit passes)
+
+- **Design shifts c·Δ₀, c ∈ {1, 1.5, 2}.**
+  - c = 1 must reproduce A's F3 results exactly; that is the check.
+  - Thresholds are rebuilt the frozen way for each c: `q2_lib.freeze_like` for F3 only. Inside
+    `checks.fit_cont_model`, the CUSUM's design shift (`ContModel.delta0`) is set to c·Δ₀ for that call alone.
+  - h0 is solved for the same target, h = 1.27·h0, references come from day-4 residuals, and the curves are
+    unchanged.
+- **The go line of the FA check** (`bias_equivalent_ratio`) scales the bias go line by `model.delta0`. To keep it
+  at go_pooled × Δ₀ (the frozen meaning), go_pooled/c is passed for that call.
+  - Every other Δ₀ in the checks (bias lines, detection losses, kill lines) stays at the frozen Δ₀.
+- **Judged with the frozen `judge_field`:**
+  - bias, noise, FA and detection statuses, with the implied factors and k = 2 counts;
+  - all statuses are reported, although bias and noise do not depend on c.
+- **Detection times for injected shifts of 1, 2 and 3 Δ₀:** losses s = 1 − 0.75^k = 0.25, 0.4375, 0.578. Uses
+  the frozen `checks.detection` with its rng salt and 200 onsets per node; median, quartiles and the censored share.
+- **Day-8 CPU episodes** (faults `cpu` and `cpu_large`, both arms):
+  - F3's one-sided lower bound `lb_D0` per episode, recomputed with the frozen `_fault_field` and the A curves
+    (no stage written), beside the frozen value from `stages/faults.json`;
+  - for each c, whether lb_D0 ≥ c.
+
+### (3) Peer-relative F2 and F3 under the burn-in (only if the audit passes)
+
+- **Variant `peer`** (the pre-registered alternative), F2 and F3, both arms, at the frozen design shift.
+  - Built the A way (`freeze_like` with the variant set to `peer`, knee as chosen for the primary: none).
+  - Judged with the frozen `judge_field`: training [3, 4], tests [5–7], the frozen peer rule (A5).
+- **Report:** every check's status and numbers next to primary A, including `noise.sd_test`. The verdict rules on
+  `alternative_used` are the frozen ones (an alternative can at best be conditional).
