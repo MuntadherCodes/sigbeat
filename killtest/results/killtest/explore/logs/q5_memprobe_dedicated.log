@@ -1,0 +1,49 @@
+start: t=0s peakRSS=0.19 GB curRSS=0.18 GB cache entries=0 (misses 0, hits 0) tables=0.00 GB largest=0 MB distinct ratios=0
+M5 built: t=241s peakRSS=9.70 GB curRSS=9.50 GB cache entries=583 (misses 583, hits 1232) tables=9.45 GB largest=49 MB distinct ratios=34
+M5 judged: t=289s peakRSS=10.82 GB curRSS=10.49 GB cache entries=649 (misses 649, hits 2354) tables=10.44 GB largest=49 MB distinct ratios=36
+M5 day8: t=300s peakRSS=10.83 GB curRSS=10.48 GB cache entries=649 (misses 649, hits 2354) tables=10.44 GB largest=49 MB distinct ratios=36
+M5 verdict go (probe only, not recorded)
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-kt-sigphi-experiment/875d3ad9-885e-4b9c-8aeb-54c4d1e9cba1/scratchpad/memprobe.py", line 46, in <module>
+    am = Q.L.freeze_like(Q.W, cfg, arm, choice, [3, 4], 3, 4, [3, 4]); report(f"{cid} built", t0)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/results/killtest/explore/q2_lib.py", line 150, in freeze_like
+    rgo = [C.bias_equivalent_ratio(m, cfg) for m in models.values() if np.isfinite(m.h0)]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/ktlib/analysis/checks.py", line 694, in bias_equivalent_ratio
+    rg = count_go_ratio(model, cfg)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/ktlib/analysis/checks.py", line 715, in count_go_ratio
+    if count_multiplier(model, mid, target, reference=ref) < line:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/ktlib/analysis/checks.py", line 599, in count_multiplier
+    return model.rate(h, ratio) * target
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/ktlib/analysis/cusum.py", line 250, in rate
+    a = arl_count(h, float(key), self.r0, self.size, ratio, min(n_states, COUNT_STATES), self.mu_min)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/ktlib/analysis/cusum.py", line 103, in arl_count
+    tab = _count_table_cached(mu0, float(size), float(f"{ratio:.6g}"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1001/-home-kt-sigphi-experiment/875d3ad9-885e-4b9c-8aeb-54c4d1e9cba1/scratchpad/memprobe.py", line 18, in wrapped
+    t = K._count_table(mu0, size, ratio)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/ktlib/analysis/cusum.py", line 93, in _count_table
+    return np.cumsum(dist.pmf(np.arange(nmax + 1)))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/scipy/stats/_distn_infrastructure.py", line 598, in pmf
+    return self.dist.pmf(k, *self.args, **self.kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/scipy/stats/_distn_infrastructure.py", line 3539, in pmf
+    place(output, cond, np.clip(self._pmf(*goodargs), 0, 1))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 2334, in clip
+    return _wrapfunc(a, 'clip', a_min, a_max, out=out, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 54, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 113, in _clip
+    return um.clip(a, min, max, out=out, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 14.9 MiB for an array with shape (1950926,) and data type float64

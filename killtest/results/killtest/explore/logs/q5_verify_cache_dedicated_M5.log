@@ -1,0 +1,16 @@
+=== check run: dedicated M5 with lru_cache(64)+clear, Q5_OUT=results/killtest/explore/tables/q5_verify_cache, ulimit -v 13000000, 2026-10-10T14:32:07Z ===
+dedicated: resuming at M5; kept 4 check rows and 32 day-8 rows of ['M1', 'M2', 'M3', 'M4']
+dedicated M5: built (True) at 200s
+      arm cand  kind verdict reasons  coverage bias bias_pooled_max_D0 bias_node_max_D0 bias_killed_cells counts  counts_R  counts_lo  counts_hi noise noise_ratio fa  fa_ratio_k2  fa_implied_at_kill detection det_median_25 det_median_50
+dedicated   M5 count      go             0.999 None               None             None              None     go      1.04      1.022      1.056  None        None go        0.845                 0.0       n/a          None          None
+      arm cand  kind  n fault  level_pct node  gate_flagged shift_D0 lb_D0  rate_ratio  rate_ratio_lb n_base n_fault    td_s
+dedicated   M5 count  4  disk         30  d02          True     None  None       0.725          0.724   None    None     inf
+dedicated   M5 count  5  disk         60  d02         False     None  None       0.825          0.824   None    None     inf
+dedicated   M5 count  6  disk         85  d02          True     None  None       0.993          0.993   None    None     inf
+dedicated   M5 count 12  disk         60  d03          True     None  None       0.935          0.935   None    None     inf
+dedicated   M5 count 15   mem         30  d02          True     None  None       1.037          1.036   None    None   3.395
+dedicated   M5 count 16   mem         60  d02          True     None  None       0.766          0.765   None    None     inf
+dedicated   M5 count 17   mem         85  d02          True     None  None       1.556          1.556   None    None 221.439
+dedicated   M5 count 18   mem         60  d03          True     None  None       1.614          1.613   None    None     inf
+dedicated M5: done at 433s; peak memory 2.31 GB (VmHWM), now 1.78 GB; count tables 1375 built, 1628 reused
+dedicated done in 433s

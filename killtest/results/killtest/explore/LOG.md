@@ -796,7 +796,8 @@ no `M5: built` line, no `done in` line and no traceback. stderr was going to the
   time, so the run-24 pids 22743/22744 were killed with the container. The WSL kernel was not rebooted
   (`uptime -s` 2026-10-09 20:16:07). `/tmp` files from 10-02 are still there, so the container was restarted, not
   recreated.
-- **Not an OOM kill:** `/proc/vmstat` `oom_kill 0` since that kernel boot, which covers 13:43–13:47. 15.8 GB RAM, of
+- **Not an OOM kill** *(conclusion corrected at 14:40 below: the cause was memory; the kernel counter stands)*:
+  `/proc/vmstat` `oom_kill 0` since that kernel boot, which covers 13:43–13:47. 15.8 GB RAM, of
   which 1.3 GB is used now. dmesg cannot be read in the container (`Operation not permitted`), and there is no
   journal or docker socket, so the host-side reason for the restart cannot be seen from inside.
 - No Python exception (none in the logs), so there was no bug to fix.
@@ -815,3 +816,130 @@ both variables at 1 and runs 1 thread at ~98% CPU. Both logged `resuming at M5; 
 of ['M1', 'M2', 'M3', 'M4']`.
 - A detached process does not survive a container restart. If the container restarts again, resume at the first
   candidate with no `tables/q5_cand_<arm>_<cid>.json`.
+
+## 2026-10-10 14:40: run 24 stopped twice more; the cause is memory; bounded cache, checked identical, resumed one arm at a time
+
+**Three events, recorded separately.**
+- **13:47:24 (correction of the 14:04 entry, wording agreed with the author):** the cause was memory. Both arms had
+  started building M5 at about 13:43, and two M5 builds need about 19 GB of the container's 15.5 GB (measured below).
+  The kernel recorded no OOM kill (`/proc/vmstat` `oom_kill 0` on that same kernel, a counter that includes cgroup
+  kills), so what restarted the container is not visible from inside. Docker reports `OOMKilled` true (author).
+- **About 14:10:** both run-24 processes (pids 364 shared, 365 dedicated) were gone with no traceback, while the
+  container stayed up (author). This was before the memory cap existed. The dedicated log ends at `M5: done at 344s`
+  (last write 14:09:43, `q5_cand_day8_dedicated.csv`). The shared log's last line is `resuming at M5` (14:03:58), so
+  shared was still in M5. Docker reports `OOMKilled` true (author). This matches the measurement below: dedicated was
+  holding about 10.4 GB of M5 tables when it started M6, while shared was building M5.
+  - **Saved, dedicated:** M1–M5. **Saved, shared:** M1–M4.
+- **14:16:16:** the whole WSL VM restarted (`uptime -s` 2026-10-10 14:16:16; container PID 1 started 14:16:27), with
+  nothing heavy running. The cause is not visible from inside. The counters read after it (`/proc/vmstat`
+  `oom_kill 0`; cgroup `memory.events` `oom 0`, `oom_kill 0`; `memory.peak` 0.81 GB) cover only the time since
+  14:16, so they say nothing about the earlier stops.
+
+**What M5 brought that M1–M4 did not: no new data, but the count chains' cache.**
+- The inputs are small (`work/intervals` 131 MB, `work/links` 7.4 MB, `q5_raw.csv.gz` 10.8 MB, read once at import).
+- M5 is the first `count` candidate (M6 and M7 are the others). Count candidates go through `arl_count`, which builds
+  a cumulative table of length `nbinom.ppf(1 − 1e-13)` (`ktlib/analysis/cusum.py:89–93`). These tables are memoised in
+  a process-wide `@lru_cache(maxsize=4096)` (`cusum.py:84`) that is never cleared between candidates.
+  - M5 counts pgscan **pages**, with healthy counts `mu0` of 2.2e4–1.1e6 per interval, so each table is ~31–33 MB at
+    ratio 1 and ~100 MB at ratio 3.
+  - The go/kill ratio search (`count_go_ratio`, `checks.py:715`) calls the chain with many distinct ratios, each
+    adding new tables.
+- M1–M4 are `cont` and never use this cache.
+
+**Measured (probe `q5_memprobe.py`, log `logs/q5_memprobe_dedicated.log`, 14:19:57–14:26:07).** Dedicated alone, the
+same steps as `main`, nothing written, under `ulimit -v 13000000` (KiB = 13.3 GB):
+
+| step | peak RSS | count tables cached |
+| --- | --- | --- |
+| M5 built (241 s) | 9.70 GB | 583, 9.45 GB (largest 49 MB, 34 distinct ratios) |
+| M5 judged (289 s) | 10.82 GB | 649, 10.44 GB |
+| M5 day 8 (300 s) | 10.83 GB | 649, 10.44 GB |
+| M6 build | `MemoryError: Unable to allocate 14.9 MiB` in `count_go_ratio` | |
+
+- One arm alone did not fit: the M5 tables stay alive into M6. The cap made it fail with a Python error instead of
+  the OOM killer. The probe's M5 verdict was `go`, as saved.
+
+**Code change (author's choice: maxsize 64 plus clear; no candidate definition changed).** In `q5_candidates.py`
+only; `ktlib/` is unchanged:
+- `K._count_table_cached = lru_cache(maxsize=64)(K._count_table)`: the same function in a smaller cache.
+  `arl_count` looks the name up at call time, so the swap takes effect. This bounds the cache at about
+  64 × 49 MB ≈ 3 GB.
+- `K._count_table_cached.cache_clear()` after each candidate.
+- Per-candidate peak memory: `VmHWM` is reset via `/proc/self/clear_refs` ← `5` at the start of each candidate and
+  printed with the cache counts in the `done` line.
+- For the check run only: an output directory `Q5_OUT` (default `tables/`) and an optional last candidate
+  (`<arm> <first> <last>`).
+- The pre-change copy is in the session scratchpad.
+
+**Check: dedicated M5 rerun with the new cache, into `tables/q5_verify_cache/`** (14:32:07–14:39:27, pid 824, log
+`logs/q5_verify_cache_dedicated_M5.log`):
+- `q5_cand_dedicated_M5.json`, `q5_cand_checks_dedicated.csv` and `q5_cand_day8_dedicated.csv` are **byte-identical**
+  to the saved files (sha256 08363b64…, 3de50f4b…, 166ea2df…).
+- The saved dedicated files were unchanged afterwards (sha256 checked against copies taken before the run).
+- Cost: 433 s instead of 344 s (1375 tables built, 1628 reused). **Peak memory 2.31 GB** instead of 10.83 GB.
+
+**Resume, one arm at a time:** `ulimit -v 13000000`, `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 nohup setsid`, logs
+appended after a `=== run 24 resumed at ... ===` line.
+- **Dedicated from M6:** started 14:39:43, pid 1133, parent pid 1. Checked: 1 thread at ~100% CPU, both variables at
+  1, no `Q5_OUT`, `Max address space` 13312000000 bytes.
+- **Shared from M5:** to start when dedicated has finished.
+- **Per-candidate peak memory:** reported below as each arm finishes.
+
+**Found after dedicated resumed (14:46): two defects in `main`; no result number affected.**
+- **`n/a` lost on resume** (from the 14:04 resume code): `read_csv` reads the text `n/a` as missing by default. A
+  count candidate's `detection` status is `n/a`, so the kept M5 row was written back with that cell blank:
+  - saved: `…,2.4873124198580457e-05,n/a,,`
+  - rewritten at 14:44:28: `…,2.4873124198580457e-05,,,`
+  - Every other byte of M1–M5 is unchanged, and the day-8 CSV's M1–M5 bytes are identical. The 14:04 byte-identity
+    check had passed because M1–M4 (`cont`) have no `n/a` cell.
+  - **Fix:** `keep_default_na=False, na_values=[""]`, so only blank cells are missing. Checked: with the fix, reading
+    and rewriting each of the six q5 checks/day-8 CSVs (both arms, plus the pre-resume copies) is byte-identical. With
+    the old reader, the two files containing `n/a` differ.
+  - Dedicated (pid 1133) still runs the old code and keeps the blank M5 cell in memory. When it finishes, its M5 row
+    will be restored from the pre-resume copy (only that line, checked to differ only in that cell). Shared starts
+    with the fixed code.
+- **Resume line not printed** (my slip in this change): the new `if last:` lines went in above the resume `print`,
+  which placed the print under `if last:`. As a result, the dedicated M6 resume logged no `resuming at M6; kept …`
+  line. It affects the log only. Fixed by moving the print back.
+
+**Dedicated finished M6–D8 at 14:59:24 (`dedicated done in 1172s`, no error).** Peak memory per candidate (`VmHWM`,
+from the `done` lines of `logs/q5_cand_dedicated.log`):
+
+| cand | time (s) | peak memory | count tables built / reused |
+| --- | --- | --- | --- |
+| M5 (check run, 14:32) | 433 | 2.31 GB | 1375 / 1628 |
+| M6 | 292 | 1.85 GB | 1353 / 1628 |
+| M7 | 286 | 1.93 GB | 1375 / 1606 |
+| D1–D8 | 71–79 each | 1.38 GB each | 0 / 0 (`cont`) |
+
+- **M5 row restored at 14:59:** line 6 of `q5_cand_checks_dedicated.csv` was replaced by the pre-resume line (checked
+  first: the two lines differed only in the `n/a` cell).
+  - Now bytes 1–1080 (header and M1–M5) are identical to the pre-resume file.
+  - The file has 15 rows, and `q5_cand_day8_dedicated.csv` has 8 rows for each of the 15 candidates. There are 15
+    `q5_cand_dedicated_<cid>.json` files.
+  - Pre-repair copy in the session scratchpad.
+- **Shared from M5:** started 14:59:42 with the fixed code, pid 2244, parent pid 1. Checked: 1 thread at ~100% CPU,
+  both variables at 1, `Max address space` 13312000000 bytes. It logged `resuming at M5; kept 4 check rows and 32
+  day-8 rows of ['M1', 'M2', 'M3', 'M4']`.
+
+**Shared finished M5–D8 at 15:33:16 (`shared done in 2008s`, no error).** Run 24 is complete on both arms: for each
+arm, 15 `q5_cand_<arm>_<cid>.json`, 15 rows in `q5_cand_checks_<arm>.csv`, and 8 rows for each candidate in
+`q5_cand_day8_<arm>.csv`. Peak memory per candidate (`VmHWM`, `logs/q5_cand_shared.log`):
+
+| cand | time (s) | peak memory | count tables built / reused |
+| --- | --- | --- | --- |
+| M5 | 568 | 2.80 GB | 1375 / 1617 |
+| M6 | 368 | 2.23 GB | 1309 / 1672 |
+| M7 | 403 | 2.29 GB | 1375 / 1606 |
+| D1–D8 | 79–92 each | 1.66 GB each | 0 / 0 (`cont`) |
+
+- The largest peak on either arm is 2.80 GB (shared M5), against the 13.3 GB cap and 15.5 GB of RAM.
+- **Consistency check (15:36):** each arm's checks CSV was rebuilt from its 15 JSONs with the script's own
+  `summary()` and compared cell by cell.
+  - All cells of all 30 rows match, except `det_median_25/50` cells that are `inf` in the CSVs and blank in the
+    rebuild (15 cells). The JSON dump stores `inf` as `null`, so that is the rebuild's limitation.
+  - This covers the shared M1–M4 rows kept on resume, the restored dedicated M5 row, and the `n/a` cells
+    (dedicated M5–M7, shared M5–M7).
+  - The pre-resume copies of the shared CSVs from the 14:04 session's scratchpad no longer exist, so this rebuild is
+    the check for shared.
+- No candidate result has been looked at beyond what the logs print; the analysis of run 24 is the next step.

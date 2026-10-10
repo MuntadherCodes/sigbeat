@@ -1,0 +1,199 @@
+dedicated M1: built (True) at 51s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   M1 cont    kill             0.997 between               0.384             0.945                  0   None     None      None      None    go        0.959 kill        0.998               31.53      kill            inf          390.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   M1 cont  4  disk         30  d02          True    -1.360 -3.867       None          None      30       23   inf
+dedicated   M1 cont  5  disk         60  d02         False    -0.338 -1.105       None          None      30       23   inf
+dedicated   M1 cont  6  disk         85  d02          True     0.626 -0.103       None          None      29       23   inf
+dedicated   M1 cont 12  disk         60  d03          True     0.371 -0.031       None          None      29       23   inf
+dedicated   M1 cont 15   mem         30  d02          True     0.244 -2.543       None          None      28       23   inf
+dedicated   M1 cont 16   mem         60  d02          True    -4.073 -6.833       None          None      29       21   inf
+dedicated   M1 cont 17   mem         85  d02          True     0.973 -0.187       None          None      29       21   inf
+dedicated   M1 cont 18   mem         60  d03          True     1.176  0.917       None          None      29       21   inf
+dedicated M1: done at 119s
+dedicated M2: built (True) at 169s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   M2 cont    kill             0.997 between               0.393              0.96                  0   None     None      None      None    go        0.952 kill        0.898              26.365      kill            inf          320.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   M2 cont  4  disk         30  d02          True    -1.554 -4.351       None          None      30       23   inf
+dedicated   M2 cont  5  disk         60  d02         False    -0.775 -1.543       None          None      30       23   inf
+dedicated   M2 cont  6  disk         85  d02          True     0.064 -0.649       None          None      29       23   inf
+dedicated   M2 cont 12  disk         60  d03          True    -0.159 -0.467       None          None      29       23   inf
+dedicated   M2 cont 15   mem         30  d02          True     0.450 -2.506       None          None      28       23   inf
+dedicated   M2 cont 16   mem         60  d02          True    -3.604 -6.302       None          None      29       21   inf
+dedicated   M2 cont 17   mem         85  d02          True     0.472 -0.407       None          None      29       21   inf
+dedicated   M2 cont 18   mem         60  d03          True     1.036  0.812       None          None      29       21   inf
+dedicated M2: done at 235s
+dedicated M3: built (True) at 279s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   M3 cont    kill             0.996 between               0.328             0.965                  0   None     None      None      None    go        0.971 kill        0.875              19.212      kill            inf            inf
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0   lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   M3 cont  4  disk         30  d02          True    -1.317  -3.544       None          None      30       23   inf
+dedicated   M3 cont  5  disk         60  d02         False    -0.558  -1.291       None          None      30       23   inf
+dedicated   M3 cont  6  disk         85  d02          True     0.357  -0.429       None          None      29       23   inf
+dedicated   M3 cont 12  disk         60  d03          True    -0.119  -0.435       None          None      29       23   inf
+dedicated   M3 cont 15   mem         30  d02          True    -1.071  -3.585       None          None      28       23   inf
+dedicated   M3 cont 16   mem         60  d02          True   -13.885 -22.381       None          None      29       21   inf
+dedicated   M3 cont 17   mem         85  d02          True    -1.041  -1.981       None          None      29       21   inf
+dedicated   M3 cont 18   mem         60  d03          True    -1.203  -1.487       None          None      29       21   inf
+dedicated M3: done at 340s
+dedicated M4: built (True) at 380s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   M4 cont    kill             0.996 between               0.318             0.953                  0   None     None      None      None    go        0.971 kill        1.551               8.003      kill            inf            inf
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0   lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   M4 cont  4  disk         30  d02          True    -1.139  -3.591       None          None      30       23   inf
+dedicated   M4 cont  5  disk         60  d02         False    -1.212  -2.046       None          None      30       23   inf
+dedicated   M4 cont  6  disk         85  d02          True    -0.491  -1.456       None          None      29       23   inf
+dedicated   M4 cont 12  disk         60  d03          True    -0.829  -1.101       None          None      29       23   inf
+dedicated   M4 cont 15   mem         30  d02          True    -0.901  -3.573       None          None      28       23   inf
+dedicated   M4 cont 16   mem         60  d02          True   -13.865 -22.809       None          None      29       21   inf
+dedicated   M4 cont 17   mem         85  d02          True    -2.652  -3.475       None          None      29       21   inf
+dedicated   M4 cont 18   mem         60  d03          True       NaN     NaN       None          None       0        0   inf
+dedicated M4: done at 439s
+=== run 24 resumed at M5, 2026-10-10T14:03:56Z (stopped by container restart 13:47:24, LOG.md) ===
+dedicated: resuming at M5; kept 4 check rows and 32 day-8 rows of ['M1', 'M2', 'M3', 'M4']
+dedicated M5: built (True) at 293s
+      arm cand  kind verdict reasons  coverage bias bias_pooled_max_D0 bias_node_max_D0 bias_killed_cells counts  counts_R  counts_lo  counts_hi noise noise_ratio fa  fa_ratio_k2  fa_implied_at_kill detection det_median_25 det_median_50
+dedicated   M5 count      go             0.999 None               None             None              None     go      1.04      1.022      1.056  None        None go        0.845                 0.0       n/a          None          None
+      arm cand  kind  n fault  level_pct node  gate_flagged shift_D0 lb_D0  rate_ratio  rate_ratio_lb n_base n_fault    td_s
+dedicated   M5 count  4  disk         30  d02          True     None  None       0.725          0.724   None    None     inf
+dedicated   M5 count  5  disk         60  d02         False     None  None       0.825          0.824   None    None     inf
+dedicated   M5 count  6  disk         85  d02          True     None  None       0.993          0.993   None    None     inf
+dedicated   M5 count 12  disk         60  d03          True     None  None       0.935          0.935   None    None     inf
+dedicated   M5 count 15   mem         30  d02          True     None  None       1.037          1.036   None    None   3.395
+dedicated   M5 count 16   mem         60  d02          True     None  None       0.766          0.765   None    None     inf
+dedicated   M5 count 17   mem         85  d02          True     None  None       1.556          1.556   None    None 221.439
+dedicated   M5 count 18   mem         60  d03          True     None  None       1.614          1.613   None    None     inf
+dedicated M5: done at 344s
+=== run 24 resumed at M6 (dedicated alone), 2026-10-10T14:39:43Z: lru_cache(64)+clear, ulimit -v 13000000 (LOG.md) ===
+dedicated M6: built (True) at 146s
+      arm cand  kind verdict reasons  coverage bias bias_pooled_max_D0 bias_node_max_D0 bias_killed_cells counts  counts_R  counts_lo  counts_hi noise noise_ratio fa  fa_ratio_k2  fa_implied_at_kill detection det_median_25 det_median_50
+dedicated   M6 count      go             0.997 None               None             None              None     go     1.037      1.022      1.052  None        None go        0.484               0.001       n/a          None          None
+      arm cand  kind  n fault  level_pct node  gate_flagged shift_D0 lb_D0  rate_ratio  rate_ratio_lb n_base n_fault   td_s
+dedicated   M6 count  4  disk         30  d02          True     None  None       0.904          0.904   None    None    inf
+dedicated   M6 count  5  disk         60  d02         False     None  None       0.999          0.998   None    None    inf
+dedicated   M6 count  6  disk         85  d02          True     None  None       1.013          1.013   None    None    inf
+dedicated   M6 count 12  disk         60  d03          True     None  None       1.001          1.001   None    None    inf
+dedicated   M6 count 15   mem         30  d02          True     None  None       1.602          1.601   None    None 53.395
+dedicated   M6 count 16   mem         60  d02          True     None  None       1.536          1.535   None    None 18.333
+dedicated   M6 count 17   mem         85  d02          True     None  None       1.697          1.697   None    None 11.439
+dedicated   M6 count 18   mem         60  d03          True     None  None       1.628          1.627   None    None    inf
+dedicated M6: done at 292s; peak memory 1.85 GB (VmHWM), now 1.62 GB; count tables 1353 built, 1628 reused
+dedicated M7: built (True) at 421s
+      arm cand  kind verdict reasons  coverage bias bias_pooled_max_D0 bias_node_max_D0 bias_killed_cells counts  counts_R  counts_lo  counts_hi noise noise_ratio fa  fa_ratio_k2  fa_implied_at_kill detection det_median_25 det_median_50
+dedicated   M7 count      go             0.997 None               None             None              None     go     1.037      1.022      1.053  None        None go        0.488               0.001       n/a          None          None
+      arm cand  kind  n fault  level_pct node  gate_flagged shift_D0 lb_D0  rate_ratio  rate_ratio_lb n_base n_fault   td_s
+dedicated   M7 count  4  disk         30  d02          True     None  None       0.904          0.904   None    None    inf
+dedicated   M7 count  5  disk         60  d02         False     None  None       0.999          0.998   None    None    inf
+dedicated   M7 count  6  disk         85  d02          True     None  None       1.013          1.012   None    None    inf
+dedicated   M7 count 12  disk         60  d03          True     None  None       1.001          1.001   None    None    inf
+dedicated   M7 count 15   mem         30  d02          True     None  None       1.594          1.593   None    None 73.395
+dedicated   M7 count 16   mem         60  d02          True     None  None       1.532          1.531   None    None 18.333
+dedicated   M7 count 17   mem         85  d02          True     None  None       1.691          1.690   None    None 11.439
+dedicated   M7 count 18   mem         60  d03          True     None  None       1.623          1.622   None    None    inf
+dedicated M7: done at 578s; peak memory 1.93 GB (VmHWM), now 1.70 GB; count tables 1375 built, 1606 reused
+dedicated D1: built (True) at 608s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D1 cont    kill             0.999 between               0.437             0.913                  0   None     None      None      None    go        0.949 kill        0.921              64.174      kill            inf          400.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0   lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   D1 cont  4  disk         30  d02          True    -1.686  -5.009       None          None      30       23   inf
+dedicated   D1 cont  5  disk         60  d02         False    -0.579  -1.503       None          None      30       23   inf
+dedicated   D1 cont  6  disk         85  d02          True     0.102  -0.729       None          None      29       23   inf
+dedicated   D1 cont 12  disk         60  d03          True    -0.117  -0.644       None          None      29       23   inf
+dedicated   D1 cont 15   mem         30  d02          True     1.789  -2.638       None          None      29       23   inf
+dedicated   D1 cont 16   mem         60  d02          True    -4.837 -10.041       None          None      29       21   inf
+dedicated   D1 cont 17   mem         85  d02          True     0.621  -0.248       None          None      29       21   inf
+dedicated   D1 cont 18   mem         60  d03          True     1.061   0.777       None          None      29       21   inf
+dedicated D1: done at 653s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D2: built (True) at 681s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D2 cont    kill             0.999 between               0.439             0.915                  0   None     None      None      None    go        0.975 kill        0.767              24.367      kill            inf          470.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   D2 cont  4  disk         30  d02          True    -1.795 -4.900       None          None      30       23   inf
+dedicated   D2 cont  5  disk         60  d02         False    -1.451 -2.452       None          None      30       23   inf
+dedicated   D2 cont  6  disk         85  d02          True    -0.986 -2.267       None          None      29       23   inf
+dedicated   D2 cont 12  disk         60  d03          True    -1.110 -1.417       None          None      29       23   inf
+dedicated   D2 cont 15   mem         30  d02          True     1.799 -2.284       None          None      29       23   inf
+dedicated   D2 cont 16   mem         60  d02          True    -4.629 -9.515       None          None      29       21   inf
+dedicated   D2 cont 17   mem         85  d02          True    -1.039 -2.553       None          None      29       21   inf
+dedicated   D2 cont 18   mem         60  d03          True     0.307 -0.023       None          None      29       21   inf
+dedicated D2: done at 725s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D3: built (True) at 753s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D3 cont    kill             0.999 between               0.435             0.912                  0   None     None      None      None    go        0.952 kill        0.833              61.293      kill            inf          290.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0   lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   D3 cont  4  disk         30  d02          True    -1.830  -5.071       None          None      30       23   inf
+dedicated   D3 cont  5  disk         60  d02         False    -0.641  -1.467       None          None      30       23   inf
+dedicated   D3 cont  6  disk         85  d02          True    -0.046  -0.760       None          None      29       23   inf
+dedicated   D3 cont 12  disk         60  d03          True    -0.335  -0.743       None          None      29       23   inf
+dedicated   D3 cont 15   mem         30  d02          True     1.903  -2.600       None          None      29       23   inf
+dedicated   D3 cont 16   mem         60  d02          True    -7.307 -14.597       None          None      29       21   inf
+dedicated   D3 cont 17   mem         85  d02          True     0.409  -0.238       None          None      29       21   inf
+dedicated   D3 cont 18   mem         60  d03          True       NaN     NaN       None          None       0        0   inf
+dedicated D3: done at 799s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D4: built (True) at 829s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D4 cont    kill             0.999 between               0.442             0.926                  0   None     None      None      None    go        0.977 kill         0.86              27.609      kill            inf          420.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0   lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   D4 cont  4  disk         30  d02          True    -1.699  -4.869       None          None      30       23   inf
+dedicated   D4 cont  5  disk         60  d02         False    -1.246  -2.212       None          None      30       23   inf
+dedicated   D4 cont  6  disk         85  d02          True    -0.834  -2.038       None          None      29       23   inf
+dedicated   D4 cont 12  disk         60  d03          True    -0.991  -1.298       None          None      29       23   inf
+dedicated   D4 cont 15   mem         30  d02          True     1.931  -2.423       None          None      29       23   inf
+dedicated   D4 cont 16   mem         60  d02          True    -7.585 -14.891       None          None      29       21   inf
+dedicated   D4 cont 17   mem         85  d02          True    -1.146  -2.620       None          None      29       21   inf
+dedicated   D4 cont 18   mem         60  d03          True       NaN     NaN       None          None       0        0   inf
+dedicated D4: done at 873s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D5: built (True) at 901s
+      arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D5 cont    kill             0.996 kill               1.418             4.323                  4   None     None      None      None    go        0.956 kill        1.082              55.051   between          220.0           60.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+dedicated   D5 cont  4  disk         30  d02          True     0.299 -0.826       None          None      30       23   inf
+dedicated   D5 cont  5  disk         60  d02         False    -0.197 -0.780       None          None      30       23   inf
+dedicated   D5 cont  6  disk         85  d02          True     0.202 -0.021       None          None      29       23   inf
+dedicated   D5 cont 12  disk         60  d03          True     0.122  0.003       None          None      29       23   inf
+dedicated   D5 cont 15   mem         30  d02          True    -1.358 -2.256       None          None      29       23   inf
+dedicated   D5 cont 16   mem         60  d02          True    -1.747 -2.035       None          None      29       21   inf
+dedicated   D5 cont 17   mem         85  d02          True    -1.431 -1.647       None          None      29       21   inf
+dedicated   D5 cont 18   mem         60  d03          True    -2.479 -2.601       None          None      29       21   inf
+dedicated D5: done at 952s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D6: built (True) at 977s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D6 cont    kill             0.996 between               0.076             0.201                  0   None     None      None      None    go        0.999 kill        1.004             129.897        go           80.0           40.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault    td_s
+dedicated   D6 cont  4  disk         30  d02          True     0.188 -0.777       None          None      30       23     inf
+dedicated   D6 cont  5  disk         60  d02         False    -0.166 -0.628       None          None      30       23     inf
+dedicated   D6 cont  6  disk         85  d02          True     0.251  0.069       None          None      29       23     inf
+dedicated   D6 cont 12  disk         60  d03          True     0.033 -0.123       None          None      29       23     inf
+dedicated   D6 cont 15   mem         30  d02          True     0.710  0.020       None          None      29       23 223.395
+dedicated   D6 cont 16   mem         60  d02          True     2.320  1.844       None          None      29       21  18.333
+dedicated   D6 cont 17   mem         85  d02          True     1.272  1.054       None          None      29       21 121.439
+dedicated   D6 cont 18   mem         60  d03          True     0.820  0.642       None          None      29       21  26.520
+dedicated D6: done at 1024s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D7: built (True) at 1053s
+      arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D7 cont    kill             0.996 kill               1.808             5.509                  4   None     None      None      None    go         0.93 kill         1.21              46.598   between          170.0           70.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault   td_s
+dedicated   D7 cont  4  disk         30  d02          True     5.745  4.536       None          None      30       23 68.982
+dedicated   D7 cont  5  disk         60  d02         False     4.332  3.751       None          None      30       23 59.794
+dedicated   D7 cont  6  disk         85  d02          True     3.786  3.523       None          None      29       21 63.426
+dedicated   D7 cont 12  disk         60  d03          True     5.125  4.879       None          None      29       23 51.987
+dedicated   D7 cont 15   mem         30  d02          True    -1.185 -2.111       None          None      29       23    inf
+dedicated   D7 cont 16   mem         60  d02          True    -0.966 -1.390       None          None      29       21    inf
+dedicated   D7 cont 17   mem         85  d02          True    -1.027 -1.296       None          None      29       21    inf
+dedicated   D7 cont 18   mem         60  d03          True       NaN    NaN       None          None       0        0    inf
+dedicated D7: done at 1101s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated D8: built (True) at 1126s
+      arm cand kind verdict reasons  coverage    bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+dedicated   D8 cont    kill             0.996 between               0.086             0.225                  0   None     None      None      None    go         0.99 kill        1.101             248.191        go           80.0           40.0
+      arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault    td_s
+dedicated   D8 cont  4  disk         30  d02          True    -4.358 -4.816       None          None      30       23     inf
+dedicated   D8 cont  5  disk         60  d02         False    -3.676 -4.169       None          None      30       23     inf
+dedicated   D8 cont  6  disk         85  d02          True    -2.592 -2.816       None          None      29       21     inf
+dedicated   D8 cont 12  disk         60  d03          True    -2.448 -2.620       None          None      29       23     inf
+dedicated   D8 cont 15   mem         30  d02          True     0.857  0.100       None          None      29       23 223.395
+dedicated   D8 cont 16   mem         60  d02          True     2.944  2.378       None          None      29       21   8.333
+dedicated   D8 cont 17   mem         85  d02          True     1.828  1.574       None          None      29       21 111.439
+dedicated   D8 cont 18   mem         60  d03          True       NaN    NaN       None          None       0        0     inf
+dedicated D8: done at 1172s; peak memory 1.38 GB (VmHWM), now 1.37 GB; count tables 0 built, 0 reused
+dedicated done in 1172s
