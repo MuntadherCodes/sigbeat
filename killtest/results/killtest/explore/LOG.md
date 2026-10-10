@@ -943,3 +943,22 @@ arm, 15 `q5_cand_<arm>_<cid>.json`, 15 rows in `q5_cand_checks_<arm>.csv`, and 8
   - The pre-resume copies of the shared CSVs from the 14:04 session's scratchpad no longer exist, so this rebuild is
     the check for shared.
 - No candidate result has been looked at beyond what the logs print; the analysis of run 24 is the next step.
+
+## 2026-10-10 15:44: run 25, `q5_view.py` (Q5 report step): OK; EXPLORE-05.md written
+
+Writes `tables/q5_view.csv` and `q5_view_summary.csv` from run 24's day-8 and checks CSVs and run 23's Jolokia
+table.
+- **Episode check:** the episodes whose faulted node clearly slowed (`local_read_pct_lo` > 0) equal the 12:16 list
+  (asserted in the script).
+- **Grading:** each episode is graded with the frozen real-fault lines (`config/killtest.yaml` `real_faults`: go_lb
+  1.0, kill_lb 0.75, count_go_lb 3.0, count_kill_lb 1.82).
+- **Defined in the report, after run 24's log printouts had been seen:**
+  - "stable" = burn-in verdict go;
+  - "moves clearly" = graded go;
+  - each candidate is judged on its own kind of fault.
+- **Answer: none.** Only M5–M7 are stable, and they are kill in every view `mem` episode. Only D7 reaches go in
+  the view's `disk` episodes, and it is kill at burn-in.
+- **(c): not held.** No memory candidate reaches go in any dedicated `mem` episode.
+- **(a): held**, with the 11:42 criteria on run 22.
+- **Found:** the raw-derived inputs (`q5_raw.csv.gz`) end at 2026-10-09 21:09:50 on all six nodes, so M4, D3, D4,
+  D7 and D8 have no data in episode 18 on either arm.
