@@ -122,3 +122,111 @@ written.
   ρ(disk use, SSTables) 0.54–0.71.
 - **Without day 2** (the fill from 0.19 to 0.5 after the day-1 major compaction): ρ(residual, disk use) on days 3–7
   is still 0.47–0.90 for F2, F3, F5 and 0.03–0.30 for F7.
+
+---
+
+## 2026-10-09 23:39: Q2 (EXPLORE-02) plan, written before any Q2 computation
+
+Already seen: everything in EXPLORE-01. Nothing below has been computed yet.
+
+### (1) Size of the disk-use effect, days 3–7 only
+
+- **Data:** frozen-model residuals from `tables/residuals.csv.gz` (usable, valid). Disk use `used_frac` from
+  `tables/state.csv.gz`, joined on node and interval start (t = 10·g).
+- **Continuous fields (F2, F3), per node:** OLS of e/Δ₀ on load-bin fixed effects + b·used_frac.
+  - Effect = b × (P95 − P5 of used_frac on that node, days 3–7), in Δ₀, compared with the bias kill line
+    (0.20 Δ₀) and with half of that effect (the bias at either end of the range relative to its middle).
+  - Variance explained: the partial R² of used_frac beyond the bin effects, (a) on 10-s intervals and (b) on
+    hourly means of the bin-demeaned residual.
+  - Uncertainty: bootstrap over clock hours, 500 replicates, seed 4242; a 90% interval for b and the effect.
+- **F5 (counts), per node:** Poisson regression of n with offset log μ (the frozen expected count), load-bin
+  fixed effects + b·used_frac.
+  - Effect = exp(b × (P95 − P5)) as a rate ratio. Explained: the share of the bin-only deviance removed by
+    used_frac.
+  - The same hour bootstrap. The 0.20 Δ₀ line does not apply to counts; the count check's R (1.33 shared /
+    1.41 dedicated, verdict) is given for scale.
+
+### (2) Burn-in refit, days 3–4 train, days 5–7 test
+
+- **Method copied, not changed:** `explore/q2_lib.py` copies `stage_freeze` (model building) and `judge_field`
+  (checks) with the days as parameters; `ktlib` is imported, never edited. Mapping from the frozen version:
+  - day-2 curve → day-3 curve;
+  - day-3 residuals (threshold model and references) → day-4 residuals;
+  - curves refitted on days 2–3 → days 3–4;
+  - count floor from days 2–3 → days 3–4;
+  - PartSet training days in the checks [2, 3] → [3, 4];
+  - test days → [5, 6, 7].
+  - Same variants as frozen (all `primary`, no knee); same CI (0.90), `bootstrap_reps` (1000) and rng salts
+    (`verdict/<arm>/<field>`).
+- **Check of the copy first:** run the copied `judge_field` with the frozen model, training [2, 3], tests
+  [4–7]. It must reproduce `stages/verdict.json` (each field's verdict and each check's status) exactly.
+  Otherwise stop and log it.
+- **Fields:** all CUSUM fields with a variant (F2, F3, F4, F5, F7, F11, LINK, LINKR; F10 has none).
+- **Version A:** as above, no new input.
+- **Version B:** A plus data-disk use as a second input, for F2, F3 and F5 only. Other fields are as in A; F7
+  already uses its one covariate slot (log I/O size), and Q1 showed no disk-use link for it.
+  - F2, F3: `used_frac` is passed as the fitter's own linear covariate `z` (ContFitter backfit; slope and
+    reference fitted on the training days of each fit, per node).
+  - F5: CountFitter has no covariate. Exposure adjustment, not part of the frozen method (labelled so):
+    - on the training days of each fit, alternate 3 times: (i) fit the curve; (ii) estimate b by Poisson ML of
+      n with offset log(pred·w) on (used_frac − median);
+    - then w′ = w·exp(b·(used_frac − zref)) for training and test rows, with b and zref from training only.
+- **Report:** per arm and field, the verdict and the status of each check (bias/counts, noise, FA,
+  detection) for A and B, next to the frozen verdict on days 4–7. "Still fails" = verdict kill.
+
+## 2026-10-09 23:40–23:46: run 5, `q2_size.py` (Q2 part 1): OK
+
+As planned. Output: `tables/q2_size.csv`. P5–P95 of disk use, days 3–7: about 0.41–0.42 to 0.57–0.58 on every
+node. Effect over P5→P95, with the 90% interval from the hour bootstrap:
+
+| Arm | Field | Effect per node (n01–n03 / d01–d03) | × kill line 0.20 | Partial R², 10-s / hourly |
+| --- | --- | --- | --- | --- |
+| shared | F2 | 0.37, 0.45, 0.42 Δ₀ (intervals within 0.32–0.49) | 1.8–2.3 | 0.10–0.14 / 0.32–0.58 |
+| shared | F3 | 2.08, 2.46, 2.13 Δ₀ (1.84–2.66) | 10.4–12.3 | 0.14–0.17 / 0.44–0.66 |
+| shared | F5 | rate × 1.31, 1.42, 1.45 (1.28–1.53) | – | deviance 0.12–0.30 |
+| dedicated | F2 | 0.58, 0.57, 0.61 Δ₀ (0.51–0.64) | 2.9–3.1 | 0.14–0.23 / 0.46–0.77 |
+| dedicated | F3 | 1.73, 1.80, 2.21 Δ₀ (1.60–2.31) | 8.6–11.1 | 0.22–0.37 / 0.65–0.85 |
+| dedicated | F5 | rate × 1.46, 1.40, 1.45 (1.36–1.52) | – | deviance 0.10–0.41 |
+
+Half of each effect (the bias at either end of the range relative to its middle) is 0.18–0.31 Δ₀ for F2 and
+0.87–1.23 Δ₀ for F3.
+
+## 2026-10-09 23:47: run 6, `q2_burnin.py V1` (added check, not in the plan)
+
+Rebuilds the frozen model from days 2–3 with `freeze_like`, as a check of the copied model-building steps.
+
+- **Result (23:42–00:21): PASS.** 0 differences on both arms between `freeze_like(curve day 2, reference day 3,
+  final days [2, 3])` and `frozen/model.json`. Every numeric value was compared (curves including the covariate
+  slope and reference, CUSUM models with their thresholds, references, floors, coefficients) at a relative
+  tolerance of 1e-9. Shared took 1281 s, dedicated 1072 s.
+- The +27% threshold allowance (`threshold_allowance` 0.27) is applied inside `C.fit_cont_model` and
+  `C.fit_count_model` (`checks.py:646, 663`: h = h0 × 1.27). `freeze_like` calls these, so A and B rebuild their
+  thresholds the frozen way.
+
+## 2026-10-10 00:13: expectations stated by the author before the A/B results exist
+
+Recorded before any A or B output was produced or read (no `q2_result_A_*`/`q2_result_B_*` file exists yet):
+- A may fix some bias, but F3 still fails the false-alarm check on both arms.
+- B cuts the F2 and F3 false alarms by a large factor, most on the dedicated arm.
+- Shared F7 improves in neither A nor B.
+
+(Time from the session record: written 00:13:41 UTC, while V1 was running, before run 9 started at 00:38:35.
+The header first had no time and the V1 result had been appended under it. Both fixed at 01:38; no wording changed.)
+
+## 2026-10-10 00:22: run 7, `q2_coverage.py` (added descriptive check, not in the plan)
+
+Share of the day 5–7 intervals (F2 rows, usable and valid) whose data-disk use lies inside the days 3–4 range, per
+node (`tables/q2_coverage.csv`):
+- inside min–max: d01 1.0000, d02 0.9994, d03 1.0000, n01 1.0000, n02 0.9977, n03 0.9989;
+- inside P1–P99: 0.979–0.987.
+
+Training range per node: min 0.28–0.38, max 0.67–0.69. At interval level, disk use reaches 0.69 during merges
+(the hourly means stay below 0.57).
+
+## 2026-10-10 00:22: run 8, `q2_burnin.py V2` (planned check of the patched checks)
+- **Result (00:21–00:38): PASS.** With the frozen model, training [2, 3] and tests [4–7], the frozen
+  `judge_field` run through the patched PartSet and part_frame (override and hook off) reproduces
+  `stages/verdict.json`. 0 verdicts or check statuses differ, and 0 numeric differences in any field result
+  (relative tolerance 1e-9). Shared took 482 s, dedicated 521 s.
+
+## 2026-10-10 00:39: run 9, `q2_burnin.py A B`
