@@ -23,7 +23,9 @@ W = "results/killtest/work"
 RK = "results/killtest"
 T = os.path.join(RK, "explore", "tables")
 T_FROM = pd.Timestamp("2026-10-03 21:00", tz="UTC").timestamp() - 600
-T_TO = pd.Timestamp("2026-10-09 21:00", tz="UTC").timestamp() + 600
+# Correction (LOG.md 2026-10-10 16:00): was 21:00 + 600 s, which dropped every record after 21:10:00 and left day 8's
+# last episode (18, 21:21-21:40) without raw values. Day 8's interval rows run to 21:49:30; the raw files to 21:59:59.
+T_TO = pd.Timestamp("2026-10-09 22:00", tz="UTC").timestamp() + 600
 NODES = ["n01", "n02", "n03", "d01", "d02", "d03"]
 COLS = ["cg_mem_full_us", "cg_io_some_us", "cg_io_full_us"] + [f"vda_{c}" for c in DISK_COLS]
 

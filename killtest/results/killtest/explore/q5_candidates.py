@@ -6,6 +6,7 @@ this process only. Needs tables/q5_raw.csv.gz (q5_raw.py).
 Run from killtest/:  .venv/bin/python results/killtest/explore/q5_candidates.py <arm>
 Resume:              ... q5_candidates.py <arm> <first unsaved candidate>  (keeps the saved rows of the ones before it)
 Check:               Q5_OUT=<dir> ... q5_candidates.py <arm> <first> <last>  (writes to <dir>, stops after <last>)
+Rerun some:          Q5_ONLY=<cid>,<cid> ... q5_candidates.py <arm>  (replaces their rows, keeps every other candidate's)
 """
 from __future__ import annotations
 
@@ -183,12 +184,19 @@ def _peak_gb():
         return [int(x.split()[1]) / 1e6 for x in f if x.startswith(("VmHWM", "VmRSS"))]
 
 
+def _ordered(rows):
+    # candidates in CANDS order; a candidate's own rows keep their order (stable sort)
+    return sorted(rows, key=lambda x: list(CANDS).index(x["cand"]))
+
+
 def main(arm, start=None, last=None):
     # One candidate at a time (rerun after run 20, LOG.md 13:35): each candidate's model, checks and day-8 shifts
     # are written as soon as it is done. freeze_like builds each field on its own and judge seeds its rng per field,
     # so the results are those of the all-at-once version.
     # start (resume after the run-24 stop, LOG.md 14:04): skip the candidates before it and keep their saved rows.
     # last (check run, LOG.md 14:40): stop after this candidate. Results go to OUT (default: tables/).
+    # Q5_ONLY (rerun after the q5_raw.py reader correction, LOG.md 16:00): only these candidates; the saved rows of
+    # all others are kept. Rows are written in CANDS order, as a full run writes them.
     cfg = KC.load(None)
     d0 = ST.delta0(cfg)
     choice = {"arms": {arm: {cid: {"variant": "primary", "knee": None} for cid in CANDS}}}
@@ -196,8 +204,10 @@ def main(arm, start=None, last=None):
     pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40); pd.set_option("display.max_rows", 300)
     S, R = [], []
     todo = list(CANDS)
-    if start:
-        done = todo[:todo.index(start)]
+    only = [c for c in os.environ.get("Q5_ONLY", "").split(",") if c]
+    assert all(c in CANDS for c in only), only
+    if start or only:
+        done = [c for c in todo if c not in only] if only else todo[:todo.index(start)]
         # round_trip: the default parser can change a float's last digit, and these rows are written back out.
         # Only blank cells are missing: by default pandas also reads the text "n/a" (a count candidate's detection
         # status) as missing and writes it back blank (LOG.md 14:40).
@@ -206,8 +216,9 @@ def main(arm, start=None, last=None):
                             keep_default_na=False, na_values=[""])
             return [r for r in d.to_dict("records") if r["cand"] in done]
         S, R = saved("checks"), saved("day8")
-        todo = todo[len(done):]
-        print(f"{arm}: resuming at {start}; kept {len(S)} check rows and {len(R)} day-8 rows of {done}", flush=True)
+        todo = only if only else todo[len(done):]
+        what = f"rerunning {only}" if only else f"resuming at {start}"
+        print(f"{arm}: {what}; kept {len(S)} check rows and {len(R)} day-8 rows of {done}", flush=True)
     if last:
         todo = todo[:todo.index(last) + 1]
     for cid in todo:
@@ -219,12 +230,14 @@ def main(arm, start=None, last=None):
         dump(f"q5_cand_{arm}_{cid}.json", {"model": am, "result": out["fields"]})
         if cid in out["fields"]:
             S.append(summary(arm, cid, out["fields"][cid]))
+            S = _ordered(S)
             pd.DataFrame(S).to_csv(os.path.join(OUT, f"q5_cand_checks_{arm}.csv"), index=False)
         r = fault_shifts(cfg, arm, am, d0)
-        R += r
+        R = _ordered(R + r)
         pd.DataFrame(R).to_csv(os.path.join(OUT, f"q5_cand_day8_{arm}.csv"), index=False)
-        if S and S[-1]["cand"] == cid:
-            print(pd.DataFrame([S[-1]]).round(3).to_string(index=False))
+        mine = [x for x in S if x["cand"] == cid]
+        if mine:
+            print(pd.DataFrame(mine).round(3).to_string(index=False))
         print(pd.DataFrame(r).round(3).to_string(index=False))
         ci = K._count_table_cached.cache_info()
         hwm, rss = _peak_gb()

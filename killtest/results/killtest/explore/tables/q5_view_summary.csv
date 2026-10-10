@@ -2,7 +2,7 @@ arm,cand,burnin,own_all,own_all_go,own_all_n,own_view_go,own_view_n,own_view_nod
 dedicated,M1,kill,k k k b,0,4,0,4,0,False
 dedicated,M2,kill,k k k b,0,4,0,4,0,False
 dedicated,M3,kill,k k k k,0,4,0,4,0,False
-dedicated,M4,kill,k k k n,0,4,0,4,1,False
+dedicated,M4,kill,k k k k,0,4,0,4,0,False
 dedicated,M5,go,k k k k,0,4,0,4,0,False
 dedicated,M6,go,k k k k,0,4,0,4,0,False
 dedicated,M7,go,k k k k,0,4,0,4,0,False
@@ -17,7 +17,7 @@ dedicated,D8,kill,k k k k,0,4,0,2,0,False
 shared,M1,kill,k k k k,0,4,0,1,0,False
 shared,M2,kill,k b k k,0,4,0,1,0,False
 shared,M3,kill,k k k k,0,4,0,1,0,False
-shared,M4,kill,k k k n,0,4,0,1,0,False
+shared,M4,kill,k k k k,0,4,0,1,0,False
 shared,M5,go,k k k k,0,4,0,1,0,False
 shared,M6,go,k k k k,0,4,0,1,0,False
 shared,M7,go,k k k k,0,4,0,1,0,False

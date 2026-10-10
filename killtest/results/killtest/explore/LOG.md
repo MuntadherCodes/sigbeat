@@ -962,3 +962,54 @@ table.
 - **(a): held**, with the 11:42 criteria on run 22.
 - **Found:** the raw-derived inputs (`q5_raw.csv.gz`) end at 2026-10-09 21:09:50 on all six nodes, so M4, D3, D4,
   D7 and D8 have no data in episode 18 on either arm.
+
+## 2026-10-10 16:00: correction to the reader `q5_raw.py` (run 19); run 26 refills episode 18
+
+**Found (read-only check, after EXPLORE-05):** the raw-derived inputs ended at 2026-10-09 21:09:50 on all six nodes.
+- **The data is complete.** The six `<node>-20261009T210000.jsonl.gz` files run to 21:59:59.
+  - On the laptop and in the archive (`/out/killtest-data-20261009T223458Z.tar`) they have the same sha256.
+  - Episode 18's windows hold 599 (d03) and 598 (n03) records, every one with cgroup PSI and vda stats.
+- **The reader cut it off.** `q5_raw.py` had `T_TO = 2026-10-09 21:00 + 600 s` and dropped every record after
+  21:10:00, so every interval after that was left NaN.
+  - The only episode affected is episode 18 on both arms (from 21:21:52 dedicated, 21:29:37 shared).
+  - The five raw-derived candidates (M4, D3, D4, D7, D8) had no data there.
+
+**Correction (author's instruction):** `T_TO = 2026-10-09 22:00 + 600 s`, past the last interval (21:49:30) and the
+end of the raw files.
+
+**Run 26, all detached, `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`, `ulimit -v 13000000`:**
+- **`q5_raw.py`** (log `logs/q5_raw_rerun.log`, finished 16:02:11): every interval of every node now has values
+  (e.g. d01 46779 of 46779).
+  - Compared with the run-19 table, 1289 rows changed, all after 21:10:00, every one from NaN to finite.
+  - No row up to the old cutoff changed, and no NaN remains.
+- **`q5_candidates.py` with a new option `Q5_ONLY=M4,D3,D4,D7,D8`**, which reruns just those candidates, keeps
+  every other candidate's saved rows, and writes rows in `CANDS` order. Checked before the run: reading, reordering
+  and rewriting the four checks/day-8 CSVs is byte-identical.
+  - **Dedicated:** 16:03:07–16:10:06, pid 4403.
+  - **Shared:** 16:10:22–16:17:24, pid 4588.
+  - Each was checked at start: parent pid 1, 1 thread, both variables at 1, `Max address space` 13312000000.
+  - Peak memory per candidate (`VmHWM`) was 0.68–0.72 GB on both arms. That is lower than the 1.38–1.66 GB of run
+    24, where earlier candidates had left memory in the same process.
+- **Checked:**
+  - the ten candidate JSONs (models and burn-in results) and both checks CSVs are byte-identical to the committed
+    files;
+  - in the day-8 CSVs, exactly the five episode-18 rows per arm changed, from no data to values.
+
+**Episode 18 now (point / lb in Δ₀, grade):**
+
+| Cand | Dedicated mem 60% d03 (slowed) | Shared mem 60% n03 (not slowed) |
+| --- | --- | --- |
+| M4 | −1.85 / −2.10 kill | −2.42 / −3.10 kill |
+| D3 | 0.80 / 0.53 kill | −2.89 / −9.38 kill |
+| D4 | 0.16 / −0.18 kill | −3.11 / −10.39 kill |
+| D7 | −2.41 / −2.55 kill | −0.15 / −0.76 kill |
+| D8 | 1.49 / 1.29 **go** | 0.95 / 0.28 kill |
+
+- **`q5_view.py` rerun.** In `q5_view.csv`, only these ten rows changed. In `q5_view_summary.csv`, only M4's
+  episode-18 grade changed (no data → kill on both arms).
+- **The answer is unchanged:** no candidate both stays stable at burn-in and moves clearly in the view's episodes.
+- **(c) is unchanged:** not held. M4 at 60% on d03 is kill, so no memory candidate reaches go in any dedicated
+  `mem` episode.
+- **New go:** D8 in dedicated mem 60% on d03. It is a disk candidate in a `mem` episode, and kill at burn-in.
+- **EXPLORE-05.md updated:** the ten cells, the "no data" note (now describing the correction), the M4 summary row,
+  the D6/D8 sentence, the Limits bullet, and the runs list.

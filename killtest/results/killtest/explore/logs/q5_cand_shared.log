@@ -198,3 +198,71 @@ shared   D8 cont 17   mem         85  n02          True     1.533  0.969       N
 shared   D8 cont 18   mem         60  n03          True       NaN    NaN       None          None       0        0     inf
 shared D8: done at 2008s; peak memory 1.66 GB (VmHWM), now 1.65 GB; count tables 0 built, 0 reused
 shared done in 2008s
+=== rerun of M4,D3,D4,D7,D8 (shared alone) after the q5_raw.py reader correction, 2026-10-10T16:10:22Z: ulimit -v 13000000 (LOG.md 16:00) ===
+shared: rerunning ['M4', 'D3', 'D4', 'D7', 'D8']; kept 10 check rows and 80 day-8 rows of ['M1', 'M2', 'M3', 'M5', 'M6', 'M7', 'D1', 'D2', 'D5', 'D6']
+shared M4: built (True) at 34s
+   arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+shared   M4 cont    kill             0.983 kill               0.937             2.736                  1   None     None      None      None    go        0.814 kill        0.585              33.262      kill            inf          280.0
+   arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+shared   M4 cont  4  disk         30  n02          True    -1.975 -5.327       None          None      29       23   inf
+shared   M4 cont  5  disk         60  n02          True    -1.053 -1.469       None          None      29       23   inf
+shared   M4 cont  6  disk         85  n02          True    -1.251 -2.079       None          None      29       21   inf
+shared   M4 cont 12  disk         60  n03          True     0.628 -0.138       None          None      29       23   inf
+shared   M4 cont 15   mem         30  n02          True    -1.748 -3.047       None          None      29       23   inf
+shared   M4 cont 16   mem         60  n02          True    -2.519 -2.944       None          None      29       24   inf
+shared   M4 cont 17   mem         85  n02          True    -2.566 -3.099       None          None      29       24   inf
+shared   M4 cont 18   mem         60  n03          True    -2.423 -3.095       None          None      29       21   inf
+shared M4: done at 82s; peak memory 0.71 GB (VmHWM), now 0.36 GB; count tables 0 built, 0 reused
+shared D3: built (True) at 119s
+   arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+shared   D3 cont    kill               1.0 kill               1.379             3.844                  2   None     None      None      None    go        0.749 kill        0.664              86.713      kill            inf          310.0
+   arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+shared   D3 cont  4  disk         30  n02          True    -1.224 -4.742       None          None      30       23   inf
+shared   D3 cont  5  disk         60  n02          True    -0.843 -1.495       None          None      29       23   inf
+shared   D3 cont  6  disk         85  n02          True    -2.610 -6.935       None          None      29       23   inf
+shared   D3 cont 12  disk         60  n03          True    -0.203 -0.547       None          None      29       23   inf
+shared   D3 cont 15   mem         30  n02          True     1.223 -0.184       None          None      29       23   inf
+shared   D3 cont 16   mem         60  n02          True     0.669  0.194       None          None      29       24   inf
+shared   D3 cont 17   mem         85  n02          True     0.683 -0.020       None          None      29       24   inf
+shared   D3 cont 18   mem         60  n03          True    -2.894 -9.376       None          None      29       24   inf
+shared D3: done at 169s; peak memory 0.71 GB (VmHWM), now 0.33 GB; count tables 0 built, 0 reused
+shared D4: built (True) at 202s
+   arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+shared   D4 cont    kill               1.0 kill               1.163             3.415                  4   None     None      None      None    go        0.874 kill        0.592              55.025      kill            inf          330.0
+   arm cand kind  n fault  level_pct node  gate_flagged  shift_D0   lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault  td_s
+shared   D4 cont  4  disk         30  n02          True    -1.266  -4.732       None          None      30       23   inf
+shared   D4 cont  5  disk         60  n02          True    -1.586  -2.715       None          None      29       23   inf
+shared   D4 cont  6  disk         85  n02          True    -5.195  -8.879       None          None      29       23   inf
+shared   D4 cont 12  disk         60  n03          True     1.594  -0.008       None          None      29       23   inf
+shared   D4 cont 15   mem         30  n02          True     1.181  -0.595       None          None      29       23   inf
+shared   D4 cont 16   mem         60  n02          True    -0.213  -1.660       None          None      29       24   inf
+shared   D4 cont 17   mem         85  n02          True    -1.691  -3.162       None          None      29       24   inf
+shared   D4 cont 18   mem         60  n03          True    -3.109 -10.392       None          None      29       24   inf
+shared D4: done at 254s; peak memory 0.70 GB (VmHWM), now 0.33 GB; count tables 0 built, 0 reused
+shared D7: built (True) at 285s
+   arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+shared   D7 cont    kill               1.0 kill               0.246             0.727                  1   None     None      None      None    go        1.091 kill        0.558             585.313   between          130.0           30.0
+   arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault    td_s
+shared   D7 cont  4  disk         30  n02          True     3.947  2.894       None          None      30       23   8.800
+shared   D7 cont  5  disk         60  n02          True     2.495  1.889       None          None      29       22 216.449
+shared   D7 cont  6  disk         85  n02          True     4.379  2.289       None          None      29       11  45.754
+shared   D7 cont 12  disk         60  n03          True    -0.975 -1.552       None          None      29       23     inf
+shared   D7 cont 15   mem         30  n02          True    -1.877 -2.269       None          None      29       23     inf
+shared   D7 cont 16   mem         60  n02          True    -1.708 -2.197       None          None      29       24     inf
+shared   D7 cont 17   mem         85  n02          True    -0.489 -1.121       None          None      29       24     inf
+shared   D7 cont 18   mem         60  n03          True    -0.151 -0.763       None          None      29       24     inf
+shared D7: done at 333s; peak memory 0.71 GB (VmHWM), now 0.33 GB; count tables 0 built, 0 reused
+shared D8: built (True) at 362s
+   arm cand kind verdict reasons  coverage bias  bias_pooled_max_D0  bias_node_max_D0  bias_killed_cells counts counts_R counts_lo counts_hi noise  noise_ratio   fa  fa_ratio_k2  fa_implied_at_kill detection  det_median_25  det_median_50
+shared   D8 cont    kill               1.0 kill               0.237             0.687                  1   None     None      None      None    go        1.091 kill        0.849            1155.927        go           30.0           30.0
+   arm cand kind  n fault  level_pct node  gate_flagged  shift_D0  lb_D0 rate_ratio rate_ratio_lb  n_base  n_fault    td_s
+shared   D8 cont  4  disk         30  n02          True    -2.126 -2.882       None          None      30       23   8.800
+shared   D8 cont  5  disk         60  n02          True    -0.632 -1.204       None          None      29       22     inf
+shared   D8 cont  6  disk         85  n02          True    -0.268 -1.286       None          None      29       11   5.754
+shared   D8 cont 12  disk         60  n03          True    -1.745 -2.393       None          None      29       23     inf
+shared   D8 cont 15   mem         30  n02          True     0.215 -0.136       None          None      29       23     inf
+shared   D8 cont 16   mem         60  n02          True     0.460  0.013       None          None      29       24     inf
+shared   D8 cont 17   mem         85  n02          True     1.533  0.969       None          None      29       24 251.054
+shared   D8 cont 18   mem         60  n03          True     0.945  0.283       None          None      29       24     inf
+shared D8: done at 412s; peak memory 0.72 GB (VmHWM), now 0.33 GB; count tables 0 built, 0 reused
+shared done in 412s

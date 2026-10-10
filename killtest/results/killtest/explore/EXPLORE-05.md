@@ -25,8 +25,9 @@ episodes where the node measurably slowed.
   - it also reaches go in 4 of 4 `disk` episodes on dedicated and 3 of 4 on shared.
   - **It is not stable:** verdict kill on both arms. Bias is kill on both arms (pooled 1.81 Δ₀ dedicated, 0.25
     shared). FA is kill on both arms (implied factor at the kill threshold 46.6 dedicated, 585 shared).
-- **D6 and D8** (device in-flight I/Os) reach go in two dedicated `mem` episodes, 60% and 85% on d02. That is the
-  other kind of fault; in the `disk` episodes they are kill. Both are kill at burn-in.
+- **D6 and D8** (device in-flight I/Os) reach go in dedicated `mem` episodes: D6 at 60% and 85% on d02, and D8 at
+  those two and at 60% on d03. That is the other kind of fault; in the `disk` episodes they are kill. Both are kill
+  at burn-in.
 
 ### Expectation (c), recorded by the author before any Q5 run
 
@@ -60,7 +61,7 @@ Fixed at 11:42: on dedicated, one and the same memory candidate (M1–M7) reache
     existed.
 - **Runs.** 19 (`q5_raw.py`), 21 (`q5_truth.py`, client latency stopped by the plan's rule), 22 (`q5_corr.py`),
   23 (`q5_jolokia.py`), 24 (`q5_candidates.py`, both arms, after run 20 was stopped), 25 (`q5_view.py`, this
-  report). Run 24's stops and fixes are in `LOG.md` (13:35, 14:04, 14:40); no result number was affected.
+  report), 26 (the `q5_raw.py` reader correction: M4, D3, D4, D7 and D8 rerun on both arms, then `q5_view.py`). Run 24's stops and fixes are in `LOG.md` (13:35, 14:04, 14:40); no result number was affected.
 - **Model A's burn-in throughout:**
   - each candidate is built with `q2_lib.freeze_like`: curve on day 3, thresholds from day-4 residuals × 1.27,
     final curves on days 3–4;
@@ -87,9 +88,12 @@ Fixed at 11:42: on dedicated, one and the same memory candidate (M1–M7) reache
   it finds equal the list fixed at 12:16.
 - **Latency** is the faulted node's Jolokia % change, fault window against its own baseline, with a 90%
   moving-block bootstrap interval (`tables/q5_jolokia.csv`). Coordinator = read + write.
-- **No data:** the raw-derived candidates (M4, D3, D4, D7, D8) have none in episode 18 on either arm. On all six
-  nodes the finite raw values in `tables/q5_raw.csv.gz` end at 2026-10-09 21:09:50 UTC. Episode 18's baseline starts
-  at 21:21:52 (dedicated) and 21:29:37 (shared). Why the raw values end there was not examined.
+- **Episode 18 of the raw-derived candidates (M4, D3, D4, D7, D8) was filled in after a reader correction**
+  (LOG.md 16:00). As first written, `q5_raw.py` dropped every raw record after 2026-10-09 21:10:00. The raw data
+  run to 21:59:59, on the laptop and in the archive alike, so the reader, not the data, had left episode 18 (from
+  21:21:52 dedicated, 21:29:37 shared) without values.
+  - After the correction, only those ten episode-18 cells changed.
+  - The five candidates' models and burn-in checks are byte-identical to before.
 
 ### dedicated: episodes (faulted node, % change fault vs own baseline, 90% interval)
 
@@ -111,18 +115,18 @@ Fixed at 11:42: on dedicated, one and the same memory candidate (M1–M7) reache
 | M1 | 0.24 / -2.54 kill | -4.07 / -6.83 kill | 1.18 / 0.92 betw | 0.97 / -0.19 kill | -1.36 / -3.87 kill | -0.34 / -1.10 kill | 0.37 / -0.03 kill | 0.63 / -0.10 kill |
 | M2 | 0.45 / -2.51 kill | -3.60 / -6.30 kill | 1.04 / 0.81 betw | 0.47 / -0.41 kill | -1.55 / -4.35 kill | -0.78 / -1.54 kill | -0.16 / -0.47 kill | 0.06 / -0.65 kill |
 | M3 | -1.07 / -3.59 kill | -13.88 / -22.38 kill | -1.20 / -1.49 kill | -1.04 / -1.98 kill | -1.32 / -3.54 kill | -0.56 / -1.29 kill | -0.12 / -0.44 kill | 0.36 / -0.43 kill |
-| M4 | -0.90 / -3.57 kill | -13.87 / -22.81 kill | no data | -2.65 / -3.47 kill | -1.14 / -3.59 kill | -1.21 / -2.05 kill | -0.83 / -1.10 kill | -0.49 / -1.46 kill |
+| M4 | -0.90 / -3.57 kill | -13.87 / -22.81 kill | -1.85 / -2.10 kill | -2.65 / -3.47 kill | -1.14 / -3.59 kill | -1.21 / -2.05 kill | -0.83 / -1.10 kill | -0.49 / -1.46 kill |
 | M5 | 1.04 / 1.04 kill | 0.77 / 0.77 kill | 1.61 / 1.61 kill | 1.56 / 1.56 kill | 0.72 / 0.72 kill | 0.82 / 0.82 kill | 0.94 / 0.93 kill | 0.99 / 0.99 kill |
 | M6 | 1.60 / 1.60 kill | 1.54 / 1.53 kill | 1.63 / 1.63 kill | 1.70 / 1.70 kill | 0.90 / 0.90 kill | 1.00 / 1.00 kill | 1.00 / 1.00 kill | 1.01 / 1.01 kill |
 | M7 | 1.59 / 1.59 kill | 1.53 / 1.53 kill | 1.62 / 1.62 kill | 1.69 / 1.69 kill | 0.90 / 0.90 kill | 1.00 / 1.00 kill | 1.00 / 1.00 kill | 1.01 / 1.01 kill |
 | D1 | 1.79 / -2.64 kill | -4.84 / -10.04 kill | 1.06 / 0.78 betw | 0.62 / -0.25 kill | -1.69 / -5.01 kill | -0.58 / -1.50 kill | -0.12 / -0.64 kill | 0.10 / -0.73 kill |
 | D2 | 1.80 / -2.28 kill | -4.63 / -9.52 kill | 0.31 / -0.02 kill | -1.04 / -2.55 kill | -1.80 / -4.90 kill | -1.45 / -2.45 kill | -1.11 / -1.42 kill | -0.99 / -2.27 kill |
-| D3 | 1.90 / -2.60 kill | -7.31 / -14.60 kill | no data | 0.41 / -0.24 kill | -1.83 / -5.07 kill | -0.64 / -1.47 kill | -0.33 / -0.74 kill | -0.05 / -0.76 kill |
-| D4 | 1.93 / -2.42 kill | -7.58 / -14.89 kill | no data | -1.15 / -2.62 kill | -1.70 / -4.87 kill | -1.25 / -2.21 kill | -0.99 / -1.30 kill | -0.83 / -2.04 kill |
+| D3 | 1.90 / -2.60 kill | -7.31 / -14.60 kill | 0.80 / 0.53 kill | 0.41 / -0.24 kill | -1.83 / -5.07 kill | -0.64 / -1.47 kill | -0.33 / -0.74 kill | -0.05 / -0.76 kill |
+| D4 | 1.93 / -2.42 kill | -7.58 / -14.89 kill | 0.16 / -0.18 kill | -1.15 / -2.62 kill | -1.70 / -4.87 kill | -1.25 / -2.21 kill | -0.99 / -1.30 kill | -0.83 / -2.04 kill |
 | D5 | -1.36 / -2.26 kill | -1.75 / -2.03 kill | -2.48 / -2.60 kill | -1.43 / -1.65 kill | 0.30 / -0.83 kill | -0.20 / -0.78 kill | 0.12 / 0.00 kill | 0.20 / -0.02 kill |
 | D6 | 0.71 / 0.02 kill | 2.32 / 1.84 **go** | 0.82 / 0.64 kill | 1.27 / 1.05 **go** | 0.19 / -0.78 kill | -0.17 / -0.63 kill | 0.03 / -0.12 kill | 0.25 / 0.07 kill |
-| D7 | -1.18 / -2.11 kill | -0.97 / -1.39 kill | no data | -1.03 / -1.30 kill | 5.74 / 4.54 **go** | 4.33 / 3.75 **go** | 5.12 / 4.88 **go** | 3.79 / 3.52 **go** |
-| D8 | 0.86 / 0.10 kill | 2.94 / 2.38 **go** | no data | 1.83 / 1.57 **go** | -4.36 / -4.82 kill | -3.68 / -4.17 kill | -2.45 / -2.62 kill | -2.59 / -2.82 kill |
+| D7 | -1.18 / -2.11 kill | -0.97 / -1.39 kill | -2.41 / -2.55 kill | -1.03 / -1.30 kill | 5.74 / 4.54 **go** | 4.33 / 3.75 **go** | 5.12 / 4.88 **go** | 3.79 / 3.52 **go** |
+| D8 | 0.86 / 0.10 kill | 2.94 / 2.38 **go** | 1.49 / 1.29 **go** | 1.83 / 1.57 **go** | -4.36 / -4.82 kill | -3.68 / -4.17 kill | -2.45 / -2.62 kill | -2.59 / -2.82 kill |
 
 ### shared: episodes (faulted node, % change fault vs own baseline, 90% interval)
 
@@ -144,18 +148,18 @@ Fixed at 11:42: on dedicated, one and the same memory candidate (M1–M7) reache
 | M1 | 0.82 / -0.19 kill | 0.66 / 0.04 kill | -1.51 / -4.67 kill | 0.99 / 0.30 kill | -0.14 / -2.40 kill | 0.02 / -0.76 kill | -0.48 / -1.10 kill | -0.46 / -3.31 kill |
 | M2 | 1.13 / 0.03 kill | 1.15 / 0.82 betw | -1.20 / -4.70 kill | 1.05 / 0.68 kill | -0.40 / -2.90 kill | -0.42 / -0.79 kill | -0.23 / -0.61 kill | -1.64 / -4.74 kill |
 | M3 | -1.79 / -2.96 kill | -1.51 / -2.62 kill | -2.56 / -3.64 kill | -0.07 / -1.24 kill | -1.84 / -4.78 kill | 0.08 / -1.04 kill | -0.61 / -1.46 kill | 1.13 / 0.15 kill |
-| M4 | -1.75 / -3.05 kill | -2.52 / -2.94 kill | no data | -2.57 / -3.10 kill | -1.97 / -5.33 kill | -1.05 / -1.47 kill | 0.63 / -0.14 kill | -1.25 / -2.08 kill |
+| M4 | -1.75 / -3.05 kill | -2.52 / -2.94 kill | -2.42 / -3.10 kill | -2.57 / -3.10 kill | -1.97 / -5.33 kill | -1.05 / -1.47 kill | 0.63 / -0.14 kill | -1.25 / -2.08 kill |
 | M5 | 1.77 / 1.77 kill | 1.73 / 1.73 kill | 1.30 / 1.30 kill | 1.47 / 1.47 kill | 0.99 / 0.99 kill | 0.93 / 0.93 kill | 0.87 / 0.87 kill | 0.84 / 0.84 kill |
 | M6 | 1.61 / 1.61 kill | 1.62 / 1.62 kill | 1.62 / 1.62 kill | 1.61 / 1.61 kill | 1.02 / 1.02 kill | 1.01 / 1.01 kill | 0.78 / 0.78 kill | 0.94 / 0.94 kill |
 | M7 | 1.61 / 1.61 kill | 1.61 / 1.61 kill | 1.61 / 1.61 kill | 1.60 / 1.60 kill | 1.02 / 1.02 kill | 1.01 / 1.01 kill | 0.78 / 0.78 kill | 0.94 / 0.94 kill |
 | D1 | 1.27 / -0.18 kill | 1.22 / 0.67 kill | -1.37 / -5.59 kill | 1.19 / 0.48 kill | -1.04 / -4.09 kill | -0.54 / -1.22 kill | -0.15 / -0.55 kill | -2.09 / -5.81 kill |
 | D2 | 1.16 / -0.42 kill | -0.00 / -1.41 kill | -1.60 / -6.13 kill | -1.52 / -2.97 kill | -1.39 / -4.25 kill | -1.56 / -2.65 kill | 1.28 / -0.41 kill | -5.14 / -8.24 kill |
-| D3 | 1.22 / -0.18 kill | 0.67 / 0.19 kill | no data | 0.68 / -0.02 kill | -1.22 / -4.74 kill | -0.84 / -1.49 kill | -0.20 / -0.55 kill | -2.61 / -6.93 kill |
-| D4 | 1.18 / -0.59 kill | -0.21 / -1.66 kill | no data | -1.69 / -3.16 kill | -1.27 / -4.73 kill | -1.59 / -2.71 kill | 1.59 / -0.01 kill | -5.20 / -8.88 kill |
+| D3 | 1.22 / -0.18 kill | 0.67 / 0.19 kill | -2.89 / -9.38 kill | 0.68 / -0.02 kill | -1.22 / -4.74 kill | -0.84 / -1.49 kill | -0.20 / -0.55 kill | -2.61 / -6.93 kill |
+| D4 | 1.18 / -0.59 kill | -0.21 / -1.66 kill | -3.11 / -10.39 kill | -1.69 / -3.16 kill | -1.27 / -4.73 kill | -1.59 / -2.71 kill | 1.59 / -0.01 kill | -5.20 / -8.88 kill |
 | D5 | -1.95 / -2.32 kill | -2.12 / -2.57 kill | -0.94 / -1.59 kill | -0.69 / -1.38 kill | -0.85 / -1.68 kill | -0.31 / -0.95 kill | -0.96 / -1.49 kill | -0.17 / -0.99 kill |
 | D6 | -0.03 / -0.40 kill | -0.14 / -0.60 kill | 0.44 / -0.28 kill | 1.16 / 0.47 kill | -0.69 / -1.77 kill | -0.31 / -0.97 kill | -1.30 / -1.90 kill | 0.04 / -0.83 kill |
-| D7 | -1.88 / -2.27 kill | -1.71 / -2.20 kill | no data | -0.49 / -1.12 kill | 3.95 / 2.89 **go** | 2.50 / 1.89 **go** | -0.98 / -1.55 kill | 4.38 / 2.29 **go** |
-| D8 | 0.22 / -0.14 kill | 0.46 / 0.01 kill | no data | 1.53 / 0.97 betw | -2.13 / -2.88 kill | -0.63 / -1.20 kill | -1.75 / -2.39 kill | -0.27 / -1.29 kill |
+| D7 | -1.88 / -2.27 kill | -1.71 / -2.20 kill | -0.15 / -0.76 kill | -0.49 / -1.12 kill | 3.95 / 2.89 **go** | 2.50 / 1.89 **go** | -0.98 / -1.55 kill | 4.38 / 2.29 **go** |
+| D8 | 0.22 / -0.14 kill | 0.46 / 0.01 kill | 0.95 / 0.28 kill | 1.53 / 0.97 betw | -2.13 / -2.88 kill | -0.63 / -1.20 kill | -1.75 / -2.39 kill | -0.27 / -1.29 kill |
 
 
 **Notes on the shifts:**
@@ -227,7 +231,7 @@ Go grades, counted in the candidate's own kind of episode: all four, and the vie
 | M1 | kill | 0/4 | 0/4 | kill | 0/4 | 0/1 |
 | M2 | kill | 0/4 | 0/4 | kill | 0/4 | 0/1 |
 | M3 | kill | 0/4 | 0/4 | kill | 0/4 | 0/1 |
-| M4 | kill | 0/4 | 0/4 (1 no data) | kill | 0/4 | 0/1 |
+| M4 | kill | 0/4 | 0/4 | kill | 0/4 | 0/1 |
 | M5 | **go** | 0/4 | 0/4 | **go** | 0/4 | 0/1 |
 | M6 | **go** | 0/4 | 0/4 | **go** | 0/4 | 0/1 |
 | M7 | **go** | 0/4 | 0/4 | **go** | 0/4 | 0/1 |
@@ -247,7 +251,6 @@ Go grades, counted in the candidate's own kind of episode: all four, and the vie
 - **Ground truth is Jolokia on the faulted node, not the client.** Client latency was lost for 17 of 18 episodes
   per arm (run 21, LESSONS.md 1). The switch was made after that loss was found (LOG.md 12:07).
 - **The shared latency intervals are wide.**
-- **Episode 18 has no raw-derived data** (see above).
 - **The candidates are built only the A way:** no knee, peer or alternative variants, and no tuning after seeing
   results.
 - **"Stable", "moves clearly" and the own-kind pairing were fixed in this report**, after run 24's log printouts
