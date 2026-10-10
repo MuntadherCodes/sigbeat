@@ -336,3 +336,62 @@ Fixed now, to judge it:
   - whether B's β/Δ₀ falls inside part 1's 90% interval (effect_lo/hi divided by P95 − P5).
 - The two are not the same estimand: B is fitted jointly with the curve on 2 days, part 1 on frozen-model
   residuals with bin effects on 5 days. Reported as is.
+
+## 2026-10-10 10:12: run 11, `q3_alarms.py` (Q3 parts 1 and 2)
+
+- **Result (10:12:36–10:16:00): OK.** Writes `tables/q3_alarms.csv`, `q3_tag_shares.csv`, `q3_merge_masked.csv`,
+  `q3_check_vs_q2.csv` and `q3_f7_dedicated_{daybin,hourly,zrange}.csv`.
+- **Check:** alarms at h, k = 2 excursions and the implied factor at the kill threshold equal EXPLORE-02's A
+  results exactly in all four field/arm cells (`q3_check_vs_q2.csv`).
+- **Alarms at h** (k = 2 in brackets):
+
+  | | Shared | Dedicated |
+  | --- | --- | --- |
+  | F3 | 25 (37) | 76 (104) |
+  | F7 | 46 (102) | 140 (492) |
+
+  Shared F3 has fewer than 30 at h, so the plan's k = 2 set is primary there.
+- **Merge tag** (≥ 25 MB in 10 s, inside the 5-min look-back):
+  - covers 50% of exposure on shared and 42% on dedicated;
+  - share of F3 alarms: shared k2 46% (ratio 0.93; at h 84%, 1.69); dedicated h 53% (1.26; k2 64%, 1.54).
+- **Steal tag:** above the day 3–4 median in 67–75% of exposure. Among shared F3 k2 alarms without the merge tag
+  (20): 90% vs 77% of exposure (1.18).
+- **Merge windows carrying no evidence:**
+  - removes 43–51% of exposure;
+  - alarms per exposure change ×0.90–0.98 for F3, ×1.19 shared F7, ×0.72 dedicated F7;
+  - implied factor: F3 1271 → 957 shared and 636 → 398 dedicated; F7 1356 → 968 shared and 63 → 27 dedicated.
+- **Dedicated F7:**
+  - bin-matched change of days 5–7 against days 3–4: d01 +0.13, d02 −0.04, d03 +0.04 Δ₀;
+  - d01 day means 0.12, 0.09, 0.02, 0.26, 0.42 Δ₀;
+  - covariate z: 97–98% of test intervals inside the training P1–P99; median the same every day.
+
+## 2026-10-10 10:12: run 12, `q3_slopes.py` (Q3 part 3): OK
+
+`tables/q3_slopes.csv`. B's final β/Δ₀ (days 3–4) against part 1's b (days 3–7, 90% hour-bootstrap interval):
+- F3: B/part 1 = 1.03–1.07 shared, 1.01–1.02 dedicated; all 6 inside part 1's interval.
+- F2: 1.09–1.14 shared (n01 inside; n02 3.07 vs [2.41, 2.93] and n03 2.68 vs [2.07, 2.66] just outside),
+  0.94–0.96 dedicated (all inside).
+- zref (training median of used_frac) 0.486–0.498.
+
+## 2026-10-10 10:13–10:15: run 13, `q3_platform.py` (Q3 part 2, platform): OK
+
+`tables/q3_platform.csv`, `tables/q3_platform_changes.csv`. `plat` records 2026-10-02 21:00 to 2026-10-09 20:59,
+10080 per node (one a minute, none missing).
+- **0 changes** in CPU model, kernel or MHz set on any of the six nodes.
+- d01–d03: "Intel(R) Xeon(R) Platinum 8168 CPU @ 2.70GHz", 2693.666 / 2693.666 / 2693.664 MHz.
+- n01–n03: "DO-Regular", 2099.996 / 1995.307 / 2294.608 MHz.
+- Kernel 6.8.0-142-generic throughout.
+- Limit: a migration to a host with the same CPU model and the same reported MHz would not show here.
+
+## 2026-10-10 10:17: run 14, `q3_recon.py` (added check, not in the plan): OK
+
+Why: A's dedicated F7 bias cells for d01 reach 4.3 Δ₀, but the plain bin means of its residuals stay below 0.6 Δ₀.
+- **The bias check uses winsorised residuals (frozen code).** For d01 under A, the winsorisation bounds of
+  several bins do not contain the residuals. Every day 5–7 residual in a bin is clipped to the same value:
+  bin 3 to +1.223, bin 4 to −1.099, bin 5 to −0.925, bin 6 to +1.076 (log units).
+- **Cause in the A curve:** d01's F7 centring offsets swing from bin to bin (−1.57 to +1.35). The bounds move with
+  the offsets (`curves.py:301`).
+  - The A knots at 6.934 and 6.968 lie 0.034 apart.
+  - Frozen d01, and A d02/d03, have smooth offsets (within ±0.17). The frozen d01 knots include pairs 0.06–0.14
+    apart without oscillation, so close knots alone do not explain it. Not traced further.
+- The unwinsorised residual means of d01, days 5–7 (raw), are 0.01–0.17 per bin.
