@@ -32,6 +32,12 @@ RESULTS = []
 EXTRA = {}
 
 
+def runner_cfg_arg(cfg, args) -> str:
+    """--config for kt-runner on the load generator when this run did not use the package default (A10, WP8)."""
+    src = getattr(args, "config", None) or os.environ.get("KT_CONFIG")
+    return f" --config {cfg['paths']['base']}/config/{os.path.basename(src)}" if src else ""
+
+
 def check(name, ok, detail):
     RESULTS.append({"check": name, "ok": bool(ok) if ok is not None else None, "detail": detail})
     tag = "PASS" if ok else ("----" if ok is None else "FAIL")
@@ -192,7 +198,7 @@ def cmd_faults(cfg, arm, hosts, args):
     lg = cfg["arms"][arm]["loadgen"]
     cap = os.path.join(cfg["paths"]["data"], f"capacity-{arm}.json")      # on the load generator
     hold_s = 4 * 120 + 300 + 6 * 60 + 600
-    remote.run(user, hosts.get(lg, lg), f"nohup {base}/bin/kt-runner hold --arm {arm} --hosts {base}/hosts.json "
+    remote.run(user, hosts.get(lg, lg), f"nohup {base}/bin/kt-runner{runner_cfg_arg(cfg, args)} hold --arm {arm} --hosts {base}/hosts.json "
                f"--capacity {cap} --level 20 --seconds {hold_s} --tag probe --day 1 > /tmp/kt-probe-hold.log 2>&1 &",
                timeout=60, dry_run=args.dry_run)
     if args.dry_run:
@@ -289,7 +295,7 @@ def cmd_contention(cfg, arm, hosts, args):
     secs = int(pc["minutes"] * 60)
     hold_s = 120 + len(targets) * len(pc["fracs"]) * (2 * secs + 60) + 600
     EXTRA.update(settings=pc, targets=targets, chosen={}, rises={})
-    remote.run(user, hosts.get(lg, lg), f"nohup {base}/bin/kt-runner hold --arm {arm} --hosts {base}/hosts.json "
+    remote.run(user, hosts.get(lg, lg), f"nohup {base}/bin/kt-runner{runner_cfg_arg(cfg, args)} hold --arm {arm} --hosts {base}/hosts.json "
                f"--capacity {cap} --level {pc['level_pct']} --seconds {hold_s} --tag probe-contention --day 1 "
                f"--seq 8000 > /tmp/kt-probe-hold.log 2>&1 &", timeout=60, dry_run=args.dry_run)
     if args.dry_run:

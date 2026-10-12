@@ -1,0 +1,36 @@
+R0: PASS {"config_sha256": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618", "frozen": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618"}
+R1: PASS {"summary": "119 passed, 2 warnings in 1075.26s (0:17:55)", "seconds": 1076}
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+R2: PASS {"differences": 0, "numeric_beyond_1e9": 0, "meta_differences": 0, "seconds": 229, "ignored": ["ingest_log"], "rules": {"frozen_at": {"rule": "a number within this harness run", "pass": true}, "git": {"rule": "== stages.git_state() now", "pass": true}, "code_sha256": {"rule": "== stages.code_hash() now", "pass": true}, "files": {"rule": "== stages.code_hash() now (number of hashed files)", "pass":
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+R3: PASS {"test_days": [4, 5, 6, 7], "differences": 0, "numeric_beyond_1e9": 0, "issues_now": ["analysis code changed since the freeze"], "seconds": 333, "ignored": ["ingest_log", "previous_runs"], "rules": {"time": {"rule": "a number within this harness run", "pass": true}, "git": {"rule": "== stages.git_state() now", "pass": true}, "deviation": {"rule": "== the harness's declared deviation", "pass": true
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+R4: PASS {"day": 8, "differences": 0, "numeric_beyond_1e9": 0, "final_differences": 0, "seconds": 17, "ignored": ["previous_runs"], "rules": {"time": {"rule": "a number within this harness run", "pass": true}, "deviation": {"rule": "== the harness's declared deviation", "pass": true}, "issues": {"rule": "[] if the code hash equals the frozen one, else exactly ['analysis code changed since the freeze']", "p
+ALL PASS: /home/kt/sigphi-experiment/killtest/results/confirm/repro/wp8-infra-profile.json

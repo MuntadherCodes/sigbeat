@@ -29,7 +29,7 @@
     mode: "0755"
     content: |
       #!/bin/sh
-      exec /opt/sigphi/killtest/venv/bin/python /opt/sigphi/killtest/bin/{{ item }} "$@"
+      {{ kt_wrapper_env }}exec /opt/sigphi/killtest/venv/bin/python /opt/sigphi/killtest/bin/{{ item }} "$@"
   loop: [kt, kt-faults, kt-probe, kt-health]
 
 - name: kt-sync on the PATH
@@ -38,11 +38,11 @@
     mode: "0755"
     content: |
       #!/bin/sh
-      exec /opt/sigphi/killtest/bin/kt-sync "$@"
+      {{ kt_wrapper_env }}exec /opt/sigphi/killtest/bin/kt-sync "$@"
 
 - name: Results directory
   ansible.builtin.file:
-    path: /opt/sigphi/results/killtest
+    path: "{{ kt_results_dir }}"
     state: directory
     owner: "{{ kt_ssh_user }}"
     mode: "0755"

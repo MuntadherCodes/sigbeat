@@ -10,18 +10,29 @@
   gather_facts: false
   vars_files:
     - ../../../infra/ansible/group_vars/all.yml     # the campaign's variables (checked against the campaign: this path)
-    - vars/killtest.yml                              # kill-test values; must stay last
+    - "{{ kt_vars_file | default('vars/killtest.yml') }}"   # kill-test (or, from confirm.yml, A10) values; last
   tags: [always]
   tasks:
-    - name: Two arms of three nodes, two load generators, one controller
+    - name: The arms, their node counts, the load generators and one controller (kill test 2 x 3 and 2; A10 1 x 6 and 1)
       ansible.builtin.assert:
         that:
-          - groups['kt_shared'] | default([]) | length == 3
-          - groups['kt_dedicated'] | default([]) | length == 3
-          - groups['loadgen'] | default([]) | length == 2
+          - >-
+            groups.keys() | select('match', '^kt_') | list | sort ==
+            (kt_expected_arms | default({'shared': 3, 'dedicated': 3})).keys() | map('regex_replace', '^', 'kt_')
+            | list | sort
+          - groups['loadgen'] | default([]) | length == (kt_expected_loadgens | default(2))
           - groups['controller'] | default([]) | length == 1
-        fail_msg: "killtest-inventory.ini is not the kill-test inventory written by terraform-killtest"
+        fail_msg: "the inventory is not the one written by {{ kt_terraform_profile | default('terraform-killtest') }}"
         quiet: true
+      run_once: true
+
+    - name: Each arm has its node count
+      ansible.builtin.assert:
+        that:
+          - groups['kt_' ~ item.key] | default([]) | length == item.value
+        fail_msg: "kt_{{ item.key }} has {{ groups['kt_' ~ item.key] | default([]) | length }} nodes, want {{ item.value }}"
+        quiet: true
+      loop: "{{ (kt_expected_arms | default({'shared': 3, 'dedicated': 3})) | dict2items }}"
       run_once: true
 
     - name: Campaign variables overridden for the kill test
@@ -39,7 +50,8 @@
     - name: One cluster per arm, seeded inside the arm
       ansible.builtin.assert:
         that:
-          - kt_arm in ['shared', 'dedicated']
+          - >-
+            kt_arm in (kt_expected_arms | default({'shared': 3, 'dedicated': 3}))
           - cassandra_cluster_name == 'kt-' ~ kt_arm
           - cassandra_seed_hosts | list == groups['kt_' ~ kt_arm][:1]
         fail_msg: >-

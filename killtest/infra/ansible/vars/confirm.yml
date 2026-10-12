@@ -1,0 +1,36 @@
+# Confirmatory-test (amendment A10) variables. confirm.yml loads this file in every play AFTER the campaign's
+# group_vars/all.yml, as killtest.yml does with vars/killtest.yml:
+#   vars_files: [../../../infra/ansible/group_vars/all.yml, vars/confirm.yml]
+# Frozen at the tag confirm-prereg (CLAUDE_CONFIRM.md section 1). The first play (check-vars.yml) asserts the values
+# below; the "Checks" play of confirm.yml verifies the rendered result on the hosts.
+
+# ---- campaign variables, overridden (as in the kill test) ----------------------------------------------------------
+private_net_cidr: "{{ kt_vpc_cidr }}"
+sigphi_enabled: false
+cassandra_cluster_name: "kt-{{ kt_arm | default('none') }}"
+cassandra_seed_hosts: "{{ (groups['kt_' ~ kt_arm] if kt_arm is defined else [])[:1] }}"
+# A10 section 7: a 25 GiB loop file (sparse) under the dm-delay data device. Commitlog and metadata (peak 1.28 GB)
+# plus five copies of a node's 2.75 GB fill about 57% of it (rule: at most 60%); the root disk then sits near 64%.
+cassandra_backing_size: 25G
+
+# ---- settings shared with the kill test --------------------------------------------------------------------------
+kt_cassandra_home: /opt/cassandra
+kt_cassandra_unit: cassandra
+kt_data_dir: /var/lib/cassandra/data
+kt_keyspace: keyspace1
+kt_jolokia_port: 8778
+kt_fio_file: /var/lib/sigphi-kt/kt-fio.dat           # A6: outside the dm-delay device, on the same physical disk
+
+# ---- A10 ------------------------------------------------------------------------------------------------------------
+# What check-vars.yml expects of the inventory terraform-confirm writes: one arm of six, one load generator
+kt_expected_arms: {dedicated: 6}
+kt_expected_loadgens: 1
+kt_terraform_profile: terraform-confirm
+# Swap off from the start (A10 section 2, item 20: the kill test's day-1 deviations are part of the design)
+kt_swap_off: true
+# The tools on every host load config/confirm.yaml (the wrappers export KT_CONFIG); results on c0
+kt_wrapper_env: "export KT_CONFIG=/opt/sigphi/killtest/config/confirm.yaml; "
+kt_results_dir: /opt/sigphi/results/confirm
+# kt-fault.sh: the dead-man timer above the 15-minute fault (config faults.dead_man_s), and fio's 10-s logs
+kt_fault_max_s: 1500
+kt_fio_log_dir: /var/lib/sigphi-kt/fio-logs

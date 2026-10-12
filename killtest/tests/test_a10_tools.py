@@ -110,6 +110,8 @@ def test_fault_runner_confirm_dry_run(env):
         assert f"--seq {9000 + n}" in r.stdout
     assert "episode 1's client output is still there" in r.stdout and "test -s" in r.stdout
     assert "sudo env KT_FAULT_MAX_S=1500" in r.stdout
+    # WP8: the load generator's kt-runner loads the same configuration (never the package default)
+    assert r.stdout.count("kt-runner --config /opt/sigphi/killtest/config/confirm.json hold") == 22
     disk = {e["node"]: e["params"][0] for e in eps if e["fault"] == "disk"}
     assert disk == {"d04": "0.5", "d05": "0.75"}                        # sized by kt-probe contention
     assert all(e["fault_end"] - e["fault_start"] > 0 for e in eps)
@@ -213,6 +215,7 @@ def test_contention_probe(env):
     r = subprocess.run([PY, str(ROOT / "bin/kt-probe"), "contention", "--config", str(cp), "--hosts", str(hp), "--arm",
                         "dedicated", "--dry-run"], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
+    assert "kt-runner --config /opt/sigphi/killtest/config/confirm.json hold" in r.stdout
     out = json.load(open(tmp / "results/probe-dedicated-contention.json"))
     assert out["targets"] == ["d04", "d05"] and set(out["chosen"]) == {"d04", "d05"}
     assert out["settings"]["level_pct"] == 60 and out["settings"]["min_rise_pct"] == 25
@@ -289,3 +292,17 @@ def test_ingest_stops_when_a_node_ends_early(tmp_path):
         os.remove(os.path.join(out, "raw", "n02", n))
     with pytest.raises(SystemExit, match="n02: no raw files"):
         run(c, "w2")
+
+
+def test_config_source_reaches_the_gate_and_the_runner(env, monkeypatch):
+    kf = _load_script("kt-faults")
+    monkeypatch.delenv("KT_CONFIG", raising=False)
+    assert kf.config_source(type("A", (), {"config": None})()) is None          # the kill test: package default
+    monkeypatch.setenv("KT_CONFIG", "/opt/sigphi/killtest/config/confirm.yaml")
+    assert kf.config_source(type("A", (), {"config": None})()) == "/opt/sigphi/killtest/config/confirm.yaml"
+    assert kf.config_source(type("A", (), {"config": "x.yaml"})()) == "x.yaml"
+    kp = _load_script("kt-probe")
+    monkeypatch.delenv("KT_CONFIG", raising=False)
+    assert kp.runner_cfg_arg(CONFIRM, type("A", (), {"config": None})()) == ""
+    assert kp.runner_cfg_arg(CONFIRM, type("A", (), {"config": "/x/confirm.yaml"})()) == \
+        " --config /opt/sigphi/killtest/config/confirm.yaml"

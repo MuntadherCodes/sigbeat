@@ -20,3 +20,15 @@ infra/ssh_config
 results/killtest/raw/
 results/killtest/work*/intervals/
 results/killtest/work*/links/
+
+# Terraform, confirmatory profile (A10): state, plans, the provider cache and confirm.tfvars stay local
+infra/terraform-confirm/.terraform/
+infra/terraform-confirm/*.tfstate
+infra/terraform-confirm/*.tfstate.*
+infra/terraform-confirm/*.plan
+infra/terraform-confirm/confirm.tfvars
+infra/terraform-confirm/crash.log
+# written by terraform apply (droplet addresses)
+infra/ansible/confirm-inventory.ini
+config/hosts-confirm.json
+infra/ssh_config_confirm

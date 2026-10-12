@@ -1,3 +1,6 @@
 kt_package_dir: "{{ playbook_dir }}/../.."      # the killtest/ folder
 kt_ssh_user: root                                # the inventory sets it from Terraform's ssh_user (root, as in the campaign)
 # cassandra-stress comes from the campaign's workload role, run by its own play in killtest.yml (tag base)
+# A10 (vars/confirm.yml sets them): the configuration the tools load (KT_CONFIG; "" = config/killtest.yaml) and, on
+# c0, the results directory. Empty, the wrappers render exactly as for the kill test.
+kt_wrapper_env: ""

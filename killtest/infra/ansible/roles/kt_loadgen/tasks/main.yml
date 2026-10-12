@@ -23,7 +23,7 @@
     mode: "0755"
     content: |
       #!/bin/sh
-      exec /usr/bin/python3 /opt/sigphi/killtest/bin/{{ item }} "$@"
+      {{ kt_wrapper_env }}exec /usr/bin/python3 /opt/sigphi/killtest/bin/{{ item }} "$@"
   loop: [kt-runner, kt-calibrate]
 
 - name: Data directory

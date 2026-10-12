@@ -1,0 +1,46 @@
+{
+ "A1": {
+  "pass": true,
+  "killtest_failures": [],
+  "confirm_failures": [],
+  "crossed_failures": [
+   4,
+   6
+  ],
+  "crossed_first": [
+   "The arms, their node counts, the load generators and one controller (kill test 2 x 3 and 2; A10 1 x 6 and 1)",
+   "The arms, their node counts, the load generators and one controller (kill test 2 x 3 and 2; A10 1 x 6 and 1)"
+  ]
+ },
+ "A2": {
+  "pass": true,
+  "wrappers": 7,
+  "failing": []
+ },
+ "A3": {
+  "pass": true,
+  "confirm_lines": [
+   "# A10: every fault ends by itself after this (above the 15-minute fault; kt-faults also passes it)",
+   "KT_FAULT_MAX_S=1500",
+   "# A10 section 3: fio's own I/O count and mean latency every 10 s, during contention episodes",
+   "KT_FIO_LOG_DIR=/var/lib/sigphi-kt/fio-logs"
+  ]
+ },
+ "A4": {
+  "pass": true,
+  "dead_man": true,
+  "results": true,
+  "kt_config": true,
+  "loop_25G": true,
+  "arms": true,
+  "loadgens": true,
+  "swap_off": true
+ },
+ "T1": {
+  "pass": true,
+  "rc": 0,
+  "rendered_lines": 18,
+  "differ": [],
+  "stderr": ""
+ }
+}

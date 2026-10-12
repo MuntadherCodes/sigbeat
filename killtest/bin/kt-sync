@@ -18,7 +18,7 @@
 set -euo pipefail
 HOSTS=/opt/sigphi/killtest/hosts.json
 DEST=/opt/sigphi/results/killtest
-CFG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/config/killtest.yaml"
+CFG="${KT_CONFIG:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/config/killtest.yaml}"   # A10: KT_CONFIG wins
 USER_=$(python3 -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['paths']['ssh_user'])" "$CFG" 2>/dev/null || echo root)
 JUMP=""
 DAY_END=""

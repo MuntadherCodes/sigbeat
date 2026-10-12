@@ -587,3 +587,96 @@ R5 on unchanged ingest code was proven in WP4 (`wp4-r5-head-ingest`). Ignored ke
 only. While R2–R5 ran (they read only `config/killtest.yaml`), three WP8 lines went into `config/confirm.yaml`:
 `paths.results` → `/opt/sigphi/results/confirm`, the PENDING header cleared, and a comment. They are committed here
 with WP7 and listed again under WP8. WP7 done.
+
+## 2026-10-12: WP8, infrastructure profile and the plan (plan only; nothing applied)
+
+### Terraform: `infra/terraform-confirm/` (new; copied from `terraform-killtest/`, which is untouched)
+
+- **Droplets:** six `c2-2vcpu-4gb` Cassandra nodes d01–d06 (validated: exactly six), w1 `s-4vcpu-8gb`, c0
+  `s-1vcpu-2gb`.
+- **Separate from the kill test:** its own VPC `sigphi-confirm-fra1` (10.131.0.0/20, apart from the kill test's
+  10.130.0.0/20), firewall, project and state.
+- **Files it writes:** `../ansible/confirm-inventory.ini`, `../../config/hosts-confirm.json` and
+  `../ssh_config_confirm` (its own `known_hosts_sigphi_confirm`); never the kill test's `infra/ssh_config`.
+- **Outputs:** `droplets` (name, size, list price) and `hourly_cost_usd` from A10 section 7's prices.
+- **`ssh_key_fingerprint`** (optional) is used in place of the lookup by name, so a plan needs no API call.
+- `confirm.tfvars.example` is committed. `confirm.tfvars` (local, git-ignored) takes the key name, fingerprint and
+  the /21 from `killtest.tfvars`. State, plans, the provider cache and the generated files are git-ignored.
+- **Plan, offline:** `terraform init -plugin-dir=../terraform-killtest/.terraform/providers` (OpenTofu 1.13.1,
+  the kill test's provider cache), `validate`, then `plan -refresh=false -var-file=confirm.tfvars` with a
+  placeholder token (the session has no `TF_VAR_do_token`, and none was asked for). No `-out`, so no plan file.
+  - **Result:** `Plan: 14 to add, 0 to change, 0 to destroy`: 8 droplets plus the VPC, firewall, project and the
+    three local files.
+  - **Sizes:** d01–d06 `c2-2vcpu-4gb`; w1 `s-4vcpu-8gb`; c0 `s-1vcpu-2gb`. `hourly_cost_usd = 0.5093`.
+  - The plan text holds the SSH allow-range and the key fingerprint, so it stays out of the repository.
+  - DigitalOcean's `price_hourly` is "known after apply"; the $/h is A10's list prices. The plan to apply is the
+    author's own, with the token.
+
+### Ansible (`infra/ansible/`)
+
+- **`vars/confirm.yml`** (new): the kill test's overrides; `cassandra_backing_size: 25G`; the expected inventory
+  (one arm of 6, one load generator); `kt_swap_off`; `kt_wrapper_env` (`export KT_CONFIG=…/config/confirm.yaml; `);
+  `kt_results_dir: /opt/sigphi/results/confirm`; `kt_fault_max_s: 1500`; `kt_fio_log_dir`.
+- **`confirm.yml`** (new, copied from `killtest.yml`, which is unchanged):
+  - check-vars runs with `vars/confirm.yml`;
+  - a swap-off play right after the campaign's common role creates swap: `swapoff -a`, the fstab line commented,
+    and fails if any swap is active;
+  - membership expects the arm's own node count;
+  - the Checks play also checks swap off.
+- **`check-vars.yml`:** the vars file (`kt_vars_file`), the arms and their node counts (`kt_expected_arms`) and the
+  load generators (`kt_expected_loadgens`) come from variables. The defaults are the kill test's (2 × 3, 2).
+- **Roles, with defaults that render exactly as for the kill test:**
+  - `kt_controller` and `kt_loadgen` wrappers prefix `{{ kt_wrapper_env }}` (default "");
+  - c0's results directory is `kt_results_dir` (default the kill test's);
+  - `fault.env.j2` adds `KT_FAULT_MAX_S` and `KT_FIO_LOG_DIR` only when they are set.
+- `inventory.sample-confirm.ini` (documentation addresses).
+
+### Tools: the configuration reaches every tool on the droplets
+
+Found while writing the profile: `kt-faults` started `kt-runner hold` on the load generator and `kt gate` locally
+without `--config`, so on the droplets they would have loaded `config/killtest.yaml`, not the run's configuration.
+Now:
+
+- `kt-faults` passes the run's configuration (`--config`, else `KT_CONFIG`) to `kt gate` and as
+  `--config <base>/config/<name>` to `kt-runner`;
+- `kt-probe` does the same for its load holds;
+- `kt-sync` takes `KT_CONFIG` as its default configuration;
+- the wrappers export `KT_CONFIG` on every host.
+
+Without either setting, the command lines are the kill test's.
+
+`config/confirm.yaml` (committed with WP7, listed here): `paths.results: /opt/sigphi/results/confirm`; the PENDING
+header now says none remain; the code manifest is generated at the tag (WP9).
+
+### Checks
+
+- **`results/confirm/tools/check_infra.py`** (system python3 with ansible-core 2.16's own templating; no
+  ansible-playbook run, no host contacted): ALL PASS (`repro/wp8-infra-check.json`).
+  - **A1:** `check-vars.yml`'s assertions hold on both sample inventories with their vars. Crossed, they fail on the
+    inventory check (4 and 6 failures).
+  - **A2:** the 7 wrappers render byte-identical to the committed kill-test roles with the kill test's variables,
+    and export `KT_CONFIG` with A10's.
+  - **A3:** `fault.env.j2` renders byte-identical for the kill test, and adds the dead-man and fio-log lines for A10.
+  - **A4:** `vars/confirm.yml` agrees with `config/confirm.yaml`: dead-man 1500, results directory, the `KT_CONFIG`
+    path, 25G, 1 × 6 nodes, 1 load generator, swap off.
+  - **T1:** `inventory.tftpl`, rendered by `terraform console` on the sample addresses, equals
+    `inventory.sample-confirm.ini` line for line; `ssh_config.tftpl` names every host with the confirm known_hosts.
+- **`tests/test_a10_tools.py`** (13): the 22-episode dry run's `kt-runner --config …/confirm.json hold` (22
+  times), the probe's, and `config_source` / `runner_cfg_arg` (none for the package default).
+  `tests/test_tools_dryrun.py` passes. 23 passed.
+- **For the author** (`ansible-playbook` is never run by Claude): `ansible-playbook -i confirm-inventory.ini
+  confirm.yml --syntax-check` and `ansible-playbook -i inventory.sample-confirm.ini check-vars.yml -e
+  kt_vars_file=vars/confirm.yml`.
+
+### Harness `wp8-infra-profile` (R0–R4; ingest unchanged since WP7): ALL PASS, 22:56:18–23:23:52
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 119 passed (1076 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (229 s) |
+| R3 | verdict days 4–7: 0 differences, 0 numeric; issues exactly the code change (333 s) |
+| R4 | faults day 8 and final: 0 and 0 (17 s) |
+
+Ignored keys: `ingest_log`, `previous_runs` only. WP8 done. Stop and report (the author's instruction): WP5–WP8
+harness results and the plan. Nothing was applied or provisioned.
