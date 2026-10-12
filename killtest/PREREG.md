@@ -534,3 +534,12 @@ Dated entries: what changed, why, which data were already open.
     (`max_phi` 22.30 shared, 34.25 dedicated, during episode 2's baseline load), which `kt-faults` computes at every
     poll anyway. No fault-stage statistic was computed. The treatment of flagged episodes is unchanged: `kt faults`
     carries `gate_flagged` into each episode record and does not use it in the summary or verdict.
+
+## Amendment A10 (12 October 2026)
+
+- **12 October 2026, after the kill test's verdict (8 October), fault checks (9 October) and the exploratory
+  analyses EXPLORE-01 to -06: amendment A10, the confirmatory test.** It is in `AMENDMENT_A10.md`, next to this
+  file. It redesigns the test after the kill test and pre-registers one confirmatory test on fresh droplets.
+  - It changes no rule in this file and does not re-judge the kill test, whose verdict stands as pre-registered.
+  - It governs the confirmatory test only. Its changes from this file are listed in its section 2 and in the
+    exceptions in its section 4. Anything not listed there follows this file.
