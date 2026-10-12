@@ -79,7 +79,12 @@ def cmd_power(args):
     from ktlib.analysis.stages import stage_power
     cfg = _cfg(args)
     out = stage_power(args.work, cfg)
-    print(json.dumps({"worst_pass_prob": out["worst_pass_prob"], "recommendation": out["recommendation"]}, indent=1))
+    if out.get("mode") == "reference":
+        print(json.dumps({"mode": "reference", "design_pass_prob": {k: v["design_pass_prob"]
+                                                                    for k, v in out["fields"].items()}}, indent=1))
+    else:
+        print(json.dumps({"worst_pass_prob": out["worst_pass_prob"], "recommendation": out["recommendation"]},
+                         indent=1))
 
 
 def cmd_choose(args):

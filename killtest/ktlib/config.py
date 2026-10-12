@@ -59,10 +59,17 @@ NUMERIC_SWITCHES = {
 OPTIONAL_SWITCHES = {
     ("analysis", "centring"): ("solve", "bin_means", "ridge", "per_unit"),  # A10 section 8 and its WP1 clarification
     ("analysis", "choice"): ("search", "fixed"),                            # A10: no choice step (WP4)
+    # A10 Clarification 3 (WP5): "curve" = the kill test's power stage (curve-day residuals in-sample, primaries,
+    # pooled rule, recommends the test days); "reference" = the reference day's residuals against the curve-day
+    # curves, the judged variants, A5's per-node rule for peer variants, len(final_training) training and
+    # len(test) test days on the arm's nodes
+    ("analysis", "power", "mode"): ("curve", "reference"),
 }
 # Numeric settings: (default, minimum exclusive); None = unused.
 OPTIONAL_NUMERIC = {
     ("analysis", "centring_ridge"): (None, 0.0),                            # used only with centring: ridge
+    ("analysis", "peer_min"): (1, 0.0),             # A10 section 3: peers needed for a peer-relative residual (WP5)
+    ("analysis", "power", "undecided_below"): (None, 0.0),  # A10 section 4: between -> undecided below this power
 }
 
 
@@ -217,6 +224,13 @@ def check_switches(cfg: dict) -> None:
     for k in ("centering", "centering_ridge", "centring_mode"):     # misspellings would silently keep the default
         if k in cfg["analysis"]:
             raise SystemExit(f"config: analysis.{k} is not a setting (did you mean analysis.centring?)")
+    pm = optional(cfg, ("analysis", "peer_min"))
+    if isinstance(pm, bool) or not isinstance(pm, int):
+        raise SystemExit(f"config: analysis.peer_min = {pm!r}; must be a whole number >= 1")
+    ub = optional(cfg, ("analysis", "power", "undecided_below"))
+    if ub is not None and (ub > 1 or optional(cfg, ("analysis", "power", "mode")) != "reference"):
+        raise SystemExit("config: analysis.power.undecided_below must be in (0, 1] and needs analysis.power.mode: "
+                         "reference")
     _check_days(cfg)
     _check_fields(cfg)
     if optional(cfg, ("analysis", "centring")) == "ridge" and optional(cfg, ("analysis", "centring_ridge")) is None:

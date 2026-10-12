@@ -81,7 +81,15 @@ def write_report(work: str, cfg: dict, out: str | None = None) -> str:
         L.append("No verdict yet.\n")
 
     # ------------------------------------------------------------ sample size
-    if power:
+    if power and power.get("mode") == "reference":
+        L.append("## Sample-size rule on the training days' noise (A10 Clarification 3)\n")
+        L.append(f"{power['notes'][0]} P(bias go | stable) at {power['train_days']} + {power['test_days']} days:\n")
+        L.append("| Arm/part | Variant | Rule | Units | P(go) |\n| --- | --- | --- | --- | --- |")
+        for k, x in power["fields"].items():
+            L.append(f"| {k}{' (report-only)' if x.get('report_only') else ''} | {x['variant']} | {x['rule']} | "
+                     f"{x['units']} | {_f(x['design_pass_prob'], '{:.3f}')} |")
+        L.append("")
+    elif power:
         r = power["recommendation"]
         L.append("## Sample-size rule (after day 2)\n")
         L.append(f"Worst P(go | stable) over primary continuous fields: "

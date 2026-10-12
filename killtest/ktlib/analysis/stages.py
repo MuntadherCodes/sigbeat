@@ -254,6 +254,8 @@ def _costmodel_coefs(ad: C.ArmData, cfg: dict, days) -> dict:
 
 # ====================================================================== sample-size rule (after day 2)
 def stage_power(work: str, cfg: dict, arms=None) -> dict:
+    if optional(cfg, ("analysis", "power", "mode")) == "reference":
+        return _power_reference(work, cfg, arms)
     a = cfg["analysis"]
     D0 = delta0(cfg)
     arms = arms or list(cfg["arms"])
@@ -296,6 +298,81 @@ def stage_power(work: str, cfg: dict, arms=None) -> dict:
                         f"slightly understated; the day-{ref} choice stage re-checks out of sample.")
     write_stage(work, "power", out)
     return out
+
+
+def design_pass_prob(cfg: dict, sig, rho: float, rows_per_day, r_nodes: float, nodes: int, peer: bool, t: int,
+                     k: int) -> float:
+    """P(bias go | stable) with t training and k test days of rows_per_day rows per node and bin (oc.bias_pass_prob,
+    the sample-size rule's simulation; A5's per-node rule when peer)."""
+    a = cfg["analysis"]
+    rows = np.asarray(rows_per_day, float)
+    return OC.bias_pass_prob(np.asarray(sig, float), rho, t * rows, k * rows, nodes=nodes, ci=a["bias"]["ci"],
+                             go_pooled=a["bias"]["go_pooled"], go_node=a["bias"]["go_node"], delta0=delta0(cfg),
+                             reps=int(a["power"]["oc_reps"]), r_nodes=r_nodes, peer=peer)
+
+
+def _power_reference(work: str, cfg: dict, arms=None) -> dict:
+    """A10 Clarification 3 (analysis.power.mode: reference): the sample-size rule re-run on the training days' noise,
+    for reporting and for the undecided rule. Inputs per judged continuous field: the reference day's residuals
+    (winsorised, non-peer) against the curve days' curves; per-bin SD, mean lag-1 autocorrelation, cross-node
+    correlation of 7-minute segment means, and usable rows per node and bin on that one day. The simulation
+    (oc.bias_pass_prob) uses the arm's nodes, A5's per-node rule for peer variants (the pooled rule otherwise),
+    t = len(days.final_training) training days and k = 1..len(days.test) test days; the design value is k =
+    len(days.test). The test days are fixed (days.test), so nothing is recommended."""
+    dr = day_roles(cfg)
+    if dr["test"] is None:
+        raise SystemExit("analysis.power.mode: reference needs fixed test days (days.test)")
+    cd, ref = dr["curve"], dr["reference"]
+    t, kd = len(dr["final_training"]), len(dr["test"])
+    fixed = _fixed_choice(cfg, ["_"])["_"] if optional(cfg, ("analysis", "choice")) == "fixed" else {}
+    arms = arms or list(cfg["arms"])
+    out = {"stage": "power", "mode": "reference", "time": time.time(), "curve_days": cd, "reference_day": ref,
+           "train_days": t, "test_days": kd, "fields": {}, "notes": []}
+    for arm in arms:
+        ad = C.ArmData(work, cfg, arm, days=sorted(set(cd) | {ref}))
+        for fid in judged_fields(cfg):
+            vname = (fixed.get(fid) or {}).get("variant") or registry()[fid][0].name
+            v = _variant(fid, vname)
+            if v.kind != "cont":
+                continue
+            prim = registry()[fid][0]
+            for part, ppart in zip(v.parts, prim.parts):
+                F = C.part_frame(ad, prim, ppart)
+                if F.empty:
+                    continue
+                ps = C.PartSet(F, "cont", cfg, cd, [ref], scope=v.scope)
+                E = ps.residuals(ps.point)
+                sd_all, sd_bin = C.pooled_sd(E, ps)
+                rhos = [K.fit_ar1(E[u], np.isfinite(E[u]), ps.units[u].g) for u in ps.units]
+                rho = float(np.nanmean(rhos)) if rhos else 0.5
+                rows = ps.row_counts("test", E)            # usable rows per node and bin on the reference day
+                rx = ps.node_correlation(E)
+                sig = np.array([sd_bin.get(b, np.nan) for b in range(ps.n_bins)])
+                peer = C.peer_rule(cfg, v.peer)
+                probs = {k: design_pass_prob(cfg, sig, rho, rows, rx, len(ps.units), peer, t, k)
+                         for k in range(1, kd + 1)}
+                out["fields"][f"{arm}/{part.name}"] = {
+                    "field": fid, "variant": v.name, "rule": "node_interval (A5)" if peer else "pooled",
+                    "report_only": fid in report_only_fields(cfg), "units": len(ps.units), "sd": sd_all,
+                    "sd_bin": sd_bin, "rho": rho, "rho_units": dict(zip(ps.units, rhos)), "r_nodes": rx,
+                    "rows_per_bin": rows.tolist(), "pass_prob": probs, "design_pass_prob": probs[kd]}
+    out["recommendation"] = {"test_days": kd, "fixed": True}
+    out["notes"].append(f"Residuals of {days_text([ref])} against the {days_text(cd)} curves (out of sample); "
+                        f"simulated with {t} training and 1-{kd} test days; design value at k = {kd}.")
+    write_stage(work, "power", out)
+    return out
+
+
+def design_power(work: str, cfg: dict) -> dict | None:
+    """{arm/part: P(bias go | stable) at the design} from the reference-mode power stage, for the undecided rule
+    (analysis.power.undecided_below); None when the rule is off."""
+    if optional(cfg, ("analysis", "power", "undecided_below")) is None:
+        return None
+    p = stage_path(work, "power")
+    pw = read_json(p) if os.path.exists(p) else None
+    if not pw or pw.get("mode") != "reference":
+        raise SystemExit("analysis.power.undecided_below needs `kt power` in reference mode before the freeze")
+    return {k: v["design_pass_prob"] for k, v in pw["fields"].items()}
 
 
 # ====================================================================== choice (day 3 against the day-2 curve)
@@ -353,7 +430,8 @@ def _fixed_choice(cfg: dict, arms) -> dict:
         if name not in [x.name for x in registry()[fid]]:
             raise SystemExit(f"analysis.fixed_variants: {fid} has no variant '{name}' "
                              f"({', '.join(x.name for x in registry()[fid])})")
-        res[fid] = {"variant": name, "knee": None, "alternative_used": name != "primary", "knee_used": False,
+        # fixed before any data (A10 section 2, item 6): not an alternative chosen on data, so a go stays possible
+        res[fid] = {"variant": name, "knee": None, "alternative_used": False, "knee_used": False, "fixed": True,
                     "log": [{"variant": name, "fixed": "analysis.choice: fixed; nothing tried on data"}], "note": None}
     return {arm: dict(res) for arm in arms}
 
@@ -446,6 +524,9 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
                       "forced": bool(force_days), "breach": breach, "target_arl": target_arl(cfg),
                       "delta0": delta0(cfg)},
              "arms": {}}
+    dp = design_power(work, cfg)
+    if dp is not None:
+        model["meta"]["design_power"] = dp
     dr = day_roles(cfg)
     cd, rd, fd = dr["curve"], dr["reference"], dr["final_training"]
     for arm in arms:
@@ -505,7 +586,8 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
                         continue
                     units[u] = {"curve": psF.point[u].to_dict(), "model": models[u].to_dict()}
                 parts[part.name] = {"kind": v.kind, "units": units, "ref": ref, "floor_rate": floor}
-            am[fid] = {"variant": v.name, "knee": knee, "alternative_used": v.name != "primary",
+            am[fid] = {"variant": v.name, "knee": knee,
+                       "alternative_used": False if ch.get("fixed") else v.name != "primary",
                        "knee_used": knee is not None, "coef": coefs23, "parts": parts, "choice_note": ch.get("note")}
         model["arms"][arm] = am
     write_json(mp, model)
@@ -577,7 +659,7 @@ def check_frozen(model: dict, cfg: dict, allow_deviation: str | None = None, wor
 
 # ====================================================================== verdict / confirmation
 def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: float, reps: int,
-                rng: np.random.Generator) -> dict:
+                rng: np.random.Generator, power: dict | None = None) -> dict:
     a = cfg["analysis"]
     if fm["variant"] is None:
         return {"field": fid, "variant": None, "knee": None, "verdict": "undecided",
@@ -660,6 +742,15 @@ def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: flo
         verdict = "undecided"
     else:
         verdict = "conditional"
+    # A10 section 4: between the lines with design power below analysis.power.undecided_below -> undecided
+    ub = optional(cfg, ("analysis", "power", "undecided_below"))
+    low_power = None
+    if ub is not None and st == C.BETWEEN and power is not None:
+        pw = [power.get(f"{ad.arm}/{p}") for p in part_res]
+        pw = [x for x in pw if x is not None and np.isfinite(x)]
+        if pw and min(pw) < float(ub):
+            low_power = min(pw)
+            verdict = "undecided"
     reasons = []
     if fm["alternative_used"]:
         reasons.append(f"uses the pre-registered alternative '{fm['variant']}'")
@@ -669,6 +760,8 @@ def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: flo
         reasons.append("coverage below 95%")
     if st == C.BETWEEN:
         reasons.append("a check fell between the go and kill columns")
+    if low_power is not None:
+        reasons.append(f"design power {low_power:.3f} below {ub} (A10: between the lines is undecided)")
     return {"field": fid, "variant": fm["variant"], "knee": knee, "verdict": verdict, "reasons": reasons,
             "parts": part_res}
 
@@ -734,7 +827,8 @@ def stage_verdict(work: str, cfg: dict, test_days, name: str = "verdict", ci: fl
             if fid not in model["arms"][arm]:
                 continue
             rng = _rng(cfg, f"{name}/{arm}/{fid}")
-            res[fid] = judge_field(ad, cfg, model["arms"][arm][fid], fid, list(test_days), ci, reps, rng)
+            res[fid] = judge_field(ad, cfg, model["arms"][arm][fid], fid, list(test_days), ci, reps, rng,
+                                   power=model["meta"].get("design_power"))
         out["arms"][arm] = {"fields": res, "resources": rollup(res, exclude=report_only_fields(cfg))}
     if write:
         write_stage(work, name, out)

@@ -5,7 +5,6 @@
 # package (results/confirm/IMPLEMENT_A10.md) before the tag, and the tag's pre-flight check refuses PENDING items.
 #
 # PENDING (not yet the confirmatory values):
-#   WP5  field D7 (named below, defined in fields.py in WP5), analysis.peer_min, the power rule's inputs
 #   WP6  analysis.detection (1,200-s window, 600-s medians), analysis.real_faults (pooling at 60/85 %, shift window
 #        minutes 2-5, censoring at 900 s), the single-level fault list
 #   WP7  faults (5 + 15 + 10-minute windows, 22 episodes with fixed targets), the gate's target filter and crash rule,
@@ -177,5 +176,9 @@ analysis:
   detection: {losses: [0.10, 0.25, 0.50], onsets_per_node: 200, go_median_s: 120, kill_median_s_at_50: 120, seed: 4242}
   real_faults: {go_lb: 1.0, kill_lb: 0.75, count_go_lb: 3.0, count_kill_lb: 1.82, ci_one_sided: 0.90, censor_s: 300, skip_first_s: 60}
   coverage: {conditional_below: 0.95, no_claim_below: 0.80}
-  power: {min_pass_prob: 0.90, max_extra_days: 2, oc_reps: 2000}
+  # A10 Clarification 3: day 6's residuals against the days 4-5 curves, the arm's six nodes, A5's per-node rule,
+  # 3 training + 4 test days (days.final_training, days.test). Section 4: between the lines with design power below
+  # 0.9 is undecided, not conditional.
+  power: {min_pass_prob: 0.90, max_extra_days: 2, oc_reps: 2000, mode: reference, undecided_below: 0.90}
+  peer_min: 3                  # A10 section 3: at least 3 of the 5 peers, else the interval gives no evidence
   confirm_ci: 0.95

@@ -140,7 +140,8 @@ def test_fixed_choice(tmp_path):
         assert set(r) == set(FL.CUSUM_FIELDS)
         assert r["F2"]["variant"] == "peer" and r["F7"]["variant"] == "slave" and r["F3"]["variant"] == "primary"
         assert all(x["knee"] is None and not x["knee_used"] for x in r.values())
-        assert r["F2"]["alternative_used"] and not r["F3"]["alternative_used"]
+        # fixed before any data: not an alternative chosen on data, so a go stays possible (corrected in WP5)
+        assert not any(x["alternative_used"] for x in r.values()) and all(x["fixed"] for x in r.values())
     assert out["choice"] == "fixed"
     with pytest.raises(SystemExit):
         S.stage_choose(str(tmp_path), _with(c, analysis__fixed_variants={"F2": "nope"}))
@@ -213,14 +214,29 @@ def test_shifted_pipeline(shifted):
     c2["analysis"].update(choice="fixed", fixed_variants={"F2": "peer", "F3": "peer", "F7": "peer"},
                           cusum_fields=["F2", "F3", "F4", "F5", "F7", "F10", "F11", "LINKR"],
                           report_only_fields=["LINK"])
+    # WP5: power on the reference day's noise and the undecided rule (at 1.0, every between-the-lines field)
+    c2["analysis"]["power"].update(mode="reference", undecided_below=1.0)
     KC.check_switches(c2)
     os.remove(os.path.join(pre, "stages", "choose.json"))
+    pw = S.stage_power(pre, c2)
+    assert pw["mode"] == "reference" and pw["train_days"] == 2 and pw["test_days"] == 1
+    assert pw["fields"]["shared/F3"]["rule"].startswith("node_interval") and pw["fields"]["shared/LINK"]["report_only"]
     ch = S.stage_choose(pre, c2, reps=40)
     assert ch["arms"]["shared"]["F3"]["variant"] == "peer" and ch["arms"]["shared"]["LINK"]["variant"] == "primary"
     m2 = S.stage_freeze(pre, c2, reps=40)
+    assert m2["meta"]["design_power"] == {k: x["design_pass_prob"] for k, x in pw["fields"].items()}
+    assert not m2["arms"]["shared"]["F3"]["alternative_used"]          # fixed in advance: go stays possible
     assert m2["arms"]["shared"]["F3"]["variant"] == "peer" and "LINK" in m2["arms"]["shared"]
     ing(pre, [5, 6, 7])
     v2 = S.stage_verdict(pre, c2, [7], reps=60)
     for arm, ar in v2["arms"].items():
         assert "LINK" in ar["fields"]                    # judged and reported
         assert all("LINK" not in r["passing"] for r in ar["resources"].values())
+        for fid, r in ar["fields"].items():
+            between = "a check fell between the go and kill columns" in r["reasons"]
+            low = any(x.startswith("design power") for x in r["reasons"])
+            ps_ = [pw["fields"][f"{arm}/{p}"]["design_pass_prob"] for p in r["parts"] if f"{arm}/{p}" in pw["fields"]]
+            if between and ps_ and min(ps_) < 1.0:
+                assert r["verdict"] == "undecided" and low, (arm, fid, r["verdict"], r["reasons"])
+            else:
+                assert not low

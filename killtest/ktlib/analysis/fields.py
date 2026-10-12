@@ -185,6 +185,11 @@ def f7_slave(iv, cfg):
     return _disk(iv, cfg, "sl", "rw")
 
 
+def d7_primary(iv, cfg):
+    """A10 section 3: D7, mean latency per I/O on loop0 (dm-0's only underlying device), as F7's slave alternative."""
+    return _disk(iv, cfg, "sl", "rw")
+
+
 def f10_primary(iv, cfg):
     n = _col(iv, "d_net_rx_drop") + _col(iv, "d_net_tx_drop") + _col(iv, "d_net_rx_errs") + _col(iv, "d_net_tx_errs")
     w = _col(iv, "d_net_rx_pkts") + _col(iv, "d_net_tx_pkts")
@@ -226,6 +231,9 @@ def registry() -> dict[str, list[Variant]]:
                Variant("F7", "split", [Part("F7r", "cont", f7_read), Part("F7w", "cont", f7_write)], knee=True, order=1),
                Variant("F7", "slave", [Part("F7", "cont", f7_slave)], knee=True, order=2),
                Variant("F7", "peer", [Part("F7", "cont", f7_primary)], knee=True, peer=True, order=3)],
+        # A10 (confirmatory test only; not in the kill test's CUSUM set)
+        "D7": [Variant("D7", "primary", [Part("D7", "cont", d7_primary)], knee=True, order=0),
+               Variant("D7", "peer", [Part("D7", "cont", d7_primary)], knee=True, peer=True, order=1)],
         "F10": [Variant("F10", "primary", [Part("F10", "count", f10_primary)], order=0)],
         "F11": [Variant("F11", "primary", [Part("F11", "count", f11_primary)], order=0)],
         "LINK": [Variant("LINK", "primary", [Part("LINK", "cont", link_rtt)], scope="link", knee=True, order=0),

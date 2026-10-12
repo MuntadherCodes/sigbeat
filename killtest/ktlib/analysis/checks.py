@@ -226,6 +226,8 @@ class PartSet:
                  scope: str = "node", floor_rate: float = 0.0):
         a = cfg["analysis"]
         self.kind, self.cfg, self.peer, self.scope = kind, cfg, peer, scope
+        # A10: an interval with fewer valid peers than analysis.peer_min gives no evidence (default 1, the kill test)
+        self.peer_min = max(1, int(_optional(cfg, ("analysis", "peer_min"))))
         self.n_bins = len(a["load_bins_pct"])
         self.train_days, self.test_days = list(train_days), list(test_days)
         tr_mask = F["day"].isin(self.train_days) & F["usable"] & F["valid"]
@@ -314,7 +316,7 @@ class PartSet:
                 acc[f] += ev[f]
                 cnt[f] += 1
             with np.errstate(invalid="ignore", divide="ignore"):
-                res[u] = np.where(cnt > 0, E[u] - acc / np.maximum(cnt, 1), np.nan)
+                res[u] = np.where(cnt >= self.peer_min, E[u] - acc / np.maximum(cnt, 1), np.nan)
         return res
 
     def knee_ok(self, u: str, knee: float | None) -> np.ndarray:

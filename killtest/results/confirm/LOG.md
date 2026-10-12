@@ -326,3 +326,71 @@ Ignored keys: `ingest_log`, `previous_runs` only.
   now on, wait on the PID or use `pgrep -f "[p]attern"`.
 
 WP4 done. Stop and report; WP5–WP8 wait for the author's go.
+
+## 2026-10-12: WP5, D7, the peer minimum and the power stage on the training days' noise
+
+Go for WP5–WP8 given by the author (12 October): "WP5: implement the power stage per the 12 October clarification.
+It takes power from day 6's residuals against the days 4–5 curves, with amendment A5's per-node rule on six nodes.
+Also D7 from loop0 (sl), and the peer minimum of 3 (2 only for test runs on the three-node archive)."
+
+### Code (every new setting is optional; its default is the kill-test behaviour)
+
+- **D7** (`fields.py`): `d7_primary` = `_disk(iv, cfg, "sl", "rw")`, loop0's latency per I/O, the same data as F7's
+  slave alternative. Variants `primary` and `peer`. It is not in the kill test's CUSUM set (`fields.CUSUM_FIELDS`
+  unchanged), so no kill-test stage sees it. D7 is not added to the resource roll-up (`RESOURCES`): it is
+  descriptive in A10, and the hypotheses' roll-up is WP6.
+- **`analysis.peer_min`** (default 1 = the kill test's "at least one valid peer"; confirm 3): in
+  `PartSet.peer_transform`, an interval with fewer valid peers gives no evidence (NaN). Validated as a whole number
+  ≥ 1.
+- **`analysis.power.mode: curve | reference`** (default `curve`, the kill test's stage unchanged; confirm
+  `reference`). Reference mode (`stages._power_reference`), A10 Clarification 3:
+  - inputs per judged continuous field: the reference day's winsorised non-peer residuals against the curve days'
+    curves: per-bin SD, mean lag-1 autocorrelation, cross-node correlation of 7-minute segment means, usable rows
+    per node and bin on that day;
+  - simulation `oc.bias_pass_prob` through a new helper `stages.design_pass_prob`: the arm's units, A5's per-node
+    rule for peer variants (pooled otherwise), t = len(`days.final_training`) training days, k = 1..len(`days.test`);
+    the design value is k = len(`days.test`). Confirm: six nodes, t = 3, k = 4.
+  - The test days are fixed, so nothing is recommended; it refuses without `days.test`.
+- **`analysis.power.undecided_below`** (default unset = off; confirm 0.90; needs `mode: reference`): A10 section 4.
+  The freeze copies the power stage's design values into `model.meta.design_power` (only when the setting is on, so
+  the kill test's model meta is unchanged); `judge_field` turns "between the lines" into "undecided" where the
+  part's design power is below the setting, with the reason.
+- **Fixed choice defect from WP4, fixed here.** Under `choice: fixed`, a peer variant was marked
+  `alternative_used: True`, which caps a field at conditional (`judge_field`). A10 fixes the definitions in advance
+  (section 2, item 6), so F7-rel could never have been go. Now `_fixed_choice` writes `alternative_used: False,
+  fixed: True`, and the freeze keeps it for fixed choices. Kill-test choices carry no `fixed` key and are unchanged.
+  My WP4 test had asserted the defect (`r["F2"]["alternative_used"]`); it is corrected, not loosened.
+- `bin/kt power` and the report print the reference-mode table.
+- `config/confirm.yaml`: `power.mode: reference`, `undecided_below: 0.90`, `peer_min: 3`; the WP5 PENDING line is
+  removed.
+
+### Tests
+
+- **New `tests/test_power_peer.py`** (8 tests):
+  - defaults and the frozen config hash; confirm settings; refused values;
+  - D7 equals F7's slave and is loop0's latency, not dm-0's;
+  - the peer minimum at 1, 2, 3 with 1, 2 and 3 valid peers; default 1 reproduces the kill test exactly;
+  - **run 29 from the same inputs:** `design_pass_prob` with run 27's case-A inputs (`q6_power.json`), six nodes,
+    A5's rule, t = 3, k = 4 gives exactly `q6_power_train.csv`'s F7-rel 0.954 and F3-rel 0.0715 (printed 0.072 in
+    LOG run 29); t = 2 reproduces run 27's A row;
+  - reference mode on the three-node archive (dedicated; 2 peers, as A10 allows for test runs; day 3 against
+    day 2): fields F2, F3, F7, D7 and LINK (report-only); A5's rule for the peer variants, pooled for LINK; the
+    design value recomputes from the stage's own recorded inputs (10 s).
+- **`tests/test_day_roles.py`** shifted pipeline extended: reference-mode power, `design_power` in the frozen meta,
+  no `alternative_used` under the fixed choice, and with `undecided_below: 1.0` every between-the-lines field with
+  a power value is undecided with the reason, and no other field carries it. Passed (467 s,
+  `logs/wp5-shifted-test.log`).
+
+### Harness `wp5-power-peer` (R0–R4; ingest unchanged): ALL PASS
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 89 passed (845 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (272 s) |
+| R3 | verdict days 4–7: 0 differences, 0 numeric; issues exactly the code change (348 s) |
+| R4 | faults day 8 and final: 0 and 0 (20 s) |
+
+Ignored keys: `ingest_log`, `previous_runs` only.
+
+WP5 done.

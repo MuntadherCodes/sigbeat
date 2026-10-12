@@ -1,0 +1,135 @@
+{
+ "label": "wp5-power-peer",
+ "started": "2026-10-12 20:43:51 UTC",
+ "head": "ee46aab4c38aa7ae1aa32149aacda6496f74a617",
+ "frozen_paths_dirty": true,
+ "code_sha256": "a1501f8c7e52d819a0ea6a5aea25a81c813fa7d41496a3506c22d2a0dc7e6469",
+ "copy": "/tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/repro-wp5-power-peer-q7rovwqu/work",
+ "ignored_keys": [
+  "ingest_log",
+  "previous_runs"
+ ],
+ "checks": {
+  "R0": {
+   "pass": true,
+   "config_sha256": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618",
+   "frozen": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618"
+  },
+  "R1": {
+   "pass": true,
+   "summary": "89 passed, 2 warnings in 845.22s (0:14:05)",
+   "seconds": 846
+  },
+  "R2": {
+   "pass": true,
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "meta_differences": 0,
+   "first": [],
+   "seconds": 272,
+   "ignored": [
+    "ingest_log"
+   ],
+   "rules": {
+    "frozen_at": {
+     "rule": "a number within this harness run",
+     "pass": true
+    },
+    "git": {
+     "rule": "== stages.git_state() now",
+     "pass": true
+    },
+    "code_sha256": {
+     "rule": "== stages.code_hash() now",
+     "pass": true
+    },
+    "files": {
+     "rule": "== stages.code_hash() now (number of hashed files)",
+     "pass": true
+    },
+    "forced": {
+     "rule": "True (the harness re-freezes with force)",
+     "pass": true
+    },
+    "breach": {
+     "rule": "== stages._sealed_breach(copy) (the copy holds days 4-8)",
+     "pass": true
+    },
+    "days_seen": {
+     "rule": "== stages.ingested_days(copy), containing the reference's days",
+     "pass": true
+    }
+   }
+  },
+  "R3": {
+   "pass": true,
+   "test_days": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "first": [],
+   "issues_now": [
+    "analysis code changed since the freeze"
+   ],
+   "seconds": 348,
+   "ignored": [
+    "ingest_log",
+    "previous_runs"
+   ],
+   "rules": {
+    "time": {
+     "rule": "a number within this harness run",
+     "pass": true
+    },
+    "git": {
+     "rule": "== stages.git_state() now",
+     "pass": true
+    },
+    "deviation": {
+     "rule": "== the harness's declared deviation",
+     "pass": true
+    },
+    "issues": {
+     "rule": "[] if the code hash equals the frozen one, else exactly ['analysis code changed since the freeze']",
+     "pass": true
+    }
+   }
+  },
+  "R4": {
+   "pass": true,
+   "day": 8,
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "final_differences": 0,
+   "first": [],
+   "seconds": 20,
+   "ignored": [
+    "previous_runs"
+   ],
+   "rules": {
+    "time": {
+     "rule": "a number within this harness run",
+     "pass": true
+    },
+    "deviation": {
+     "rule": "== the harness's declared deviation",
+     "pass": true
+    },
+    "issues": {
+     "rule": "[] if the code hash equals the frozen one, else exactly ['analysis code changed since the freeze']",
+     "pass": true
+    },
+    "final/time": {
+     "rule": "a number within this harness run",
+     "pass": true
+    }
+   }
+  }
+ },
+ "finished": "2026-10-12 21:08:36 UTC",
+ "all_pass": true
+}
