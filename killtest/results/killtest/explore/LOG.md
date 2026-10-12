@@ -1013,3 +1013,33 @@ end of the raw files.
 - **New go:** D8 in dedicated mem 60% on d03. It is a disk candidate in a `mem` episode, and kill at burn-in.
 - **EXPLORE-05.md updated:** the ten cells, the "no data" note (now describing the correction), the M4 summary row,
   the D6/D8 sentence, the Limits bullet, and the runs list.
+
+## 2026-10-12 08:15: run 27, `q6_power.py`, design calculation for amendment A10 (section 13 item 3), planned before running
+
+**A design calculation, not an exploration question.** It uses only noise estimates (per-bin residual SD,
+autocorrelation, rows per bin, cross-node correlation) from data already open. It computes no verdict, threshold,
+fault shift or field value beyond those. No expectation is recorded, because nothing is being tested. Asked by the
+author on 12 October.
+
+- **Question:** for a perfectly stable peer-relative field on six nodes, what is the probability of passing the bias
+  go line with A5's per-node rule (`peer_rule: node_interval`), for k = 1 to 8 test days? Asked for F3-rel and
+  F7-rel.
+- **Inputs:** dedicated arm, model A (final curves days 3–4, `q2_model_A_dedicated.json`; test days 5–7). They are
+  computed as the frozen `judge_field` and `stage_power` compute them:
+  - per-bin SD: `pooled_sd`, checked equal to `q2_result_A_dedicated.json` `noise.sd_bin`;
+  - ρ: mean of the per-unit `fit_ar1`;
+  - rows: `row_counts('test')` / 3 per day;
+  - cross-node correlation: `node_correlation`, on 7-minute segment means.
+- **Simulation:** the pre-registered sample-size rule's `oc.bias_pass_prob`, called as `stage_power` calls it, with
+  `nodes = 6` and `peer = True`. The function differences the peers itself; `oc_reps` is 2000 and the seed is
+  fixed.
+  - **A (main):** the primary F3 and F7 noise, ρ and cross-node correlation.
+  - **B (F3 sensitivity):** the measured F3-rel SD, which has 2 peers, converted to an independent per-node SD
+    (÷ √1.5), with r = 0 and the peer residuals' ρ.
+  - **C (cross-check):** A with 3 nodes and k = 3, the configuration behind EXPLORE-04's 0.0.
+- **Also to state:** which quantity EXPLORE-04's "OC pass probability 0.0" is. It is `stages._oc` →
+  `oc.bias_pass_prob_boot`: the run's own bootstrap replicates re-centred at zero, with the interval half-widths the
+  check actually used. That is 3 nodes, 2 training days and k = 3 test days (5–7), under the peer rule. It is not
+  the parametric `bias_pass_prob` of the sample-size rule.
+- **How it runs:** detached (`nohup setsid`), single-threaded (BLAS variables at 1), with
+  `ulimit -v 13312000`, logging to `logs/q6_power.log`. Outputs are `tables/q6_power.json` and `q6_power.csv`.
