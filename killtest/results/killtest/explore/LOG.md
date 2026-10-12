@@ -1123,3 +1123,74 @@ A design calculation from noise estimates only, with no expectation (nothing is 
 - **Limiting bins:** for F3-rel, each load bin's own pass probability (the simulation restricted to that bin), at
   (t, k) = (2, 4) and (6, 8).
 - **Outputs:** `tables/q6_power_train.csv`, `q6_power_bins.csv` and `logs/q6_power_train.log`.
+
+## 2026-10-12 07:55: run 28, `q6_contention.py` (EXPLORE-06): OK; expectation held in 8 of 8 episodes
+
+Detached as pid 4587, 1 thread, BLAS variables at 1, address space capped. Writes `tables/q6_contention.csv` and
+`logs/q6_contention.log`.
+
+| Arm | Ep | Load | Node | Configured fio IOPS | vda I/O/s base → fault | loop0 I/O/s base → fault | (Δvda − Δloop0) / configured | vda ms/IO base → fault | loop0 ms/IO base → fault |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dedicated | 4 | 30 | d02 | 5492 | 1977 → 6648 | 1954 → 1147 | 0.998 | 0.790 → 0.291 | 0.786 → 0.788 |
+| dedicated | 5 | 60 | d02 | 5492 | 2257 → 7039 | 2241 → 1533 | 1.000 | 0.722 → 0.324 | 0.723 → 0.708 |
+| dedicated | 6 | 85 | d02 | 5492 | 2859 → 8278 | 2843 → 2766 | 1.001 | 0.660 → 0.414 | 0.675 → 0.714 |
+| dedicated | 12 | 60 | d03 | 5687 | 3918 → 9058 | 3898 → 3351 | 1.000 | 0.643 → 0.412 | 0.643 → 0.631 |
+| shared | 4 | 30 | n02 | 5856 | 1760 → 7453 | 1749 → 1585 | 1.000 | 0.414 → 0.244 | 0.510 → 0.395 |
+| shared | 5 | 60 | n02 | 5856 | 5596 → 10621 | 5571 → 4743 | 1.000 | 0.354 → 0.281 | 0.429 → 0.395 |
+| shared | 6 | 85 | n02 | 5856 | 8035 → 11448 | 8008 → 5567 | 1.000 | 0.409 → 0.302 | 0.470 → 0.422 |
+| shared | 12 | 60 | n03 | 1548 | 3525 → 5274 | 3489 → 3707 | 0.989 | 1.152 → 0.716 | 1.160 → 0.846 |
+
+Window spans: baseline 301–303 s, fault 241 s, between raw records.
+
+- **Expectation: held in 8 of 8.** The ratio is 0.989–1.001 everywhere: fio ran at its configured rate, and vda's
+  extra I/O is fio's.
+- **Not part of the expectation, descriptive:**
+  - vda's raw ms per I/O *fell* in every episode (fio's 4 KB reads are faster than the mix). So D7's positive
+    residual shift comes from the load axis: x (vda I/O/s) jumped by fio's rate, and the curve predicts lower
+    latency there. It does not come from slower I/O.
+  - loop0's ms per I/O stayed within −0.31 to +0.04 ms of baseline.
+  - loop0's I/O rate fell in 7 of 8 episodes (by 3–43%). Why was not examined.
+
+## 2026-10-12 07:55: run 29, `q6_power_train.py` (design calculation): OK
+
+Detached as pid 4588, 1 thread, BLAS variables at 1. Writes `tables/q6_power_train.csv`, `q6_power_bins.csv` and
+`logs/q6_power_train.log`. The t = 2 row equals run 27's A row to 3 decimals.
+
+**P(bias go | stable), six nodes, A5 per-node rule; rows are training days t, columns test days k:**
+
+F3-rel:
+
+| t \ k | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 0.000 | 0.000 | 0.000 | 0.006 | 0.016 | 0.024 | 0.032 | 0.038 |
+| 3 | 0.000 | 0.000 | 0.018 | 0.072 | 0.129 | 0.182 | 0.234 | 0.274 |
+| 4 | 0.000 | 0.002 | 0.069 | 0.182 | 0.292 | 0.382 | 0.478 | 0.540 |
+| 5 | 0.000 | 0.006 | 0.123 | 0.292 | 0.436 | 0.560 | 0.646 | 0.706 |
+| 6 | 0.000 | 0.013 | 0.178 | 0.388 | 0.564 | 0.672 | 0.754 | 0.810 |
+
+F7-rel:
+
+| t \ k | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 0.040 | 0.458 | 0.700 | 0.806 | 0.856 | 0.892 | 0.916 | 0.926 |
+| 3 | 0.114 | 0.696 | 0.894 | 0.954 | 0.976 | 0.986 | 0.989 | 0.992 |
+| 4 | 0.171 | 0.806 | 0.958 | 0.986 | 0.995 | 0.998 | 0.999 | 0.999 |
+| 5 | 0.218 | 0.862 | 0.978 | 0.996 | 0.999 | 0.999 | 0.999 | 0.999 |
+| 6 | 0.256 | 0.900 | 0.988 | 0.998 | 0.999 | 1.000 | 1.000 | 1.000 |
+
+- **Cheapest combination reaching 0.90:**
+  - F3-rel: none in the grid; the best is 0.810 at t = 6, k = 8.
+  - F7-rel: t = 3, k = 4 (7 days, 0.954). t = 4, k = 3 is also 7 days (0.958). No 6-day combination reaches 0.90:
+    the best is t = 3, k = 3 at 0.894.
+- **F3-rel's limiting bins**, each bin's own pass probability:
+
+  | Bin | Load | SD | Rows per day | t = 2, k = 4 | t = 6, k = 8 |
+  | --- | --- | --- | --- | --- | --- |
+  | 9 | 90% | 0.366 | 317 | 0.028 | 0.812 |
+  | 8 | 80% | 0.363 | 570 | 0.464 | 0.996 |
+  | 10 | 95% | 0.380 | 665 | 0.535 | 0.998 |
+  | 7 | 70% | 0.341 | 649 | 0.742 | 1.000 |
+  | 6 | 60% | 0.296 | 697 | 0.958 | 1.000 |
+
+  Bins 0–5 are at least 0.995 in both cases. Bin 9 is the binding one: it has the fewest rows of any bin and nearly
+  the highest SD.
