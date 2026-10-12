@@ -485,3 +485,29 @@ These are recorded so that the report can say which held. They decide nothing.
 - Lu, R. et al. [One-size-fits-none: understanding and enhancing slow-fault tolerance in modern distributed systems](https://www.usenix.org/conference/nsdi25/presentation/lu). NSDI 2025. §6.3 for ADR's time to detect a 100 ms network delay in HBase.
 - Kasick, M. P. et al. [Black-box problem diagnosis in parallel file systems](https://www.pdl.cmu.edu/PDL-FTP/associated/kasick-FAST10_abs.shtml). FAST 2010. About 90 s to diagnose, as cited in the proposal.
 - Project documents, outside the repository: the kill-test plan, the proposal (sections 3–6) and the kill-test status document. In the repository: `PREREG.md`, EXPLORE-01 to -06 and `LOG.md` (runs 27–29) in `results/killtest/explore/`.
+
+## Clarifications, 12 October 2026
+
+Recorded after A10 was committed (`4e64338`) and before any implementation. Implementation planning
+(`results/confirm/IMPLEMENT_A10.md`) found these points, which A10 does not specify. They are decided by the user.
+No data from the confirmatory test exist, and no rule or line above changes.
+
+1. **Real-fault shift window.** The shift is measured over fault minutes 2–5, as section 4 says: from onset + 60 s
+   to onset + 300 s, against the 5-minute baseline. The rest of the 15-minute fault window enters only T_D.
+   - Why record it: the kill-test code measures from onset + 60 s to the end of the fault. With 15-minute faults
+     that would have meant minutes 2–15.
+2. **Gate crash (section 9, item 2).**
+   - A gate run that exits with an error is logged with its exit code and reason, and is retried at the normal poll
+     interval.
+   - After three consecutive crashes, the episode starts, flagged `gate_crashed`. This flag is distinct from the
+     timeout flag `gate_flagged`.
+   - A crash never counts as "φ not below 1".
+3. **Power input for the undecided rule (section 4).** "The sample-size rule, re-run on the training days' noise"
+   means:
+   - inputs: day 6's residuals against the days 4–5 curves (the threshold reference). These give each field's
+     per-bin SD, lag-1 autocorrelation, cross-node correlation of 7-minute segment means, and rows per bin;
+   - simulation: the six nodes, amendment A5's per-node rule, 3 training days and 4 test days.
+4. **LINK (reported only).**
+   - LINK keeps CUSUM thresholds set as for every other field, at the same per-CUSUM budget, so its alarms can be
+     reported.
+   - It stays outside Φ_slow, the episode gate and attribution, and it decides nothing.
