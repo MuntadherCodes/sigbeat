@@ -1073,3 +1073,53 @@ author on 12 October.
 - **EXPLORE-04's 0.0** is `oc.bias_pass_prob_boot`, the bootstrap version: 3 nodes, 2 training days, k = 3, peer
   rule. The parametric rule gives 0.004 for the same configuration. Both are P(bias go | stable), estimated
   differently.
+
+## 2026-10-12 07:54: Q6 (EXPLORE-06) plan, written before any Q6 computation
+
+**Question:** in the day-8 disk-contention (fio) episodes, does raw D7's response come from fio's own I/O on vda,
+rather than from slower Cassandra I/O?
+
+**Already seen:**
+- everything in EXPLORE-01 to -05;
+- in particular, EXPLORE-05's D5 (loop0's ms per I/O) graded kill in every day-8 contention episode on both arms,
+  while D7 (vda's ms per I/O) graded go in 4 of 4 on dedicated and 3 of 4 on shared;
+- day-8 vda and loop0 I/O counts and rates have not been computed or looked at.
+
+### Expectation recorded by the author (verbatim), before any Q6 run, written after D5 was seen
+
+> "In every contention episode, the rise in vda's completed I/Os per second minus the rise in loop0's (fault minutes
+> 2–5 against the 5-minute baseline) is within ±20% of fio's configured rate for that node, so raw D7's response is
+> explained by fio's own I/O, not by slower Cassandra I/O."
+
+Fixed now, to judge it:
+- **Episodes:** every day-8 episode with fault `disk`, both arms (8 in all: dedicated 4, 5, 6 on d02 and 12 on
+  d03; shared 4, 5, 6 on n02 and 12 on n03).
+- **Windows:** the frozen `stages._episode_windows`: baseline [baseline_start, fault_start]; fault
+  [fault_start + 60 s, fault_end], which is fault minutes 2–5.
+- **Completed I/Os per second, per device and window:** Δ(reads + writes) between the last raw record at or before
+  each window edge, divided by the time between those two records. The source is raw per-second diskstats,
+  `disk.vda` and `disk.loop0`.
+- **Rise:** fault minus baseline.
+- **Configured rate:** int(frac × `KT_DISK_IOPS`) (`kt-fault.sh:92`). frac is the episode's `params[0]` (0.25);
+  `KT_DISK_IOPS` is from DAY1.md:326. That gives d02 5492, d03 5687, n02 5856 and n03 1548.
+- **Held** if (rise in vda − rise in loop0) / configured rate is in [0.8, 1.2] in all 8 episodes. The count is
+  reported either way.
+- **Also reported, descriptive:** each window's vda and loop0 ms per I/O.
+
+Run 28: `q6_contention.py`, detached and single-threaded, logging to `logs/q6_contention.log`, writing
+`tables/q6_contention.csv`.
+
+## 2026-10-12 07:54: run 29, `q6_power_train.py`, design calculation extending run 27, planned before running
+
+A design calculation from noise estimates only, with no expectation (nothing is tested). Asked by the author on
+12 October.
+- **Grid:** P(bias go | stable) for F3-rel and F7-rel, six nodes, A5's per-node rule (`oc.bias_pass_prob`,
+  `peer=True`), for t = 2 to 6 training days and k = 1 to 8 test days.
+  - n_train = t × rows per day, so the curve's error shrinks with the training data; n_test = k × rows per day.
+  - The inputs are run 27's case A, read from `tables/q6_power.json`.
+  - t = 2 reproduces run 27's A row (same seed).
+- **Cheapest combination:** for each field, the smallest t + k reaching 0.90 (ties broken by fewer training days),
+  or none.
+- **Limiting bins:** for F3-rel, each load bin's own pass probability (the simulation restricted to that bin), at
+  (t, k) = (2, 4) and (6, 8).
+- **Outputs:** `tables/q6_power_train.csv`, `q6_power_bins.csv` and `logs/q6_power_train.log`.
