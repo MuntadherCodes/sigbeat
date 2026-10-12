@@ -58,6 +58,7 @@ NUMERIC_SWITCHES = {
 # never written into the configuration. Choice settings: allowed values, the first is the default.
 OPTIONAL_SWITCHES = {
     ("analysis", "centring"): ("solve", "bin_means", "ridge", "per_unit"),  # A10 section 8 and its WP1 clarification
+    ("analysis", "choice"): ("search", "fixed"),                            # A10: no choice step (WP4)
 }
 # Numeric settings: (default, minimum exclusive); None = unused.
 OPTIONAL_NUMERIC = {
@@ -73,6 +74,111 @@ def optional(cfg: dict, path: tuple):
             return OPTIONAL_SWITCHES[path][0] if path in OPTIONAL_SWITCHES else OPTIONAL_NUMERIC[path][0]
         node = node[k]
     return node
+
+
+# The kill test's CUSUM set (fields.CUSUM_FIELDS; kept here too so config needs no analysis import).
+KILLTEST_CUSUM_FIELDS = ("F2", "F3", "F4", "F5", "F7", "F10", "F11", "LINK", "LINKR")
+
+# Day roles (A10, WP4). Optional top-level `days:` block; missing keys take the kill test's roles.
+#   burn_in         days kept but not used for training (informational)
+#   curve           the days the threshold reference's curve is fitted on
+#   reference       the day whose residuals against that curve set the thresholds and the references
+#   final_training  the days the frozen curves are refitted on
+#   first_test      the first sealed day: no ingest of it, or of any later day, before the freeze
+#   test            the sealed test days of the verdict (None: from the sample-size rule, as in the kill test)
+#   fault           the fault day
+DAY_DEFAULTS = {"burn_in": [], "curve": [2], "reference": 3, "final_training": [2, 3], "first_test": 4,
+                "test": None, "fault": 6}
+
+
+def days(cfg: dict) -> dict:
+    """The day roles: the config's `days:` block over DAY_DEFAULTS (never written into the configuration)."""
+    d = {k: (list(v) if isinstance(v, list) else v) for k, v in DAY_DEFAULTS.items()}
+    d.update({k: (list(v) if isinstance(v, list) else v) for k, v in ((cfg or {}).get("days") or {}).items()})
+    return d
+
+
+def days_text(ds) -> str:
+    """'day 2', 'days 2-3', 'days 4-6', or 'days 2, 4' for a list of days."""
+    ds = sorted(int(x) for x in ds)
+    if len(ds) == 1:
+        return f"day {ds[0]}"
+    if ds == list(range(ds[0], ds[-1] + 1)):
+        return f"days {ds[0]}-{ds[-1]}"
+    return "days " + ", ".join(map(str, ds))
+
+
+def _check_days(cfg: dict) -> None:
+    blk = cfg.get("days")
+    if blk is None:
+        return
+    if not isinstance(blk, dict):
+        raise SystemExit("config: days must be a mapping")
+    bad = sorted(set(blk) - set(DAY_DEFAULTS))
+    if bad:
+        raise SystemExit(f"config: days.{bad[0]} is not a day role (allowed: {', '.join(DAY_DEFAULTS)})")
+    d = days(cfg)
+
+    def is_day(x):
+        return isinstance(x, int) and not isinstance(x, bool) and x >= 1
+
+    for k in ("burn_in", "curve", "final_training") + (("test",) if d["test"] is not None else ()):
+        if not isinstance(d[k], list) or not all(is_day(x) for x in d[k]) or len(set(d[k])) != len(d[k]):
+            raise SystemExit(f"config: days.{k} must be a list of distinct day numbers, not {d[k]!r}")
+    for k in ("reference", "first_test", "fault"):
+        if not is_day(d[k]):
+            raise SystemExit(f"config: days.{k} must be a day number, not {d[k]!r}")
+    if not d["curve"] or not d["final_training"]:
+        raise SystemExit("config: days.curve and days.final_training must not be empty")
+    if d["reference"] in d["curve"]:
+        raise SystemExit("config: days.reference must not be a curve day (its residuals are out of sample)")
+    training = set(d["curve"]) | {d["reference"]} | set(d["final_training"]) | set(d["burn_in"])
+    if max(training) >= d["first_test"]:
+        raise SystemExit(f"config: every burn-in and training day must come before days.first_test = {d['first_test']}")
+    if set(d["burn_in"]) & (set(d["curve"]) | {d["reference"]} | set(d["final_training"])):
+        raise SystemExit("config: a burn-in day cannot also be a training day")
+    if d["test"] is not None and (not d["test"] or min(d["test"]) < d["first_test"]):
+        raise SystemExit("config: days.test must be non-empty and start at or after days.first_test")
+    if d["fault"] < d["first_test"] or (d["test"] is not None and d["fault"] <= max(d["test"])):
+        raise SystemExit("config: days.fault must come after the test days")
+
+
+def cusum_fields(cfg: dict) -> list[str]:
+    """The deployed CUSUM set (analysis.cusum_fields; default the kill test's nine)."""
+    v = ((cfg or {}).get("analysis") or {}).get("cusum_fields")
+    return list(KILLTEST_CUSUM_FIELDS) if v is None else list(v)
+
+
+def report_only_fields(cfg: dict) -> list[str]:
+    """Fields computed and judged at the same per-CUSUM budget but reported only: outside the resource roll-up and
+    the episode gate (analysis.report_only_fields; default none). A10 Clarification 4: LINK."""
+    v = ((cfg or {}).get("analysis") or {}).get("report_only_fields")
+    return [] if v is None else list(v)
+
+
+def judged_fields(cfg: dict) -> list[str]:
+    """Every field that gets a frozen model and a verdict: the CUSUM set, then the report-only fields."""
+    return cusum_fields(cfg) + [f for f in report_only_fields(cfg) if f not in cusum_fields(cfg)]
+
+
+def _check_fields(cfg: dict) -> None:
+    a = cfg["analysis"]
+    for k in ("cusum_fields", "report_only_fields"):
+        v = a.get(k)
+        if v is not None and (not isinstance(v, list) or not all(isinstance(x, str) for x in v)
+                              or len(set(v)) != len(v)):
+            raise SystemExit(f"config: analysis.{k} must be a list of distinct field names")
+    if a.get("cusum_fields") is not None and not a["cusum_fields"]:
+        raise SystemExit("config: analysis.cusum_fields must not be empty")
+    both = set(cusum_fields(cfg)) & set(report_only_fields(cfg))
+    if both:
+        raise SystemExit(f"config: {sorted(both)} cannot be both a CUSUM field and report-only")
+    fv = a.get("fixed_variants")
+    if fv is not None and (not isinstance(fv, dict) or not all(isinstance(k, str) and isinstance(x, str)
+                                                                for k, x in fv.items())):
+        raise SystemExit("config: analysis.fixed_variants must map field names to variant names")
+    if fv and optional(cfg, ("analysis", "choice")) != "fixed":
+        raise SystemExit("config: analysis.fixed_variants is used only with analysis.choice: fixed")
 
 
 def _get(cfg: dict, path: tuple):
@@ -111,6 +217,8 @@ def check_switches(cfg: dict) -> None:
     for k in ("centering", "centering_ridge", "centring_mode"):     # misspellings would silently keep the default
         if k in cfg["analysis"]:
             raise SystemExit(f"config: analysis.{k} is not a setting (did you mean analysis.centring?)")
+    _check_days(cfg)
+    _check_fields(cfg)
     if optional(cfg, ("analysis", "centring")) == "ridge" and optional(cfg, ("analysis", "centring_ridge")) is None:
         raise SystemExit("config: analysis.centring = ridge needs analysis.centring_ridge (a number > 0)")
 

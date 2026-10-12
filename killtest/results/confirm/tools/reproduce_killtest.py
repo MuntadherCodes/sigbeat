@@ -8,7 +8,8 @@ It works on a copy of results/killtest/work/ outside the repository and never wr
   R2  freeze rebuilt on days 2-3 from the frozen choose.json == frozen/model.json (arms exact; meta: stable keys)
   R3  verdict on the committed test days (write=False) == stages/verdict.json
   R4  faults stage on the committed fault day == stages/faults.json, and the final stage == stages/final.json
-  R5  (--ingest) re-ingest of the committed days == the committed interval and link tables, byte for byte
+  R5  (--ingest) `kt ingest` of the committed days into a fresh dir == the committed interval and link tables, byte
+      for byte, and ingest.json; --code <dir> runs another checkout's bin/kt (unchanged ingest code)
 
 Comparison: JSON values equal exactly (floats compared bit-for-bit as parsed), keys and list lengths included; the
 number of numeric differences beyond 1e-9 (relative) is reported too. Exactly two keys are ignored (IGNORED: the
@@ -19,7 +20,7 @@ Each check's result is written to <out>.json as soon as it is done.
 
 Run from killtest/ (detached, single-threaded):
   OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python results/confirm/tools/reproduce_killtest.py \
-      --label <name> [--only R0,R2,...] [--ingest] [--keep]
+      --label <name> [--only R0,R2,...] [--ingest [--code <dir>]] [--keep]
 """
 from __future__ import annotations
 
@@ -155,8 +156,8 @@ def load(p):
 
 
 class Harness:
-    def __init__(self, label, keep):
-        self.label, self.keep = label, keep
+    def __init__(self, label, keep, code=None):
+        self.label, self.keep, self.code = label, keep, code
         self.tmp = Path(tempfile.mkdtemp(prefix=f"repro-{label}-", dir=os.environ.get("REPRO_TMP")))
         self.work = self.tmp / "work"
         shutil.copytree(WORK, self.work)
@@ -238,25 +239,50 @@ class Harness:
                     rules={**d["rules"], **{f"final/{k}": v for k, v in d2["rules"].items()}})
 
     def r5(self):
-        """Re-ingest into a fresh work dir and compare every interval and link table byte for byte (decompressed)."""
+        """Re-ingest the committed days into a fresh work dir through `kt ingest` (the kill test's raw, runner, hosts and
+        capacity inputs; no --unsealed-ok) and compare every interval and link table byte for byte (decompressed) and
+        ingest.json exactly. The fresh dir holds the reference's frozen model, power and verdict stages, so the sealing
+        gate opens the days as it did after the verdict. --code <dir> runs that checkout's bin/kt (e.g. a worktree of
+        an earlier commit: R5 on unchanged ingest code)."""
         t = time.time()
         rec = load(WORK / "ingest.json")
-        days = sorted({int(d) for v in rec.values() for d in (v.get("days") or [])}) or list(range(2, 9))
+        days = sorted({int(d) for v in rec.values() for d in (v.get("days") or [])})
+        kt_root = Path(self.code).resolve() if self.code else ROOT
+        rev = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=kt_root).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "ktlib", "bin"],
+                               capture_output=True, text=True, cwd=kt_root).stdout.strip()
         fresh = self.tmp / "work-ingest"
-        r = subprocess.run([sys.executable, str(ROOT / "bin" / "kt"), "ingest", "--work", str(fresh), "--days",
-                            *map(str, days), "--hosts", os.environ.get("REPRO_HOSTS", ""), "--unsealed-ok"],
-                           capture_output=True, text=True, cwd=ROOT)
+        (fresh / "stages").mkdir(parents=True)
+        shutil.copytree(WORK / "frozen", fresh / "frozen")
+        for n in ("power", "verdict"):
+            shutil.copy2(WORK / "stages" / f"{n}.json", fresh / "stages" / f"{n}.json")
+        kres = ROOT / "results" / "killtest"
+        cmd = [sys.executable, str(kt_root / "bin" / "kt"), "--config", str(ROOT / "config" / "killtest.yaml"),
+               "ingest", "--work", str(fresh), "--raw", str(kres / "raw"), "--runner", str(kres / "runner"),
+               "--hosts", str(kres / "hosts.json"), "--capacity-dir", str(kres), "--days", *map(str, days)]
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=kt_root)
+        info = dict(days=days, code_dir=str(kt_root), code_rev=rev, code_dirty=bool(dirty),
+                    stdout_tail=r.stdout[-800:], stderr_tail=r.stderr[-800:])
         if r.returncode != 0:
-            self.record("R5", False, error=r.stderr[-500:], note="see IMPLEMENT_A10.md; R5 needs the ingest inputs")
+            self.record("R5", False, error=f"kt ingest exit {r.returncode}", seconds=round(time.time() - t), **info)
             return
-        bad = []
+        bad, n = [], 0
+        rd = (lambda x: gzip.open(x).read() if x.endswith(".gz") else open(x, "rb").read())
         for sub in ("intervals", "links"):
-            for p in sorted(glob.glob(str(WORK / sub / "*"))):
-                q = fresh / sub / os.path.basename(p)
-                rd = (lambda x: gzip.open(x).read() if x.endswith(".gz") else open(x, "rb").read())
-                if not q.exists() or hashlib.sha256(rd(p)).digest() != hashlib.sha256(rd(str(q))).digest():
-                    bad.append(f"{sub}/{os.path.basename(p)}")
-        self.record("R5", not bad, differing_files=bad, seconds=round(time.time() - t))
+            ref = sorted(os.path.basename(p) for p in glob.glob(str(WORK / sub / "*")))
+            new = sorted(os.path.basename(p) for p in glob.glob(str(fresh / sub / "*")))
+            bad += [f"{sub}/{x} (extra)" for x in sorted(set(new) - set(ref))]
+            for x in ref:
+                n += 1
+                q = fresh / sub / x
+                if not q.exists() or hashlib.sha256(rd(str(WORK / sub / x))).digest() != \
+                        hashlib.sha256(rd(str(q))).digest():
+                    bad.append(f"{sub}/{x}")
+        same_rec = load(fresh / "ingest.json") == rec
+        if not same_rec:
+            bad.append("ingest.json")
+        self.record("R5", not bad, files_compared=n, ingest_json_equal=same_rec, differing_files=bad,
+                    seconds=round(time.time() - t), **info)
 
     def finish(self):
         self.res["finished"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
@@ -273,8 +299,9 @@ def main():
     ap.add_argument("--only", default="R0,R1,R2,R3,R4")
     ap.add_argument("--ingest", action="store_true", help="also R5")
     ap.add_argument("--keep", action="store_true", help="keep the work-dir copy")
+    ap.add_argument("--code", default=None, help="R5 only: a killtest/ checkout whose bin/kt runs the ingest")
     a = ap.parse_args()
-    h = Harness(a.label, a.keep)
+    h = Harness(a.label, a.keep, a.code)
     steps = [s.strip() for s in a.only.split(",") if s.strip()] + (["R5"] if a.ingest else [])
     for s in steps:
         try:

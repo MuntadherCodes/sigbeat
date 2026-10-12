@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..config import days as days_of
+
 NAN = float("nan")
 THREAD_CLASSES = ["request", "netio", "messaging", "compaction", "flush", "repair", "gc", "jit", "jolokia",
                   "other", "all"]
@@ -399,7 +401,8 @@ def ingest(raw_dir: str, runner_dir: str, hosts: dict[str, str], capacity: dict[
             x100 = (capacity.get(arm, {}).get("x100", {}) or {}).get(node)
             if not x100:
                 # fallback: the 95% blocks of the training days only, so the bins do not move when test days arrive
-                ref = iv[(iv["seg"] == "block") & (iv["level_pct"] == 95) & iv["ok"] & iv["day"].isin([2, 3])]
+                ref = iv[(iv["seg"] == "block") & (iv["level_pct"] == 95) & iv["ok"]
+                         & iv["day"].isin(days_of(cfg)["final_training"])]
                 x100 = float(ref["x_req"].median() / 0.95) if len(ref) else float(iv["x_req"].quantile(0.99))
             iv = assign_bins(iv, x100, a["load_bins_pct"])
             # A7 (the hotspot coordinator's own intervals out of curve fitting and the bias, noise and count checks)

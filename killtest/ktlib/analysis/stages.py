@@ -20,11 +20,12 @@ import numpy as np
 import pandas as pd
 
 from ..config import PACKAGE_ROOT, delta0, target_arl
+from ..config import cusum_fields, days as day_roles, days_text, judged_fields, optional, report_only_fields
 from . import checks as C
 from . import cusum as K
 from . import oc as OC
 from .curves import Curve
-from .fields import CUSUM_FIELDS, fit_costmodel, registry
+from .fields import fit_costmodel, registry
 from .ingest import load_intervals
 
 RESOURCES = {"cpu": ["F2", "F3", "F4"], "memory": ["F5"], "disk": ["F7"], "network": ["F10", "F11", "LINK", "LINKR"]}
@@ -124,6 +125,33 @@ def ingested_days(work: str) -> list[int]:
     return sorted(d)
 
 
+def ingest_refusal(work: str, cfg: dict, days, unsealed_ok: bool = False) -> str | None:
+    """Why `kt ingest --days <days>` must not run now, or None. Sealed days (from days.first_test, kill test: day 4)
+    open only after the freeze and its commit; days after the test days stay sealed until the verdict is written.
+    The test days are days.test, or (kill test) as many as the sample-size rule asked for."""
+    days_roles = day_roles(cfg)
+    first = int(days_roles["first_test"])
+    if not any(int(d) >= first for d in days) or unsealed_ok:
+        return None
+    if not os.path.exists(os.path.join(work, "frozen", "model.json")):
+        return "refusing to ingest a sealed test day before `kt freeze`"
+    if not is_synthetic(cfg) and model_committed(work) is False:
+        return "commit frozen/model.json before opening a test day (the report carries its commit)"
+    if days_roles["test"] is not None:
+        tdays = sorted(int(x) for x in days_roles["test"])
+    else:
+        n_test = 1
+        pp = stage_path(work, "power")
+        if os.path.exists(pp):
+            n_test = int(read_json(pp)["recommendation"]["test_days"])
+        tdays = list(range(first, first + n_test))
+    later = [int(d) for d in days if int(d) > max(tdays)]
+    if later and not os.path.exists(stage_path(work, "verdict")):
+        return (f"days {later} are confirmation days: they stay sealed until `kt verdict` on days "
+                f"{tdays} has been written")
+    return None
+
+
 def stage_path(work: str, name: str) -> str:
     return os.path.join(work, "stages", f"{name}.json")
 
@@ -189,22 +217,30 @@ def _variant(fid: str, name: str):
     raise KeyError(f"{fid}.{name}")
 
 
+def _choice_days(cfg: dict) -> list[int]:
+    """The days the choice sees: the curve days and the reference day (kill test: days 2-3)."""
+    d = day_roles(cfg)
+    return sorted(set(d["curve"]) | {d["reference"]})
+
+
 def _uninformative(ad: C.ArmData, cfg: dict, v, coefs) -> str | None:
-    """Why a definition carries no evidence on days 2-3, or None. A part whose values are constant over every usable
-    interval of days 2-3 (a count part: no event at all) cannot show a shift, so a pass of the day-3 check would be
-    empty; choose skips such a definition (PREREG.md, Deviations, 5 October 2026)."""
+    """Why a definition carries no evidence on the choice days (kill test: days 2-3), or None. A part whose values are
+    constant over every usable interval of those days (a count part: no event at all) cannot show a shift, so a pass
+    of the reference-day check would be empty; choose skips such a definition (PREREG.md, Deviations, 5 October
+    2026)."""
+    cd = _choice_days(cfg)
     for part in v.parts:
         F = C.part_frame(ad, v, part, coefs)
         if F.empty:
             return None                       # no data at all: _try_variant reports it as before
-        k = F["day"].isin([2, 3]) & F["usable"] & F["valid"]
+        k = F["day"].isin(cd) & F["usable"] & F["valid"]
         if not k.any():
             return None
         if v.kind == "count":
             if float(F.loc[k, "n"].sum()) == 0.0:
-                return f"{part.name}: no events in {int(k.sum())} usable intervals of days 2-3"
+                return f"{part.name}: no events in {int(k.sum())} usable intervals of {days_text(cd)}"
         elif F.loc[k, "y"].nunique() <= 1:
-            return f"{part.name}: constant over {int(k.sum())} usable intervals of days 2-3"
+            return f"{part.name}: constant over {int(k.sum())} usable intervals of {days_text(cd)}"
     return None
 
 
@@ -223,9 +259,10 @@ def stage_power(work: str, cfg: dict, arms=None) -> dict:
     arms = arms or list(cfg["arms"])
     out = {"stage": "power", "time": time.time(), "fields": {}, "notes": []}
     worst = {k: 1.0 for k in (1, 2, 3, 4)}
+    cd = day_roles(cfg)["curve"]
     for arm in arms:
-        ad = C.ArmData(work, cfg, arm, days=[2])
-        for fid in CUSUM_FIELDS:
+        ad = C.ArmData(work, cfg, arm, days=cd)
+        for fid in cusum_fields(cfg):
             v = registry()[fid][0]
             if v.kind != "cont":
                 continue
@@ -233,7 +270,7 @@ def stage_power(work: str, cfg: dict, arms=None) -> dict:
                 F = C.part_frame(ad, v, part)
                 if F.empty:
                     continue
-                ps = C.PartSet(F, "cont", cfg, [2], [2], scope=v.scope)
+                ps = C.PartSet(F, "cont", cfg, cd, cd, scope=v.scope)
                 E = ps.residuals(ps.point)
                 sd_all, sd_bin = C.pooled_sd(E, ps)
                 rhos = [K.fit_ar1(E[u], np.isfinite(E[u]), ps.units[u].g) for u in ps.units]
@@ -253,8 +290,10 @@ def stage_power(work: str, cfg: dict, arms=None) -> dict:
     rec = OC.recommend_test_days(worst, a["power"]["min_pass_prob"], int(a["power"]["max_extra_days"]))
     out["worst_pass_prob"] = worst
     out["recommendation"] = rec
-    out["notes"].append("Residuals are day-2 in-sample (the curve is fitted on the same day), so noise is "
-                        "slightly understated; the day-3 choice stage re-checks out of sample.")
+    ref = day_roles(cfg)["reference"]
+    out["notes"].append(f"Residuals are {days_text(cd).replace('day ', 'day-').replace('days ', 'days-')} in-sample "
+                        "(the curve is fitted on the same day), so noise is "
+                        f"slightly understated; the day-{ref} choice stage re-checks out of sample.")
     write_stage(work, "power", out)
     return out
 
@@ -271,12 +310,13 @@ def _try_variant(ad, cfg, v, reps, rng, coefs, ci) -> dict:
     knees = _knees(cfg, v)
     passed = {kn: True for kn in knees}
     diag = {}
+    cd, ref = day_roles(cfg)["curve"], day_roles(cfg)["reference"]
     for part in v.parts:
         F = C.part_frame(ad, v, part, coefs)
         if F.empty:
             return {"passed": {kn: False for kn in knees}, "diag": {part.name: "no data"}}
         if v.kind == "cont":
-            ps = C.PartSet(F, "cont", cfg, [2], [3], peer=v.peer, scope=v.scope)
+            ps = C.PartSet(F, "cont", cfg, cd, [ref], peer=v.peer, scope=v.scope)
             kb = C.boot_bias(ps, reps, rng, knees=knees)
             for kn in knees:
                 jb = C.judge_bias(kb["knees"][kn], cfg, ci, peer=v.peer)
@@ -284,8 +324,8 @@ def _try_variant(ad, cfg, v, reps, rng, coefs, ci) -> dict:
                 diag[f"{part.name}@{kn}"] = {"status": jb["status"], "max_abs_pooled_D0": jb["max_abs_pooled_D0"],
                                              "coverage": jb["coverage"]}
         else:
-            floor = count_floor(F, [2]) * float(cfg["analysis"]["count_floor_per_node_day"])
-            ps = C.PartSet(F, "count", cfg, [2], [3], scope=v.scope, floor_rate=floor)
+            floor = count_floor(F, cd) * float(cfg["analysis"]["count_floor_per_node_day"])
+            ps = C.PartSet(F, "count", cfg, cd, [ref], scope=v.scope, floor_rate=floor)
             E = ps.residuals(ps.point)
             models = [C.fit_count_model(ps, E, u, cfg, _part_target(cfg, len(v.parts)), ps.point[u])
                       for u in ps.units if ps.point[u].ok]
@@ -298,19 +338,45 @@ def _try_variant(ad, cfg, v, reps, rng, coefs, ci) -> dict:
     return {"passed": passed, "diag": diag}
 
 
+def _fixed_choice(cfg: dict, arms) -> dict:
+    """analysis.choice: fixed (A10): every judged field takes the variant named in analysis.fixed_variants (the
+    primary if not named), with no knee; nothing is tried on data."""
+    fv = cfg["analysis"].get("fixed_variants") or {}
+    unknown = sorted(set(fv) - set(judged_fields(cfg)))
+    if unknown:
+        raise SystemExit(f"analysis.fixed_variants names {unknown}, which are not judged fields")
+    res = {}
+    for fid in judged_fields(cfg):
+        if fid not in registry():
+            raise SystemExit(f"field {fid} (analysis.cusum_fields / report_only_fields) is not defined in fields.py")
+        name = fv.get(fid, registry()[fid][0].name)
+        if name not in [x.name for x in registry()[fid]]:
+            raise SystemExit(f"analysis.fixed_variants: {fid} has no variant '{name}' "
+                             f"({', '.join(x.name for x in registry()[fid])})")
+        res[fid] = {"variant": name, "knee": None, "alternative_used": name != "primary", "knee_used": False,
+                    "log": [{"variant": name, "fixed": "analysis.choice: fixed; nothing tried on data"}], "note": None}
+    return {arm: dict(res) for arm in arms}
+
+
 def stage_choose(work: str, cfg: dict, arms=None, reps: int | None = None) -> dict:
     a = cfg["analysis"]
     reps = _check_reps(cfg, reps)
     arms = arms or list(cfg["arms"])
     out = {"stage": "choose", "time": time.time(), "reps": reps, "arms": {}}
+    if optional(cfg, ("analysis", "choice")) == "fixed":
+        out["choice"] = "fixed"
+        out["arms"] = _fixed_choice(cfg, arms)
+        write_stage(work, "choose", out)
+        return out
+    cdays = _choice_days(cfg)
     for arm in arms:
-        ad = C.ArmData(work, cfg, arm, days=[2, 3])
+        ad = C.ArmData(work, cfg, arm, days=cdays)
         res = {}
-        for fid in CUSUM_FIELDS:
+        for fid in judged_fields(cfg):
             rng = _rng(cfg, f"choose/{arm}/{fid}")
             log, chosen = [], None
             for v in registry()[fid]:
-                coefs = _costmodel_coefs(ad, cfg, [2]) if v.needs_fit else None
+                coefs = _costmodel_coefs(ad, cfg, day_roles(cfg)["curve"]) if v.needs_fit else None
                 why = _uninformative(ad, cfg, v, coefs)
                 if why:
                     log.append({"variant": v.name, "skipped": why})
@@ -328,13 +394,15 @@ def stage_choose(work: str, cfg: dict, arms=None, reps: int | None = None) -> di
             tried = [e["variant"] for e in log if "skipped" not in e]
             if chosen is None and not tried:
                 res[fid] = {"variant": None, "knee": None, "alternative_used": False, "knee_used": False, "log": log,
-                            "note": "no informative definition on days 2-3; the field is reported as undecided"}
+                            "note": f"no informative definition on {days_text(cdays)}; the field is reported as "
+                                    "undecided"}
                 continue
             if chosen is None:
                 chosen = (tried[0], None)
-                note = ("no definition passed the day-3 go check; the primary is kept and judged as is"
+                rd = day_roles(cfg)["reference"]
+                note = (f"no definition passed the day-{rd} go check; the primary is kept and judged as is"
                         if tried[0] == registry()[fid][0].name else
-                        f"no definition passed the day-3 go check; the first informative definition "
+                        f"no definition passed the day-{rd} go check; the first informative definition "
                         f"'{tried[0]}' is kept and judged as is")
             res[fid] = {"variant": chosen[0], "knee": chosen[1], "alternative_used": chosen[0] != "primary",
                         "knee_used": chosen[1] is not None, "log": log, "note": note}
@@ -345,14 +413,16 @@ def stage_choose(work: str, cfg: dict, arms=None, reps: int | None = None) -> di
 
 # ====================================================================== freeze (early day 4)
 def _sealed_breach(work: str, cfg: dict) -> list[str]:
-    """Any ingest (now or earlier) that reached beyond day 3: a freeze after it would not be blind."""
+    """Any ingest (now or earlier) that reached the first sealed day (kill test: day 4): a freeze after it would not
+    be blind."""
+    first = int(day_roles(cfg)["first_test"])
     out = []
     for e in ingest_log(work):
-        if any(int(d) >= 4 for d in e.get("days", [])):
+        if any(int(d) >= first for d in e.get("days", [])):
             out.append(f"{time.strftime('%Y-%m-%d %H:%M', time.gmtime(e.get('time', 0)))} UTC ingested days {e['days']}")
         elif e.get("unsealed"):
             out.append(f"ingest without sealing at {e.get('time')}")
-    if any(d >= 4 for d in ingested_days(work)):
+    if any(d >= first for d in ingested_days(work)):
         out.append(f"ingested now: {ingested_days(work)}")
     return out
 
@@ -361,7 +431,7 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
     breach = _sealed_breach(work, cfg)
     if breach and not force_days:
         raise SystemExit("refusing to freeze: sealed days were opened before the freeze (" + "; ".join(breach) +
-                         "). The freeze must precede opening day 4.")
+                         f"). The freeze must precede opening day {day_roles(cfg)['first_test']}.")
     mp = os.path.join(work, "frozen", "model.json")
     if os.path.exists(mp) and not force_days:
         raise SystemExit("a frozen model exists already; re-freezing needs --force and a Deviations entry")
@@ -376,10 +446,12 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
                       "forced": bool(force_days), "breach": breach, "target_arl": target_arl(cfg),
                       "delta0": delta0(cfg)},
              "arms": {}}
+    dr = day_roles(cfg)
+    cd, rd, fd = dr["curve"], dr["reference"], dr["final_training"]
     for arm in arms:
-        ad = C.ArmData(work, cfg, arm, days=[2, 3])
+        ad = C.ArmData(work, cfg, arm, days=sorted(set(cd) | {rd} | set(fd)))
         am = {}
-        for fid in CUSUM_FIELDS:
+        for fid in judged_fields(cfg):
             ch = choice["arms"][arm][fid]
             if ch["variant"] is None:            # no informative definition: no curve, no CUSUM, undecided
                 am[fid] = {"variant": None, "knee": None, "alternative_used": False, "knee_used": False,
@@ -387,17 +459,18 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
                 continue
             v = _variant(fid, ch["variant"])
             knee = ch["knee"]
-            coefs23 = _costmodel_coefs(ad, cfg, [2, 3]) if v.needs_fit else None
-            coefs2 = _costmodel_coefs(ad, cfg, [2]) if v.needs_fit else None
+            coefs23 = _costmodel_coefs(ad, cfg, fd) if v.needs_fit else None
+            coefs2 = _costmodel_coefs(ad, cfg, cd) if v.needs_fit else None
             parts = {}
             for part in v.parts:
                 target = _part_target(cfg, len(v.parts))
-                # threshold model and references: day-3 residuals of the day-2 curve
+                # threshold model and references: reference-day residuals of the curve-day curve (kill test: day-3
+                # residuals of the day-2 curve)
                 F2 = C.part_frame(ad, v, part, coefs2)
                 if F2.empty:
                     continue
-                floor = (count_floor(F2, [2, 3]) * float(a["count_floor_per_node_day"])) if v.kind == "count" else 0.0
-                ps23 = C.PartSet(F2, v.kind, cfg, [2], [3], peer=v.peer, scope=v.scope, floor_rate=floor)
+                floor = (count_floor(F2, fd) * float(a["count_floor_per_node_day"])) if v.kind == "count" else 0.0
+                ps23 = C.PartSet(F2, v.kind, cfg, cd, [rd], peer=v.peer, scope=v.scope, floor_rate=floor)
                 E3 = ps23.residuals(ps23.point, winsorise=False)          # the CUSUM sees raw residuals
                 models = {}
                 for u in ps23.units:
@@ -423,9 +496,9 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
                 # model-predicted excursion counts at k = 2, 3 (cross-check of the threshold model on day 3)
                 ref["predicted_excursions"] = {u: {f"k{k}": m.rate(k * K.LN10) * exc[u]["exposure"] for k in (2, 3)}
                                                for u, m in models.items() if u in exc}
-                # frozen curves: refit on days 2-3
+                # frozen curves: refit on the final training days (kill test: days 2-3)
                 F23 = C.part_frame(ad, v, part, coefs23)
-                psF = C.PartSet(F23, v.kind, cfg, [2, 3], [], peer=v.peer, scope=v.scope, floor_rate=floor)
+                psF = C.PartSet(F23, v.kind, cfg, fd, [], peer=v.peer, scope=v.scope, floor_rate=floor)
                 units = {}
                 for u in psF.units:
                     if u not in models:
@@ -508,7 +581,8 @@ def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: flo
     a = cfg["analysis"]
     if fm["variant"] is None:
         return {"field": fid, "variant": None, "knee": None, "verdict": "undecided",
-                "reasons": [fm.get("choice_note") or "no informative definition on days 2-3"], "parts": {}}
+                "reasons": [fm.get("choice_note") or f"no informative definition on {days_text(_choice_days(cfg))}"],
+                "parts": {}}
     v = _variant(fid, fm["variant"])
     knee = fm["knee"]
     coefs = fm.get("coef")
@@ -522,7 +596,7 @@ def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: flo
         if F.empty or not F["day"].isin(test_days).any():
             part_res[part.name] = {"status": C.NA, "reason": "no test data"}
             continue
-        ps = C.PartSet(F, v.kind, cfg, [2, 3], test_days, peer=v.peer, scope=v.scope,
+        ps = C.PartSet(F, v.kind, cfg, day_roles(cfg)["final_training"], test_days, peer=v.peer, scope=v.scope,
                        floor_rate=pm.get("floor_rate", 0.0))
         frozen = {u: Curve.from_dict(d["curve"]) for u, d in pm["units"].items()}
         models = {u: K.model_from_dict(d["model"]) for u, d in pm["units"].items()}
@@ -654,14 +728,14 @@ def stage_verdict(work: str, cfg: dict, test_days, name: str = "verdict", ci: fl
            "model_sha256": file_sha256(os.path.join(work, "frozen", "model.json")), "git": git_state(),
            "ingest_log": ingest_log(work), "arms": {}}
     for arm in arms:
-        ad = C.ArmData(work, cfg, arm, days=sorted(set([2, 3] + list(test_days))))
+        ad = C.ArmData(work, cfg, arm, days=sorted(set(day_roles(cfg)["final_training"] + list(test_days))))
         res = {}
-        for fid in (fields or CUSUM_FIELDS):
+        for fid in (fields or judged_fields(cfg)):
             if fid not in model["arms"][arm]:
                 continue
             rng = _rng(cfg, f"{name}/{arm}/{fid}")
             res[fid] = judge_field(ad, cfg, model["arms"][arm][fid], fid, list(test_days), ci, reps, rng)
-        out["arms"][arm] = {"fields": res, "resources": rollup(res)}
+        out["arms"][arm] = {"fields": res, "resources": rollup(res, exclude=report_only_fields(cfg))}
     if write:
         write_stage(work, name, out)
         if name == "verdict" and os.path.exists(stage_path(work, "faults")):
@@ -702,21 +776,21 @@ def stage_confirm(work: str, cfg: dict, days, reps: int | None = None, deviation
                 r["final"] = "kill (failed the powered confirmation)"
             else:
                 r["final"] = "undecided (confirmation under-powered: add healthy days)"
-        ar["resources"] = rollup(ar["fields"], key="final")
+        ar["resources"] = rollup(ar["fields"], key="final", exclude=report_only_fields(cfg))
     write_stage(work, "confirm", conf)
     if os.path.exists(stage_path(work, "faults")):
         stage_final(work, cfg)
     return conf
 
 
-def rollup(fields: dict, key: str = "verdict") -> dict:
+def rollup(fields: dict, key: str = "verdict", exclude=()) -> dict:
     """A resource keeps its claims if at least one of its fields is go or conditional. The CPU stop rule fires
-    when both its cost (F2) and its waiting (F3) field are killed."""
+    when both its cost (F2) and its waiting (F3) field are killed. Report-only fields (`exclude`) never count."""
     def val(fid):
         return str(fields.get(fid, {}).get(key, fields.get(fid, {}).get("verdict", "")))
     out = {}
     for res, fids in RESOURCES.items():
-        passing = [f for f in fids if val(f).startswith(("go", "conditional"))]
+        passing = [f for f in fids if f not in exclude and val(f).startswith(("go", "conditional"))]
         out[res] = {"passing": passing, "status": "kept" if passing else "dropped"}
     if val("F2").startswith("kill") and val("F3").startswith("kill"):
         out["cpu"]["status"] = "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
@@ -747,11 +821,13 @@ def _shift_stats(e: np.ndarray, t: np.ndarray, win: dict, rho: float) -> dict:
     return {"n_base": int(b.sum()), "n_fault": int(f.sum()), "shift": float(e[f].mean() - e[b].mean()), "se": se}
 
 
-def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None = None, day: int = 6) -> dict:
+def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None = None, day: int | None = None) -> dict:
     from scipy import stats
     from ..episodes import MUST_NOT_MOVE
     a = cfg["analysis"]["real_faults"]
     D0 = delta0(cfg)
+    day = int(day_roles(cfg)["fault"] if day is None else day)
+    fd = day_roles(cfg)["final_training"]
     model = load_model(work)
     issues = check_frozen(model, cfg, deviation, work)
     eps = [json.loads(l) for l in open(faults_file, encoding="utf-8") if l.strip()]
@@ -761,7 +837,7 @@ def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None =
            "episodes": [], "summary": {}}
     z = float(stats.norm.ppf(a["ci_one_sided"]))
     for arm in model["arms"]:
-        ad = C.ArmData(work, cfg, arm, days=[2, 3, day])
+        ad = C.ArmData(work, cfg, arm, days=sorted(set(fd) | {day}))
         cache = {}
         for ep in [e for e in eps if e.get("arm") == arm]:
             win = _episode_windows(ep, cfg)
@@ -781,7 +857,7 @@ def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None =
                     key = (fid, part.name)
                     if key not in cache:
                         F = C.part_frame(ad, v, part, fm.get("coef"))
-                        ps = C.PartSet(F, v.kind, cfg, [2, 3], [day], peer=v.peer, scope=v.scope,
+                        ps = C.PartSet(F, v.kind, cfg, fd, [day], peer=v.peer, scope=v.scope,
                                        floor_rate=pm.get("floor_rate", 0.0))
                         for u in list(ps.units):
                             if u in pm["units"]:
@@ -969,6 +1045,7 @@ def stage_final(work: str, cfg: dict) -> dict:
                 elif unjudged and str(healthy).startswith("go"):
                     final = f"conditional (real-fault check not judged: {', '.join(unjudged)})"
             fields[fid] = {"healthy": healthy, "real_faults": rf, "final": final}
-        out["arms"][arm] = {"fields": fields, "resources": rollup(fields, key="final")}
+        out["arms"][arm] = {"fields": fields,
+                            "resources": rollup(fields, key="final", exclude=report_only_fields(cfg))}
     write_stage(work, "final", out)
     return out

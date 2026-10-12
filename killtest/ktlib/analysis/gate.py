@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .. import collector_client as CC
+from ..config import report_only_fields
 from . import checks as C
 from . import cusum as K
 from .curves import Curve
@@ -61,8 +62,9 @@ def gate_phi(work: str, cfg: dict, arm: str, hosts: dict, seconds: int = 900) ->
 def phi_from_frames(model: dict, cfg: dict, arm: str, iv: dict, lk: pd.DataFrame) -> dict:
     ad = C.ArmData.from_frames(cfg, arm, iv, lk)
     out = {"arm": arm, "phi": {}, "max_phi": 0.0}
+    report_only = set(report_only_fields(cfg))
     for fid, fm in model["arms"][arm].items():
-        if fm["variant"] is None:                # undecided at the choice: no CUSUM
+        if fm["variant"] is None or fid in report_only:   # undecided at the choice: no CUSUM; report-only: no gate
             continue
         v = next(x for x in registry()[fid] if x.name == fm["variant"])
         for part in v.parts:

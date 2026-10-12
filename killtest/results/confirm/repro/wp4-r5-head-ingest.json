@@ -1,0 +1,37 @@
+{
+ "label": "wp4-r5-head-ingest",
+ "started": "2026-10-12 14:29:59 UTC",
+ "head": "5d2bd159336f6cfa34b5bbaa3ef850be18d482f6",
+ "frozen_paths_dirty": true,
+ "code_sha256": "9e08906b1c2a1f55992b4467d9bce3c24d4588ca13d5c757be53b38ce4fe7731",
+ "copy": "/tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/repro-wp4-r5-head-ingest-ja3dw6mv/work",
+ "ignored_keys": [
+  "ingest_log",
+  "previous_runs"
+ ],
+ "checks": {
+  "R5": {
+   "pass": true,
+   "files_compared": 12,
+   "ingest_json_equal": true,
+   "differing_files": [],
+   "seconds": 540,
+   "days": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "code_dir": "/tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/head-wt/killtest",
+   "code_rev": "5d2bd159336f6cfa34b5bbaa3ef850be18d482f6",
+   "code_dirty": false,
+   "stdout_tail": "n01: 55483 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2113/s, 110966 link rows\nn02: 55482 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 3364/s, 110964 link rows\nn03: 55482 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2736/s, 110964 link rows\nd01: 55420 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 1594/s, 110818 link rows\nd02: 55435 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2229/s, 110870 link rows\nd03: 55438 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2593/s, 110876 link rows\ningest done in 531s -> /tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/repro-wp4-r5-head-ingest-ja3dw6mv/work-ingest\n",
+   "stderr_tail": ""
+  }
+ },
+ "finished": "2026-10-12 14:38:59 UTC",
+ "all_pass": true
+}

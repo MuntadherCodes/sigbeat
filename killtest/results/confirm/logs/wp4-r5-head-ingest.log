@@ -1,0 +1,2 @@
+R5: PASS {"files_compared": 12, "ingest_json_equal": true, "differing_files": [], "seconds": 540, "days": [2, 3, 4, 5, 6, 7, 8], "code_dir": "/tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/head-wt/killtest", "code_rev": "5d2bd159336f6cfa34b5bbaa3ef850be18d482f6", "code_dirty": false, "stdout_tail": "n01: 55483 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2113/s, 
+ALL PASS: /home/kt/sigphi-experiment/killtest/results/confirm/repro/wp4-r5-head-ingest.json

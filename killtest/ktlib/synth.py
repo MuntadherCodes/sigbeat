@@ -65,7 +65,7 @@ class _AR1:
             self.x[i] = rho * self.x[i - 1] + e[i]
 
 
-def _timeline(cfg_s: dict, t0: int, days, hotspot_pct: float, faults: bool, fault_scale: float):
+def _timeline(cfg_s: dict, t0: int, days, hotspot_pct: float, faults: bool, fault_scale: float, fault_day: int = 6):
     """Per 10-s slot: level, mix, idle, hotspot, repair flags; plus the steps and fault episodes."""
     steps, eps = [], []
     t = t0
@@ -90,7 +90,7 @@ def _timeline(cfg_s: dict, t0: int, days, hotspot_pct: float, faults: bool, faul
             for phase, d in rows:
                 steps.append({"seq": seq, "seg": "fault", "level_pct": float(ep.level_pct), "dur_s": d,
                               "offset_s": 0, "mix": "normal", "idle": False, "hotspot": False, "repair": False,
-                              "phase": phase, "day": 6, "planned_start": tt, "planned_end": tt + d,
+                              "phase": phase, "day": fault_day, "planned_start": tt, "planned_end": tt + d,
                               "episode": ep.n})
                 seq += 1
                 tt += d
@@ -104,7 +104,7 @@ def _timeline(cfg_s: dict, t0: int, days, hotspot_pct: float, faults: bool, faul
 
 def generate(out: str, cfg: dict, scale: float = 0.25, fault_scale: float = 1.0, seed: int = 7,
              noise: float = 0.06, rho: float = 0.5, bias: list | None = None, faults: bool = True,
-             days=(2, 3, 4, 5), t0: int = T0_DEFAULT) -> dict:
+             days=(2, 3, 4, 5), t0: int = T0_DEFAULT, fault_day: int = 6) -> dict:
     rng = np.random.default_rng(seed)
     cfg_s = scaled_config(cfg, scale)
     os.makedirs(out, exist_ok=True)
@@ -125,7 +125,7 @@ def generate(out: str, cfg: dict, scale: float = 0.25, fault_scale: float = 1.0,
         nodes = spec["nodes"]
         c100 = 4200.0 if arm == "shared" else 5600.0          # cluster client ops/s at 100%
         hotspot_pct = 40.0
-        steps, eps, t_end = _timeline(cfg_s, t0, days, hotspot_pct, faults, fault_scale)
+        steps, eps, t_end = _timeline(cfg_s, t0, days, hotspot_pct, faults, fault_scale, fault_day)
         # per-node req/s at 100% with the normal mix: coordinated 1/3 + local reads 3/4*2/3 + local writes 1/4
         x100 = {n: c100 * (1 / 3 + 0.75 * 2 / 3 + 0.25) for n in nodes}
         cap = {"arm": arm, "client_ops_100": c100, "x100": x100, "hotspot_pct": hotspot_pct,

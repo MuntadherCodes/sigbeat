@@ -62,22 +62,12 @@ def cmd_ingest(args):
         else:
             print(f"warning: {p} missing; load bins fall back to the 95% blocks", file=sys.stderr)
     days = [int(d) for d in args.days]
-    from ktlib.analysis.stages import model_committed, read_json, stage_path
+    from ktlib.analysis.stages import ingest_refusal
     if args.unsealed_ok and not _synthetic(cfg):
         raise SystemExit("--unsealed-ok is for synthetic dry runs only")
-    if any(d >= 4 for d in days) and not args.unsealed_ok:
-        if not os.path.exists(os.path.join(args.work, "frozen", "model.json")):
-            raise SystemExit("refusing to ingest a sealed test day before `kt freeze`")
-        if not _synthetic(cfg) and model_committed(args.work) is False:
-            raise SystemExit("commit frozen/model.json before opening a test day (the report carries its commit)")
-        n_test = 1
-        pp = stage_path(args.work, "power")
-        if os.path.exists(pp):
-            n_test = int(read_json(pp)["recommendation"]["test_days"])
-        later = [d for d in days if d >= 4 + n_test]
-        if later and not os.path.exists(stage_path(args.work, "verdict")):
-            raise SystemExit(f"days {later} are confirmation days: they stay sealed until `kt verdict` on days "
-                             f"{list(range(4, 4 + n_test))} has been written")
+    why = ingest_refusal(args.work, cfg, days, unsealed_ok=args.unsealed_ok)
+    if why:
+        raise SystemExit(why)
     t = time.time()
     s = ingest(args.raw, args.runner, hosts, cap, cfg, args.work, days, allow_unsealed=args.unsealed_ok)
     for n, v in s.items():
@@ -304,7 +294,9 @@ def main(argv=None):
     sp = p("faults", cmd_faults)
     sp.add_argument("--faults-log", required=True)
     sp.add_argument("--deviation", default=None)
-    sp.add_argument("--day", type=int, default=6, help="the fault day (8 if two healthy days were added)")
+    sp.add_argument("--day", type=int, default=None,
+                    help="the fault day (default: the config's days.fault, 6 in the kill test; 8 if two healthy days "
+                         "were added)")
     sp = p("report", cmd_report)
     sp.add_argument("--out", default=None)
     sp = p("plancheck", cmd_plancheck, work=False)

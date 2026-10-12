@@ -268,3 +268,61 @@ WP1 and WP2 done.
   towards go on bias, FA ratio and noise, but stays killed by the FA implied factor.
 
 WP3 done. Stop and report (the user's instruction).
+
+## 2026-10-12: WP4, day roles, field sets and fixed choices behind optional settings
+
+### Code (every new setting is optional; its default is the kill-test behaviour)
+
+- **`ktlib/config.py`:** an optional `days:` block (`burn_in`, `curve`, `reference`, `final_training`, `first_test`,
+  `test`, `fault`).
+  - Defaults are the kill test: burn-in none, curve [2], reference 3, final [2, 3], first test 4, test from the
+    power rule, fault 6.
+  - Also `cusum_fields`, `report_only_fields`, and `analysis.choice: search|fixed` with `fixed_variants`.
+  - All are validated in `check_switches`.
+- **`ktlib/analysis/stages.py`:** every day literal is replaced by these roles.
+  - power, choose, freeze, verdict and faults read the roles; `_sealed_breach` uses `first_test`.
+  - Report-only fields are left out of the roll-up.
+  - The `choice: fixed` path: an unknown field or variant is refused.
+  - New `ingest_refusal()` holds the sealing gate.
+- **Other files:** `bin/kt` (ingest uses `ingest_refusal`; `faults --day` defaults to `days.fault`), `ingest.py`
+  (the x100 fallback reads `final_training`), `gate.py` (skips report-only fields), `synth.py` (`fault_day`).
+- **New `config/confirm.yaml`:** the A10 day roles, fields and fixed choices. Its PENDING items for WP5–WP8 stay
+  listed in its header (D7, the power rule, detection, real faults, faults, day seeds, infra).
+- **New `tests/test_day_roles.py`:** 10 tests, all pass. They include a shifted-days synthetic pipeline: curve 5,
+  reference 6, final 5–6, test [7], fault 9. That test passed in 486 s (`logs/wp4-shifted-test.log`).
+
+### Harness: R5 fixed, then proven on unchanged ingest code
+
+- **R5 as written in WP0 could not run on the real data.** It left out the required `--raw/--runner/--capacity-dir`
+  arguments, and it passed `--unsealed-ok`, which `kt ingest` refuses outside synthetic runs.
+- **Now:** R5 runs `kt ingest` with the kill test's raw, runner, hosts and capacity inputs on days 2–8, without
+  `--unsealed-ok`. The fresh work dir holds the reference's frozen model and its power and verdict stages, so the
+  sealing gate opens the days as it did after the verdict.
+  - It compares the 12 interval and link tables byte for byte (decompressed), and `ingest.json` exactly.
+  - `--code <dir>` runs another checkout's `bin/kt`.
+- **Coverage:** every node has an `x100` in the capacity files, so the changed fallback line in `ingest.py` is not
+  reached by the real data. Its default (`final_training` = [2, 3]) is covered by `test_defaults_are_the_kill_test`.
+
+| Run | Code | Time (UTC) | Result |
+| --- | --- | --- | --- |
+| `wp4-r5-head-ingest` (`--only '' --ingest --code <worktree of 5d2bd15>`) | unchanged ingest, clean | 14:29:59–14:38:59 | R5 PASS: 12 tables identical, `ingest.json` equal (540 s) |
+| `wp4-day-roles` (`--ingest`) | WP4 working tree (code sha `9e08906b…`) | 14:39:00–15:10:32 | **ALL PASS** |
+
+`wp4-day-roles`:
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 81 passed (803 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (230 s) |
+| R3 | verdict days 4–7: 0 differences, 0 numeric; issues exactly the code change (319 s) |
+| R4 | faults day 8 and final: 0 and 0 (17 s) |
+| R5 | re-ingest days 2–8: 12 tables identical, `ingest.json` equal (522 s) |
+
+Ignored keys: `ingest_log`, `previous_runs` only.
+
+- **Process note:** my three wait loops used `pgrep -f "<pattern>"`, which matched their own `bash -c` lines. They
+  kept running for about 6 hours after the harness finished, and the author asked. They were stopped by PID. From
+  now on, wait on the PID or use `pgrep -f "[p]attern"`.
+
+WP4 done. Stop and report; WP5–WP8 wait for the author's go.
