@@ -511,3 +511,48 @@ No data from the confirmatory test exist, and no rule or line above changes.
    - LINK keeps CUSUM thresholds set as for every other field, at the same per-CUSUM budget, so its alarms can be
      reported.
    - It stays outside Φ_slow, the episode gate and attribution, and it decides nothing.
+
+## Clarification, 12 October 2026 (WP1)
+
+Recorded after WP1's acceptance check (commit `78e5386`) and before the rule below was implemented. Decided by the
+user. Section 8's centring fix and its fallback failed their own acceptance check, so this rule replaces them. No data
+from the confirmatory test exist. The acceptance conditions (a) and (b) of section 8 are unchanged, except that LINK
+does not count toward (a).
+
+1. **Why.** These are the acceptance results on the kill-test archive (`results/confirm/LOG.md`, WP1;
+   `results/confirm/centring/`).
+   - **Scope:** 72 continuous units (F2, F3, F7, LINK, D7; frozen model and model A; both arms). Refitting with the
+     kill-test step reproduces the 60 stored curves exactly.
+   - **Bin means for every unit** fail both conditions:
+     - (a) fails on 5 shared LINK units, with jumps of 0.53–0.60. These jumps are the bin means themselves: the
+       kill-test fit had already fallen back to them on these units.
+     - (b) fails on 15 of the 57 units without the defect, every F3 unit among them. Changes at the bin centres
+       are 0.011–0.121 log units.
+     - They also leave F3 off-centre in-sample by up to 0.235 Δ₀, against a bias tolerance of ±0.1 Δ₀.
+   - **No single ridge strength passes:** 33 strengths from 1e-4 to 1e4 were tried.
+     - At large strengths the ridge equals the bin means.
+     - At small strengths the defect units oscillate again.
+   - **Condition (b) holds only where the old fit already was the bin means.** It assumed that the bin means barely
+     move clean units. Every unit where the kill-test solution was kept moves by more than 0.01.
+2. **The rule** (`analysis.centring: per_unit`; the default stays `solve`, the kill test):
+   - **Keep the kill-test solution** (`solve`, with its fallback) unless the unit's largest jump between neighbouring
+     knot offsets (knots sorted by ln x) exceeds 0.5 log units.
+   - **Otherwise use the weakest ridge** towards the bin means, from the fixed grid of 33 strengths 10^-4,
+     10^-3.75, …, 10^4, that brings the largest jump to 0.5 or below.
+   - **If none does,** use the bin means and flag the unit.
+   - **The choice is made once per unit, on the point fit.** Bootstrap refits of that unit use the same mode and
+     strength, as they already reuse the point fit's direction and covariate.
+   - **It applies to every continuous field.** LINK is report-only (Clarification 4), so it does not count toward
+     condition (a), and its flags are reported.
+3. **What it does on the archive,** as measured in WP1 (`centring/diag_unit_ridge.csv`):
+   - **All 57 units without the defect (44 non-LINK, 13 LINK) keep the kill-test solution,** so condition (b)
+     holds with zero change, by construction.
+   - **4 non-LINK units have the defect:** frozen shared F7 n03, frozen dedicated D7 d03, model A dedicated F7 d01
+     and D7 d01. Each gets a ridge (strength 1e-4 to 3.2e-3) with its largest jump 0.41–0.50. Their in-sample bias
+     is at most 0.07 Δ₀; the kill-test solution left 0. Condition (a) holds on every non-LINK unit.
+   - **LINK, 11 units with the defect:**
+     - 7 get a ridge (strength 1e-4 to 0.032; jumps 0.38–0.50). In-sample bias is 0.005–0.09 Δ₀, except model A
+       shared n01>n02 at 1.05 Δ₀.
+     - 4 are flagged and use the bin means, which jump by 0.53–0.60: frozen shared n01>n03 and n02>n03, and
+       model A shared n01>n03 and n02>n03.
+   - The acceptance check is re-run on the implemented rule, and the result is logged.
