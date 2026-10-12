@@ -1149,7 +1149,7 @@ Window spans: baseline 301–303 s, fault 241 s, between raw records.
     residual shift comes from the load axis: x (vda I/O/s) jumped by fio's rate, and the curve predicts lower
     latency there. It does not come from slower I/O.
   - loop0's ms per I/O stayed within −0.31 to +0.04 ms of baseline.
-  - loop0's I/O rate fell in 7 of 8 episodes (by 3–43%). Why was not examined.
+  - loop0's I/O rate fell in 7 of 8 episodes (by 3–41%; first written as 3–43%, corrected 2026-10-12 08:41, see below) and rose 6% in the eighth. Why was not examined.
 
 ## 2026-10-12 07:55: run 29, `q6_power_train.py` (design calculation): OK
 
@@ -1194,3 +1194,12 @@ F7-rel:
 
   Bins 0–5 are at least 0.995 in both cases. Bin 9 is the binding one: it has the fewest rows of any bin and nearly
   the highest SD.
+
+## 2026-10-12 08:41: correction to run 28's summary (found by local Claude while checking amendment v3)
+
+Run 28's descriptive note said loop0's I/O rate fell "by 3–43%". The largest fall is 41.3%: d02 at 30% load, from
+1954 to 1147 I/O/s (`tables/q6_contention.csv`, `base_loop0_iops` and `fault_loop0_iops`).
+- **Falls:** 41.3, 31.6, 30.5, 14.9, 14.0, 9.4 and 2.7%. n03 (shared, episode 12) rose 6.3%.
+- **Corrected to 3–41%** in run 28's entry above and in EXPLORE-06.md.
+- The table, the expectation's result (8 of 8) and every other number are unchanged. The wrong figure had also
+  reached the amendment draft v3, and is fixed in v3.1.

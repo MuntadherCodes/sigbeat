@@ -13,7 +13,7 @@ fio's own I/O, which vda carries and loop0 does not.
 - **vda's raw ms per I/O fell in every episode,** for example from 0.79 to 0.29 on d02 at 30%. D7's positive shift is
   therefore a load-axis effect: fio's I/O moved x (vda I/O/s) to where the curve predicts lower latency. It was not
   slower I/O.
-- **loop0's ms per I/O moved by −0.31 to +0.04 ms.** Its I/O rate fell in 7 of 8 episodes (by 3–43%); this was not
+- **loop0's ms per I/O moved by −0.31 to +0.04 ms.** Its I/O rate fell in 7 of 8 episodes (by 3–41%, and rose 6% in the eighth; corrected 2026-10-12 from 3–43%, LOG.md); this was not
   examined.
 
 ## Limits
