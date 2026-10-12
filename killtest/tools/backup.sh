@@ -37,4 +37,12 @@ if [[ -f "$state" ]]; then
 else
   echo "terraform state: none yet (before the day-1 apply)"
 fi
+# confirmatory test (amendment A10): its own profile and state
+cstate="$top/killtest/infra/terraform-confirm/terraform.tfstate"
+if [[ -f "$cstate" ]]; then
+  cp "$cstate" "$dest/terraform-confirm.tfstate.$ts"
+  echo "terraform state (confirm): $dest/terraform-confirm.tfstate.$ts"
+else
+  echo "terraform state (confirm): none yet"
+fi
 echo "Backed up to $dest. It holds no token; the Terraform state lists droplet addresses."

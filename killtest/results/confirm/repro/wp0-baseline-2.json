@@ -1,0 +1,70 @@
+{
+ "label": "wp0-baseline-2",
+ "started": "2026-10-12 09:23:00 UTC",
+ "head": "7b547607b78a9cf59416f4cfcdcfe92cd7d64696",
+ "frozen_paths_dirty": false,
+ "code_sha256": "df0a56cb5503bec34f203d64039b0089da8d127ccde3104567f9e71a1ed48f65",
+ "copy": "/tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/repro-wp0-baseline-2-6lawqein/work",
+ "checks": {
+  "R0": {
+   "pass": true,
+   "config_sha256": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618",
+   "frozen": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618"
+  },
+  "R1": {
+   "pass": true,
+   "summary": "61 passed in 343.41s (0:05:43)",
+   "seconds": 344
+  },
+  "R2": {
+   "pass": true,
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "meta_differences": 0,
+   "first": [],
+   "seconds": 228,
+   "excluded": "meta except config_sha256, x100, target_arl, delta0"
+  },
+  "R3": {
+   "pass": true,
+   "test_days": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "first": [],
+   "issues_now": [],
+   "seconds": 317,
+   "excluded": [
+    "deviation",
+    "git",
+    "ingest_log",
+    "issues",
+    "previous_runs",
+    "time"
+   ]
+  },
+  "R4": {
+   "pass": true,
+   "day": 8,
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "final_differences": 0,
+   "first": [],
+   "seconds": 16,
+   "excluded": [
+    "deviation",
+    "git",
+    "ingest_log",
+    "issues",
+    "previous_runs",
+    "time"
+   ]
+  }
+ },
+ "finished": "2026-10-12 09:38:05 UTC",
+ "all_pass": true
+}
