@@ -1,0 +1,256 @@
+{
+ "time": "2026-10-12 12:12:24 UTC",
+ "code_sha256": "ad21440b8283125c3f14134854028ae1c9215c7fda2945184f55e828759d90a4",
+ "rule": "A10, Clarification 12 October 2026 (WP1): analysis.centring = per_unit; LINK not in (a)",
+ "limits": {
+  "jump": 0.5,
+  "move": 0.01
+ },
+ "units_total": 72,
+ "units_not_fitted": [],
+ "solve_reproduces_stored": {
+  "checked": 60,
+  "failed": []
+ },
+ "per_unit": {
+  "a_pass": true,
+  "b_pass": true,
+  "pass": true,
+  "units": 72,
+  "units_clean_under_old_fit": 57,
+  "a_failures": [],
+  "b_failures": [],
+  "largest_jump": 0.5998089674044146,
+  "largest_move_clean": 0.0
+ },
+ "per_unit_at_knots": {
+  "a_pass": true,
+  "b_pass": true,
+  "pass": true,
+  "units": 72,
+  "units_clean_under_old_fit": 57,
+  "a_failures": [],
+  "b_failures": [],
+  "largest_jump": 0.5998089674044146,
+  "largest_move_clean": 0.0
+ },
+ "choices": {
+  "bin_means": 4,
+  "ridge": 11,
+  "solve": 57
+ },
+ "changed_units": [
+  [
+   "frozen",
+   "shared",
+   "F7",
+   "n03",
+   1.7548,
+   "ridge",
+   0.0032,
+   0.4565
+  ],
+  [
+   "frozen",
+   "shared",
+   "LINK",
+   "n01>n03",
+   0.582,
+   "bin_means",
+   NaN,
+   0.582
+  ],
+  [
+   "frozen",
+   "shared",
+   "LINK",
+   "n02>n03",
+   0.5313,
+   "bin_means",
+   NaN,
+   0.5313
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n01>n02",
+   0.5492,
+   "ridge",
+   0.0316,
+   0.4963
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n01>n03",
+   0.5998,
+   "bin_means",
+   NaN,
+   0.5998
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n02>n03",
+   0.5651,
+   "bin_means",
+   NaN,
+   0.5651
+  ],
+  [
+   "frozen",
+   "dedicated",
+   "LINK",
+   "d01>d02",
+   3.314,
+   "ridge",
+   0.0006,
+   0.3792
+  ],
+  [
+   "frozen",
+   "dedicated",
+   "LINK",
+   "d02>d03",
+   2.652,
+   "ridge",
+   0.0006,
+   0.4824
+  ],
+  [
+   "frozen",
+   "dedicated",
+   "D7",
+   "d03",
+   1.7521,
+   "ridge",
+   0.0001,
+   0.4128
+  ],
+  [
+   "A",
+   "dedicated",
+   "F7",
+   "d01",
+   2.9226,
+   "ridge",
+   0.0002,
+   0.4482
+  ],
+  [
+   "A",
+   "dedicated",
+   "LINK",
+   "d01>d02",
+   2.9789,
+   "ridge",
+   0.0018,
+   0.4699
+  ],
+  [
+   "A",
+   "dedicated",
+   "LINK",
+   "d02>d01",
+   2.0215,
+   "ridge",
+   0.0056,
+   0.431
+  ],
+  [
+   "A",
+   "dedicated",
+   "LINK",
+   "d03>d01",
+   2.7049,
+   "ridge",
+   0.0056,
+   0.4134
+  ],
+  [
+   "A",
+   "dedicated",
+   "LINK",
+   "d03>d02",
+   0.6642,
+   "ridge",
+   0.0001,
+   0.4471
+  ],
+  [
+   "A",
+   "dedicated",
+   "D7",
+   "d01",
+   3.0021,
+   "ridge",
+   0.0002,
+   0.4977
+  ]
+ ],
+ "flagged": [
+  [
+   "frozen",
+   "shared",
+   "LINK",
+   "n01>n03",
+   0.582
+  ],
+  [
+   "frozen",
+   "shared",
+   "LINK",
+   "n02>n03",
+   0.5313
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n01>n03",
+   0.5998
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n02>n03",
+   0.5651
+  ]
+ ],
+ "link_over_limit": [
+  [
+   "frozen",
+   "shared",
+   "LINK",
+   "n01>n03",
+   0.582
+  ],
+  [
+   "frozen",
+   "shared",
+   "LINK",
+   "n02>n03",
+   0.5313
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n01>n03",
+   0.5998
+  ],
+  [
+   "A",
+   "shared",
+   "LINK",
+   "n02>n03",
+   0.5651
+  ]
+ ],
+ "accepted": "per_unit",
+ "seconds": 35
+}

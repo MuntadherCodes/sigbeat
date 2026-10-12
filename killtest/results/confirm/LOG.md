@@ -162,3 +162,63 @@ Ignored keys: `ingest_log`, `previous_runs` only.
 
 WP1 stops here, as instructed: the bin means fail and no ridge passes. The criterion is not changed. The options go
 to the author.
+
+## 2026-10-12: WP1 continued: the per-unit rule (user's decision), and WP2
+
+**User's decision (after WP1's report):** option 1, with LINK left out of condition (a). It is recorded first as
+A10 "Clarification, 12 October 2026 (WP1)", commit `25bc767`, before any code.
+
+### Code: `analysis.centring: per_unit` (default still `solve`)
+
+- **`ktlib/analysis/curves.py`:**
+  - `CENTRING_MODES` gains `per_unit`; `PER_UNIT_JUMP = 0.5`; `PER_UNIT_RIDGE_GRID` is the 33 strengths 10^-4 …
+    10^4 (step 10^0.25).
+  - `ContFitter._choose_centring` applies the rule: solve unless its largest neighbouring-knot jump exceeds 0.5,
+    then the weakest grid ridge with jump ≤ 0.5, else the bin means, flagged.
+  - The choice is made on the point fit (`_set_win`) and kept in `fitter.centring_choice` (mode, ridge, flagged,
+    solve_jump). Bootstrap refits reuse it.
+  - The curve's stored form is unchanged: the flag lives on the fitter.
+- **`ktlib/config.py`:** `per_unit` is added to the allowed values.
+- **`tests/test_centring.py`:** three more tests.
+  - A clean unit equals the kill-test fit, and its choice is fixed across a bootstrap refit.
+  - An ill-conditioned case where the kill-test step keeps an oscillating solution gets the weakest passing ridge,
+    and the next weaker one fails.
+  - Bin means that jump by more than 0.5 are flagged.
+  - The grid is A10's.
+- **The acceptance script** asserts that its grid and limit equal the code's.
+
+### Run: acceptance check with `--per-unit` (35 s): ACCEPTED
+
+Files: `centring/acceptance_per_unit.json`, `acceptance_per_unit_units.csv`; log `logs/wp1-centring-acceptance-per-unit.log`.
+The first run's files (`acceptance.json` and others) are kept unchanged.
+- **Check of the check:** the `solve` refit reproduces all 60 stored curves exactly.
+- **Choices:** `solve` 57, `ridge` 11, `bin_means` 4 (flagged).
+- **(a), LINK left out:** passes. The largest non-LINK jump is ≤ 0.5.
+- **(b):** passes. The largest change on the 57 clean units is 0.000, at the bin centres and at the knots.
+- **Changed units, as the clarification measured them:**
+  - frozen shared F7 n03: ridge 0.0032, jump 0.457;
+  - frozen dedicated D7 d03: 1e-4, 0.413;
+  - A dedicated F7 d01: 1.8e-4, 0.448;
+  - A dedicated D7 d01: 1.8e-4, 0.498;
+  - LINK: 7 with a ridge (jumps 0.38–0.50).
+- **LINK flags** (bin means, jump > 0.5): frozen shared n01>n03 0.582 and n02>n03 0.531; A shared n01>n03 0.600 and
+  n02>n03 0.565.
+
+### Run: harness `wp2-old-centring` on the per-unit code (default `solve`): ALL PASS (WP1's closing run and WP2)
+
+At HEAD `25bc767` plus the uncommitted per-unit diff, code hash `ad21440b…`; the commit below holds exactly that
+code. File: `repro/wp2-old-centring.json`.
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 71 passed (61 existing + 10 new; 340 s) |
+| R2 | freeze rebuild: 0 differences; meta rules pass (219 s) |
+| R3 | verdict days 4–7: 0 differences, 0 numeric; issues exactly the code change (306 s) |
+| R4 | faults day 8 and final: 0 and 0 (17 s) |
+
+- **WP2 (old-centring dry run):** A10 12.3 requires that the code with the old centring step reproduces the frozen
+  verdict exactly. It does: R3 shows 0 differences, at `centring: solve`.
+- WP2 has no code of its own, so this one run serves both WP1's closing check and WP2.
+
+WP1 and WP2 done.

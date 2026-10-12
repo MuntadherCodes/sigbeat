@@ -57,7 +57,7 @@ NUMERIC_SWITCHES = {
 # key takes the default, the kill test's behaviour, so config/killtest.yaml and its hash stay as frozen. Defaults are
 # never written into the configuration. Choice settings: allowed values, the first is the default.
 OPTIONAL_SWITCHES = {
-    ("analysis", "centring"): ("solve", "bin_means", "ridge"),              # A10 section 8, WP1
+    ("analysis", "centring"): ("solve", "bin_means", "ridge", "per_unit"),  # A10 section 8 and its WP1 clarification
 }
 # Numeric settings: (default, minimum exclusive); None = unused.
 OPTIONAL_NUMERIC = {

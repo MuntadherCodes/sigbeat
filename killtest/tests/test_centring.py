@@ -98,3 +98,51 @@ def test_the_setting_reaches_the_fitter():
     for mode in ("solve", "bin_means"):
         ps = C.PartSet(F, "cont", _cfg(centring=mode), [2, 3], [3])
         assert ps.units["n01"].fitter.centring == mode
+
+
+# ------------------------------------------------------------------ per_unit (A10, Clarification 12 October 2026, WP1)
+def test_per_unit_keeps_the_solve_on_a_clean_unit_and_fixes_the_choice_for_refits():
+    lnx, y, lb = _data()
+    a = ContFitter(lnx, y, None, lb, 0.1, 6, 0.1).point
+    f = ContFitter(lnx, y, None, lb, 0.1, 6, 0.1, centring="per_unit")
+    assert f.centring_choice["mode"] == "solve" and not f.centring_choice["flagged"]
+    assert f.point.to_dict() == a.to_dict()
+    ch = dict(f.centring_choice)
+    f.fit(np.random.default_rng(0).poisson(1.0, len(f.y)).astype(float))      # a bootstrap refit
+    assert f.centring_choice == ch
+
+
+def _ill(means, sh=0.2, n=600):
+    """Four load bins; the first two cover almost the same ln x range, so the centring system is ill-conditioned."""
+    rng = np.random.default_rng(1)
+    x = np.concatenate([rng.uniform(5.0, 7.0, n), rng.uniform(5.0 + sh, 7.0 + sh, n), rng.uniform(6.5, 8.0, n),
+                        rng.uniform(7.5, 8.5, n)])
+    b = np.repeat([0, 1, 2, 3], n)
+    knots = np.array([np.mean(x[b == k]) for k in range(4)])
+    f = ContFitter.__new__(ContFitter)
+    f.lnx = x
+    return f, b, np.ones(len(x)), [0, 1, 2, 3], knots, np.asarray(means, float)
+
+
+def test_per_unit_rule_steps():
+    # the kill-test step keeps an oscillating solution here (under its fallback cap) -> weakest passing grid ridge
+    f, b, w, kept, knots, means = _ill([0.1, 0.0, 0.0, 0.3])
+    solve = CV._centre_offsets(f.lnx, b, w, kept, knots, means)
+    assert CV._max_jump(solve) > 0.5 and not np.allclose(solve, means)
+    ch = f._choose_centring(b, w, kept, knots, means)
+    assert ch["mode"] == "ridge" and not ch["flagged"] and ch["solve_jump"] == CV._max_jump(solve)
+    k = CV.PER_UNIT_RIDGE_GRID.index(ch["ridge"])
+    assert CV._max_jump(CV._centre_offsets(f.lnx, b, w, kept, knots, means, "ridge", ch["ridge"])) <= 0.5
+    assert k == 0 or CV._max_jump(CV._centre_offsets(f.lnx, b, w, kept, knots, means, "ridge",
+                                                     CV.PER_UNIT_RIDGE_GRID[k - 1])) > 0.5
+    # bin means that themselves jump by more than the limit: no ridge can help -> bin means, flagged
+    f, b, w, kept, knots, means = _ill([0.3, -0.3, 0.0, 0.0], sh=0.02)
+    ch = f._choose_centring(b, w, kept, knots, means)
+    assert ch == {"mode": "bin_means", "ridge": None, "flagged": True, "solve_jump": ch["solve_jump"]}
+    assert ch["solve_jump"] > 0.5
+
+
+def test_per_unit_grid_is_the_amendments():
+    g = CV.PER_UNIT_RIDGE_GRID
+    assert len(g) == 33 and g[0] == pytest.approx(1e-4) and g[-1] == pytest.approx(1e4) and CV.PER_UNIT_JUMP == 0.5
+    assert KC.optional(_cfg(centring="per_unit"), ("analysis", "centring")) == "per_unit"

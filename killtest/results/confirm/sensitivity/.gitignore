@@ -1,0 +1,5 @@
+# the work-dir copy: only the frozen model and the stage files are committed
+work/intervals/
+work/links/
+work/ingest_log.jsonl
+work/stages/history/

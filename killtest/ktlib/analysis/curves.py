@@ -159,7 +159,17 @@ class Curve:
 
 
 # analysis.centring (A10 section 8; optional, default "solve" = the kill test): how the knot offsets are found.
-CENTRING_MODES = ("solve", "bin_means", "ridge")
+CENTRING_MODES = ("solve", "bin_means", "ridge", "per_unit")
+# per_unit (A10, Clarification 12 October 2026 (WP1)): keep the solve unless the largest jump between neighbouring
+# knot offsets exceeds PER_UNIT_JUMP; then the weakest ridge on PER_UNIT_RIDGE_GRID that brings it to the limit or
+# below; if none does, the bin means, flagged. Chosen once per unit on the point fit.
+PER_UNIT_JUMP = 0.5
+PER_UNIT_RIDGE_GRID = tuple(float(x) for x in 10.0 ** np.arange(-4.0, 4.01, 0.25))
+
+
+def _max_jump(o) -> float:
+    o = np.asarray(o, float)
+    return float(np.max(np.abs(np.diff(o)))) if len(o) > 1 else 0.0
 
 
 def _centre_offsets(lnx, lbi, w, kept, knots, means, mode="solve", ridge=None):
@@ -215,6 +225,7 @@ class ContFitter:
         self.width, self.min_n, self.margin = float(width), float(min_n), float(np.log(1.0 + margin_frac))
         self.center = center
         self.centring, self.centring_ridge = centring, centring_ridge
+        self.centring_choice = None              # per_unit: {"mode", "ridge", "flagged", "solve_jump"}
         self.n = len(self.y)
         self.fb = np.floor(self.lnx / self.width).astype(np.int64) if self.n else np.zeros(0, np.int64)
         self.beta, self.zref, self.increasing = 0.0, 0.0, True
@@ -306,7 +317,13 @@ class ContFitter:
             mb = np.array([se[b] / sw[b] for b in kept])
             order = np.argsort(xb)
             xb, mb, kept = xb[order], mb[order], [kept[i] for i in order]
-            ov_arr = _centre_offsets(self.lnx, lbi, w, kept, xb, mb, self.centring, self.centring_ridge)
+            if self.centring == "per_unit":
+                if _set_win or self.centring_choice is None:
+                    self.centring_choice = self._choose_centring(lbi, w, kept, xb, mb)
+                ch = self.centring_choice
+                ov_arr = _centre_offsets(self.lnx, lbi, w, kept, xb, mb, ch["mode"], ch["ridge"])
+            else:
+                ov_arr = _centre_offsets(self.lnx, lbi, w, kept, xb, mb, self.centring, self.centring_ridge)
             ox, ov = xb.tolist(), ov_arr.tolist()
         cur.off_x, cur.off_v = ox, ov
         cur.win_bins, cur.win_lo, cur.win_hi = list(wb), list(wlo), list(whi)
@@ -316,6 +333,17 @@ class ContFitter:
             cur.win_lo = [float(l - o_) for l, o_ in zip(wlo, offs)]
             cur.win_hi = [float(h - o_) for h, o_ in zip(whi, offs)]
         return cur
+
+
+    def _choose_centring(self, lbi, w, kept, xb, mb) -> dict:
+        """The per_unit rule on this (point) fit; xb is sorted, so neighbouring offsets are neighbouring knots."""
+        j = _max_jump(_centre_offsets(self.lnx, lbi, w, kept, xb, mb, "solve"))
+        if j <= PER_UNIT_JUMP:
+            return {"mode": "solve", "ridge": None, "flagged": False, "solve_jump": j}
+        for lam in PER_UNIT_RIDGE_GRID:
+            if _max_jump(_centre_offsets(self.lnx, lbi, w, kept, xb, mb, "ridge", lam)) <= PER_UNIT_JUMP:
+                return {"mode": "ridge", "ridge": lam, "flagged": False, "solve_jump": j}
+        return {"mode": "bin_means", "ridge": None, "flagged": True, "solve_jump": j}
 
 
 class CountFitter:

@@ -13,6 +13,9 @@ stored curve).
   (b) on units whose old fit (`solve`) has its largest jump below 0.5, the fitted values change by less than 0.01 log
       units at every bin centre (Curve.centers; the largest change over the knots is reported beside it).
 
+--per-unit (A10, Clarification 12 October 2026 (WP1)): judges analysis.centring = per_unit instead, with LINK left
+out of (a) (report-only) and its flags reported; writes acceptance_per_unit*.
+
 bin_means is accepted if (a) and (b) hold on every unit. If not, the ridge (analysis.centring_ridge) is tried on a
 fixed grid of strengths, judged on (a) and (b) only, and the smallest passing strength is reported. If neither passes
 the script says so; the decision goes to the author (A10 section 8, the user's instruction of 12 October).
@@ -26,6 +29,7 @@ import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
+import argparse  # noqa: E402
 import json  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
@@ -40,6 +44,7 @@ os.chdir(ROOT)
 
 from ktlib import config as KC                             # noqa: E402
 from ktlib.analysis import checks as C                     # noqa: E402
+from ktlib.analysis import curves as CV                    # noqa: E402
 from ktlib.analysis import stages as ST                    # noqa: E402
 from ktlib.analysis.curves import Curve                    # noqa: E402
 
@@ -50,6 +55,7 @@ CONT = ("F2", "F3", "F7", "LINK")
 JUMP_LIMIT = 0.5          # (a), log units
 MOVE_LIMIT = 0.01         # (b), log units
 RIDGE_GRID = [float(x) for x in 10.0 ** np.arange(-4.0, 4.01, 0.25)]
+assert tuple(RIDGE_GRID) == CV.PER_UNIT_RIDGE_GRID and JUMP_LIMIT == CV.PER_UNIT_JUMP
 
 
 def max_jump(c: Curve) -> float:
@@ -95,16 +101,16 @@ def fitters(cfg, model_label, arm, model, train_days):
 
 
 def refit(f, mode: str, ridge: float | None = None) -> Curve:
-    f.centring, f.centring_ridge = mode, ridge
+    f.centring, f.centring_ridge, f.centring_choice = mode, ridge, None
     try:
-        return f.fit(None)
+        return f.fit(None, _set_win=(mode == "per_unit"))    # per_unit chooses on the point fit
     finally:
         f.centring, f.centring_ridge = "solve", None
 
 
-def judge(rows: pd.DataFrame, col_jump: str, col_move: str) -> dict:
+def judge(rows: pd.DataFrame, col_jump: str, col_move: str, a_excludes=()) -> dict:
     fit = rows[rows["fitted"]]
-    a_bad = fit[fit[col_jump] > JUMP_LIMIT]
+    a_bad = fit[(fit[col_jump] > JUMP_LIMIT) & ~fit["field"].isin(a_excludes)]
     clean = fit[fit["old_jump"] < JUMP_LIMIT]
     b_bad = clean[clean[col_move] >= MOVE_LIMIT]
     return {"a_pass": a_bad.empty, "b_pass": b_bad.empty, "pass": a_bad.empty and b_bad.empty,
@@ -112,6 +118,59 @@ def judge(rows: pd.DataFrame, col_jump: str, col_move: str) -> dict:
             "a_failures": a_bad[["model", "arm", "field", "unit", col_jump]].round(4).values.tolist(),
             "b_failures": b_bad[["model", "arm", "field", "unit", col_move]].round(4).values.tolist(),
             "largest_jump": float(fit[col_jump].max()), "largest_move_clean": float(clean[col_move].max())}
+
+
+def main_per_unit():
+    t0 = time.time()
+    OUT.mkdir(parents=True, exist_ok=True)
+    cfg = KC.load(ROOT / "config" / "killtest.yaml")
+    frozen = json.load(open(W / "frozen" / "model.json"))["arms"]
+    rows = []
+    for arm in ("shared", "dedicated"):
+        for label, model, tr in (("frozen", frozen[arm], [2, 3]),
+                                 ("A", json.load(open(T / f"q2_model_A_{arm}.json")), [3, 4])):
+            for field, u, f, stored in fitters(cfg, label, arm, model, tr):
+                old = refit(f, "solve")
+                r = {"model": label, "arm": arm, "field": field, "unit": u, "fitted": bool(old.off_x),
+                     "reproduces_stored": None if stored is None else same_curve(old, stored),
+                     "old_jump": max_jump(old)}
+                if r["fitted"]:
+                    pu = refit(f, "per_unit")
+                    ch = f.centring_choice
+                    r.update(pu_mode=ch["mode"], pu_ridge=ch["ridge"], pu_flagged=ch["flagged"],
+                             pu_jump=max_jump(pu), pu_move_centres=max_move(pu, old, old.centers),
+                             pu_move_knots=max_move(pu, old, old.off_x))
+                rows.append(r)
+            print(f"{label} {arm} done ({time.time() - t0:.0f} s)", flush=True)
+    R = pd.DataFrame(rows)
+    fit = R[R["fitted"]]
+    res = {"time": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()), "code_sha256": ST.code_hash()["code_sha256"],
+           "rule": "A10, Clarification 12 October 2026 (WP1): analysis.centring = per_unit; LINK not in (a)",
+           "limits": {"jump": JUMP_LIMIT, "move": MOVE_LIMIT}, "units_total": int(len(R)),
+           "units_not_fitted": R.loc[~R["fitted"], ["model", "arm", "field", "unit"]].values.tolist(),
+           "solve_reproduces_stored": {"checked": int(R["reproduces_stored"].notna().sum()),
+                                       "failed": R.loc[R["reproduces_stored"] == False,  # noqa: E712
+                                                       ["model", "arm", "field", "unit"]].values.tolist()},
+           "per_unit": judge(R, "pu_jump", "pu_move_centres", a_excludes=("LINK",)),
+           "per_unit_at_knots": judge(R, "pu_jump", "pu_move_knots", a_excludes=("LINK",)),
+           "choices": fit.groupby(["pu_mode"]).size().to_dict(),
+           "changed_units": fit.loc[fit["pu_mode"] != "solve",
+                                    ["model", "arm", "field", "unit", "old_jump", "pu_mode", "pu_ridge", "pu_jump"]]
+           .round(4).values.tolist(),
+           "flagged": fit.loc[fit["pu_flagged"].astype(bool), ["model", "arm", "field", "unit", "pu_jump"]]
+           .round(4).values.tolist(),
+           "link_over_limit": fit.loc[(fit["field"] == "LINK") & (fit["pu_jump"] > JUMP_LIMIT),
+                                      ["model", "arm", "field", "unit", "pu_jump"]].round(4).values.tolist()}
+    res["accepted"] = "per_unit" if res["per_unit"]["pass"] else None
+    res["seconds"] = round(time.time() - t0)
+    R.to_csv(OUT / "acceptance_per_unit_units.csv", index=False)
+    with open(OUT / "acceptance_per_unit.json", "w") as fh:
+        json.dump(res, fh, indent=1)
+    pd.set_option("display.width", 220)
+    pd.set_option("display.max_rows", 400)
+    print(R.round(4).to_string(index=False))
+    print(json.dumps(res, indent=1))
+    print("ACCEPTED: per_unit" if res["accepted"] else "per_unit FAILS: STOP")
 
 
 def main():
@@ -182,4 +241,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--per-unit", action="store_true")
+    main_per_unit() if ap.parse_args().per_unit else main()
