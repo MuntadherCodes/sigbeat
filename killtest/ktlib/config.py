@@ -120,6 +120,10 @@ OPTIONAL_OTHER = {
                                   else "{resources: {...}, fault_resource: {...}, margin: number}"),
     # A10 section 8: reports beside the verdict (descriptive): exploratory CPU bins, knee variants, diagnostics
     ("analysis", "reports"): (None, lambda v: None if isinstance(v, dict) else "a mapping"),
+    # A10 9.4: ingest stops if a node has no data, or its last record ends more than this before the requested
+    # days' window (taken from the runner's steps, i.e. from the data); None = the kill test (no check)
+    ("analysis", "ingest_max_end_gap_s"): (None, lambda v: None if isinstance(v, (int, float)) and
+                                           not isinstance(v, bool) and v > 0 else "a number of seconds > 0"),
 }
 
 
@@ -242,6 +246,51 @@ def _check_fields(cfg: dict) -> None:
         raise SystemExit("config: analysis.fixed_variants is used only with analysis.choice: fixed")
 
 
+# Fault-day settings added for A10 (WP7), all optional; absent = the kill test's runner.
+FAULT_SETTINGS = {
+    "episodes": None,             # [{fault, level_pct, node, long_recovery?}] in run order; None = the kill test's matrix
+    "gate_scope": "arm",          # target: the target node's CUSUMs and the monitors' LINKR CUSUMs to it (A10 sec. 7)
+    "gate_crash_retries": None,   # A10 Clarification 2: consecutive gate crashes before starting flagged gate_crashed
+    "per_episode_output": False,  # A10 9.3: one client output file per episode, checked after episode 2
+    "code_manifest": None,        # A10 9.1: path (from killtest/) of the SHA-256 manifest the runner checks first
+    "dead_man_s": None,           # every node fault ends by itself after this (kt-fault.sh KT_FAULT_MAX_S; 900)
+    "disk_frac_from_probe": False,   # A10 section 7: contention size per node from kt-probe contention
+}
+
+
+def fault_setting(cfg: dict, key: str):
+    return ((cfg or {}).get("faults") or {}).get(key, FAULT_SETTINGS[key])
+
+
+def _check_faults(cfg: dict) -> None:
+    f = cfg.get("faults") or {}
+    if f.get("gate_scope", "arm") not in ("arm", "target"):
+        raise SystemExit("config: faults.gate_scope must be arm or target")
+    r = f.get("gate_crash_retries")
+    if r is not None and (isinstance(r, bool) or not isinstance(r, int) or r < 1):
+        raise SystemExit("config: faults.gate_crash_retries must be a whole number >= 1")
+    for k in ("per_episode_output", "disk_frac_from_probe"):
+        if not isinstance(f.get(k, False), bool):
+            raise SystemExit(f"config: faults.{k} must be true or false")
+    dm = f.get("dead_man_s")
+    if dm is not None and (isinstance(dm, bool) or not isinstance(dm, int) or dm <= int(f.get("fault_s", 0)) + 60):
+        raise SystemExit("config: faults.dead_man_s must be a whole number of seconds above fault_s + 60")
+    if dm is None and int(f.get("fault_s", 0)) + 60 >= 900:
+        raise SystemExit("config: faults.fault_s needs faults.dead_man_s: kt-fault.sh ends every fault after 900 s "
+                         "by default")
+    eps = f.get("episodes")
+    if eps is None:
+        return
+    nodes = {n for spec in cfg.get("arms", {}).values() for n in spec["nodes"]}
+    if not isinstance(eps, list) or not eps:
+        raise SystemExit("config: faults.episodes must be a non-empty list")
+    for i, e in enumerate(eps, start=1):
+        if not isinstance(e, dict) or e.get("fault") not in FAULT_TYPES or e.get("node") not in nodes \
+                or not isinstance(e.get("level_pct"), int) or isinstance(e.get("level_pct"), bool):
+            raise SystemExit(f"config: faults.episodes[{i}] needs fault (one of {', '.join(FAULT_TYPES)}), level_pct "
+                             f"(whole percent) and node (one of the arms' nodes): {e!r}")
+
+
 def _get(cfg: dict, path: tuple):
     node = cfg
     for k in path:
@@ -292,6 +341,7 @@ def check_switches(cfg: dict) -> None:
                          "reference")
     _check_days(cfg)
     _check_fields(cfg)
+    _check_faults(cfg)
     if optional(cfg, ("analysis", "centring")) == "ridge" and optional(cfg, ("analysis", "centring_ridge")) is None:
         raise SystemExit("config: analysis.centring = ridge needs analysis.centring_ridge (a number > 0)")
 

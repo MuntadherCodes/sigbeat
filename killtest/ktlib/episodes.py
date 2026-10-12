@@ -32,6 +32,7 @@ class Episode:
     level_pct: int
     node_index: int          # index into the arm's node list
     long_recovery: bool = False
+    node: str | None = None  # A10: the target named in the configuration's episode table
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -48,7 +49,16 @@ _ORDER = [
 ]
 
 
-def episodes() -> list[Episode]:
+def episodes(cfg: dict | None = None, arm: str | None = None) -> list[Episode]:
+    """The fault-day episodes in run order: the configuration's table (faults.episodes, A10: 22 episodes with fixed
+    targets) when it has one, else the kill test's 18-per-arm matrix."""
+    table = ((cfg or {}).get("faults") or {}).get("episodes")
+    if table:
+        arm = arm or next(iter(cfg["arms"]))
+        nodes = cfg["arms"][arm]["nodes"]
+        return [Episode(n=i, fault=e["fault"], level_pct=int(e["level_pct"]), node_index=nodes.index(e["node"]),
+                        long_recovery=bool(e.get("long_recovery", e["fault"] == "mem")), node=e["node"])
+                for i, e in enumerate(table, start=1)]
     out = []
     for i, (fault, level, idx) in enumerate(_ORDER, start=1):
         long_rec = i >= 14          # the 85% CPU episode and every memory episode

@@ -53,15 +53,24 @@ def frames_from_recent(cfg: dict, arm: str, hosts: dict, work: str, seconds: int
     return iv, (pd.concat(links, ignore_index=True) if links else pd.DataFrame())
 
 
-def gate_phi(work: str, cfg: dict, arm: str, hosts: dict, seconds: int = 900) -> dict:
+def gate_phi(work: str, cfg: dict, arm: str, hosts: dict, seconds: int = 900, target: str | None = None) -> dict:
     model = load_model(work)
     iv, lk = frames_from_recent(cfg, arm, hosts, work, seconds)
-    return phi_from_frames(model, cfg, arm, iv, lk)
+    return phi_from_frames(model, cfg, arm, iv, lk, target=target)
 
 
-def phi_from_frames(model: dict, cfg: dict, arm: str, iv: dict, lk: pd.DataFrame) -> dict:
+def _is_target_unit(u: str, scope: str, target: str) -> bool:
+    """A10 section 7: the target node's own CUSUMs, and for link fields the monitors' CUSUMs of links to it."""
+    return u == target if scope == "node" else u.endswith(">" + target)
+
+
+def phi_from_frames(model: dict, cfg: dict, arm: str, iv: dict, lk: pd.DataFrame, target: str | None = None) -> dict:
+    """phi of every frozen CUSUM of the arm, or with target only of that node's CUSUMs and the links to it (peer
+    fields still use every node's frames)."""
     ad = C.ArmData.from_frames(cfg, arm, iv, lk)
     out = {"arm": arm, "phi": {}, "max_phi": 0.0}
+    if target is not None:
+        out["target"] = target
     report_only = set(report_only_fields(cfg))
     for fid, fm in model["arms"][arm].items():
         if fm["variant"] is None or fid in report_only:   # undecided at the choice: no CUSUM; report-only: no gate
@@ -80,7 +89,7 @@ def phi_from_frames(model: dict, cfg: dict, arm: str, iv: dict, lk: pd.DataFrame
                     ps.point[u] = Curve.from_dict(pm["units"][u]["curve"])
             E = ps.residuals(ps.point, winsorise=False)
             for u in ps.units:
-                if u not in pm["units"]:
+                if u not in pm["units"] or (target is not None and not _is_target_unit(u, v.scope, target)):
                     continue
                 m = K.model_from_dict(pm["units"][u]["model"])
                 ell = C.unit_series(ps, E, u, fm["knee"], m)

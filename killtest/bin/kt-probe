@@ -6,6 +6,9 @@
   kt-probe fio    --hosts hosts.json --arm shared        kt-fio-baseline.sh on every node (IOPS, dm-delay QD1 latency)
   kt-probe faults --hosts hosts.json --arm shared        2-minute probes on the middle node under 20% load:
                                                          CPU burn, dm-delay 1 ms, netem 1 ms, memory hog (5 min)
+  kt-probe contention --hosts hosts.json --arm dedicated A10 section 7: on each contention target, at 60% load, the
+                                                         lowest of 25/50/75% of measured IOPS that raises local read
+                                                         latency by >= 25% (5 minutes each; 75% flagged if none)
 
 Writes <results>/probe-<arm>-<what>.json and prints PASS/FAIL per check (the plan's day-1 checklist).
 """
@@ -26,6 +29,7 @@ from ktlib import config as KC  # noqa: E402
 from ktlib import remote  # noqa: E402
 
 RESULTS = []
+EXTRA = {}
 
 
 def check(name, ok, detail):
@@ -253,10 +257,92 @@ def _probes(cfg, arm, hosts, tgt, others, port, user, base):
     check("disk reads per client read >= 0.2 (reads exercise the disk)", rd is not None and rd >= 0.2, f"{rd}")
 
 
+# ---------------------------------------------------------------- A10: contention sizing
+CONTENTION_DEFAULTS = {"fracs": [0.25, 0.5, 0.75], "level_pct": 60, "minutes": 5, "min_rise_pct": 25.0,
+                       "skip_s": 60}
+
+
+def read_latency_ms(recs):
+    """Cassandra's local read latency (Jolokia table reads: total time / count) over the records, in ms."""
+    tot = per(recs, lambda r: (r.get("jmx") or {}).get("tbl_read_total_us"),
+              lambda r: (r.get("jmx") or {}).get("tbl_read_count"))
+    return tot / 1000.0 if tot is not None else None
+
+
+def choose_frac(rises: dict, fracs, min_rise_pct: float) -> tuple[float, bool]:
+    """The lowest fraction whose rise reaches min_rise_pct; otherwise the largest, flagged."""
+    for fr in sorted(fracs):
+        r = rises.get(fr)
+        if r is not None and r >= min_rise_pct:
+            return fr, False
+    return max(fracs), True
+
+
+def cmd_contention(cfg, arm, hosts, args):
+    from ktlib.episodes import episodes
+    user, base, port = cfg["paths"]["ssh_user"], cfg["paths"]["base"], int(cfg["collector"]["port"])
+    pc = dict(CONTENTION_DEFAULTS, **((cfg.get("probes") or {}).get("contention") or {}))
+    targets = list(dict.fromkeys(cfg["arms"][arm]["nodes"][e.node_index] for e in episodes(cfg, arm)
+                                 if e.fault == "disk"))
+    lg = cfg["arms"][arm]["loadgen"]
+    cap = os.path.join(cfg["paths"]["data"], f"capacity-{arm}.json")
+    secs = int(pc["minutes"] * 60)
+    hold_s = 120 + len(targets) * len(pc["fracs"]) * (2 * secs + 60) + 600
+    EXTRA.update(settings=pc, targets=targets, chosen={}, rises={})
+    remote.run(user, hosts.get(lg, lg), f"nohup {base}/bin/kt-runner hold --arm {arm} --hosts {base}/hosts.json "
+               f"--capacity {cap} --level {pc['level_pct']} --seconds {hold_s} --tag probe-contention --day 1 "
+               f"--seq 8000 > /tmp/kt-probe-hold.log 2>&1 &", timeout=60, dry_run=args.dry_run)
+    if args.dry_run:
+        for n in targets:
+            fr, flag = choose_frac({}, pc["fracs"], pc["min_rise_pct"])
+            EXTRA["chosen"][n] = {"frac": fr, "flagged": flag, "dry_run": True}
+        print(f"[dry-run] contention probe on {targets}: {len(pc['fracs'])} fractions, {secs} s each, skipped")
+        return
+
+    def cleanup(*_):
+        for n in targets:
+            remote.run(user, hosts[n], f"sudo {base}/node/kt-fault.sh revert-all", timeout=120)
+        remote.run(user, hosts.get(lg, lg), f"pkill -TERM -f 'kt-runner hold --arm {arm}' || true", timeout=30)
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    signal.signal(signal.SIGHUP, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    try:
+        time.sleep(120)
+        for n in targets:
+            remote.run(user, hosts[n], f"sudo {base}/node/kt-fault.sh prepare-disk", timeout=900, check=True)
+            rises = {}
+            for fr in pc["fracs"]:
+                t0 = time.time()
+                time.sleep(secs)
+                before = window(hosts[n], port, t0, time.time())
+                remote.run(user, hosts[n], f"sudo {base}/node/kt-fault.sh disk start {fr} {cfg['faults']['disk']['bs']} "
+                           f"{cfg['faults']['disk']['iodepth']}", timeout=300, check=True)
+                t1 = time.time()
+                try:
+                    time.sleep(secs)
+                finally:
+                    remote.run(user, hosts[n], f"sudo {base}/node/kt-fault.sh disk stop", timeout=300)
+                during = window(hosts[n], port, t1 + pc["skip_s"], time.time())
+                l0, l1 = read_latency_ms(before), read_latency_ms(during)
+                rise = 100.0 * (l1 / l0 - 1.0) if (l0 and l1) else None
+                rises[fr] = rise
+                check(f"{n} contention at {fr:.0%} of IOPS: local read latency", None, f"{l0} -> {l1} ms ({rise} %)")
+                time.sleep(60)
+                if rise is not None and rise >= pc["min_rise_pct"]:
+                    break
+            remote.run(user, hosts[n], f"sudo {base}/node/kt-fault.sh cleanup-disk", timeout=300)
+            fr, flag = choose_frac(rises, pc["fracs"], pc["min_rise_pct"])
+            EXTRA["rises"][n] = {str(k): v for k, v in rises.items()}
+            EXTRA["chosen"][n] = {"frac": fr, "flagged": flag}
+            check(f"{n} contention size chosen", not flag, f"{fr:.0%} of IOPS{' (none reached the rise: flagged)' if flag else ''}")
+    finally:
+        cleanup()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="kt-probe", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["static", "fio", "faults"])
+    ap.add_argument("what", choices=["static", "fio", "faults", "contention"])
     ap.add_argument("--config", default=None)
     ap.add_argument("--hosts", required=True)
     ap.add_argument("--arm", required=True)
@@ -265,11 +351,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
     cfg = KC.load(args.config)
     hosts = json.load(open(args.hosts))
-    {"static": cmd_static, "fio": cmd_fio, "faults": cmd_faults}[args.what](cfg, args.arm, hosts, args)
+    {"static": cmd_static, "fio": cmd_fio, "faults": cmd_faults, "contention": cmd_contention}[args.what](
+        cfg, args.arm, hosts, args)
     out = os.path.join(cfg["paths"]["results"], f"probe-{args.arm}-{args.what}.json")
     try:
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        json.dump({"time": time.time(), "arm": args.arm, "what": args.what, "results": RESULTS}, open(out, "w"), indent=1)
+        json.dump({"time": time.time(), "arm": args.arm, "what": args.what, "results": RESULTS, **EXTRA}, open(out, "w"),
+                  indent=1)
         print(f"wrote {out}")
     except OSError as e:
         print(f"could not write {out}: {e}")

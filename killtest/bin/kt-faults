@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """kt-faults - day-6 fault checks: 18 episodes per arm, both arms in parallel (runs on c0).
 
+A10 (config/confirm.yaml): the episode table, windows and targets come from the configuration (faults.episodes);
+the gate can be restricted to the target (faults.gate_scope: target); a gate crash is logged and retried, and after
+faults.gate_crash_retries consecutive crashes the episode starts flagged gate_crashed; each episode writes its own
+client output file (faults.per_episode_output); the runner refuses to start unless this host's code matches
+faults.code_manifest; faults.dead_man_s is passed to kt-fault.sh; contention is sized per node by kt-probe
+contention (faults.disk_frac_from_probe). Without these settings it is the kill test's runner.
+
 Each episode holds one demand level: load starts, 2 minutes settle, then the gate waits until every frozen CUSUM
 of the arm has phi < 1 (at most 15 minutes, then the episode starts anyway and is flagged), 5 minutes of
 baseline, 5 of fault, 5 of recovery (10 for the 85% CPU episode and every memory episode).
@@ -32,13 +39,14 @@ sys.path.insert(0, str(ROOT))
 
 from ktlib import config as KC  # noqa: E402
 from ktlib import remote  # noqa: E402
+from ktlib.config import fault_setting  # noqa: E402
 from ktlib.episodes import episodes, first_last_disk  # noqa: E402
 
 LOCK = threading.Lock()
 ABORT = threading.Event()
 
 
-def fault_args(cfg, fault) -> list[str]:
+def fault_args(cfg, fault, disk_frac=None) -> list[str]:
     f = cfg["faults"]
     if fault in ("cpu", "cpu_large"):
         c = f[fault]
@@ -46,12 +54,43 @@ def fault_args(cfg, fault) -> list[str]:
     if fault == "mem":
         return [str(f["mem"]["leave_cache_mb"]), str(f["mem"]["cgroup_slack_mb"])]
     if fault == "disk":
-        return [str(f["disk"]["iops_frac"]), str(f["disk"]["bs"]), str(f["disk"]["iodepth"])]
+        frac = f["disk"]["iops_frac"] if disk_frac is None else disk_frac
+        return [str(frac), str(f["disk"]["bs"]), str(f["disk"]["iodepth"])]
     if fault == "ddelay":
         return [str(f["ddelay"]["ms"])]
     if fault == "net":
         return [str(f["net"]["delay_ms"]), str(f["net"]["loss_pct"])]
     raise ValueError(fault)
+
+
+def check_manifest(manifest: str) -> list[str]:
+    """A10 9.1: every file listed in the SHA-256 manifest (paths relative to killtest/) must match this host's copy.
+    Returns the mismatches; a missing manifest is a mismatch."""
+    import hashlib
+    p = manifest if os.path.isabs(manifest) else str(ROOT / manifest)
+    if not os.path.exists(p):
+        return [f"manifest {p} missing"]
+    bad = []
+    for line in open(p, encoding="utf-8"):
+        if not line.strip():
+            continue
+        digest, rel = line.rstrip("\n").split("  ", 1)
+        f = ROOT / rel
+        if not f.exists():
+            bad.append(f"{rel}: missing")
+            continue
+        if hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+            bad.append(f"{rel}: differs")
+    return bad
+
+
+def contention_fracs(cfg, arm, args) -> dict:
+    """kt-probe contention's chosen iops fraction per node (A10 section 7)."""
+    res = cfg["paths"]["results"] if not args.out else args.out
+    p = os.path.join(res, f"probe-{arm}-contention.json")
+    if not os.path.exists(p):
+        raise SystemExit(f"faults.disk_frac_from_probe: {p} is missing; run kt-probe contention on day 1")
+    return {n: float(x["frac"]) for n, x in json.load(open(p))["chosen"].items()}
 
 
 def append(path, rec):
@@ -75,6 +114,8 @@ class ArmRun:
         self.slog = os.path.join(res, "runner", f"{arm}-faults", "steps.jsonl")
         self.seq = 5000
         self.speed = args.speed if args.dry_run else 1.0
+        self.outputs = []                                   # (episode, client output path) in run order
+        self.fracs = contention_fracs(cfg, arm, args) if fault_setting(cfg, "disk_frac_from_probe") else {}
 
     def sleep(self, s):
         end = time.time() + s / self.speed
@@ -90,7 +131,9 @@ class ArmRun:
         return r
 
     def node_fault(self, node, *a, timeout=300):
-        return self.ssh(node, "sudo " + remote.quote(f"{self.base}/node/kt-fault.sh", *a), timeout=timeout)
+        dm = fault_setting(self.cfg, "dead_man_s")
+        pre = f"sudo env KT_FAULT_MAX_S={int(dm)} " if dm else "sudo "
+        return self.ssh(node, pre + remote.quote(f"{self.base}/node/kt-fault.sh", *a), timeout=timeout)
 
     def step(self, ep, phase, t0, t1):
         self.seq += 1
@@ -101,10 +144,26 @@ class ArmRun:
 
     def start_load(self, ep, seconds):
         cap = os.path.join(self.cfg["paths"]["data"], f"capacity-{self.arm}.json")      # written by kt-calibrate
+        seq = ""
+        if fault_setting(self.cfg, "per_episode_output"):     # A10 9.3: a step id, so an output file, per episode
+            seq = f" --seq {9000 + ep.n}"
         cmd = (f"nohup {self.base}/bin/kt-runner hold --arm {self.arm} --hosts {self.base}/hosts.json "
-               f"--capacity {cap} --level {ep.level_pct} --seconds {int(seconds)} --tag ep{ep.n} --day {self.args.day} "
-               f"> /tmp/kt-hold-{self.arm}.log 2>&1 &")
+               f"--capacity {cap} --level {ep.level_pct} --seconds {int(seconds)} --tag ep{ep.n} --day {self.args.day}"
+               f"{seq} > /tmp/kt-hold-{self.arm}.log 2>&1 &")
         self.ssh(self.loadgen, cmd)
+        if seq:
+            out = os.path.join(self.cfg["paths"]["data"], "runner", self.arm, "stress",
+                               f"d{self.args.day}-s{9000 + ep.n:03d}.out")
+            self.outputs.append((ep.n, out))
+            if len(self.outputs) == 2:                       # after episode 2 starts, episode 1's file must remain
+                n1, p1 = self.outputs[0]
+                r = remote.run(self.user, self.hosts.get(self.loadgen, self.loadgen), f"test -s {p1}", timeout=60,
+                               dry_run=self.args.dry_run)
+                if r.returncode != 0:
+                    raise RuntimeError(f"episode {n1}'s client output {p1} is missing after episode {ep.n} started")
+                print(f"[{self.arm}] episode {n1}'s client output is still there: {p1}", flush=True)
+            return out
+        return None
 
     def stop_load(self, ep):
         try:
@@ -112,21 +171,43 @@ class ArmRun:
         except RuntimeError:
             pass
 
-    def gate(self) -> tuple[bool, float]:
+    def gate(self, node=None, ep=None) -> tuple[bool, float]:
         f = self.cfg["faults"]
         t0 = time.time()
+        self.gate_info = {}
         model = os.path.join(self.args.work, "frozen", "model.json") if self.args.work else ""
         if not model or not os.path.exists(model):
             print(f"[{self.arm}] no frozen model on this host: gate = settle time only", flush=True)
             return False, 0.0
+        retries = fault_setting(self.cfg, "gate_crash_retries")
+        target = node if fault_setting(self.cfg, "gate_scope") == "target" else None
+        crashes = 0
         while time.time() - t0 < f["gate_timeout_s"] / self.speed:
-            if self.args.dry_run:
+            if self.args.dry_run and not os.environ.get("KT_GATE_CMD"):
                 return False, 0.0
-            r = subprocess.run([sys.executable, str(ROOT / "bin" / "kt"), "gate", "--work", self.args.work,
-                                "--arm", self.arm, "--hosts", self.args.hosts,
-                                "--seconds", str(int(f["gate_window_s"]))], capture_output=True, text=True)
+            cmd = [sys.executable, str(ROOT / "bin" / "kt"), "gate", "--work", self.args.work, "--arm", self.arm,
+                   "--hosts", self.args.hosts, "--seconds", str(int(f["gate_window_s"]))]
+            if target:
+                cmd += ["--target", target]
+            if os.environ.get("KT_GATE_CMD"):                 # tests: a stand-in gate command
+                import shlex
+                cmd = shlex.split(os.environ["KT_GATE_CMD"])
+            r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode == 0:
                 return False, time.time() - t0
+            if retries is not None and r.returncode != 3:
+                # A10 Clarification 2: a crash never counts as "phi not below 1": logged, retried at the poll
+                crashes += 1
+                append(self.flog, {"event": "gate_crash", "day": self.args.day, "arm": self.arm,
+                                   "n": ep.n if ep else None, "node": node, "rc": r.returncode,
+                                   "stderr_tail": (r.stderr or "")[-600:], "t": time.time(), "consecutive": crashes})
+                print(f"[{self.arm}] gate crashed (rc {r.returncode}, {crashes} in a row)", flush=True)
+                if crashes >= retries:
+                    self.gate_info = {"gate_crashed": True, "gate_crash_rc": r.returncode,
+                                      "gate_crash_reason": (r.stderr or "").strip()[-300:]}
+                    return False, time.time() - t0
+            else:
+                crashes = 0
             self.sleep(30)
         return True, time.time() - t0
 
@@ -140,22 +221,24 @@ class ArmRun:
             print(f"[{self.arm}] preparing the fio file on {node}", flush=True)
             self.node_fault(node, "prepare-disk", timeout=900)
         t_load = time.time()
-        self.start_load(ep, total)
+        client_out = self.start_load(ep, total)
         rec = {"event": "episode", "day": self.args.day, "arm": self.arm, "n": ep.n, "fault": ep.fault,
-               "level_pct": ep.level_pct,
-               "node_index": ep.node_index, "node": node, "load_start": t_load, "params": fault_args(self.cfg, ep.fault)}
+               "level_pct": ep.level_pct, "node_index": ep.node_index, "node": node, "load_start": t_load,
+               "params": fault_args(self.cfg, ep.fault, self.fracs.get(node))}
+        if client_out:
+            rec["client_output"] = client_out
         try:
             self.sleep(f["stress_settle_s"])
             t_s = time.time()
             self.step(ep, "settle", t_load, t_s)
-            flagged, waited = self.gate()
+            flagged, waited = self.gate(node, ep)
             t_g = time.time()
             self.step(ep, "gate", t_s, t_g)
-            rec.update(gate_flagged=flagged, gate_wait_s=waited, baseline_start=t_g)
+            rec.update(gate_flagged=flagged, gate_wait_s=waited, baseline_start=t_g, **self.gate_info)
             self.sleep(f["baseline_s"])
             t_f = time.time()
             self.step(ep, "baseline", t_g, t_f)
-            self.node_fault(node, ep.fault, "start", *fault_args(self.cfg, ep.fault))
+            self.node_fault(node, ep.fault, "start", *fault_args(self.cfg, ep.fault, self.fracs.get(node)))
             rec["fault_start"] = time.time()
             self.sleep(f["fault_s"])
             self.node_fault(node, ep.fault, "stop")
@@ -174,11 +257,12 @@ class ArmRun:
         if ep.fault == "disk" and ep.n == last:
             self.node_fault(node, "cleanup-disk")
         print(f"[{self.arm}] episode {ep.n} {ep.fault} {ep.level_pct}% on {node}: done"
-              f"{' (gate timed out, flagged)' if rec.get('gate_flagged') else ''}", flush=True)
+              f"{' (gate timed out, flagged)' if rec.get('gate_flagged') else ''}"
+              f"{' (gate crashed, flagged gate_crashed)' if rec.get('gate_crashed') else ''}", flush=True)
 
     def run(self):
-        eps = [e for e in episodes() if e.n >= self.args.start_from]
-        span = first_last_disk(episodes())
+        eps = [e for e in episodes(self.cfg, self.arm) if e.n >= self.args.start_from]
+        span = first_last_disk(episodes(self.cfg, self.arm))
         for ep in eps:
             if ABORT.is_set():
                 break
@@ -215,13 +299,17 @@ def main(argv=None):
     p.add_argument("--out", default=None, help="results dir (default paths.results)")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--speed", type=float, default=1.0)
-    p.add_argument("--day", type=int, default=6, help="the fault day (8 if two healthy days were added)")
+    p.add_argument("--day", type=int, default=None,
+                   help="the fault day (default: the config's days.fault, 6 in the kill test; 8 if two healthy days "
+                        "were added)")
     p = sub.add_parser("revert-all")
     p.add_argument("--hosts", required=True)
     p.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     cfg = KC.load(args.config)
     hosts = json.load(open(args.hosts))
+    if getattr(args, "day", 0) is None:
+        args.day = int(KC.days(cfg)["fault"])
     if args.cmd == "revert-all":
         return revert_all(cfg, hosts, args)
 
@@ -230,6 +318,14 @@ def main(argv=None):
     signal.signal(signal.SIGINT, on_signal)
     signal.signal(signal.SIGTERM, on_signal)
     arms = args.arms or list(cfg["arms"])
+    man = fault_setting(cfg, "code_manifest")
+    if man:
+        bad = check_manifest(man)
+        if bad:
+            print("REFUSING TO START: this host's code differs from the tagged manifest (A10 9.1):\n  "
+                  + "\n  ".join(bad[:20]), flush=True)
+            return 2
+        print(f"code matches {man}", flush=True)
     print("clean start: reverting any fault and stopping any load left by an earlier run", flush=True)
     revert_all(cfg, hosts, args, arms=arms)
     runs = [ArmRun(cfg, a, hosts, args) for a in arms]

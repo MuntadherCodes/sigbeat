@@ -80,7 +80,7 @@ def _timeline(cfg_s: dict, t0: int, days, hotspot_pct: float, faults: bool, faul
         f = cfg_s["faults"]
         tt = end_healthy + 600
         seq = 1000
-        for ep in episodes():
+        for ep in episodes(cfg_s):                     # the configuration's table, else the kill test's matrix
             base = int(f["baseline_s"] * fault_scale)
             dur = int(f["fault_s"] * fault_scale)
             rec = int((f["recovery_long_s"] if ep.long_recovery else f["recovery_s"]) * fault_scale)

@@ -267,9 +267,11 @@ def cmd_oc(args):
 
 
 def cmd_gate(args):
+    """Exit 0: every phi below the gate line; 3: not yet. Any other exit is a crash (kt-faults logs and retries it,
+    A10 Clarification 2)."""
     from ktlib.analysis.gate import gate_phi
     cfg = _cfg(args)
-    r = gate_phi(args.work, cfg, args.arm, json.load(open(args.hosts)), args.seconds)
+    r = gate_phi(args.work, cfg, args.arm, json.load(open(args.hosts)), args.seconds, target=args.target)
     print(json.dumps(r, indent=1))
     sys.exit(0 if r.get("pass") else 3)
 
@@ -359,6 +361,7 @@ def main(argv=None):
     sp.add_argument("--arm", required=True)
     sp.add_argument("--hosts", required=True)
     sp.add_argument("--seconds", type=int, default=900)
+    sp.add_argument("--target", default=None, help="A10: only this node's CUSUMs and the links to it")
     p("status", cmd_status)
     args = ap.parse_args(argv)
     if not hasattr(args, "config"):

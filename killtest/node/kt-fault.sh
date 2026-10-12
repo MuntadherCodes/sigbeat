@@ -90,9 +90,16 @@ case "$fault" in
         [[ -n "$KT_DISK_IOPS" ]] || { kt_log "KT_DISK_IOPS unset: run kt-fio-baseline.sh on day 1"; exit 2; }
         [[ -f "$KT_FIO_FILE" || "${DRY_RUN:-0}" == "1" ]] || { kt_log "no fio file: run prepare-disk"; exit 2; }
         rate=$(awk -v i="$KT_DISK_IOPS" -v f="$frac" 'BEGIN { r = int(i * f); if (r < 1) r = 1; print r }')
+        # A10 section 3: with KT_FIO_LOG_DIR set, fio also logs its own I/O count and mean completion latency every 10 s
+        logs=()
+        if [[ -n "${KT_FIO_LOG_DIR:-}" ]]; then
+          kt_run mkdir -p "$KT_FIO_LOG_DIR"
+          stem="$KT_FIO_LOG_DIR/kt-disk-$(date -u +%Y%m%dT%H%M%S)"
+          logs=(--write_iops_log="$stem" --write_lat_log="$stem" --log_avg_msec=10000)
+        fi
         start_unit disk -- fio --name=kt-disk --filename="$KT_FIO_FILE" --rw=randread --bs="$bs" --direct=1 \
           --ioengine=libaio --iodepth="$depth" --rate_iops="$rate" --time_based --runtime=86400 \
-          --size="${KT_FIO_FILE_MB}m" --output=/dev/null
+          --size="${KT_FIO_FILE_MB}m" --output=/dev/null "${logs[@]}"
         kt_log "disk: fio randread $bs QD$depth at $rate IOPS (${frac} x $KT_DISK_IOPS)" ;;
       stop) stop_unit disk ;;
       *) usage ;;

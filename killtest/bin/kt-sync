@@ -8,24 +8,47 @@
 # Layout written:  DEST/raw/<node>/<node>-<UTC>.jsonl.gz   DEST/runner/<arm>/{steps,repairs,health}.jsonl
 #                  DEST/capacity-<arm>.json                DEST/fio/<node>-fio-baseline.json
 # Only completed hourly files are copied (*.jsonl.gz); the open *.part file is skipped.
+#
+# A10 9.5 (optional; without them kt-sync is the kill test's):
+#   --config FILE     the configuration (default config/killtest.yaml next to this script), e.g. config/confirm.yaml
+#   --day-end EPOCH   copy only if every node's hourly file for the hour before EPOCH (the day boundary) has closed;
+#                     otherwise exit 3 and copy nothing
+#   --captures        also capture each node's system.compaction_history with cqlsh (never nodetool) and the data
+#                     file system's use, into DEST/captures/ (compaction_history-<node>-<UTC>.csv, df-<node>.jsonl)
 set -euo pipefail
 HOSTS=/opt/sigphi/killtest/hosts.json
 DEST=/opt/sigphi/results/killtest
 CFG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/config/killtest.yaml"
 USER_=$(python3 -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['paths']['ssh_user'])" "$CFG" 2>/dev/null || echo root)
 JUMP=""
+DAY_END=""
+CAPTURES=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --hosts) HOSTS=$2; shift 2 ;;
     --dest) DEST=$2; shift 2 ;;
     --user) USER_=$2; shift 2 ;;
     --jump) JUMP=$2; shift 2 ;;
+    --config) CFG=$2; USER_=$(python3 -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['paths']['ssh_user'])" "$CFG" 2>/dev/null || echo root); shift 2 ;;
+    --day-end) DAY_END=$2; shift 2 ;;
+    --captures) CAPTURES=1; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
 SSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new${JUMP:+ -J $JUMP}"
 ip() { python3 -c "import json,sys; print(json.load(open('$HOSTS'))[sys.argv[1]])" "$1"; }
 nodes=$(python3 -c "import json; h=json.load(open('$HOSTS')); print(' '.join(k for k in h if k[0] in 'nd' and k[1:].isdigit()))")
+if [[ -n "$DAY_END" ]]; then
+  last=$(date -u -d "@$((DAY_END - 3600))" +%Y%m%dT%H0000)
+  missing=""
+  for n in $nodes; do
+    $SSH "$USER_@$(ip "$n")" "test -f /var/lib/sigphi-kt/raw/$n-$last.jsonl.gz" || missing="$missing $n"
+  done
+  if [[ -n "$missing" ]]; then
+    echo "day not closed: no closed hourly file $last on:$missing; nothing copied" >&2
+    exit 3
+  fi
+fi
 mkdir -p "$DEST/raw" "$DEST/runner" "$DEST/fio"
 for n in $nodes; do
   mkdir -p "$DEST/raw/$n"
@@ -39,5 +62,19 @@ for lg in w1 w2; do
   rsync -a -e "$SSH" --include='capacity-*.json' --exclude='*' "$USER_@$(ip "$lg"):/var/lib/sigphi-kt/" "$DEST/" &
 done
 wait
+if [[ "$CAPTURES" == "1" ]]; then
+  mkdir -p "$DEST/captures"
+  CQLSH=$(python3 -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['paths']['cassandra_home'])" "$CFG" 2>/dev/null || echo /opt/cassandra)/bin/cqlsh
+  DATA=$(python3 -c "import sys,yaml; print(yaml.safe_load(open(sys.argv[1]))['paths']['cassandra_data'])" "$CFG" 2>/dev/null || echo /var/lib/cassandra/data)
+  stamp=$(date -u +%Y%m%dT%H%M%S)
+  for n in $nodes; do
+    a=$(ip "$n")
+    $SSH "$USER_@$a" "$CQLSH $a -e \"COPY system.compaction_history (id, keyspace_name, columnfamily_name, compacted_at, bytes_in, bytes_out) TO STDOUT WITH HEADER = true\"" \
+      > "$DEST/captures/compaction_history-$n-$stamp.csv" || echo "warning: compaction_history capture failed on $n" >&2
+    $SSH "$USER_@$a" "df -B1 --output=size,used,avail $DATA | tail -1" | \
+      awk -v n="$n" -v t="$(date -u +%s)" '{printf "{\"node\": \"%s\", \"t\": %s, \"size\": %s, \"used\": %s, \"avail\": %s}\n", n, t, $1, $2, $3}' \
+      >> "$DEST/captures/df-$n.jsonl" || echo "warning: df capture failed on $n" >&2
+  done
+fi
 echo "synced to $DEST: $(find "$DEST/raw" -name '*.jsonl.gz' | wc -l) raw files, $(find "$DEST/runner" -name steps.jsonl | wc -l) step logs"
 du -sh "$DEST/raw" 2>/dev/null || true

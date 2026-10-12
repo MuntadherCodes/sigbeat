@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..config import days as days_of
+from ..config import days as days_of, optional
 
 NAN = float("nan")
 THREAD_CLASSES = ["request", "netio", "messaging", "compaction", "flush", "repair", "gc", "jit", "jolokia",
@@ -381,14 +381,23 @@ def ingest(raw_dir: str, runner_dir: str, hosts: dict[str, str], capacity: dict[
                          "day boundary (it would open sealed days)")
     summary = {}
     t_seen = 0.0
+    gap = optional(cfg, ("analysis", "ingest_max_end_gap_s"))
     for arm, spec in cfg["arms"].items():
         for node in spec["nodes"]:
             files = node_files(raw_dir, node)
             if not files:
+                if gap is not None and t_max is not None:
+                    raise SystemExit(f"{node}: no raw files under {raw_dir} (A10 9.4: every node must cover the days)")
                 continue
             hdr, recs = load_node_records(files, t_max)
             if recs:
                 t_seen = max(t_seen, float(recs[-1]["t"]))
+            if gap is not None and t_max is not None:
+                last = float(recs[-1]["t"]) if recs else float("-inf")
+                if last < t_max - float(gap):
+                    raise SystemExit(f"{node}: last record at {last:.0f} ends {t_max - last:.0f} s before the end of "
+                                     f"days {days} ({t_max:.0f}); A10 9.4: a node's data must reach the window "
+                                     "taken from the runner's steps")
             iv = records_to_intervals(recs, hdr, node, iface)
             if iv.empty:
                 continue

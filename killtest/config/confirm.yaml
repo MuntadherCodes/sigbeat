@@ -4,10 +4,8 @@
 # Sections not yet updated carry the kill test's values and are listed under PENDING; each is set by its work
 # package (results/confirm/IMPLEMENT_A10.md) before the tag, and the tag's pre-flight check refuses PENDING items.
 #
-# PENDING (not yet the confirmatory values):
-#   WP7  faults (5 + 15 + 10-minute windows, 22 episodes with fixed targets), the gate's target filter and crash rule,
-#        schedule.day_seeds for days 2-10 (new seeds), calibration and probes
-#   WP8  paths, droplet sizes and the load generator (infra/terraform-confirm, infra/ansible/vars/confirm.yml)
+# PENDING: none. Every section carries A10's values (WP4-WP8); what is fixed only at the tag (the code manifest,
+# results/confirm/CODE_MANIFEST.sha256) is generated then (WP9).
 
 version: 1
 region: fra1
@@ -36,9 +34,9 @@ loadgen_size: s-4vcpu-8gb
 controller_size: s-1vcpu-2gb
 
 paths:
-  base: /opt/sigphi/killtest               # this folder, on c0, w1 and w2
+  base: /opt/sigphi/killtest               # this folder, on c0 and w1 (the package keeps its name)
   data: /var/lib/sigphi-kt                 # raw data on every host
-  results: /opt/sigphi/results/killtest    # on c0 (and copied to the laptop)
+  results: /opt/sigphi/results/confirm     # A10: on c0 (and copied to the laptop); apart from the kill test's
   cassandra_home: /opt/cassandra           # checked against the campaign: group_vars/all.yml:31 (= kt_cassandra_home)
   cassandra_data: /var/lib/cassandra/data  # the data directory on the dm-delay device (checked against the campaign repo)
   ssh_user: root                           # the campaign runs everything as root; no role creates another user
@@ -60,13 +58,13 @@ collector:
   internode_port: 7000
 
 workload:
-  partitions: 2500000          # about 2.75 GB per node with RF 3 on 3 nodes
+  partitions: 5000000          # A10 section 2, item 2: each of six nodes holds half (RF 3), still about 2.75 GB
   value_bytes: 1024
   consistency: QUORUM
   normal_mix: {write: 1, read: 3}
   burst_mix: {write: 3, read: 1}
   change_mix: {write: 1, read: 1}
-  population: "gaussian(1..2500000,1.5)"   # stdev = a third of the key range
+  population: "gaussian(1..5000000,1.5)"   # the kill test's shape scaled to the larger key range (stdev a third of it)
   threads: 512
   populate_threads: 128
   replication_factor: 3
@@ -86,11 +84,13 @@ schedule:
   repair: {level_pct: 50, minutes: 60}
   spikes: {base_pct: 40, base_min: 10, spike_pct: 95, spike_min: 3, count: 3}
   mix_change: {level_pct: 50, minutes: 30}
-  hotspot: {minutes: 20}       # level from calibration; coordinator rotates n01 -> n02 -> n03 by day
+  hotspot: {minutes: 20}       # level from calibration; coordinator rotates d01 -> ... -> d06 by day (hotspot_node)
   buffer: {level_pct: 50, minutes: 16}
   transient_s: 60
   healthy_days: [2, 3, 4, 5, 6, 7, 8, 9, 10]   # A10: burn-in 2-3, training 4-6, sealed test days 7-10
-  day_seeds: {2: 20261005, 3: 20261006, 4: 20261007, 5: 20261008, 6: 20261009, 7: 20261010}
+  # A10 section 7: new seeds, sha256("sigphi A10 confirmatory test, day <d>") first 8 hex digits mod 1e8
+  day_seeds: {2: 54699018, 3: 35621258, 4: 85569239, 5: 31296005, 6: 29904735, 7: 86964830, 8: 47105272,
+              9: 75179188, 10: 47362973}
   stop_before_step_end_s: 3    # cassandra-stress is started with duration = step - this
 
 calibration:
@@ -115,10 +115,11 @@ guards:
   disk_budget_max_frac: 0.80         # OS + swap + commitlog + 5 copies of the data
 
 faults:
+  # A10 section 7: 5 minutes of baseline, 15 of fault, at least 10 of recovery (15 after memory episodes)
   baseline_s: 300
-  fault_s: 300
-  recovery_s: 300
-  recovery_long_s: 600
+  fault_s: 900
+  recovery_s: 600
+  recovery_long_s: 900
   gate_phi_max: 1.0
   gate_timeout_s: 900
   gate_window_s: 900
@@ -129,6 +130,45 @@ faults:
   disk: {iops_frac: 0.25, bs: 4k, iodepth: 4, file_mb: 1024}
   ddelay: {ms: 1}
   net: {delay_ms: 1, loss_pct: 0.5}
+  # A10 section 7 and 9: the gate on the target only; gate crashes logged and retried, 3 in a row start the episode
+  # flagged gate_crashed (Clarification 2); one client output file per episode; the code manifest checked first;
+  # the node dead-man timer above the 15-minute fault; contention sized per node by kt-probe contention
+  gate_scope: target
+  gate_crash_retries: 3
+  per_episode_output: true
+  code_manifest: results/confirm/CODE_MANIFEST.sha256
+  dead_man_s: 1500
+  disk_frac_from_probe: true
+  # A10 section 7: 22 episodes, targets fixed here; each of the six nodes gets exactly two fault types
+  # (net d01 d02; ddelay d03 d04; disk (contention) d04 d05; cpu d01 d03; cpu_large d05 d06; mem d02 d06); judged
+  # faults at 60% and 85% on two nodes each, the large CPU co-tenant at 60% only; memory last (long recovery)
+  episodes:
+    - {fault: net, level_pct: 60, node: d01}
+    - {fault: ddelay, level_pct: 60, node: d03}
+    - {fault: disk, level_pct: 60, node: d04}
+    - {fault: cpu_large, level_pct: 60, node: d05}
+    - {fault: net, level_pct: 60, node: d02}
+    - {fault: cpu, level_pct: 60, node: d01}
+    - {fault: ddelay, level_pct: 60, node: d04}
+    - {fault: disk, level_pct: 60, node: d05}
+    - {fault: cpu, level_pct: 60, node: d03}
+    - {fault: cpu_large, level_pct: 60, node: d06}
+    - {fault: net, level_pct: 85, node: d01}
+    - {fault: ddelay, level_pct: 85, node: d03}
+    - {fault: disk, level_pct: 85, node: d04}
+    - {fault: net, level_pct: 85, node: d02}
+    - {fault: cpu, level_pct: 85, node: d01}
+    - {fault: ddelay, level_pct: 85, node: d04}
+    - {fault: disk, level_pct: 85, node: d05}
+    - {fault: cpu, level_pct: 85, node: d03}
+    - {fault: mem, level_pct: 60, node: d02}
+    - {fault: mem, level_pct: 60, node: d06}
+    - {fault: mem, level_pct: 85, node: d02}
+    - {fault: mem, level_pct: 85, node: d06}
+
+# A10 section 7: day-1 contention sizing (kt-probe contention) at 60% load, 5 minutes per fraction
+probes:
+  contention: {fracs: [0.25, 0.5, 0.75], level_pct: 60, minutes: 5, min_rise_pct: 25, skip_s: 60}
 
 analysis:
   design_loss: 0.25            # Δ0 = ln(1/(1-0.25)) = 0.2877
@@ -205,5 +245,6 @@ analysis:
   # 3 training + 4 test days (days.final_training, days.test). Section 4: between the lines with design power below
   # 0.9 is undecided, not conditional.
   power: {min_pass_prob: 0.90, max_extra_days: 2, oc_reps: 2000, mode: reference, undecided_below: 0.90}
+  ingest_max_end_gap_s: 60     # A10 9.4: ingest stops if a node's data end more than 60 s before the days' window
   peer_min: 3                  # A10 section 3: at least 3 of the 5 peers, else the interval gives no evidence
   confirm_ci: 0.95

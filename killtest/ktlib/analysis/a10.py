@@ -264,25 +264,49 @@ def contention(cfg: dict, raw_dir: str, faults_file: str, day: int) -> dict:
 
 
 # ------------------------------------------------------------------ data-disk use and merges
-def disk_use(cfg: dict, capture_dir: str | None) -> dict:
-    """Per-node data-disk use (kt-sync's daily df capture) with merge times (system.compaction_history), when the
-    captures exist (WP7: compaction_history-<node>-day<d>.csv, df-<node>-day<d>.txt)."""
-    if not capture_dir or not os.path.isdir(capture_dir):
+def _raw_disk_use(raw_dir: str, nodes, every_s: int = 600) -> list[dict]:
+    """The collector's data file-system use ("dsk" records), one sample per every_s per node."""
+    out = []
+    for n in nodes:
+        last = -1e18
+        for p in sorted(glob.glob(os.path.join(raw_dir, n, f"{n}-*.jsonl.gz"))):
+            with gzip.open(p, "rt", encoding="utf-8") as f:
+                for line in f:
+                    if '"dsk"' not in line:
+                        continue
+                    r = json.loads(line)
+                    t, d = r.get("t"), r.get("dsk") or {}
+                    if t is None or t - last < every_s:
+                        continue
+                    last = t
+                    out.append({"node": n, "t": float(t), "used_frac": d.get("used_frac"),
+                                "free_bytes": d.get("free_bytes"),
+                                "root_used_frac": (d.get("root") or {}).get("used_frac")})
+    return out
+
+
+def disk_use(cfg: dict, capture_dir: str | None, raw_dir: str | None = None) -> dict:
+    """A10 section 3: per-node data-disk use (the collector's "dsk" records, sampled every 10 minutes) with merge
+    times (system.compaction_history captured daily by `kt-sync --captures` with cqlsh: compacted_at, bytes in/out)."""
+    nodes = [n for spec in cfg["arms"].values() for n in spec["nodes"]]
+    use = _raw_disk_use(raw_dir, nodes) if raw_dir and os.path.isdir(raw_dir) else []
+    merges = []
+    if capture_dir and os.path.isdir(capture_dir):
+        seen = set()
+        for p in sorted(glob.glob(os.path.join(capture_dir, "compaction_history-*.csv"))):
+            node = os.path.basename(p).split("-")[1]
+            try:
+                D = pd.read_csv(p)
+            except (ValueError, OSError, pd.errors.EmptyDataError):
+                continue
+            for r in D.to_dict("records"):
+                if (node, r.get("id")) in seen:          # daily captures overlap: each merge once
+                    continue
+                seen.add((node, r.get("id")))
+                merges.append(dict(r, node=node))
+    if not use and not merges:
         return {"note": "no day captures found"}
-    merges, use = [], []
-    for p in sorted(glob.glob(os.path.join(capture_dir, "compaction_history-*.csv"))):
-        node = os.path.basename(p).split("-")[1]
-        try:
-            D = pd.read_csv(p)
-        except (ValueError, OSError):
-            continue
-        D["node"] = node
-        merges.append(D)
-    for p in sorted(glob.glob(os.path.join(capture_dir, "df-*.jsonl"))):
-        with open(p, encoding="utf-8") as f:
-            use += [json.loads(x) for x in f if x.strip()]
-    M = pd.concat(merges, ignore_index=True) if merges else pd.DataFrame()
-    return {"merges": M.to_dict("records") if len(M) else [], "disk_use": use}
+    return {"disk_use": use, "merges": merges}
 
 
 # ------------------------------------------------------------------ stage
@@ -304,6 +328,6 @@ def stage_reports(work: str, cfg: dict, raw_dir: str | None = None, faults_file:
         out["hourly_corr"] = hourly_corr(work, cfg, test_days, rc["hourly_corr_field"])
     if raw_dir and faults_file and os.path.exists(faults_file):
         out["contention"] = contention(cfg, raw_dir, faults_file, int(day_roles(cfg)["fault"]))
-    out["disk_use"] = disk_use(cfg, capture_dir)
+    out["disk_use"] = disk_use(cfg, capture_dir, raw_dir)
     write_stage(work, "reports", out)
     return out

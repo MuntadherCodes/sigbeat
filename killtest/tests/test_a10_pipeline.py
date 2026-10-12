@@ -22,7 +22,7 @@ INF = float("inf")
 def run(tmp_path_factory):
     out = str(tmp_path_factory.mktemp("a10"))
     cfg0 = copy.deepcopy(CFG)
-    cfg0["faults"].update(fault_s=900, recovery_s=600, recovery_long_s=900)
+    cfg0["faults"].update(fault_s=900, recovery_s=600, recovery_long_s=900, dead_man_s=1500)
     generate(out, cfg0, scale=0.15, seed=12, noise=0.05, faults=True, days=(2, 3, 4), fault_day=6,
              jolokia_latency=True)
     cfg = json.load(open(os.path.join(out, "config-synth.json")))
@@ -135,3 +135,31 @@ def test_report_has_the_a10_sections(run):
               "## Real-fault T_D per episode", "## Attribution (A10 section 6", "## Reports beside the verdict",
               "EXPLORATORY", "Sample-size rule on the training days' noise"):
         assert h in text, h
+
+
+def test_gate_target_filter(run):
+    """A10 section 7: the gate on the target node's own CUSUMs and the monitors' link CUSUMs to it; peer fields still
+    see every node's frames; report-only LINK never gates."""
+    import pandas as pd
+    from ktlib.analysis.gate import phi_from_frames
+    from ktlib.analysis.ingest import load_intervals, load_links
+    work, cfg = run["work"], run["cfg"]
+    model = S.load_model(work)
+    for arm, spec in cfg["arms"].items():
+        nodes = spec["nodes"]
+        iv = {}
+        for n in nodes:
+            d = load_intervals(work, n)
+            iv[n] = d[d["day"] == 6].head(90).reset_index(drop=True)
+        g = set().union(*(set(x["g"]) for x in iv.values()))
+        lk = pd.concat([load_links(work, n) for n in nodes], ignore_index=True)
+        lk = lk[lk["g"].isin(g)]
+        every = phi_from_frames(model, cfg, arm, iv, lk)
+        tgt = nodes[1]
+        one = phi_from_frames(model, cfg, arm, iv, lk, target=tgt)
+        assert one["target"] == tgt and one["phi"] and set(one["phi"]) < set(every["phi"])
+        for k in one["phi"]:
+            part, unit = k.split("/", 1)
+            assert unit == tgt or unit.endswith(">" + tgt), k
+            assert one["phi"][k] == every["phi"][k]
+        assert any(k.startswith("LINKR/") for k in one["phi"]) and not any(k.startswith("LINK/") for k in every["phi"])

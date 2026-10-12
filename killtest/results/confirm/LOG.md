@@ -479,3 +479,111 @@ New structured settings in `ktlib/config.py` (`OPTIONAL_OTHER`, each with its ow
 | R4 | faults day 8 and final: 0 and 0 (17 s) |
 
 Ignored keys: `ingest_log`, `previous_runs` only. WP6 done.
+
+## 2026-10-12: WP7, runner, gate, node scripts, probes, sync
+
+### Code (every new setting is optional; without it each tool is the kill test's)
+
+- **Episode table** (`ktlib/episodes.py`): `episodes(cfg, arm)` returns the configuration's `faults.episodes` table
+  when present (targets by name), else the kill test's 18-per-arm matrix (unchanged). Memory episodes get the long
+  recovery. `synth.py` uses it.
+- **`config.py`:** `FAULT_SETTINGS` / `fault_setting()` and `_check_faults`:
+  - `gate_scope` (arm | target);
+  - `gate_crash_retries`;
+  - `per_episode_output`;
+  - `code_manifest`;
+  - `dead_man_s`;
+  - `disk_frac_from_probe`;
+  - `episodes` (each entry: a known fault type, a whole-percent load, a node of the arms).
+  - **New always-on check:** a fault window that does not fit under the node dead-man timer (`fault_s + 60 >= 900`
+    without `dead_man_s`) is refused. `kt-fault.sh` ends every fault after `KT_FAULT_MAX_S` = 900 s by default,
+    exactly A10's 15-minute fault, so every confirmatory fault would have been cut off at its end. The kill test's
+    5-minute faults pass this check.
+- **Gate** (`gate.py`, `bin/kt gate --target`): with a target, only that node's own CUSUMs and the monitors' link
+  CUSUMs to it count; every node's frames are still read for the peer fields. `kt gate` exits 0 (pass) or 3 (not
+  yet); any other exit is a crash.
+- **`bin/kt-faults`:**
+  - **Gate crashes** (A10 Clarification 2): with `gate_crash_retries`, each crash (exit other than 0 or 3) is
+    logged as a `gate_crash` event with its exit code and stderr tail and retried at the normal poll. After N in a
+    row, the episode starts flagged `gate_crashed`, with the reason, distinct from `gate_flagged`. Without the
+    setting, a crash counts as "not yet", as in the kill test.
+  - **Target gate:** `--target` is passed with `gate_scope: target`.
+  - **One client output file per episode** (A10 9.3, LESSONS 1): `--seq 9000+n` gives each episode its own
+    `d<day>-s<seq>.out`, which goes into the episode record. After episode 2 starts, the runner checks on the load
+    generator that episode 1's file is still there, and stops if not.
+  - **Code manifest** (A10 9.1): with `code_manifest`, the runner refuses to start (exit 2) unless every file listed
+    matches this host's copy.
+  - **Dead-man timer:** `dead_man_s` is passed as `sudo env KT_FAULT_MAX_S=…`.
+  - **Contention size:** with `disk_frac_from_probe`, each contention episode uses kt-probe's chosen fraction for its
+    node (the probe file is required).
+  - `--day` defaults to `days.fault`.
+- **`node/kt-fault.sh`:** with `KT_FIO_LOG_DIR` set, fio adds `--write_iops_log`, `--write_lat_log` and
+  `--log_avg_msec=10000`; unset, the command line is unchanged.
+- **`bin/kt-probe contention`** (A10 section 7): on each contention target from the episode table, at 60% load,
+  it tries 25, 50 and 75% of IOPS for 5 minutes each (a 5-minute baseline before each). It measures local read
+  latency (Jolokia total/count, the first 60 s skipped) and keeps the lowest fraction whose rise is ≥ 25%;
+  otherwise 75%, flagged. Writes `probe-<arm>-contention.json` with `chosen`, `rises` and `settings`.
+- **`bin/kt-sync`** (A10 9.5):
+  - `--day-end EPOCH` copies nothing (exit 3) unless every node's hourly file for the hour before the boundary has
+    closed.
+  - `--captures` adds `system.compaction_history` via `cqlsh … COPY … TO STDOUT` (never nodetool) and the data file
+    system's `df`, into `captures/`.
+  - `--config` added.
+- **`ingest.py`** (A10 9.4): with `analysis.ingest_max_end_gap_s`, ingest stops if a node has no raw files or its
+  last record ends more than that before the day window taken from the runner's steps. Unset, nothing changes, as
+  R5 checks.
+- **`a10.disk_use`:** data-disk use from the collector's `dsk` records (one sample per 10 min) plus the merges from
+  the compaction-history captures (de-duplicated across daily captures).
+- **`results/confirm/tools/code_manifest.py`:** writes `CODE_MANIFEST.sha256` (git-tracked `bin/`, `ktlib/`,
+  `node/`, `config/`; it refuses with uncommitted changes) or checks one. It is generated at the tag, in WP9.
+- **`config/confirm.yaml`:**
+  - the 22-episode table: net d01 d02; ddelay d03 d04; contention d04 d05; cpu d01 d03; cpu_large d05 d06; mem d02
+    d06; each node has two types; no node twice in a row; memory last;
+  - windows 300 + 900 + 600 (900 after memory), about 12.1 h before gate waits;
+  - `gate_scope: target`, `gate_crash_retries: 3`, `per_episode_output`, `code_manifest`, `dead_man_s: 1500`,
+    `disk_frac_from_probe`;
+  - probe settings;
+  - new day seeds for days 2–10 (sha256 of "sigphi A10 confirmatory test, day d"; none equal the kill test's);
+  - 5 M partitions with the population scaled to the larger key range;
+  - `ingest_max_end_gap_s: 60`.
+  - The WP7 PENDING line is removed.
+- **For the author to review:** the episode table's node assignment and order are mine (A10 fixes only the counts
+  and "each node exactly two fault types"). They are fixed now, before the tag.
+
+### Tests
+
+- **New `tests/test_a10_tools.py`** (12, 17 s):
+  - the episode table's rules and windows, seeds, partitions;
+  - refused fault settings, including the dead-man check;
+  - a 22-episode confirm dry run: day 11, targets, 22 distinct client files and `--seq 9001…9022`, the episode-1
+    file check, the dead-man pass-through, the probe-sized contention;
+  - the gate crash rule with a stand-in gate: exit 1 gives three logged crashes per episode and `gate_crashed`,
+    never `gate_flagged`; exit 3 gives a timeout, flagged, never a crash;
+  - manifest refusal: one changed digest exits 2 before anything runs;
+  - `kt-runner hold` writes one output per step id;
+  - fio logs with and without `KT_FIO_LOG_DIR`;
+  - the probe's choice rule and dry run;
+  - kt-sync's closed-day rule (exit 3 and nothing copied while d06's last hour is open) and captures, with fake ssh
+    and rsync;
+  - ingest stops on an early-ending node and on a node without files; the default does not.
+- **`tests/test_a10_pipeline.py`:** the gate's target filter on the synthetic fault day: a strict subset, every
+  unit is the target or a link to it, φ equal to the arm-wide run, LINKR present, LINK never.
+- `tests/test_tools_dryrun.py` (the kill test's runner) passes unchanged.
+- **Corrected while testing:** my WP6 pipeline fixture set 15-minute faults without `dead_man_s`, so the new check
+  refused it; the fixture now sets it.
+
+### Harness `wp7-runner-tools` (R0–R5; ingest changed, so R5): ALL PASS, 22:17:46–22:54:48
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 118 passed (1101 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (240 s) |
+| R3 | verdict days 4–7: 0 differences, 0 numeric; issues exactly the code change (333 s) |
+| R4 | faults day 8 and final: 0 and 0 (18 s) |
+| R5 | `kt ingest` days 2–8 with WP7's ingest: 12 tables identical, `ingest.json` equal (530 s) |
+
+R5 on unchanged ingest code was proven in WP4 (`wp4-r5-head-ingest`). Ignored keys: `ingest_log`, `previous_runs`
+only. While R2–R5 ran (they read only `config/killtest.yaml`), three WP8 lines went into `config/confirm.yaml`:
+`paths.results` → `/opt/sigphi/results/confirm`, the PENDING header cleared, and a comment. They are committed here
+with WP7 and listed again under WP8. WP7 done.
