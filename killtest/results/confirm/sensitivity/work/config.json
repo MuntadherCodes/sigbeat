@@ -1,0 +1,358 @@
+{
+ "version": 1,
+ "region": "fra1",
+ "interval_s": 10,
+ "arms": {
+  "shared": {
+   "cluster_name": "kt-shared",
+   "droplet_size": "s-2vcpu-4gb",
+   "nodes": [
+    "n01",
+    "n02",
+    "n03"
+   ],
+   "loadgen": "w1"
+  },
+  "dedicated": {
+   "cluster_name": "kt-dedicated",
+   "droplet_size": "c2-2vcpu-4gb",
+   "nodes": [
+    "d01",
+    "d02",
+    "d03"
+   ],
+   "loadgen": "w2"
+  }
+ },
+ "controller": "c0",
+ "loadgen_size": "s-4vcpu-8gb",
+ "controller_size": "s-1vcpu-2gb",
+ "paths": {
+  "base": "/opt/sigphi/killtest",
+  "data": "/var/lib/sigphi-kt",
+  "results": "/opt/sigphi/results/killtest",
+  "cassandra_home": "/opt/cassandra",
+  "cassandra_data": "/var/lib/cassandra/data",
+  "ssh_user": "root"
+ },
+ "collector": {
+  "port": 9115,
+  "bind": "0.0.0.0",
+  "thread_every_s": 10,
+  "jolokia_every_s": 10,
+  "ss_every_s": 10,
+  "platform_every_s": 60,
+  "disk_every_s": 60,
+  "rotate_minutes": 60,
+  "recent_buffer_s": 1800,
+  "iface": "eth1",
+  "data_dm": "auto",
+  "cassandra_unit": "cassandra.service",
+  "jolokia_url": "http://127.0.0.1:8778/jolokia/",
+  "internode_port": 7000
+ },
+ "workload": {
+  "partitions": 2500000,
+  "value_bytes": 1024,
+  "consistency": "QUORUM",
+  "normal_mix": {
+   "write": 1,
+   "read": 3
+  },
+  "burst_mix": {
+   "write": 3,
+   "read": 1
+  },
+  "change_mix": {
+   "write": 1,
+   "read": 1
+  },
+  "population": "gaussian(1..2500000,1.5)",
+  "threads": 512,
+  "populate_threads": 128,
+  "replication_factor": 3,
+  "stress_bin": "/opt/cassandra/tools/bin/cassandra-stress",
+  "nodetool_bin": "/opt/cassandra/bin/nodetool",
+  "keyspace": "keyspace1",
+  "table": "standard1"
+ },
+ "schedule": {
+  "levels_pct": [
+   5,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   95
+  ],
+  "block_step_min": 8,
+  "blocks_per_day": 10,
+  "sweep": {
+   "levels_pct": [
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    95,
+    90,
+    80,
+    70,
+    60,
+    50,
+    40,
+    30,
+    20
+   ],
+   "step_min": 5
+  },
+  "diurnal": {
+   "minutes": 240,
+   "step_min": 5,
+   "mid_pct": 55,
+   "amp_pct": 30,
+   "period_min": 120
+  },
+  "trough": {
+   "low_pct": 5,
+   "low_min": 20,
+   "idle_min": 10
+  },
+  "burst": {
+   "burst_pct": 80,
+   "burst_min": 10,
+   "drain_pct": 40,
+   "drain_min": 30
+  },
+  "repair": {
+   "level_pct": 50,
+   "minutes": 60
+  },
+  "spikes": {
+   "base_pct": 40,
+   "base_min": 10,
+   "spike_pct": 95,
+   "spike_min": 3,
+   "count": 3
+  },
+  "mix_change": {
+   "level_pct": 50,
+   "minutes": 30
+  },
+  "hotspot": {
+   "minutes": 20
+  },
+  "buffer": {
+   "level_pct": 50,
+   "minutes": 16
+  },
+  "transient_s": 60,
+  "healthy_days": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "day_seeds": {
+   "2": 20261005,
+   "3": 20261006,
+   "4": 20261007,
+   "5": 20261008,
+   "6": 20261009,
+   "7": 20261010
+  },
+  "stop_before_step_end_s": 3
+ },
+ "calibration": {
+  "saturation_threads": 64,
+  "saturation_s": 300,
+  "hold_fractions": [
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "fallback_fractions": [
+   0.6,
+   0.5,
+   0.45,
+   0.4,
+   0.35,
+   0.3
+  ],
+  "hold_s": 600,
+  "check_levels_pct": [
+   5,
+   20,
+   95
+  ],
+  "check_hold_s": 180,
+  "achieved_min": 0.99,
+  "p99_max_ms": 100,
+  "hotspot_candidates_pct": [
+   60,
+   50,
+   40,
+   30,
+   20
+  ],
+  "hotspot_hold_s": 300,
+  "hotspot_coordinator_max_frac": 0.9
+ },
+ "guards": {
+  "loadgen_cpu_max": 0.7,
+  "achieved_min_step": 0.98,
+  "disk_stop_used_frac": 0.9,
+  "disk_stop_free_vs_largest_sstable": 1.5,
+  "disk_budget_max_frac": 0.8
+ },
+ "faults": {
+  "baseline_s": 300,
+  "fault_s": 300,
+  "recovery_s": 300,
+  "recovery_long_s": 600,
+  "gate_phi_max": 1.0,
+  "gate_timeout_s": 900,
+  "gate_window_s": 900,
+  "stress_settle_s": 120,
+  "cpu": {
+   "quota_pct": 50,
+   "period_ms": 200,
+   "workers": 2
+  },
+  "cpu_large": {
+   "quota_pct": 100,
+   "period_ms": 200,
+   "workers": 2
+  },
+  "mem": {
+   "leave_cache_mb": 300,
+   "cgroup_slack_mb": 64
+  },
+  "disk": {
+   "iops_frac": 0.25,
+   "bs": "4k",
+   "iodepth": 4,
+   "file_mb": 1024
+  },
+  "ddelay": {
+   "ms": 1
+  },
+  "net": {
+   "delay_ms": 1,
+   "loss_pct": 0.5
+  }
+ },
+ "analysis": {
+  "design_loss": 0.25,
+  "min_req_per_interval": 50,
+  "min_ios_per_interval": 10,
+  "bin_width_lnx": 0.1,
+  "range_margin_frac": 0.1,
+  "min_intervals_per_curve_bin": 6,
+  "load_bins_pct": [
+   5,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   95
+  ],
+  "segment_intervals": 42,
+  "bootstrap_reps": 1000,
+  "huber_c": 3.0,
+  "knee": {
+   "fields": [
+    "F3",
+    "F7",
+    "LINK"
+   ],
+   "candidates": [
+    5,
+    3,
+    2
+   ]
+  },
+  "choice_rule": "go_column",
+  "centre_curves": true,
+  "exclude_hotspot_coordinator": true,
+  "count_design_ratio": 3.0,
+  "count_llr_min_mu": 0.1,
+  "count_floor_per_node_day": 1.0,
+  "target_fa_per_pair_week": 1.0,
+  "n_cusums_per_pair": 9,
+  "threshold_allowance": 0.27,
+  "chain_states": 600,
+  "fa_check": {
+   "k_values": [
+    2,
+    3
+   ],
+   "ratio_ub_max": 1.3,
+   "ratio_go_mode": "bias_equivalent",
+   "min_ref_excursions": 10,
+   "implied_max_factor": 2.0,
+   "kill_threshold_factor": 1.7
+  },
+  "bias": {
+   "go_pooled": 0.1,
+   "go_node": 0.15,
+   "kill": 0.2,
+   "ci": 0.9,
+   "kill_family_alpha": 0.1,
+   "min_cell_intervals": 20,
+   "peer_rule": "node_interval"
+  },
+  "noise": {
+   "go_ratio_max": 1.1
+  },
+  "counts": {
+   "go_mult_max": 11.4,
+   "kill_mult_min": 118.0,
+   "cost_reference": "budget"
+  },
+  "detection": {
+   "losses": [
+    0.1,
+    0.25,
+    0.5
+   ],
+   "onsets_per_node": 200,
+   "go_median_s": 120,
+   "kill_median_s_at_50": 120,
+   "seed": 4242
+  },
+  "real_faults": {
+   "go_lb": 1.0,
+   "kill_lb": 0.75,
+   "count_go_lb": 3.0,
+   "count_kill_lb": 1.82,
+   "ci_one_sided": 0.9,
+   "censor_s": 300,
+   "skip_first_s": 60
+  },
+  "coverage": {
+   "conditional_below": 0.95,
+   "no_claim_below": 0.8
+  },
+  "power": {
+   "min_pass_prob": 0.9,
+   "max_extra_days": 2,
+   "oc_reps": 2000
+  },
+  "confirm_ci": 0.95
+ }
+}

@@ -1,0 +1,37 @@
+run,arm,field,variant,knee,healthy,final,real_faults,part,part_status,bias,noise,fa,detection,coverage,oc,bias_max_abs_pooled_D0,bias_max_abs_node_D0,noise_ratio,fa_ratio_k2_ub,fa_ratio_go_line,fa_implied_factor,fa_implied_factor_at_kill
+killtest,shared,F2,primary,,kill,kill,{},F2,kill,kill,go,kill,go,,,0.35902460579172174,0.432334390009639,0.9789702224704445,0.947235853926163,1.9274085219814217,92.47916797512231,10.165307011048354
+killtest,shared,F3,primary,,kill,kill,"{""cpu:F3"": ""between"", ""cpu_large:F3"": ""go""}",F3,kill,kill,go,kill,go,,,2.294738667514931,2.7105292719527174,0.95894522422585,0.9914274661276464,3.095554012737874,5569.639978600361,3268.0295831161743
+killtest,shared,F4,primary,,go,go,{},F4,go,,,go,n/a,,,,,,0.7297521671645912,2.721178936245411,1.0498246231036097,3.591897033144111e-05
+killtest,shared,F5,primary,,kill,kill,"{""mem:F5"": ""kill""}",F5,kill,,,kill,n/a,,,,,,1.0927498931410011,3.1692486135072016,452.826289430643,1.374917252090274
+killtest,shared,F7,primary,,kill,kill,"{""ddelay:F7"": ""go"", ""disk:F7"": ""kill""}",F7,kill,kill,between,kill,go,,,0.5235398752635501,0.8373472657920593,1.1663650992320511,1.0424725462363704,2.038267859695781,5431.136309893303,2796.77686901681
+killtest,shared,F10,,,undecided,undecided,{},,,,,,,,,,,,,,,
+killtest,shared,F11,primary,,conditional,conditional,"{""net:F11"": ""go""}",F11,between,,,between,n/a,,,,,,0.9363946334537259,2.8935385021576114,19.37963085949856,0.0045396015180417535
+killtest,shared,LINK,primary,,kill,kill,"{""net:LINK"": ""go""}",LINK,kill,kill,go,kill,go,,,2.394051257721418,3.1594571920583605,1.0244300180438106,0.5590909027028739,1.8717948815574923,1984.967709730725,1118.0367332452395
+killtest,shared,LINKR,primary,,go,go,{},LINKR,go,,,go,n/a,,,,,,1.0610343057310372,2.7991893462066297,0.11074695741527178,9.293897771971205e-07
+killtest,dedicated,F2,primary,,kill,kill,{},F2,kill,kill,go,kill,between,,,0.42231389933974456,0.5582056962538163,1.0597623694959837,0.8814707002003144,1.9577642854527524,413.06979853656003,195.39165705619186
+killtest,dedicated,F3,primary,,kill,kill,"{""cpu:F3"": ""go"", ""cpu_large:F3"": ""go""}",F3,kill,kill,go,kill,go,,,1.6956676666400108,2.3700468104763512,1.0299001141502724,0.9913136952107464,2.6742928547163403,3225.867126748398,1872.7064095206854
+killtest,dedicated,F4,primary,,go,go,{},F4,go,,,go,n/a,,,,,,1.3037328573740758,2.53358319589706,0.007633862284361978,2.064811733899978e-08
+killtest,dedicated,F5,primary,,kill,kill,"{""mem:F5"": ""kill""}",F5,kill,,,kill,n/a,,,,,,6.184075519101409,3.0243912417815975,1553.2077245803416,13.85915664418839
+killtest,dedicated,F7,primary,,kill,kill,"{""ddelay:F7"": ""go"", ""disk:F7"": ""kill""}",F7,kill,between,go,kill,go,,,0.25397192383684214,0.2684076686471807,1.031262669720063,1.2748883686608707,1.8170810897002696,49.582480040118206,1.406917066393011
+killtest,dedicated,F10,,,undecided,undecided,{},,,,,,,,,,,,,,,
+killtest,dedicated,F11,primary,,conditional,conditional,"{""net:F11"": ""go""}",F11,between,,,between,n/a,,,,,,0.975270770601274,2.706711910139014,4.000043517064501,0.00021613596272771084
+killtest,dedicated,LINK,primary,,kill,kill,"{""net:LINK"": ""go""}",LINK,kill,kill,go,kill,between,,,0.8514186366541631,4.586684139682958,1.0010536010522375,1.099251096610614,2.144436623784613,1601.9238804159409,800.4553060692796
+killtest,dedicated,LINKR,primary,,conditional,conditional,{},LINKR,between,,,between,n/a,,,,,,1.1169764210492694,2.6957738298030667,4.2468276353225844,0.0006670329821327088
+sensitivity,shared,F2,primary,,kill,kill,{},F2,kill,kill,go,kill,go,,,0.35902460579172174,0.432334390009639,0.9789702224704445,0.947235853926163,1.9274085219814217,92.47916797512231,10.165307011048354
+sensitivity,shared,F3,primary,,kill,kill,"{""cpu:F3"": ""between"", ""cpu_large:F3"": ""go""}",F3,kill,kill,go,kill,go,,,2.294738667514931,2.7105292719527174,0.9590207381000678,0.9914274661276464,3.098223732110665,5574.808683687893,3271.0657489058217
+sensitivity,shared,F4,primary,,go,go,{},F4,go,,,go,n/a,,,,,,0.7297521671645912,2.721178936245411,1.0498246231036097,3.591897033144111e-05
+sensitivity,shared,F5,primary,,kill,kill,"{""mem:F5"": ""kill""}",F5,kill,,,kill,n/a,,,,,,1.0927498931410011,3.1692486135072016,452.826289430643,1.374917252090274
+sensitivity,shared,F7,primary,,kill,kill,"{""ddelay:F7"": ""go"", ""disk:F7"": ""kill""}",F7,kill,kill,between,kill,go,,,0.33419341034712124,0.8373472657920593,1.119174658012216,0.9420261456503223,2.038267859695781,6269.1655371127845,3271.7613231730866
+sensitivity,shared,F10,,,undecided,undecided,{},,,,,,,,,,,,,,,
+sensitivity,shared,F11,primary,,conditional,conditional,"{""net:F11"": ""go""}",F11,between,,,between,n/a,,,,,,0.9363946334537259,2.8935385021576114,19.37963085949856,0.0045396015180417535
+sensitivity,shared,LINK,primary,,kill,kill,"{""net:LINK"": ""go""}",LINK,kill,kill,go,kill,go,,,2.394051257721418,3.1594571920583605,1.0244300180438106,0.5590909027028739,1.8717948815574923,1984.967709730725,1118.0367332452395
+sensitivity,shared,LINKR,primary,,go,go,{},LINKR,go,,,go,n/a,,,,,,1.0610343057310372,2.7991893462066297,0.11074695741527178,9.293897771971205e-07
+sensitivity,dedicated,F2,primary,,kill,kill,{},F2,kill,kill,go,kill,between,,,0.42231389933974456,0.5582056962538163,1.0597623694959837,0.8814707002003144,1.9577642854527524,413.06979853656003,195.39165705619186
+sensitivity,dedicated,F3,primary,,kill,kill,"{""cpu:F3"": ""go"", ""cpu_large:F3"": ""go""}",F3,kill,kill,go,kill,go,,,1.6956676666400108,2.3700468104763512,1.0299001141502724,0.9913136952107464,2.6742928547163403,3225.867126748398,1872.7064095206854
+sensitivity,dedicated,F4,primary,,go,go,{},F4,go,,,go,n/a,,,,,,1.3037328573740758,2.53358319589706,0.007633862284361978,2.064811733899978e-08
+sensitivity,dedicated,F5,primary,,kill,kill,"{""mem:F5"": ""kill""}",F5,kill,,,kill,n/a,,,,,,6.184075519101409,3.0243912417815975,1553.2077245803416,13.85915664418839
+sensitivity,dedicated,F7,primary,,kill,kill,"{""ddelay:F7"": ""go"", ""disk:F7"": ""kill""}",F7,kill,between,go,kill,go,,,0.25397192383684214,0.2684076686471807,1.031262669720063,1.2748883686608707,1.8170810897002696,49.582480040118206,1.406917066393011
+sensitivity,dedicated,F10,,,undecided,undecided,{},,,,,,,,,,,,,,,
+sensitivity,dedicated,F11,primary,,conditional,conditional,"{""net:F11"": ""go""}",F11,between,,,between,n/a,,,,,,0.975270770601274,2.706711910139014,4.000043517064501,0.00021613596272771084
+sensitivity,dedicated,LINK,primary,,kill,kill,"{""net:LINK"": ""go""}",LINK,kill,between,go,kill,between,,,0.5609583466671678,0.8315603273013932,0.9880382675558712,0.9951551712526097,2.1664890836179116,1309.0347086604281,622.5191737185639
+sensitivity,dedicated,LINKR,primary,,conditional,conditional,{},LINKR,between,,,between,n/a,,,,,,1.1169764210492694,2.6957738298030667,4.2468276353225844,0.0006670329821327088

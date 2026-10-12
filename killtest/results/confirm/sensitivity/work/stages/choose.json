@@ -1,0 +1,1123 @@
+{
+ "stage": "choose",
+ "time": 1791202390.9394941,
+ "reps": 1000,
+ "arms": {
+  "shared": {
+   "F2": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.38800586820349153,
+        "coverage": 0.9977459114670759
+       }
+      }
+     },
+     {
+      "variant": "reqthreads",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.44079537279705294,
+        "coverage": 0.9977459114670759
+       }
+      }
+     },
+     {
+      "variant": "costmodel",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.5464870848751687,
+        "coverage": 0.9977459114670759
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.1127101844769822,
+        "coverage": 0.9973622368231739
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F3": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.057086734339261,
+        "coverage": 0.9977459114670759
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.1234521042244037,
+        "coverage": 0.9824948443719725
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.1234521042244037,
+        "coverage": 0.9824948443719725
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.9705276343580849,
+        "coverage": 0.8295525394465493
+       }
+      }
+     },
+     {
+      "variant": "reqthreads",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.148143887137197,
+        "coverage": 0.9977459114670759
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.2013647110646013,
+        "coverage": 0.9824948443719725
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.2013647110646013,
+        "coverage": 0.9824948443719725
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.0457614259416776,
+        "coverage": 0.8295525394465493
+       }
+      }
+     },
+     {
+      "variant": "cgpsi",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.7674105296083993,
+        "coverage": 0.9977459114670759
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.7674105296083993,
+        "coverage": 0.9977459114670759
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.7674105296083993,
+        "coverage": 0.9977459114670759
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.7674105296083993,
+        "coverage": 0.9977459114670759
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.3314860239334632,
+        "coverage": 0.9973622368231739
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.3314860239334632,
+        "coverage": 0.9821111697280706
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.3314860239334632,
+        "coverage": 0.9821111697280706
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.3314860239334632,
+        "coverage": 0.8291688648026474
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F4": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F4": {
+        "status": "between",
+        "ratio": 1.304413084111921,
+        "mult_hi": 291.34929937421475
+       }
+      }
+     },
+     {
+      "variant": "perreq",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F4": {
+        "status": "kill",
+        "ratio": 1.5482668036827982,
+        "mult_hi": 1659.958270680192
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F5": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F5": {
+        "status": "kill",
+        "ratio": 1.4839559329164993,
+        "mult_hi": 9491.038633205755
+       }
+      }
+     },
+     {
+      "variant": "swapanon",
+      "skipped": "F5: no events in 41806 usable intervals of days 2-3"
+     },
+     {
+      "variant": "filerefault",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F5": {
+        "status": "kill",
+        "ratio": 1.5167009865678476,
+        "mult_hi": 12739.198129324162
+       }
+      }
+     },
+     {
+      "variant": "cgmajor",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F5": {
+        "status": "kill",
+        "ratio": 1.486200731309323,
+        "mult_hi": 11163.975202351743
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F7": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.5573915554115194,
+        "coverage": 0.9969785621792719
+       },
+       "F7@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.5573915554115194,
+        "coverage": 0.9969785621792719
+       },
+       "F7@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.5573915554115194,
+        "coverage": 0.9969785621792719
+       },
+       "F7@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.5573915554115194,
+        "coverage": 0.9969785621792719
+       }
+      }
+     },
+     {
+      "variant": "split",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7r@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8094501599142285,
+        "coverage": 0.9763080907390533
+       },
+       "F7r@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8094501599142285,
+        "coverage": 0.9763080907390533
+       },
+       "F7r@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8094501599142285,
+        "coverage": 0.9763080907390533
+       },
+       "F7r@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8094501599142285,
+        "coverage": 0.9763080907390533
+       },
+       "F7w@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.85737955245398,
+        "coverage": 0.9969306028487842
+       },
+       "F7w@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.85737955245398,
+        "coverage": 0.9969306028487842
+       },
+       "F7w@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.85737955245398,
+        "coverage": 0.9969306028487842
+       },
+       "F7w@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.872173731144243,
+        "coverage": 0.993573449714642
+       }
+      }
+     },
+     {
+      "variant": "slave",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.554953810746642,
+        "coverage": 0.996403050213419
+       },
+       "F7@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.554953810746642,
+        "coverage": 0.996403050213419
+       },
+       "F7@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.554953810746642,
+        "coverage": 0.996403050213419
+       },
+       "F7@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.554953810746642,
+        "coverage": 0.996403050213419
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.4400905482959707,
+        "coverage": 0.9969785621792719
+       },
+       "F7@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.4400905482959707,
+        "coverage": 0.9969785621792719
+       },
+       "F7@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.4400905482959707,
+        "coverage": 0.9969785621792719
+       },
+       "F7@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.4400905482959707,
+        "coverage": 0.9969785621792719
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F10": {
+    "variant": null,
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "skipped": "F10: no events in 41806 usable intervals of days 2-3"
+     }
+    ],
+    "note": "no informative definition on days 2-3; the field is reported as undecided"
+   },
+   "F11": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F11": {
+        "status": "between",
+        "ratio": 1.1174155515332853,
+        "mult_hi": 33.37688501643592
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "LINK": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "LINK@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.574943927800767,
+        "coverage": 0.9991846913817083
+       },
+       "LINK@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.574943927800767,
+        "coverage": 0.9991846913817083
+       },
+       "LINK@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.574943927800767,
+        "coverage": 0.9991846913817083
+       },
+       "LINK@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.574943927800767,
+        "coverage": 0.9991846913817083
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "LINK@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.438600851924841,
+        "coverage": 0.9984653014243922
+       },
+       "LINK@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.438600851924841,
+        "coverage": 0.9984653014243922
+       },
+       "LINK@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.438600851924841,
+        "coverage": 0.9984653014243922
+       },
+       "LINK@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.438600851924841,
+        "coverage": 0.9984653014243922
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "LINKR": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "LINKR": {
+        "status": "between",
+        "ratio": 1.1126872854591234,
+        "mult_hi": 22.677707967626244
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   }
+  },
+  "dedicated": {
+   "F2": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.7025404797989419,
+        "coverage": 0.9979997142448921
+       }
+      }
+     },
+     {
+      "variant": "reqthreads",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.7647257004895125,
+        "coverage": 0.9979997142448921
+       }
+      }
+     },
+     {
+      "variant": "costmodel",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.6822678215405423,
+        "coverage": 0.9979997142448921
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F2@None": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.1242076405927523,
+        "coverage": 0.9979520883935801
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F3": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.521377594152923,
+        "coverage": 0.9979997142448921
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.521377594152923,
+        "coverage": 0.9979997142448921
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.4716012625778063,
+        "coverage": 0.9480401962185074
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.4012493413275724,
+        "coverage": 0.8614563985331238
+       }
+      }
+     },
+     {
+      "variant": "reqthreads",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.5505511539475623,
+        "coverage": 0.9979997142448921
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.5505511539475623,
+        "coverage": 0.9979997142448921
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.5247539864389936,
+        "coverage": 0.9480401962185074
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 2.4518128475894563,
+        "coverage": 0.8614563985331238
+       }
+      }
+     },
+     {
+      "variant": "cgpsi",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.3073934933826836,
+        "coverage": 0.9979997142448921
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.3073934933826836,
+        "coverage": 0.9979997142448921
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.3073934933826836,
+        "coverage": 0.9979997142448921
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 1.3073934933826836,
+        "coverage": 0.9979997142448921
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F3@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.35525841235238703,
+        "coverage": 0.9979520883935801
+       },
+       "F3@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.35525841235238703,
+        "coverage": 0.9979520883935801
+       },
+       "F3@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.3271460181210778,
+        "coverage": 0.9479925703671953
+       },
+       "F3@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.3271460181210778,
+        "coverage": 0.8614087726818117
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F4": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": true
+      },
+      "diag": {
+       "F4": {
+        "status": "go",
+        "ratio": 0.8302781473999772,
+        "mult_hi": 0.06572676860727264
+       }
+      }
+     }
+    ],
+    "note": null
+   },
+   "F5": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F5": {
+        "status": "kill",
+        "ratio": 1.8460736187708269,
+        "mult_hi": 39730.422304630025
+       }
+      }
+     },
+     {
+      "variant": "swapanon",
+      "skipped": "F5: no events in 42021 usable intervals of days 2-3"
+     },
+     {
+      "variant": "filerefault",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F5": {
+        "status": "kill",
+        "ratio": 1.9013680505869264,
+        "mult_hi": 49613.79250484341
+       }
+      }
+     },
+     {
+      "variant": "cgmajor",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F5": {
+        "status": "kill",
+        "ratio": 1.8456964886210336,
+        "mult_hi": 48489.18411270185
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F7": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7@None": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.2841041829572284,
+        "coverage": 0.9838548364052008
+       },
+       "F7@5.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.2841041829572284,
+        "coverage": 0.9838548364052008
+       },
+       "F7@3.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.2841041829572284,
+        "coverage": 0.9838548364052008
+       },
+       "F7@2.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.2841041829572284,
+        "coverage": 0.9838548364052008
+       }
+      }
+     },
+     {
+      "variant": "split",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7r@None": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.36484908842737096,
+        "coverage": 0.9749011763585274
+       },
+       "F7r@5.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.36484908842737096,
+        "coverage": 0.9749011763585274
+       },
+       "F7r@3.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.36484908842737096,
+        "coverage": 0.9749011763585274
+       },
+       "F7r@2.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.36484908842737096,
+        "coverage": 0.9749011763585274
+       },
+       "F7w@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.6416600148179789,
+        "coverage": 0.9976663332857075
+       },
+       "F7w@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.6465980291833934,
+        "coverage": 0.9964756870029052
+       },
+       "F7w@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.6490651578116033,
+        "coverage": 0.9952850407201028
+       },
+       "F7w@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.6540185846907692,
+        "coverage": 0.9926656188979378
+       }
+      }
+     },
+     {
+      "variant": "slave",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7@None": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8543783583627471,
+        "coverage": 0.9840453398104491
+       },
+       "F7@5.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8543783583627471,
+        "coverage": 0.9840453398104491
+       },
+       "F7@3.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8543783583627471,
+        "coverage": 0.9840453398104491
+       },
+       "F7@2.0": {
+        "status": "kill",
+        "max_abs_pooled_D0": 0.8543783583627471,
+        "coverage": 0.9840453398104491
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "F7@None": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.06068374436497119,
+        "coverage": 0.981949802352717
+       },
+       "F7@5.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.06068374436497119,
+        "coverage": 0.981949802352717
+       },
+       "F7@3.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.06068374436497119,
+        "coverage": 0.981949802352717
+       },
+       "F7@2.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.06068374436497119,
+        "coverage": 0.981949802352717
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "F10": {
+    "variant": null,
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "skipped": "F10: no events in 42021 usable intervals of days 2-3"
+     }
+    ],
+    "note": "no informative definition on days 2-3; the field is reported as undecided"
+   },
+   "F11": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "F11": {
+        "status": "between",
+        "ratio": 1.3199564684919824,
+        "mult_hi": 610.2367642980075
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "LINK": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "LINK@None": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.5354637404161363,
+        "coverage": 0.9996666190408153
+       },
+       "LINK@5.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.5354637404161363,
+        "coverage": 0.9996666190408153
+       },
+       "LINK@3.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.5354637404161363,
+        "coverage": 0.9996666190408153
+       },
+       "LINK@2.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.5354637404161363,
+        "coverage": 0.9996666190408153
+       }
+      }
+     },
+     {
+      "variant": "peer",
+      "passed": {
+       "None": false,
+       "5.0": false,
+       "3.0": false,
+       "2.0": false
+      },
+      "diag": {
+       "LINK@None": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.27809879238213325,
+        "coverage": 0.9993808639329428
+       },
+       "LINK@5.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.27809879238213325,
+        "coverage": 0.9993808639329428
+       },
+       "LINK@3.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.27809879238213325,
+        "coverage": 0.9993808639329428
+       },
+       "LINK@2.0": {
+        "status": "between",
+        "max_abs_pooled_D0": 0.27809879238213325,
+        "coverage": 0.9993808639329428
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   },
+   "LINKR": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "log": [
+     {
+      "variant": "primary",
+      "passed": {
+       "None": false
+      },
+      "diag": {
+       "LINKR": {
+        "status": "between",
+        "ratio": 1.3278699223138257,
+        "mult_hi": 349.36145005721244
+       }
+      }
+     }
+    ],
+    "note": "no definition passed the day-3 go check; the primary is kept and judged as is"
+   }
+  }
+ },
+ "previous_runs": 1
+}

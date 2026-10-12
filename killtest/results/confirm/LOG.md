@@ -222,3 +222,49 @@ code. File: `repro/wp2-old-centring.json`.
 - WP2 has no code of its own, so this one run serves both WP1's closing check and WP2.
 
 WP1 and WP2 done.
+
+## 2026-10-12: WP3, sensitivity re-run: the kill test with the centring fix (SENSITIVITY CHECK)
+
+**Labelled sensitivity check: it does not change the kill test's verdict** (A10 section 8).
+
+### Run: `tools/sensitivity_rerun.py`, at `40386f0`, 12:27:55–12:36:51 (536 s): OK
+
+- **Setup:**
+  - A copy of `results/killtest/work/` in `results/confirm/sensitivity/work/`, with the kill test's model and
+    verdict stages removed from the copy. Interval and link tables are not committed.
+  - Config: `config/killtest.yaml` plus `analysis.centring: per_unit`, in memory only.
+  - Freeze on days 2–3 from the frozen `choose.json`; verdict on days 4–7 (committed ci and reps); faults on day 8;
+    final.
+  - Declared deviation: "SENSITIVITY CHECK …", written into the stage files.
+- **Issues recorded:** only "frozen/model.json is not committed". That is expected: the copy's model is new.
+  `results/killtest/` is untouched (`git status` clean there).
+- **Files:**
+  - `sensitivity/comparison.json`, `comparison.csv`;
+  - `sensitivity/work/frozen/model.json`, `work/stages/{verdict,faults,final}.json`;
+  - log `logs/wp3-sensitivity.log`.
+
+### Result: every field's verdict, every real-fault result and every resource status is unchanged
+
+| Arm | Field | Kill test, healthy / final | With the fix | What moved |
+| --- | --- | --- | --- | --- |
+| shared | F2, F4, F5, F10, F11, LINK, LINKR | as kill test | identical | nothing |
+| shared | F3 | kill / kill | kill / kill | via n01's threshold model: implied FA factor at the kill threshold 3268 → 3271; noise ratio 0.9589 → 0.9590 |
+| shared | F7 | kill / kill | kill / kill | n03's curve (ridge): pooled bias 0.52 → 0.33 Δ₀; k=2 FA ratio upper bound 1.04 → 0.94; implied FA factor at kill 2797 → 3272; noise ratio 1.17 → 1.12 |
+| dedicated | F2, F3, F4, F5, F7, F10, F11, LINKR | as kill test | identical | nothing |
+| dedicated | LINK (report-only) | kill / kill | kill / kill | bias check kill → between (node bias 4.59 → 0.83 Δ₀, pooled 0.85 → 0.56 Δ₀); FA factor at kill 800 → 623 |
+
+- **Resources, both arms, identical:**
+  - CPU: "STOP: CPU lost both its cost (F2) and waiting (F3) fields – redesign first";
+  - memory and disk: dropped;
+  - network: kept (F11, LINKR).
+- **The only status change** is dedicated LINK's bias check, from kill to between. LINK's verdict stays kill (the
+  FA check), and LINK is report-only.
+- **Where the model changed** (frozen model vs the sensitivity model):
+  - final curves of shared F7 n03 and dedicated LINK d01>d02 and d02>d03, exactly the units WP1's acceptance
+    changed;
+  - threshold models (from the day-2 curve fits) of shared F3 n01, F7 n01, and dedicated LINK d01>d03 and d03>d02.
+  - Shared LINK's 4 flagged units already used the bin means in the kill test, so nothing changed there.
+- **Reading:** the centring defect did not decide any of the kill test's verdicts. With the fix, F7 shared moves
+  towards go on bias, FA ratio and noise, but stays killed by the FA implied factor.
+
+WP3 done. Stop and report (the user's instruction).

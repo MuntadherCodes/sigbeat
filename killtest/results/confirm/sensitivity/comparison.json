@@ -1,0 +1,126 @@
+{
+ "label": "SENSITIVITY CHECK: does not change the kill test's verdict",
+ "time": "2026-10-12 12:36:51 UTC",
+ "code_sha256": "ad21440b8283125c3f14134854028ae1c9215c7fda2945184f55e828759d90a4",
+ "config_change": {
+  "analysis.centring": "per_unit"
+ },
+ "deviation": "SENSITIVITY CHECK (A10 section 8, WP3): the kill test re-run with analysis.centring = per_unit; not the kill test's verdict",
+ "seconds": 536,
+ "changed": [
+  {
+   "arm": "dedicated",
+   "field": "LINK",
+   "part": "LINK",
+   "what": "bias",
+   "killtest": "kill",
+   "sensitivity": "between"
+  }
+ ],
+ "resources": {
+  "shared": {
+   "killtest": {
+    "cpu": {
+     "passing": [
+      "F4"
+     ],
+     "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+    },
+    "memory": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   },
+   "sensitivity": {
+    "cpu": {
+     "passing": [
+      "F4"
+     ],
+     "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+    },
+    "memory": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   }
+  },
+  "dedicated": {
+   "killtest": {
+    "cpu": {
+     "passing": [
+      "F4"
+     ],
+     "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+    },
+    "memory": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   },
+   "sensitivity": {
+    "cpu": {
+     "passing": [
+      "F4"
+     ],
+     "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+    },
+    "memory": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   }
+  }
+ },
+ "issues": {
+  "verdict": [
+   "frozen/model.json is not committed (or changed since its commit)"
+  ],
+  "faults": [
+   "frozen/model.json is not committed (or changed since its commit)"
+  ]
+ }
+}

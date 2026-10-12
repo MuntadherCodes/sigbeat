@@ -1,0 +1,198 @@
+12:27:55 copied /home/kt/sigphi-experiment/killtest/results/killtest/work -> /home/kt/sigphi-experiment/killtest/results/confirm/sensitivity/work; removed the kill test's model and verdict stages from the copy
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+12:31:31 freeze done (217 s)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+12:36:34 verdict done (519 s)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+12:36:51 faults and final done (536 s)
+        run       arm field variant knee     healthy       final                                 real_faults  part part_status    bias   noise      fa detection  coverage  oc  bias_max_abs_pooled_D0  bias_max_abs_node_D0  noise_ratio  fa_ratio_k2_ub  fa_ratio_go_line  fa_implied_factor  fa_implied_factor_at_kill
+   killtest    shared    F2 primary None        kill        kill                                          {}    F2        kill    kill      go    kill        go       NaN NaN                   0.359                 0.432        0.979           0.947             1.927             92.479                     10.165
+   killtest    shared    F3 primary None        kill        kill {"cpu:F3": "between", "cpu_large:F3": "go"}    F3        kill    kill      go    kill        go       NaN NaN                   2.295                 2.711        0.959           0.991             3.096           5569.640                   3268.030
+   killtest    shared    F4 primary None          go          go                                          {}    F4          go     NaN     NaN      go       n/a       NaN NaN                     NaN                   NaN          NaN           0.730             2.721              1.050                      0.000
+   killtest    shared    F5 primary None        kill        kill                          {"mem:F5": "kill"}    F5        kill     NaN     NaN    kill       n/a       NaN NaN                     NaN                   NaN          NaN           1.093             3.169            452.826                      1.375
+   killtest    shared    F7 primary None        kill        kill      {"ddelay:F7": "go", "disk:F7": "kill"}    F7        kill    kill between    kill        go       NaN NaN                   0.524                 0.837        1.166           1.042             2.038           5431.136                   2796.777
+   killtest    shared   F10     NaN None   undecided   undecided                                          {}   NaN         NaN     NaN     NaN     NaN       NaN       NaN NaN                     NaN                   NaN          NaN             NaN               NaN                NaN                        NaN
+   killtest    shared   F11 primary None conditional conditional                           {"net:F11": "go"}   F11     between     NaN     NaN between       n/a       NaN NaN                     NaN                   NaN          NaN           0.936             2.894             19.380                      0.005
+   killtest    shared  LINK primary None        kill        kill                          {"net:LINK": "go"}  LINK        kill    kill      go    kill        go       NaN NaN                   2.394                 3.159        1.024           0.559             1.872           1984.968                   1118.037
+   killtest    shared LINKR primary None          go          go                                          {} LINKR          go     NaN     NaN      go       n/a       NaN NaN                     NaN                   NaN          NaN           1.061             2.799              0.111                      0.000
+   killtest dedicated    F2 primary None        kill        kill                                          {}    F2        kill    kill      go    kill   between       NaN NaN                   0.422                 0.558        1.060           0.881             1.958            413.070                    195.392
+   killtest dedicated    F3 primary None        kill        kill      {"cpu:F3": "go", "cpu_large:F3": "go"}    F3        kill    kill      go    kill        go       NaN NaN                   1.696                 2.370        1.030           0.991             2.674           3225.867                   1872.706
+   killtest dedicated    F4 primary None          go          go                                          {}    F4          go     NaN     NaN      go       n/a       NaN NaN                     NaN                   NaN          NaN           1.304             2.534              0.008                      0.000
+   killtest dedicated    F5 primary None        kill        kill                          {"mem:F5": "kill"}    F5        kill     NaN     NaN    kill       n/a       NaN NaN                     NaN                   NaN          NaN           6.184             3.024           1553.208                     13.859
+   killtest dedicated    F7 primary None        kill        kill      {"ddelay:F7": "go", "disk:F7": "kill"}    F7        kill between      go    kill        go       NaN NaN                   0.254                 0.268        1.031           1.275             1.817             49.582                      1.407
+   killtest dedicated   F10     NaN None   undecided   undecided                                          {}   NaN         NaN     NaN     NaN     NaN       NaN       NaN NaN                     NaN                   NaN          NaN             NaN               NaN                NaN                        NaN
+   killtest dedicated   F11 primary None conditional conditional                           {"net:F11": "go"}   F11     between     NaN     NaN between       n/a       NaN NaN                     NaN                   NaN          NaN           0.975             2.707              4.000                      0.000
+   killtest dedicated  LINK primary None        kill        kill                          {"net:LINK": "go"}  LINK        kill    kill      go    kill   between       NaN NaN                   0.851                 4.587        1.001           1.099             2.144           1601.924                    800.455
+   killtest dedicated LINKR primary None conditional conditional                                          {} LINKR     between     NaN     NaN between       n/a       NaN NaN                     NaN                   NaN          NaN           1.117             2.696              4.247                      0.001
+sensitivity    shared    F2 primary None        kill        kill                                          {}    F2        kill    kill      go    kill        go       NaN NaN                   0.359                 0.432        0.979           0.947             1.927             92.479                     10.165
+sensitivity    shared    F3 primary None        kill        kill {"cpu:F3": "between", "cpu_large:F3": "go"}    F3        kill    kill      go    kill        go       NaN NaN                   2.295                 2.711        0.959           0.991             3.098           5574.809                   3271.066
+sensitivity    shared    F4 primary None          go          go                                          {}    F4          go     NaN     NaN      go       n/a       NaN NaN                     NaN                   NaN          NaN           0.730             2.721              1.050                      0.000
+sensitivity    shared    F5 primary None        kill        kill                          {"mem:F5": "kill"}    F5        kill     NaN     NaN    kill       n/a       NaN NaN                     NaN                   NaN          NaN           1.093             3.169            452.826                      1.375
+sensitivity    shared    F7 primary None        kill        kill      {"ddelay:F7": "go", "disk:F7": "kill"}    F7        kill    kill between    kill        go       NaN NaN                   0.334                 0.837        1.119           0.942             2.038           6269.166                   3271.761
+sensitivity    shared   F10     NaN None   undecided   undecided                                          {}   NaN         NaN     NaN     NaN     NaN       NaN       NaN NaN                     NaN                   NaN          NaN             NaN               NaN                NaN                        NaN
+sensitivity    shared   F11 primary None conditional conditional                           {"net:F11": "go"}   F11     between     NaN     NaN between       n/a       NaN NaN                     NaN                   NaN          NaN           0.936             2.894             19.380                      0.005
+sensitivity    shared  LINK primary None        kill        kill                          {"net:LINK": "go"}  LINK        kill    kill      go    kill        go       NaN NaN                   2.394                 3.159        1.024           0.559             1.872           1984.968                   1118.037
+sensitivity    shared LINKR primary None          go          go                                          {} LINKR          go     NaN     NaN      go       n/a       NaN NaN                     NaN                   NaN          NaN           1.061             2.799              0.111                      0.000
+sensitivity dedicated    F2 primary None        kill        kill                                          {}    F2        kill    kill      go    kill   between       NaN NaN                   0.422                 0.558        1.060           0.881             1.958            413.070                    195.392
+sensitivity dedicated    F3 primary None        kill        kill      {"cpu:F3": "go", "cpu_large:F3": "go"}    F3        kill    kill      go    kill        go       NaN NaN                   1.696                 2.370        1.030           0.991             2.674           3225.867                   1872.706
+sensitivity dedicated    F4 primary None          go          go                                          {}    F4          go     NaN     NaN      go       n/a       NaN NaN                     NaN                   NaN          NaN           1.304             2.534              0.008                      0.000
+sensitivity dedicated    F5 primary None        kill        kill                          {"mem:F5": "kill"}    F5        kill     NaN     NaN    kill       n/a       NaN NaN                     NaN                   NaN          NaN           6.184             3.024           1553.208                     13.859
+sensitivity dedicated    F7 primary None        kill        kill      {"ddelay:F7": "go", "disk:F7": "kill"}    F7        kill between      go    kill        go       NaN NaN                   0.254                 0.268        1.031           1.275             1.817             49.582                      1.407
+sensitivity dedicated   F10     NaN None   undecided   undecided                                          {}   NaN         NaN     NaN     NaN     NaN       NaN       NaN NaN                     NaN                   NaN          NaN             NaN               NaN                NaN                        NaN
+sensitivity dedicated   F11 primary None conditional conditional                           {"net:F11": "go"}   F11     between     NaN     NaN between       n/a       NaN NaN                     NaN                   NaN          NaN           0.975             2.707              4.000                      0.000
+sensitivity dedicated  LINK primary None        kill        kill                          {"net:LINK": "go"}  LINK        kill between      go    kill   between       NaN NaN                   0.561                 0.832        0.988           0.995             2.166           1309.035                    622.519
+sensitivity dedicated LINKR primary None conditional conditional                                          {} LINKR     between     NaN     NaN between       n/a       NaN NaN                     NaN                   NaN          NaN           1.117             2.696              4.247                      0.001
+{
+ "label": "SENSITIVITY CHECK: does not change the kill test's verdict",
+ "time": "2026-10-12 12:36:51 UTC",
+ "code_sha256": "ad21440b8283125c3f14134854028ae1c9215c7fda2945184f55e828759d90a4",
+ "config_change": {
+  "analysis.centring": "per_unit"
+ },
+ "deviation": "SENSITIVITY CHECK (A10 section 8, WP3): the kill test re-run with analysis.centring = per_unit; not the kill test's verdict",
+ "seconds": 536,
+ "changed": [
+  {
+   "arm": "dedicated",
+   "field": "LINK",
+   "part": "LINK",
+   "what": "bias",
+   "killtest": "kill",
+   "sensitivity": "between"
+  }
+ ],
+ "issues": {
+  "verdict": [
+   "frozen/model.json is not committed (or changed since its commit)"
+  ],
+  "faults": [
+   "frozen/model.json is not committed (or changed since its commit)"
+  ]
+ }
+}
+{
+ "shared": {
+  "killtest": {
+   "cpu": {
+    "passing": [
+     "F4"
+    ],
+    "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+   },
+   "memory": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "disk": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "network": {
+    "passing": [
+     "F11",
+     "LINKR"
+    ],
+    "status": "kept"
+   }
+  },
+  "sensitivity": {
+   "cpu": {
+    "passing": [
+     "F4"
+    ],
+    "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+   },
+   "memory": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "disk": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "network": {
+    "passing": [
+     "F11",
+     "LINKR"
+    ],
+    "status": "kept"
+   }
+  }
+ },
+ "dedicated": {
+  "killtest": {
+   "cpu": {
+    "passing": [
+     "F4"
+    ],
+    "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+   },
+   "memory": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "disk": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "network": {
+    "passing": [
+     "F11",
+     "LINKR"
+    ],
+    "status": "kept"
+   }
+  },
+  "sensitivity": {
+   "cpu": {
+    "passing": [
+     "F4"
+    ],
+    "status": "STOP: CPU lost both its cost (F2) and waiting (F3) fields - redesign first"
+   },
+   "memory": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "disk": {
+    "passing": [],
+    "status": "dropped"
+   },
+   "network": {
+    "passing": [
+     "F11",
+     "LINKR"
+    ],
+    "status": "kept"
+   }
+  }
+ }
+}
+12:36:51 done
