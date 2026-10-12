@@ -1,0 +1,44 @@
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+ model       arm field    unit  old_jump  old_bias_D0  bm_jump  bm_bias_D0  ridge  ridge_jump  ridge_bias_D0
+frozen    shared    F7     n03    1.7548       0.0000   0.0824      0.2129 0.0032      0.4565         0.0701
+frozen    shared  LINK n01>n03    0.5820       1.1782   0.5820      1.1782    NaN         NaN            NaN
+frozen    shared  LINK n02>n03    0.5313       0.9465   0.5313      0.9465    NaN         NaN            NaN
+     A    shared  LINK n01>n02    0.5492       1.4149   0.5492      1.4149 0.0316      0.4963         1.0513
+     A    shared  LINK n01>n03    0.5998       1.9076   0.5998      1.9076    NaN         NaN            NaN
+     A    shared  LINK n02>n03    0.5651       1.8311   0.5651      1.8311    NaN         NaN            NaN
+frozen dedicated  LINK d01>d02    3.3140       0.0000   0.0578      0.0814 0.0006      0.3792         0.0454
+frozen dedicated  LINK d02>d03    2.6520       0.0000   0.1018      0.1947 0.0006      0.4824         0.0387
+frozen dedicated    D7     d03    1.7521       0.0000   0.0326      0.1008 0.0001      0.4128         0.0132
+     A dedicated    F7     d01    2.9226       0.0000   0.0893      0.1022 0.0002      0.4482         0.0317
+     A dedicated  LINK d01>d02    2.9789       0.0000   0.1213      0.2809 0.0018      0.4699         0.0333
+     A dedicated  LINK d02>d01    2.0215       0.0000   0.1532      0.3191 0.0056      0.4310         0.0723
+     A dedicated  LINK d03>d01    2.7049       0.0000   0.1538      0.2331 0.0056      0.4134         0.0888
+     A dedicated  LINK d03>d02    0.6642       0.0000   0.0932      0.2353 0.0001      0.4471         0.0049
+     A dedicated    D7     d01    3.0021       0.0000   0.0936      0.1074 0.0002      0.4977         0.0336

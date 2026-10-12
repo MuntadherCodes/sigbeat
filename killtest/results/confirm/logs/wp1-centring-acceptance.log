@@ -1,0 +1,584 @@
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+frozen shared done (9 s)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+A shared done (17 s)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+frozen dedicated done (25 s)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+A dedicated done (34 s)
+ridge 0.0001: fail jump 22.232 move 7.4364
+ridge 0.000177828: fail jump 16.088 move 4.8810
+ridge 0.000316228: fail jump 11.958 move 2.9405
+ridge 0.000562341: fail jump 8.564 move 1.7851
+ridge 0.001: fail jump 6.420 move 1.2284
+ridge 0.00177828: fail jump 4.592 move 0.9477
+ridge 0.00316228: fail jump 3.222 move 0.6608
+ridge 0.00562341: fail jump 2.271 move 0.4910
+ridge 0.01: fail jump 1.622 move 0.4405
+ridge 0.0177828: fail jump 1.185 move 0.3989
+ridge 0.0316228: fail jump 1.045 move 0.3656
+ridge 0.0562341: fail jump 0.972 move 0.3371
+ridge 0.1: fail jump 0.883 move 0.3089
+ridge 0.177828: fail jump 0.794 move 0.2776
+ridge 0.316228: fail jump 0.718 move 0.2419
+ridge 0.562341: fail jump 0.663 move 0.2022
+ridge 1: fail jump 0.626 move 0.1606
+ridge 1.77828: fail jump 0.605 move 0.1204
+ridge 3.16228: fail jump 0.593 move 0.1207
+ridge 5.62341: fail jump 0.594 move 0.1209
+ridge 10: fail jump 0.596 move 0.1211
+ridge 17.7828: fail jump 0.598 move 0.1211
+ridge 31.6228: fail jump 0.598 move 0.1212
+ridge 56.2341: fail jump 0.599 move 0.1212
+ridge 100: fail jump 0.599 move 0.1212
+ridge 177.828: fail jump 0.600 move 0.1212
+ridge 316.228: fail jump 0.600 move 0.1212
+ridge 562.341: fail jump 0.600 move 0.1212
+ridge 1000: fail jump 0.600 move 0.1212
+ridge 1778.28: fail jump 0.600 move 0.1212
+ridge 3162.28: fail jump 0.600 move 0.1212
+ridge 5623.41: fail jump 0.600 move 0.1212
+ridge 10000: fail jump 0.600 move 0.1212
+ model       arm field    unit  fitted reproduces_stored  n_knots  n_centres  old_jump  bm_jump  bm_move_centres  bm_move_knots
+frozen    shared    F2     n01    True              True       11         37    0.0492   0.0234           0.0064         0.0229
+frozen    shared    F2     n02    True              True       11         40    0.0453   0.0354           0.0057         0.0058
+frozen    shared    F2     n03    True              True       11         43    0.0281   0.0190           0.0049         0.0050
+frozen    shared    F3     n01    True              True       11         37    0.3298   0.1571           0.0426         0.1529
+frozen    shared    F3     n02    True              True       11         40    0.3677   0.2733           0.0624         0.0624
+frozen    shared    F3     n03    True              True       11         43    0.1315   0.0922           0.0337         0.0337
+frozen    shared    F7     n01    True              True       11         52    0.0426   0.0426           0.0000         0.0000
+frozen    shared    F7     n02    True              True       11         88    0.0431   0.0431           0.0000         0.0000
+frozen    shared    F7     n03    True              True       11         84    1.7548   0.0824           0.9722         1.1393
+frozen    shared  LINK n01>n02    True              True       11         36    0.3563   0.3563           0.0000         0.0000
+frozen    shared  LINK n01>n03    True              True       11         38    0.5820   0.5820           0.0000         0.0000
+frozen    shared  LINK n02>n01    True              True       11         35    0.1997   0.1997           0.0000         0.0000
+frozen    shared  LINK n02>n03    True              True       11         38    0.5313   0.5313           0.0000         0.0000
+frozen    shared  LINK n03>n01    True              True       11         35    0.2344   0.2344           0.0000         0.0000
+frozen    shared  LINK n03>n02    True              True       11         36    0.2469   0.2469           0.0000         0.0000
+frozen    shared    D7     n01    True              None       11         52    0.0409   0.0409           0.0000         0.0000
+frozen    shared    D7     n02    True              None       11         91    0.0461   0.0461           0.0000         0.0000
+frozen    shared    D7     n03    True              None       11         88    0.0865   0.0865           0.0000         0.0000
+     A    shared    F2     n01    True              True       11         36    0.0232   0.0109           0.0077         0.0096
+     A    shared    F2     n02    True              True       11         40    0.0217   0.0135           0.0046         0.0046
+     A    shared    F2     n03    True              True       11         42    0.0272   0.0173           0.0052         0.0054
+     A    shared    F3     n01    True              True       11         36    0.1078   0.0481           0.0325         0.0445
+     A    shared    F3     n02    True              True       11         40    0.2308   0.1475           0.0488         0.0488
+     A    shared    F3     n03    True              True       11         42    0.1331   0.0957           0.0306         0.0324
+     A    shared    F7     n01    True              True       11         50    0.0836   0.0836           0.0000         0.0000
+     A    shared    F7     n02    True              True       11         66    0.0366   0.0366           0.0000         0.0000
+     A    shared    F7     n03    True              True       11         86    0.1003   0.1003           0.0000         0.0000
+     A    shared  LINK n01>n02    True              True       11         35    0.5492   0.5492           0.0000         0.0000
+     A    shared  LINK n01>n03    True              True       11         36    0.5998   0.5998           0.0000         0.0000
+     A    shared  LINK n02>n01    True              True       11         33    0.2780   0.2780           0.0000         0.0000
+     A    shared  LINK n02>n03    True              True       11         36    0.5651   0.5651           0.0000         0.0000
+     A    shared  LINK n03>n01    True              True       11         33    0.2918   0.2918           0.0000         0.0000
+     A    shared  LINK n03>n02    True              True       11         35    0.4224   0.4224           0.0000         0.0000
+     A    shared    D7     n01    True              None       11         49    0.0862   0.0862           0.0000         0.0000
+     A    shared    D7     n02    True              None       11         67    0.0380   0.0380           0.0000         0.0000
+     A    shared    D7     n03    True              None       11         90    0.1003   0.1003           0.0000         0.0000
+frozen dedicated    F2     d01    True              True       11         42    0.0295   0.0193           0.0079         0.0082
+frozen dedicated    F2     d02    True              True       11         38    0.0924   0.0593           0.0175         0.0181
+frozen dedicated    F2     d03    True              True       11         36    0.0480   0.0312           0.0079         0.0113
+frozen dedicated    F3     d01    True              True       11         42    0.1806   0.1037           0.0430         0.0441
+frozen dedicated    F3     d02    True              True       11         38    0.3749   0.2427           0.0677         0.0719
+frozen dedicated    F3     d03    True              True       11         36    0.2054   0.1207           0.0315         0.0503
+frozen dedicated    F7     d01    True              True       11         85    0.0543   0.0543           0.0000         0.0000
+frozen dedicated    F7     d02    True              True       11         72    0.0324   0.0324           0.0000         0.0000
+frozen dedicated    F7     d03    True              True       11         71    0.0332   0.0332           0.0000         0.0000
+frozen dedicated  LINK d01>d02    True              True       11         35    3.3140   0.0578           1.7667         1.9191
+frozen dedicated  LINK d01>d03    True              True       11         34    0.1006   0.1006           0.0000         0.0000
+frozen dedicated  LINK d02>d01    True              True       11         37    0.1098   0.1098           0.0000         0.0000
+frozen dedicated  LINK d02>d03    True              True       11         34    2.6520   0.1018           1.0368         1.3919
+frozen dedicated  LINK d03>d01    True              True       11         37    0.1283   0.1283           0.0000         0.0000
+frozen dedicated  LINK d03>d02    True              True       11         35    0.0709   0.0709           0.0000         0.0000
+frozen dedicated    D7     d01    True              None       11         89    0.0645   0.0645           0.0000         0.0000
+frozen dedicated    D7     d02    True              None       11         71    0.0405   0.0405           0.0000         0.0000
+frozen dedicated    D7     d03    True              None       11         72    1.7521   0.0326           0.9902         1.1294
+     A dedicated    F2     d01    True              True       11         42    0.0213   0.0158           0.0050         0.0050
+     A dedicated    F2     d02    True              True       11         37    0.0191   0.0136           0.0041         0.0041
+     A dedicated    F2     d03    True              True       11         35    0.0204   0.0137           0.0042         0.0043
+     A dedicated    F3     d01    True              True       11         42    0.1104   0.0700           0.0213         0.0236
+     A dedicated    F3     d02    True              True       11         37    0.0772   0.0551           0.0106         0.0133
+     A dedicated    F3     d03    True              True       11         35    0.0996   0.0708           0.0190         0.0190
+     A dedicated    F7     d01    True              True       11         85    2.9226   0.0893           1.3614         1.5453
+     A dedicated    F7     d02    True              True       11         78    0.0398   0.0398           0.0000         0.0000
+     A dedicated    F7     d03    True              True       11         43    0.1077   0.0258           0.0419         0.0544
+     A dedicated  LINK d01>d02    True              True       11         34    2.9789   0.1213           0.8783         1.5682
+     A dedicated  LINK d01>d03    True              True       11         34    0.1329   0.1329           0.0000         0.0000
+     A dedicated  LINK d02>d01    True              True       11         36    2.0215   0.1532           0.9826         1.1468
+     A dedicated  LINK d02>d03    True              True       11         34    0.1652   0.1652           0.0000         0.0000
+     A dedicated  LINK d03>d01    True              True       11         36    2.7049   0.1538           1.3337         1.5616
+     A dedicated  LINK d03>d02    True              True       11         34    0.6642   0.0932           0.1810         0.3969
+     A dedicated    D7     d01    True              None       11         86    3.0021   0.0936           1.4577         1.5982
+     A dedicated    D7     d02    True              None       11         78    0.0422   0.0422           0.0000         0.0000
+     A dedicated    D7     d03    True              None       11         42    0.2346   0.0290           0.1212         0.1383
+{
+ "time": "2026-10-12 11:08:14 UTC",
+ "code_sha256": "f9c1767f684377e5a518fb2ae96338db1d890d6443dce7381afe8f05efa5812e",
+ "limits": {
+  "jump": 0.5,
+  "move": 0.01
+ },
+ "units_total": 72,
+ "units_not_fitted": [],
+ "solve_reproduces_stored": {
+  "checked": 60,
+  "failed": []
+ },
+ "old_fit": {
+  "units_with_jump_over_limit": [
+   [
+    "frozen",
+    "shared",
+    "F7",
+    "n03",
+    1.7548
+   ],
+   [
+    "frozen",
+    "shared",
+    "LINK",
+    "n01>n03",
+    0.582
+   ],
+   [
+    "frozen",
+    "shared",
+    "LINK",
+    "n02>n03",
+    0.5313
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n01>n02",
+    0.5492
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n01>n03",
+    0.5998
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n02>n03",
+    0.5651
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "LINK",
+    "d01>d02",
+    3.314
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "LINK",
+    "d02>d03",
+    2.652
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "D7",
+    "d03",
+    1.7521
+   ],
+   [
+    "A",
+    "dedicated",
+    "F7",
+    "d01",
+    2.9226
+   ],
+   [
+    "A",
+    "dedicated",
+    "LINK",
+    "d01>d02",
+    2.9789
+   ],
+   [
+    "A",
+    "dedicated",
+    "LINK",
+    "d02>d01",
+    2.0215
+   ],
+   [
+    "A",
+    "dedicated",
+    "LINK",
+    "d03>d01",
+    2.7049
+   ],
+   [
+    "A",
+    "dedicated",
+    "LINK",
+    "d03>d02",
+    0.6642
+   ],
+   [
+    "A",
+    "dedicated",
+    "D7",
+    "d01",
+    3.0021
+   ]
+  ]
+ },
+ "bin_means": {
+  "a_pass": false,
+  "b_pass": false,
+  "pass": false,
+  "units": 72,
+  "units_clean_under_old_fit": 57,
+  "a_failures": [
+   [
+    "frozen",
+    "shared",
+    "LINK",
+    "n01>n03",
+    0.582
+   ],
+   [
+    "frozen",
+    "shared",
+    "LINK",
+    "n02>n03",
+    0.5313
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n01>n02",
+    0.5492
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n01>n03",
+    0.5998
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n02>n03",
+    0.5651
+   ]
+  ],
+  "b_failures": [
+   [
+    "frozen",
+    "shared",
+    "F3",
+    "n01",
+    0.0426
+   ],
+   [
+    "frozen",
+    "shared",
+    "F3",
+    "n02",
+    0.0624
+   ],
+   [
+    "frozen",
+    "shared",
+    "F3",
+    "n03",
+    0.0337
+   ],
+   [
+    "A",
+    "shared",
+    "F3",
+    "n01",
+    0.0325
+   ],
+   [
+    "A",
+    "shared",
+    "F3",
+    "n02",
+    0.0488
+   ],
+   [
+    "A",
+    "shared",
+    "F3",
+    "n03",
+    0.0306
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F2",
+    "d02",
+    0.0175
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F3",
+    "d01",
+    0.043
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F3",
+    "d02",
+    0.0677
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F3",
+    "d03",
+    0.0315
+   ],
+   [
+    "A",
+    "dedicated",
+    "F3",
+    "d01",
+    0.0213
+   ],
+   [
+    "A",
+    "dedicated",
+    "F3",
+    "d02",
+    0.0106
+   ],
+   [
+    "A",
+    "dedicated",
+    "F3",
+    "d03",
+    0.019
+   ],
+   [
+    "A",
+    "dedicated",
+    "F7",
+    "d03",
+    0.0419
+   ],
+   [
+    "A",
+    "dedicated",
+    "D7",
+    "d03",
+    0.1212
+   ]
+  ],
+  "largest_jump": 0.5998089674044146,
+  "largest_move_clean": 0.1212279702163499
+ },
+ "bin_means_at_knots": {
+  "a_pass": false,
+  "b_pass": false,
+  "pass": false,
+  "units": 72,
+  "units_clean_under_old_fit": 57,
+  "a_failures": [
+   [
+    "frozen",
+    "shared",
+    "LINK",
+    "n01>n03",
+    0.582
+   ],
+   [
+    "frozen",
+    "shared",
+    "LINK",
+    "n02>n03",
+    0.5313
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n01>n02",
+    0.5492
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n01>n03",
+    0.5998
+   ],
+   [
+    "A",
+    "shared",
+    "LINK",
+    "n02>n03",
+    0.5651
+   ]
+  ],
+  "b_failures": [
+   [
+    "frozen",
+    "shared",
+    "F2",
+    "n01",
+    0.0229
+   ],
+   [
+    "frozen",
+    "shared",
+    "F3",
+    "n01",
+    0.1529
+   ],
+   [
+    "frozen",
+    "shared",
+    "F3",
+    "n02",
+    0.0624
+   ],
+   [
+    "frozen",
+    "shared",
+    "F3",
+    "n03",
+    0.0337
+   ],
+   [
+    "A",
+    "shared",
+    "F3",
+    "n01",
+    0.0445
+   ],
+   [
+    "A",
+    "shared",
+    "F3",
+    "n02",
+    0.0488
+   ],
+   [
+    "A",
+    "shared",
+    "F3",
+    "n03",
+    0.0324
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F2",
+    "d02",
+    0.0181
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F2",
+    "d03",
+    0.0113
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F3",
+    "d01",
+    0.0441
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F3",
+    "d02",
+    0.0719
+   ],
+   [
+    "frozen",
+    "dedicated",
+    "F3",
+    "d03",
+    0.0503
+   ],
+   [
+    "A",
+    "dedicated",
+    "F3",
+    "d01",
+    0.0236
+   ],
+   [
+    "A",
+    "dedicated",
+    "F3",
+    "d02",
+    0.0133
+   ],
+   [
+    "A",
+    "dedicated",
+    "F3",
+    "d03",
+    0.019
+   ],
+   [
+    "A",
+    "dedicated",
+    "F7",
+    "d03",
+    0.0544
+   ],
+   [
+    "A",
+    "dedicated",
+    "D7",
+    "d03",
+    0.1383
+   ]
+  ],
+  "largest_jump": 0.5998089674044146,
+  "largest_move_clean": 0.1528942607377317
+ },
+ "accepted": null,
+ "seconds": 42
+}
+NEITHER bin_means NOR any ridge passes: STOP

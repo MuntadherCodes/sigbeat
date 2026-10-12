@@ -11,7 +11,10 @@ It works on a copy of results/killtest/work/ outside the repository and never wr
   R5  (--ingest) re-ingest of the committed days == the committed interval and link tables, byte for byte
 
 Comparison: JSON values equal exactly (floats compared bit-for-bit as parsed), keys and list lengths included; the
-number of numeric differences beyond 1e-9 (relative) is reported too. Volatile keys are excluded and listed.
+number of numeric differences beyond 1e-9 (relative) is reported too. Exactly two keys are ignored (IGNORED: the
+ingest record and write_stage's re-run counter). The provenance keys that differ by construction (run time, git state,
+the harness's declared deviation, the code hash) are not ignored: each is checked against what this run must write
+(PROVENANCE_RULES). Any other key, anywhere, is compared exactly; a key in neither list is a difference.
 Each check's result is written to <out>.json as soon as it is done.
 
 Run from killtest/ (detached, single-threaded):
@@ -49,10 +52,60 @@ WORK = ROOT / "results" / "killtest" / "work"
 FAULTS_LOG = ROOT / "results" / "killtest" / "faults" / "faults.jsonl"
 OUT_DIR = ROOT / "results" / "confirm" / "repro"
 DEVIATION = "A10 reproducibility check (results/confirm/tools/reproduce_killtest.py): copy of the work dir, code may differ"
-# provenance, not results: run time, git state, declared deviation and its issues, the ingest record at run time (the
-# copy holds later ingests), and write_stage's re-run counter
-VOLATILE_STAGE = {"time", "git", "issues", "deviation", "ingest_log", "previous_runs"}
-MODEL_META_STABLE = ("config_sha256", "x100", "target_arl", "delta0")
+# The only keys whose value is not checked: the ingest record at run time (the copy holds the later ingests of days
+# 4-8) and write_stage's re-run counter. Top level of the stage files and of the model's meta only.
+IGNORED = ("ingest_log", "previous_runs")
+CODE_CHANGED = "analysis code changed since the freeze"
+
+
+def provenance_rules(h) -> dict:
+    """Keys that differ from the kill test's record by construction, each checked against what this run must write.
+    Returns {key: (description, check(new, ref) -> bool)}. Top level of the stage files and of the model's meta."""
+    code = ST.code_hash()
+    frozen_code = load(WORK / "frozen" / "model.json")["meta"]["code_sha256"]
+    t_ok = (lambda n, r: isinstance(n, (int, float)) and h.t0 - 1 <= n <= time.time() + 1)
+    return {
+        "time": ("a number within this harness run", t_ok),
+        "frozen_at": ("a number within this harness run", t_ok),
+        "git": ("== stages.git_state() now", lambda n, r: n == ST.git_state()),
+        "deviation": ("== the harness's declared deviation", lambda n, r: n == DEVIATION),
+        "issues": (f"[] if the code hash equals the frozen one, else exactly [{CODE_CHANGED!r}]",
+                   lambda n, r: n == ([] if code["code_sha256"] == frozen_code else [CODE_CHANGED])),
+        "code_sha256": ("== stages.code_hash() now", lambda n, r: n == code["code_sha256"]),
+        "files": ("== stages.code_hash() now (number of hashed files)", lambda n, r: n == code["files"]),
+        "forced": ("True (the harness re-freezes with force)", lambda n, r: n is True),
+        "breach": ("== stages._sealed_breach(copy) (the copy holds days 4-8)",
+                   lambda n, r: n == ST._sealed_breach(str(h.work), h.cfg)),
+        "days_seen": ("== stages.ingested_days(copy), containing the reference's days",
+                      lambda n, r: n == ST.ingested_days(str(h.work)) and set(r) <= set(n)),
+    }
+
+
+def compare(new: dict, ref: dict, rules: dict, applies, path="") -> dict:
+    """Exact diff of new vs ref at the top level, except IGNORED keys and the provenance keys named in `applies`,
+    which are checked by rule. Returns the diff dict plus 'ignored' and 'rules' (key -> description, pass)."""
+    keep = [k for k in sorted(set(new) | set(ref), key=str) if k not in IGNORED and k not in applies]
+    d = diff({k: new[k] for k in keep if k in new}, {k: ref[k] for k in keep if k in ref}, path)
+    d["ignored"] = [k for k in IGNORED if k in new or k in ref]
+    d["rules"] = {}
+    for k in applies:
+        desc, ok = rules[k]
+        if k not in new or k not in ref:
+            d["n"] += 1
+            d["first"].append(f"{path}/{k}: key only in {'new' if k in new else 'reference'}")
+            d["rules"][k] = {"rule": desc, "pass": False}
+            continue
+        good = bool(ok(new[k], ref[k]))
+        d["rules"][k] = {"rule": desc, "pass": good}
+        if not good:
+            d["n"] += 1
+            d["first"].append(f"{path}/{k}: rule failed ({desc}): {str(new[k])[:120]!r}")
+    return d
+
+
+STAGE_RULES = {"verdict": ("time", "git", "deviation", "issues"), "faults": ("time", "deviation", "issues"),
+               "final": ("time",)}
+META_RULES = ("frozen_at", "git", "code_sha256", "files", "forced", "breach", "days_seen")
 
 
 def diff(a, b, path="", out=None, limit=50):
@@ -110,12 +163,13 @@ class Harness:
         self.cfg = KC.load(ROOT / "config" / "killtest.yaml")
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         self.out_p = OUT_DIR / f"{label}.json"
+        self.t0 = time.time()
         head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "ktlib", "bin", "node",
                                 "config"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
         self.res = {"label": label, "started": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()), "head": head,
                     "frozen_paths_dirty": bool(dirty), "code_sha256": ST.code_hash()["code_sha256"],
-                    "copy": str(self.work), "checks": {}}
+                    "copy": str(self.work), "ignored_keys": list(IGNORED), "checks": {}}
         self.save()
 
     def save(self):
@@ -144,25 +198,25 @@ class Harness:
         t = time.time()
         ref = load(WORK / "frozen" / "model.json")
         new = roundtrip(ST.stage_freeze(str(self.work), self.cfg, force_days=True))
-        d = diff(new["arms"], ref["arms"], "/arms")
-        dm = diff({k: new["meta"].get(k) for k in MODEL_META_STABLE}, {k: ref["meta"].get(k) for k in MODEL_META_STABLE},
-                  "/meta")
+        rules = provenance_rules(self)
+        d = diff(strip(new, ["meta"]), strip(ref, ["meta"]))
+        dm = compare(new["meta"], ref["meta"], rules, META_RULES, "/meta")
         # restore the committed model in the copy for R3/R4
         shutil.copy2(WORK / "frozen" / "model.json", self.work / "frozen" / "model.json")
         shutil.copy2(WORK / "frozen" / "model.sha256", self.work / "frozen" / "model.sha256")
         self.record("R2", d["n"] == 0 and dm["n"] == 0, differences=d["n"], numeric_beyond_1e9=d["n_num_1e9"],
                     meta_differences=dm["n"], first=d["first"] + dm["first"], seconds=round(time.time() - t),
-                    excluded="meta except " + ", ".join(MODEL_META_STABLE))
+                    ignored=dm["ignored"], rules=dm["rules"])
 
     def r3(self):
         t = time.time()
         ref = load(WORK / "stages" / "verdict.json")
         new = roundtrip(ST.stage_verdict(str(self.work), self.cfg, ref["test_days"], ci=ref["ci"], reps=ref["reps"],
                                          deviation=DEVIATION, write=False))
-        d = diff(strip(new, VOLATILE_STAGE), strip(ref, VOLATILE_STAGE))
+        d = compare(new, ref, provenance_rules(self), STAGE_RULES["verdict"])
         self.record("R3", d["n"] == 0, test_days=ref["test_days"], differences=d["n"], numeric_beyond_1e9=d["n_num_1e9"],
                     first=d["first"], issues_now=new.get("issues"), seconds=round(time.time() - t),
-                    excluded=sorted(VOLATILE_STAGE))
+                    ignored=d["ignored"], rules=d["rules"])
 
     def r4(self):
         t = time.time()
@@ -175,11 +229,13 @@ class Harness:
         newf = roundtrip(ST.stage_faults(str(self.work), self.cfg, str(FAULTS_LOG), deviation=DEVIATION,
                                          day=int(reff["day"])))
         newfin = load(self.work / "stages" / "final.json")
-        d = diff(strip(newf, VOLATILE_STAGE), strip(reff, VOLATILE_STAGE))
-        d2 = diff(strip(newfin, VOLATILE_STAGE), strip(reffin, VOLATILE_STAGE), "/final")
+        rules = provenance_rules(self)
+        d = compare(newf, reff, rules, STAGE_RULES["faults"])
+        d2 = compare(newfin, reffin, rules, STAGE_RULES["final"], "/final")
         self.record("R4", d["n"] == 0 and d2["n"] == 0, day=reff["day"], differences=d["n"],
                     numeric_beyond_1e9=d["n_num_1e9"], final_differences=d2["n"], first=d["first"] + d2["first"],
-                    seconds=round(time.time() - t), excluded=sorted(VOLATILE_STAGE))
+                    seconds=round(time.time() - t), ignored=sorted(set(d["ignored"]) | set(d2["ignored"])),
+                    rules={**d["rules"], **{f"final/{k}": v for k, v in d2["rules"].items()}})
 
     def r5(self):
         """Re-ingest into a fresh work dir and compare every interval and link table byte for byte (decompressed)."""

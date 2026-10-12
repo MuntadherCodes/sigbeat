@@ -1,0 +1,114 @@
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+delta0 = 0.28768207245178085
+mode                            bin_means  solve
+model  arm       field unit                     
+A      dedicated D7    d01          0.107  0.000
+                       d02          0.093  0.093
+                       d03          0.022  0.000
+                 F2    d01          0.011  0.000
+                       d02          0.009  0.000
+                       d03          0.010  0.000
+                 F3    d01          0.047  0.000
+                       d02          0.030  0.000
+                       d03          0.047  0.000
+                 F7    d01          0.102  0.000
+                       d02          0.084  0.084
+                       d03          0.018  0.000
+                 LINK  d01>d02      0.281  0.000
+                       d01>d03      0.437  0.437
+                       d02>d01      0.319  0.000
+                       d02>d03      0.341  0.341
+                       d03>d01      0.233  0.000
+                       d03>d02      0.235  0.000
+       shared    D7    n01          0.165  0.165
+                       n02          0.063  0.063
+                       n03          0.193  0.193
+                 F2    n01          0.016  0.000
+                       n02          0.010  0.000
+                       n03          0.010  0.000
+                 F3    n01          0.069  0.000
+                       n02          0.108  0.000
+                       n03          0.072  0.000
+                 F7    n01          0.159  0.159
+                       n02          0.063  0.063
+                       n03          0.223  0.223
+                 LINK  n01>n02      1.415  1.415
+                       n01>n03      1.908  1.908
+                       n02>n01      0.934  0.934
+                       n02>n03      1.831  1.831
+                       n03>n01      0.853  0.853
+                       n03>n02      1.114  1.114
+frozen dedicated D7    d01          0.181  0.181
+                       d02          0.096  0.096
+                       d03          0.101  0.000
+                 F2    d01          0.014  0.000
+                       d02          0.037  0.000
+                       d03          0.023  0.000
+                 F3    d01          0.082  0.000
+                       d02          0.149  0.000
+                       d03          0.103  0.000
+                 F7    d01          0.156  0.156
+                       d02          0.093  0.093
+                       d03          0.108  0.108
+                 LINK  d01>d02      0.081  0.000
+                       d01>d03      0.289  0.289
+                       d02>d01      0.247  0.247
+                       d02>d03      0.195  0.000
+                       d03>d01      0.277  0.277
+                       d03>d02      0.100  0.100
+       shared    D7    n01          0.149  0.149
+                       n02          0.088  0.088
+                       n03          0.221  0.221
+                 F2    n01          0.035  0.000
+                       n02          0.015  0.000
+                       n03          0.012  0.000
+                 F3    n01          0.235  0.000
+                       n02          0.161  0.000
+                       n03          0.082  0.000
+                 F7    n01          0.149  0.149
+                       n02          0.071  0.071
+                       n03          0.213  0.000
+                 LINK  n01>n02      1.169  1.169
+                       n01>n03      1.178  1.178
+                       n02>n01      0.380  0.380
+                       n02>n03      0.946  0.946
+                       n03>n01      0.543  0.543
+                       n03>n02      0.784  0.784
+field  mode     
+D7     bin_means    0.221
+       solve        0.221
+F2     bin_means    0.037
+       solve        0.000
+F3     bin_means    0.235
+       solve        0.000
+F7     bin_means    0.223
+       solve        0.223
+LINK   bin_means    1.908
+       solve        1.908

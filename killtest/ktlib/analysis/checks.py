@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import delta0 as _delta0
+from ..config import optional as _optional
 from ..config import target_arl as _target_arl
 from . import cusum as K
 from . import oc as OC
@@ -238,7 +239,9 @@ class PartSet:
             te = Fu[te_mask.loc[Fu.index]].sort_values("g")
             if kind == "cont":
                 z = tr["z"] if "z" in tr and np.isfinite(tr["z"]).any() else None
-                fit = ContFitter(tr["lnx"], tr["y"], z, tr["bin"], width, min_n, margin, center=centre_curves(cfg))
+                fit = ContFitter(tr["lnx"], tr["y"], z, tr["bin"], width, min_n, margin, center=centre_curves(cfg),
+                                 centring=_optional(cfg, ("analysis", "centring")),
+                                 centring_ridge=_optional(cfg, ("analysis", "centring_ridge")))
             else:
                 fit = CountFitter(tr["lnx"], tr["n"], tr["w"], width, min_n, margin, floor_rate)
             trs = np.searchsorted(self.tr_segs, tr["segkey"].to_numpy())

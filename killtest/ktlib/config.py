@@ -53,6 +53,28 @@ NUMERIC_SWITCHES = {
 }
 
 
+# Settings added after the kill test for amendment A10 (results/confirm/IMPLEMENT_A10.md). They are optional: a missing
+# key takes the default, the kill test's behaviour, so config/killtest.yaml and its hash stay as frozen. Defaults are
+# never written into the configuration. Choice settings: allowed values, the first is the default.
+OPTIONAL_SWITCHES = {
+    ("analysis", "centring"): ("solve", "bin_means", "ridge"),              # A10 section 8, WP1
+}
+# Numeric settings: (default, minimum exclusive); None = unused.
+OPTIONAL_NUMERIC = {
+    ("analysis", "centring_ridge"): (None, 0.0),                            # used only with centring: ridge
+}
+
+
+def optional(cfg: dict, path: tuple):
+    """An A10 setting's value, or its default when the key is absent."""
+    node = cfg
+    for k in path:
+        if not isinstance(node, dict) or k not in node:
+            return OPTIONAL_SWITCHES[path][0] if path in OPTIONAL_SWITCHES else OPTIONAL_NUMERIC[path][0]
+        node = node[k]
+    return node
+
+
 def _get(cfg: dict, path: tuple):
     node = cfg
     for k in path:
@@ -78,6 +100,19 @@ def check_switches(cfg: dict) -> None:
                                                                                not float(v).is_integer()):
             raise SystemExit(f"config: {'.'.join(path)} = {v!r}; must be a number >= {lo}"
                              + (" (a whole number)" if isinstance(lo, int) else ""))
+    for path, allowed in OPTIONAL_SWITCHES.items():
+        v = optional(cfg, path)
+        if v not in allowed or isinstance(v, bool):
+            raise SystemExit(f"config: {'.'.join(path)} = {v!r}; allowed: {', '.join(map(str, allowed))}")
+    for path, (default, lo) in OPTIONAL_NUMERIC.items():
+        v = optional(cfg, path)
+        if v is not default and (isinstance(v, bool) or not isinstance(v, (int, float)) or not v > lo):
+            raise SystemExit(f"config: {'.'.join(path)} = {v!r}; must be a number > {lo}")
+    for k in ("centering", "centering_ridge", "centring_mode"):     # misspellings would silently keep the default
+        if k in cfg["analysis"]:
+            raise SystemExit(f"config: analysis.{k} is not a setting (did you mean analysis.centring?)")
+    if optional(cfg, ("analysis", "centring")) == "ridge" and optional(cfg, ("analysis", "centring_ridge")) is None:
+        raise SystemExit("config: analysis.centring = ridge needs analysis.centring_ridge (a number > 0)")
 
 
 def delta0(cfg: dict) -> float:

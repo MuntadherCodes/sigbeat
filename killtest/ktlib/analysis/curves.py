@@ -158,11 +158,18 @@ class Curve:
         return np.where(bins >= 0, np.clip(e, lo[b], hi[b]), e)
 
 
-def _centre_offsets(lnx, lbi, w, kept, knots, means):
+# analysis.centring (A10 section 8; optional, default "solve" = the kill test): how the knot offsets are found.
+CENTRING_MODES = ("solve", "bin_means", "ridge")
+
+
+def _centre_offsets(lnx, lbi, w, kept, knots, means, mode="solve", ridge=None):
     """Offsets at the knots such that the interpolated offset averages, in each load bin, to that bin's winsorised
-    training mean (so in-sample bias is zero in every bin while the curve stays continuous)."""
+    training mean (so in-sample bias is zero in every bin while the curve stays continuous).
+    mode "solve" (the kill test) solves that system and falls back to the bin means when the solution is not finite
+    or too large; "bin_means" uses the bin means for every unit (A10's centring fix); "ridge" minimises the system's
+    squared error plus ridge * |offsets - bin means|^2."""
     K = len(knots)
-    if K == 1:
+    if K == 1 or mode == "bin_means":
         return np.asarray(means, float)
     row = {b: i for i, b in enumerate(kept)}
     sel = np.isin(lbi, kept)
@@ -177,6 +184,10 @@ def _centre_offsets(lnx, lbi, w, kept, knots, means):
     np.add.at(A, (rows, right), ww * frac)
     tot = A.sum(axis=1, keepdims=True)
     A = A / np.where(tot > 0, tot, 1.0)
+    if mode == "ridge":
+        lam = float(ridge)
+        m = np.asarray(means, float)
+        return np.linalg.solve(A.T @ A + lam * np.eye(K), A.T @ m + lam * m)
     try:
         o = np.linalg.solve(A, means)
         if not np.all(np.isfinite(o)) or np.max(np.abs(o)) > 10 * (np.max(np.abs(means)) + 1e-3):
@@ -189,7 +200,8 @@ def _centre_offsets(lnx, lbi, w, kept, knots, means):
 class ContFitter:
     """Binned-median curve for one unit's training data; refit with bootstrap weights via fit(w)."""
 
-    def __init__(self, lnx, y, z=None, load_bin=None, width=0.1, min_n=6, margin_frac=0.10, center=True):
+    def __init__(self, lnx, y, z=None, load_bin=None, width=0.1, min_n=6, margin_frac=0.10, center=True,
+                 centring="solve", centring_ridge=None):
         lnx = np.asarray(lnx, float)
         y = np.asarray(y, float)
         m = np.isfinite(lnx) & np.isfinite(y)
@@ -202,6 +214,7 @@ class ContFitter:
         self.lnx, self.y, self.z, self.lb = lnx[m], y[m], zz[m], lb[m]
         self.width, self.min_n, self.margin = float(width), float(min_n), float(np.log(1.0 + margin_frac))
         self.center = center
+        self.centring, self.centring_ridge = centring, centring_ridge
         self.n = len(self.y)
         self.fb = np.floor(self.lnx / self.width).astype(np.int64) if self.n else np.zeros(0, np.int64)
         self.beta, self.zref, self.increasing = 0.0, 0.0, True
@@ -293,7 +306,7 @@ class ContFitter:
             mb = np.array([se[b] / sw[b] for b in kept])
             order = np.argsort(xb)
             xb, mb, kept = xb[order], mb[order], [kept[i] for i in order]
-            ov_arr = _centre_offsets(self.lnx, lbi, w, kept, xb, mb)
+            ov_arr = _centre_offsets(self.lnx, lbi, w, kept, xb, mb, self.centring, self.centring_ridge)
             ox, ov = xb.tolist(), ov_arr.tolist()
         cur.off_x, cur.off_v = ox, ov
         cur.win_bins, cur.win_lo, cur.win_hi = list(wb), list(wlo), list(whi)
@@ -360,8 +373,10 @@ class CountFitter:
                      nb_size=self.size, floor_rate=self.floor)
 
 
-def fit_cont(lnx, y, z=None, load_bin=None, width=0.1, min_n=6, margin_frac=0.10, center=True) -> Curve:
-    return ContFitter(lnx, y, z, load_bin, width, min_n, margin_frac, center=center).point
+def fit_cont(lnx, y, z=None, load_bin=None, width=0.1, min_n=6, margin_frac=0.10, center=True, centring="solve",
+             centring_ridge=None) -> Curve:
+    return ContFitter(lnx, y, z, load_bin, width, min_n, margin_frac, center=center, centring=centring,
+                      centring_ridge=centring_ridge).point
 
 
 def fit_count(lnx, n, w, width=0.1, min_n=6, margin_frac=0.10, floor_rate=0.0) -> Curve:

@@ -49,3 +49,116 @@ Results file: `repro/wp0-baseline-2.json`. Frozen code identical to `killtest-fi
   proven on unchanged ingest code first.
 
 WP0 done.
+
+## 2026-10-12: WP1, the centring fix and its acceptance check
+
+### Harness: exactly two ignored keys, every other key compared or checked by rule (the user's instruction)
+
+- **Correction to the WP0 report.** It said the harness skipped the ingest record and the re-run counter. It
+  actually skipped six stage keys (`time`, `git`, `issues`, `deviation`, `ingest_log`, `previous_runs`) and every
+  model `meta` key except four. The WP0 entry above lists them correctly; the summary given to the user did not.
+- **Now:** `IGNORED = ("ingest_log", "previous_runs")`, written into each result file (`ignored_keys`) and per check
+  (`ignored`). Every other key anywhere is compared exactly; a key present on one side only is a difference.
+- **Keys that differ by construction are checked, not skipped** (`provenance_rules`; each rule and its pass are
+  written per check):
+
+  | Key | Where | Rule |
+  | --- | --- | --- |
+  | `time`, `frozen_at` | stages, model meta | a number within this harness run |
+  | `git` | verdict, model meta | `== stages.git_state()` now |
+  | `deviation` | verdict, faults | `==` the harness's declared deviation string |
+  | `issues` | verdict, faults | `[]` if the code hash equals the frozen one, else exactly `["analysis code changed since the freeze"]`; so a config, model-hash or load-bin-scale issue fails |
+  | `code_sha256`, `files` | model meta | `== stages.code_hash()` now |
+  | `forced` | model meta | `True` (the harness re-freezes with force) |
+  | `breach` | model meta | `== stages._sealed_breach(copy)` (the copy holds days 4–8) |
+  | `days_seen` | model meta | `== stages.ingested_days(copy)`, containing the reference's days |
+
+- **Proven on unchanged frozen code:** run `wp1-harness-strict` at `07ac052`, `ktlib/`, `bin/`, `node/`, `config/`
+  clean. ALL PASS: R0 equal; R1 61 passed (406 s); R2 0 differences, every meta rule passes (247 s); R3 0
+  differences, rules pass (334 s); R4 0 and 0 (17 s). File: `repro/wp1-harness-strict.json`.
+
+### Code change: `analysis.centring` (default `solve`)
+
+- `ktlib/analysis/curves.py`: `_centre_offsets(..., mode="solve", ridge=None)`.
+  - `solve` is the kill-test code path, unchanged.
+  - `bin_means` returns the bin means for every unit.
+  - `ridge` solves `(AᵀA + λI) o = Aᵀm + λm`, minimising `|Ao − m|² + λ|o − m|²`.
+  - `ContFitter` and `fit_cont` take `centring` and `centring_ridge`, with kill-test defaults.
+- `ktlib/analysis/checks.py`: `PartSet` passes `config.optional(cfg, ("analysis", "centring"))` and
+  `("analysis", "centring_ridge")` to `ContFitter`.
+- `ktlib/config.py`: adds `OPTIONAL_SWITCHES`, `OPTIONAL_NUMERIC` and `optional()` for A10 settings.
+  - A missing key takes the default and nothing is written into the config, so `config/killtest.yaml` and its hash
+    are unchanged.
+  - `check_switches` refuses a bad value, `ridge` without a strength above 0, and the misspellings `centering`,
+    `centering_ridge` and `centring_mode`.
+- `tests/test_centring.py` (new; no existing test edited):
+  - the default and the unchanged config hash;
+  - refusals;
+  - `solve` identical to the kill-test fit;
+  - `bin_means` knots equal to the bin means;
+  - ridge limits (λ→∞ gives the bin means, λ→0 gives the solve);
+  - the setting reaches the fitter.
+
+### Run: acceptance check, `tools/centring_acceptance.py` (42 s): FAIL; neither the bin means nor any ridge passes
+
+Files: `centring/acceptance.json`, `acceptance_units.csv`, `acceptance_ridge_grid.csv`; log `logs/wp1-centring-acceptance.log`.
+- **Units:** 72 continuous units: frozen model (curves on days 2–3) and model A (days 3–4), both arms. Fields F2,
+  F3, F7 and LINK as stored, plus D7 (F7's `slave` variant, fitted on the same days). All were fitted.
+- **Check of the check:** the `solve` refit reproduces all 60 stored curves exactly (centres, values, offsets,
+  bounds). D7 has no stored curve.
+- **Old fit:** 15 units have a jump above 0.5. These are frozen shared F7 n03, frozen dedicated D7 d03, A dedicated
+  F7 d01 and D7 d01, and 11 LINK units.
+- **Bin means:**
+  - **(a) fails on 5 units, all shared LINK:** frozen n01>n03 0.582 and n02>n03 0.531; A n01>n02 0.549, n01>n03
+    0.600 and n02>n03 0.565.
+    - On all 5, the kill-test fit already used the bin means (fallback), so these jumps are the bin means
+      themselves, not a fitting artefact.
+    - All other jumps under the bin means are ≤ 0.36.
+  - **(b) fails on 15 of the 57 units that were clean under the old fit** (17 if measured at the knots):
+    - every F3 unit: largest change at a bin centre 0.011–0.068, at the knots up to 0.153;
+    - F2 frozen dedicated d02: 0.018 at the centres. At the knots, frozen shared n01 (0.023) and dedicated d03
+      (0.011) fail too;
+    - A dedicated F7 d03 (0.042 at the centres, 0.054 at the knots) and D7 d03 (0.121 / 0.138).
+    - The units that pass (b) with 0 change are those where the kill-test code had already fallen back to the bin
+      means.
+    - Every unit where the kill-test solve was kept moves by more than 0.01.
+- **Ridge, 33 strengths 1e-4 to 1e4:** none passes.
+  - At large λ it equals the bin means: the same 5 (a) failures and 15 (b) failures.
+  - At small λ the defect units oscillate again: 44 (a) failures at λ=1e-4.
+  - Between those, (b) fails on 15–42 units.
+
+### Run: in-sample bias diagnostic, `tools/centring_bias_diag.py` (labelled diagnostic, not a criterion)
+
+File: `centring/diag_insample_bias.csv`. The largest |mean winsorised training residual around the centred curve|
+over load bins, per unit, in Δ₀ (0.2877):
+- **`solve`, where its solution was kept:** 0 by construction.
+- **Bin means:** they leave F3 off-centre in-sample by up to 0.235 Δ₀ (frozen shared n01; F3 range 0.030–0.235)
+  and F2 by up to 0.037 Δ₀. The bias tolerance is ±0.1 Δ₀ (±0.029 log).
+- **The kill test already carried this bias where the fallback was used:** F7 up to 0.22 Δ₀, D7 up to 0.22 Δ₀,
+  shared LINK 0.38–1.91 Δ₀.
+
+### Run: per-unit ridge diagnostic, `tools/centring_unit_ridge_diag.py` (labelled diagnostic, not a method chosen)
+
+File: `centring/diag_unit_ridge.csv`. For the 15 units with an old jump above 0.5: the weakest grid ridge with no jump
+above 0.5, and the in-sample bias it leaves.
+- **11 of the 15 reach it,** at λ 1e-4 to 0.03, with jumps 0.38–0.50 and in-sample bias 0.005–0.089 Δ₀. The
+  exception is A shared LINK n01>n02 at 1.05 Δ₀.
+- **4 shared LINK units reach it at no strength.** Their bin means alone jump by more than 0.5.
+
+### Run: harness `wp1-centring-setting` on the WP1 code (default `solve`): ALL PASS
+
+The run was made on the WP1 working tree before its commit: HEAD `07ac052` plus the uncommitted WP1 diff, code
+hash `f9c1767f…`. The commit below holds exactly that code. File: `repro/wp1-centring-setting.json`.
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen (nothing written into the config) |
+| R1 | 68 passed (61 existing + 7 new; 381 s) |
+| R2 | freeze rebuild: 0 differences; every meta rule passes (226 s) |
+| R3 | verdict days 4–7: 0 differences; issues exactly `["analysis code changed since the freeze"]` (318 s) |
+| R4 | faults day 8 and final: 0 and 0 (17 s) |
+
+Ignored keys: `ingest_log`, `previous_runs` only.
+
+WP1 stops here, as instructed: the bin means fail and no ridge passes. The criterion is not changed. The options go
+to the author.
