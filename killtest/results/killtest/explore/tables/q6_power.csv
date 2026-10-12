@@ -1,0 +1,25 @@
+field,case,k,pass_prob
+F3,"A: primary noise, 6 nodes, peer rule",1,0.0
+F3,"A: primary noise, 6 nodes, peer rule",2,0.0
+F3,"A: primary noise, 6 nodes, peer rule",3,0.0
+F3,"A: primary noise, 6 nodes, peer rule",4,0.006
+F3,"A: primary noise, 6 nodes, peer rule",5,0.0165
+F3,"A: primary noise, 6 nodes, peer rule",6,0.024
+F3,"A: primary noise, 6 nodes, peer rule",7,0.0325
+F3,"A: primary noise, 6 nodes, peer rule",8,0.0385
+F7,"A: primary noise, 6 nodes, peer rule",1,0.0395
+F7,"A: primary noise, 6 nodes, peer rule",2,0.4585
+F7,"A: primary noise, 6 nodes, peer rule",3,0.7
+F7,"A: primary noise, 6 nodes, peer rule",4,0.806
+F7,"A: primary noise, 6 nodes, peer rule",5,0.8565
+F7,"A: primary noise, 6 nodes, peer rule",6,0.8925
+F7,"A: primary noise, 6 nodes, peer rule",7,0.9165
+F7,"A: primary noise, 6 nodes, peer rule",8,0.926
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",1,0.0
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",2,0.0
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",3,0.0
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",4,0.0005
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",5,0.0015
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",6,0.003
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",7,0.006
+F3,"B: measured F3-rel noise, 6 nodes, peer rule",8,0.008

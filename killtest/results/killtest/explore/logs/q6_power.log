@@ -1,0 +1,10 @@
+F3: sd 0.2860 rho 0.581 r_nodes 0.760 sd_bin matches q2: True A {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.006, 5: 0.0165, 6: 0.024, 7: 0.0325, 8: 0.0385} C 0.004
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+F7: sd 0.1120 rho 0.424 r_nodes 0.032 sd_bin matches q2: True A {1: 0.0395, 2: 0.4585, 3: 0.7, 4: 0.806, 5: 0.8565, 6: 0.8925, 7: 0.9165, 8: 0.926} C 0.6585
+F3-rel: sd 0.2594 rho 0.363 B {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0005, 5: 0.0015, 6: 0.003, 7: 0.006, 8: 0.008}
+done in 31s

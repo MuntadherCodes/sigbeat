@@ -1043,3 +1043,33 @@ author on 12 October.
   the parametric `bias_pass_prob` of the sample-size rule.
 - **How it runs:** detached (`nohup setsid`), single-threaded (BLAS variables at 1), with
   `ulimit -v 13312000`, logging to `logs/q6_power.log`. Outputs are `tables/q6_power.json` and `q6_power.csv`.
+
+### Run 27 result: OK, 07:45–07:46 (31 s), pid 4188, 1 thread, BLAS variables at 1, address space capped
+
+`tables/q6_power.json`, `q6_power.csv`, `logs/q6_power.log`. Per-bin SDs equal `q2_result_A_dedicated.json`
+`noise.sd_bin` for F3 and F7 (checked in the script).
+
+**Inputs** (dedicated, model A, test days 5–7):
+
+| Field | SD (pooled) | ρ (per unit) | Cross-node r of 7-min segment means | Rows per node per day, by bin |
+| --- | --- | --- | --- | --- |
+| F3 | 0.286 (0.16–0.38 by bin) | 0.581 (0.56, 0.58, 0.60) | 0.760 | 317–918 |
+| F7 | 0.112 (0.08–0.16 by bin) | 0.424 (d01 0.76, d02 0.24, d03 0.28) | 0.032 | 317–916 |
+| F3-rel (2 peers) | 0.259 | 0.363 | (not used: r = 0) | 317–918 |
+
+**P(bias go | stable), six nodes, A5 per-node rule, `oc.bias_pass_prob`, 2000 reps:**
+
+| k (test days) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F3-rel, A (primary noise, r = 0.76) | 0.000 | 0.000 | 0.000 | 0.006 | 0.017 | 0.024 | 0.033 | 0.039 |
+| F3-rel, B (measured F3-rel noise, r = 0) | 0.000 | 0.000 | 0.000 | 0.001 | 0.002 | 0.003 | 0.006 | 0.008 |
+| F7-rel, A (primary noise, r = 0.03) | 0.040 | 0.459 | 0.700 | 0.806 | 0.857 | 0.893 | 0.917 | 0.926 |
+
+- **Cross-check C** (3 nodes, k = 3): F3 0.004 and F7 0.659.
+- **Why F3 stays low:** the per-cell error has a curve term from the 2 training days, and test days do not
+  shrink it. For F3 at the top bin (SD 0.38, ρ 0.58, 665 rows a day), z·SE alone is 0.020 at k = 8, against a line
+  of 0.043. Across 66 node-bin cells, the chance that every cell's |error| + z·SE stays inside the line is small.
+- **F7** first reaches 0.9 at k = 7. Its d01 ρ (0.76) and SD carry model A's d01 centring artefact (EXPLORE-04).
+- **EXPLORE-04's 0.0** is `oc.bias_pass_prob_boot`, the bootstrap version: 3 nodes, 2 training days, k = 3, peer
+  rule. The parametric rule gives 0.004 for the same configuration. Both are P(bias go | stable), estimated
+  differently.
