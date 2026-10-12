@@ -251,5 +251,4 @@ Sessions are rough working sessions of this kind (a few hours each, including de
 
 ## 5. Working rules for this phase
 
-Proposed as `CLAUDE_CONFIRM.md` (next to `CLAUDE_KILLTEST.md`); text in `results/confirm/CLAUDE_CONFIRM.md`. Not
-in force until the user activates it (WP0).
+`killtest/CLAUDE_CONFIRM.md`, activated by the user on 12 October 2026.

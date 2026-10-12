@@ -75,3 +75,5 @@ results/                       campaigns rsync'ed from c0:/opt/sigphi/results/<c
 `/collect-and-analyze <id>`, `/agreement-check <id>`, `/cost`. Each describes exactly what it runs.
 
 Kill test: follow killtest/CLAUDE_KILLTEST.md for anything under killtest/ or on the kill-test droplets.
+Confirmatory test (amendment A10): follow killtest/CLAUDE_CONFIRM.md for the A10 implementation, anything under
+killtest/results/confirm/, the confirm profile and the confirmatory-test droplets; it takes precedence there.

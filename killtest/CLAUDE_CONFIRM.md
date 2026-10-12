@@ -1,7 +1,6 @@
-# Claude Code rules for the SIG-φ confirmatory test (amendment A10): PROPOSED
+# Claude Code rules for the SIG-φ confirmatory test (amendment A10)
 
-**Proposed 12 October 2026; not in force.** It takes effect when the user moves it to `killtest/CLAUDE_CONFIRM.md`
-and the repository's `CLAUDE.md` points to it.
+**In force from 12 October 2026** (proposed in `8891204`, activated by the user the same day).
 
 Read with the repository's `CLAUDE.md` and `killtest/CLAUDE_KILLTEST.md`. For the confirmatory test these rules take
 precedence. `CLAUDE_KILLTEST.md` still governs the kill test's record. The test's value rests on the same three
