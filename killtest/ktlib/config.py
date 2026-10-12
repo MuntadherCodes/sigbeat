@@ -1,6 +1,7 @@
 """Load the pre-registered kill-test configuration and derive the constants every stage shares."""
 from __future__ import annotations
 
+import copy
 import json
 import math
 import os
@@ -73,12 +74,65 @@ OPTIONAL_NUMERIC = {
 }
 
 
+# Structured settings (WP6): default and a check that returns an error text or None.
+def _is_list_of(x, typ):
+    return isinstance(x, list) and all(isinstance(v, typ) and not isinstance(v, bool) for v in x)
+
+
+FAULT_TYPES = ("cpu", "cpu_large", "mem", "disk", "ddelay", "net")
+OPTIONAL_OTHER = {
+    # A10 section 5: the synthetic detection window (s); 600 = the kill test (60 intervals of 10 s)
+    ("analysis", "detection", "window_s"): (600, lambda v: None if isinstance(v, int) and not isinstance(v, bool)
+                                            and v > 0 and v % 10 == 0 else "a whole number of seconds, multiple of 10"),
+    # A10 section 5: lines also reported, labelled (s); e.g. [120] = the kill test's 2-minute line
+    ("analysis", "detection", "report_lines_s"): (None, lambda v: None if _is_list_of(v, (int, float)) and v
+                                                  else "a non-empty list of seconds"),
+    # A10 Clarification 1: the shift window ends this long after onset (None = at the fault's end, the kill test)
+    ("analysis", "real_faults", "shift_end_s"): (None, lambda v: None if isinstance(v, (int, float)) and
+                                                 not isinstance(v, bool) and v > 0 else "a number of seconds > 0"),
+    # PREREG:213 / A10 section 4 item 2: fault types judged at 60% alone
+    ("analysis", "real_faults", "single_level"): (["cpu_large", "ddelay"], lambda v: None if _is_list_of(v, str)
+                                                  and set(v) <= set(FAULT_TYPES) else "a list of fault types"),
+    # A10 section 4: a fault type without a qualifying episode at 60% or at 85% is not evaluable
+    ("analysis", "real_faults", "both_loads_required"): (False, lambda v: None if isinstance(v, bool) else "true/false"),
+    # fault type -> judged fields (None = episodes.TARGETS, the kill test)
+    ("analysis", "real_faults", "targets"): (None, lambda v: None if isinstance(v, dict) and set(v) <= set(FAULT_TYPES)
+                                             and all(_is_list_of(x, str) for x in v.values())
+                                             else "a mapping of fault types to lists of fields"),
+    # A10 sections 6-7: measure every judged field in every episode (T_D by any field, attribution)
+    ("analysis", "real_faults", "all_fields"): (False, lambda v: None if isinstance(v, bool) else "true/false"),
+    # A10 section 7: T_D from the first crossing by a CUSUM below its threshold at onset ("below_at_onset"); the kill
+    # test counts any crossing after onset ("first_crossing")
+    ("analysis", "real_faults", "td_rule"): ("first_crossing", lambda v: None if v in ("first_crossing",
+                                                                                       "below_at_onset")
+                                             else "first_crossing or below_at_onset"),
+    # A10 section 4: these fault types count only where the node measurably slowed (Jolokia local read latency)
+    ("analysis", "real_faults", "slowed_gate"): ([], lambda v: None if _is_list_of(v, str) and set(v) <=
+                                                 set(FAULT_TYPES) else "a list of fault types"),
+    # A10 section 4: hypotheses {name: {fields: [...], faults: [...]}}, confirmed when any field's final is go
+    ("analysis", "hypotheses"): (None, lambda v: None if isinstance(v, dict) and all(
+        isinstance(h, dict) and _is_list_of(h.get("fields"), str) and _is_list_of(h.get("faults"), str)
+        for h in v.values()) else "a mapping of names to {fields: [...], faults: [...]}"),
+    # A10 section 6: attribution {resources: {name: [fields]}, fault_resource: {fault: name}, margin: 1.0}
+    ("analysis", "attribution"): (None, lambda v: None if isinstance(v, dict) and isinstance(v.get("resources"), dict)
+                                  and isinstance(v.get("fault_resource"), dict) and isinstance(v.get("margin"),
+                                                                                                (int, float))
+                                  else "{resources: {...}, fault_resource: {...}, margin: number}"),
+    # A10 section 8: reports beside the verdict (descriptive): exploratory CPU bins, knee variants, diagnostics
+    ("analysis", "reports"): (None, lambda v: None if isinstance(v, dict) else "a mapping"),
+}
+
+
 def optional(cfg: dict, path: tuple):
     """An A10 setting's value, or its default when the key is absent."""
     node = cfg
     for k in path:
         if not isinstance(node, dict) or k not in node:
-            return OPTIONAL_SWITCHES[path][0] if path in OPTIONAL_SWITCHES else OPTIONAL_NUMERIC[path][0]
+            if path in OPTIONAL_SWITCHES:
+                return OPTIONAL_SWITCHES[path][0]
+            if path in OPTIONAL_NUMERIC:
+                return OPTIONAL_NUMERIC[path][0]
+            return copy.deepcopy(OPTIONAL_OTHER[path][0])
         node = node[k]
     return node
 
@@ -224,6 +278,11 @@ def check_switches(cfg: dict) -> None:
     for k in ("centering", "centering_ridge", "centring_mode"):     # misspellings would silently keep the default
         if k in cfg["analysis"]:
             raise SystemExit(f"config: analysis.{k} is not a setting (did you mean analysis.centring?)")
+    for path, (default, check) in OPTIONAL_OTHER.items():
+        v = optional(cfg, path)
+        err = None if v == default and (v is None or type(v) is type(default)) else check(v)
+        if err:
+            raise SystemExit(f"config: {'.'.join(path)} = {v!r}; must be {err}")
     pm = optional(cfg, ("analysis", "peer_min"))
     if isinstance(pm, bool) or not isinstance(pm, int):
         raise SystemExit(f"config: analysis.peer_min = {pm!r}; must be a whole number >= 1")

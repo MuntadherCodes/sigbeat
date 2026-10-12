@@ -394,3 +394,88 @@ Also D7 from loop0 (sl), and the peer minimum of 3 (2 only for test runs on the 
 Ignored keys: `ingest_log`, `previous_runs` only.
 
 WP5 done.
+
+## 2026-10-12: WP6, checks, real faults, attribution and reports
+
+### Code (every new setting is optional; its default is the kill-test behaviour)
+
+New structured settings in `ktlib/config.py` (`OPTIONAL_OTHER`, each with its own check):
+
+| Setting | Default (kill test) | Confirm |
+| --- | --- | --- |
+| `analysis.detection.window_s` | 600 (`checks.py`'s fixed `W = 60`) | 1200, so 120 contiguous intervals after an onset |
+| `analysis.detection.report_lines_s` | unset | [120]: the old 2-minute line, `other_lines` beside the status |
+| `analysis.real_faults.shift_end_s` | unset (shift to the fault's end) | 300: fault minutes 2–5 (Clarification 1) |
+| `analysis.real_faults.single_level` | [cpu_large, ddelay] | [cpu_large] |
+| `analysis.real_faults.both_loads_required` | false | true: a main fault without 60% and 85% results is n/a (not evaluable) |
+| `analysis.real_faults.targets` | `episodes.TARGETS` | net: F11, LINKR; ddelay: F7; cpu, cpu_large: F3 (mem, contention: no claim) |
+| `analysis.real_faults.all_fields` | false | true: every judged field in every episode, per-episode T_D, attribution inputs |
+| `analysis.real_faults.td_rule` | first_crossing | below_at_onset: "alarm at onset" left out of T_D (A10 section 7) |
+| `analysis.real_faults.slowed_gate` | [] | [ddelay, mem]: counted only where the node slowed; `summary_ungated` beside |
+| `analysis.hypotheses` | unset | H-NET (F11 or LINKR, net), H-DISK (F7, ddelay) |
+| `analysis.attribution` | unset | A10 section 6's resource map, contention as disk, margin 1.0 |
+| `analysis.reports` | unset | exploratory CPU ≤ 50%, knee variants F3/F7, burn-in, hourly F3 correlation, contention split |
+
+`censor_s` (existing key) is 900 in the confirm config, and the detection medians are 600 s.
+
+- **`checks.py`:** the detection window follows `window_s` (W = window_s / interval_s; 600/10 = 60, the kill test);
+  `judge_detection` adds `other_lines` only when `report_lines_s` is set.
+- **`stages.py`:**
+  - `_episode_windows`: shift window end from `shift_end_s`; a new `end` key (the fault's end) for T_D and
+    attribution.
+  - `fault_targets(cfg)` replaces `episodes.TARGETS` in the summary and the final stage.
+  - `_fault_status` takes single-level faults at 60% only and, with `both_loads_required`, returns n/a when a main
+    fault lacks a load. The kill test's single-level faults had only 60% episodes, so its statuses are unchanged
+    (R4).
+  - `_slowed`: the slowed-node gate, EXPLORE-05's `q5_jolokia.py` moved into the stage: local read latency (Jolokia
+    `tbl_read_total_us / tbl_read_count`), shift window against the baseline, 90% moving-block bootstrap (blocks of
+    6, 2000 reps); counts when the interval is wholly above zero.
+  - `_fault_field` with `td_rule: below_at_onset`: per unit, alarm at onset, T_D (censored at `censor_s`), alarm in
+    the fault window, and the largest excess φ − k (= (S − h)/ln 10) over the fault window.
+  - `_episode_td`, `_td_summary`: T_D by the judged field and by any field (report-only fields out); Kaplan–Meier
+    medians per fault type and load; the count within the detection line.
+  - `stage_attribution` (`kt attribution`): A10 section 6; confusion matrix by fault type; undetected episodes
+    separately.
+  - `stage_final`: `hypotheses` per arm (confirmed only when a field's final is go and its real-fault checks for the
+    hypothesis' faults are go).
+  - `_freeze_field`: the freeze's per-field body moved into a function, unchanged (R2: 0 differences). It is reused
+    by `_freeze_knee_variants`, which, with `reports.knee_fields`, chooses s* on the reference day by the plan's
+    rule and freezes those variants into `frozen/knee_model.json` (its hash goes into the model meta).
+  - `judge_field(max_bin=…)` for the exploratory CPU analysis; the curve-drift check now treats a knot-count
+    mismatch as "differs" instead of raising (the kill test's shapes always match).
+  - `gate_crashed` from the fault log is carried into the episode record (WP7 writes it).
+- **New `ktlib/analysis/a10.py`** (`kt reports`, `stages/reports.json`): exploratory CPU ≤ 50% with the restricted
+  bias check's power from the power stage's inputs (labelled EXPLORATORY), knee variants judged on the test days,
+  burn-in residuals against the frozen curves, hourly cross-node correlation of F3 residuals, the contention
+  root-disk − loop0 split from raw diskstats, data-disk use with merges (reads WP7's captures).
+- **`report.py`:** A10 sections when their stages exist: hypotheses, ungated real faults with the gate's numbers,
+  per-episode T_D, attribution, reports. None exist for the kill test.
+- **`synth.py`:** `generate(..., jolokia_latency=False)` adds deterministic local read-latency totals (no random
+  draws, so every other series is unchanged).
+- **Fixed during WP6 testing:** `td_unit` first stored uncensored crossing times (one 27,190 s after onset, in a
+  later episode); now censored at `censor_s`, as A10 says.
+
+### Tests
+
+- **New `tests/test_a10_faults.py`** (11, fast): defaults, the frozen config hash and the confirm values; refused
+  values; other lines; the window sets the contiguous run (60 vs 120 intervals); shift window minutes 2–5; status
+  rules (single-level, both loads, not evaluable); two nodes pooled per load and the gate (gated vs ungated);
+  per-episode T_D (alarm at onset, censoring, report-only out, KM, within line); attribution (correct,
+  unattributed, wrong resource, undetected, LINK out); hypotheses.
+- **New `tests/test_a10_pipeline.py`** (5, synthetic, 264 s): the confirm analysis settings on synthetic data with
+  15-minute faults: other lines on every judged detection; ≤ 24 intervals in each shift window; T_D ≤ 900 s; every
+  judged field measured; the gate on disk delay and memory only; no mem/contention claims; disk delay n/a (the
+  kill-test matrix has no 85% disk-delay episode); network go; hypotheses consistent with the finals; attribution;
+  reports; and the report's A10 sections. A synthetic dry run is never a result.
+
+### Harness `wp6-faults-reports` (R0–R4; ingest unchanged): ALL PASS
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 105 passed (1096 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (243 s), with the `_freeze_field` refactor |
+| R3 | verdict days 4–7: 0 differences, 0 numeric; issues exactly the code change (349 s) |
+| R4 | faults day 8 and final: 0 and 0 (17 s) |
+
+Ignored keys: `ingest_log`, `previous_runs` only. WP6 done.

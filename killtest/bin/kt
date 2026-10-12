@@ -11,6 +11,8 @@ Stages, in pre-registered order (see PREREG.md):
   kt confirm  --days 4 5        conditional fields, pooled days, 95% interval
   kt faults   --faults-log F    day-6 real-fault checks
   kt report                     KILLTEST_REPORT.md and figures
+  kt attribution                A10 section 6: attribution of the fault-day episodes (descriptive)
+  kt reports                    A10 section 8: reports beside the verdict (descriptive)
 
 Helpers: kt plancheck, kt synth, kt dryrun, kt oc, kt gate, kt status.
 """
@@ -150,6 +152,25 @@ def cmd_faults(args):
             lv = "; ".join(f"{l}%: " + (f"lb {x['lb_D0']:.2f} D0" if x["kind"] == "cont" else f"lb x{x['lb']:.1f}")
                            + f", T_D {x.get('td_km_median_s')}" for l, x in sorted(v["levels"].items()))
             print(f"  {k:14s} {v['status']:8s} {lv}")
+
+
+def cmd_attribution(args):
+    from ktlib.analysis.stages import stage_attribution
+    cfg = _cfg(args)
+    out = stage_attribution(args.work, cfg)
+    for arm, c in out["confusion"].items():
+        print(f"== {arm}")
+        for fault, x in c.items():
+            print(f"  {fault:10s} episodes {x['episodes']}, undetected {x['undetected']}, correct {x['correct']}, "
+                  f"named {x['named']}")
+
+
+def cmd_reports(args):
+    from ktlib.analysis.a10 import stage_reports
+    cfg = _cfg(args)
+    out = stage_reports(args.work, cfg, raw_dir=args.raw, faults_file=args.faults_log, capture_dir=args.captures,
+                        reps=args.reps)
+    print(json.dumps({k: (sorted(v) if isinstance(v, dict) else v) for k, v in out.items()}, indent=1, default=str))
 
 
 def cmd_report(args):
@@ -304,6 +325,12 @@ def main(argv=None):
                          "were added)")
     sp = p("report", cmd_report)
     sp.add_argument("--out", default=None)
+    p("attribution", cmd_attribution)
+    sp = p("reports", cmd_reports)
+    sp.add_argument("--raw", default=None, help="raw collector files (the contention split)")
+    sp.add_argument("--faults-log", default=None)
+    sp.add_argument("--captures", default=None, help="day captures: compaction history and disk use")
+    sp.add_argument("--reps", type=int, default=None)
     sp = p("plancheck", cmd_plancheck, work=False)
     sp.add_argument("--hotspot", type=float, default=60.0)
     sp.add_argument("--show", type=int, default=0)

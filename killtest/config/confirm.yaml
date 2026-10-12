@@ -5,8 +5,6 @@
 # package (results/confirm/IMPLEMENT_A10.md) before the tag, and the tag's pre-flight check refuses PENDING items.
 #
 # PENDING (not yet the confirmatory values):
-#   WP6  analysis.detection (1,200-s window, 600-s medians), analysis.real_faults (pooling at 60/85 %, shift window
-#        minutes 2-5, censoring at 900 s), the single-level fault list
 #   WP7  faults (5 + 15 + 10-minute windows, 22 episodes with fixed targets), the gate's target filter and crash rule,
 #        schedule.day_seeds for days 2-10 (new seeds), calibration and probes
 #   WP8  paths, droplet sizes and the load generator (infra/terraform-confirm, infra/ansible/vars/confirm.yml)
@@ -173,8 +171,35 @@ analysis:
   noise: {go_ratio_max: 1.10}
   counts: {go_mult_max: 11.4, kill_mult_min: 118.0,
            cost_reference: budget}  # A3: count cost as a multiple of the per-CUSUM budget; own_rate = the plan (vs the field's own rate)
-  detection: {losses: [0.10, 0.25, 0.50], onsets_per_node: 200, go_median_s: 120, kill_median_s_at_50: 120, seed: 4242}
-  real_faults: {go_lb: 1.0, kill_lb: 0.75, count_go_lb: 3.0, count_kill_lb: 1.82, ci_one_sided: 0.90, censor_s: 300, skip_first_s: 60}
+  # A10 section 5: 10-minute line, 1,200-s window (120 contiguous intervals after each onset); the kill test's
+  # 2-minute line reported beside, labelled
+  detection: {losses: [0.10, 0.25, 0.50], onsets_per_node: 200, go_median_s: 600, kill_median_s_at_50: 600, seed: 4242,
+              window_s: 1200, report_lines_s: [120]}
+  # A10 section 4 and Clarification 1: shift over fault minutes 2-5 (onset + 60 s to onset + 300 s) against the
+  # 5-minute baseline; both loads, two target nodes pooled at each (the episode table); only the large CPU co-tenant
+  # single-level at 60%; T_D censored at 15 minutes from the first crossing by a CUSUM below threshold at onset;
+  # disk delay and memory counted only where the node measurably slowed (ungated results reported beside)
+  real_faults: {go_lb: 1.0, kill_lb: 0.75, count_go_lb: 3.0, count_kill_lb: 1.82, ci_one_sided: 0.90, censor_s: 900,
+                skip_first_s: 60, shift_end_s: 300, single_level: [cpu_large], both_loads_required: true,
+                targets: {net: [F11, LINKR], ddelay: [F7], cpu: [F3], cpu_large: [F3]},
+                all_fields: true, td_rule: below_at_onset, slowed_gate: [ddelay, mem]}
+  # A10 section 4: H-NET (primary) and H-DISK (secondary); CPU is not a hypothesis
+  hypotheses:
+    H-NET: {fields: [F11, LINKR], faults: [net]}
+    H-DISK: {fields: [F7], faults: [ddelay]}
+  # A10 section 6 (descriptive): LINK and phi_stale out; contention scored as disk
+  attribution:
+    resources: {cpu: [F2, F3, F4], memory: [F5], disk: [F7, D7], network: [F10, F11, LINKR]}
+    fault_resource: {net: network, ddelay: disk, disk: disk, cpu: cpu, cpu_large: cpu, mem: memory}
+    margin: 1.0
+  # A10 section 8 (descriptive): exploratory CPU below 50% load, knee variants, burn-in residuals, hourly F3
+  # correlation, the contention vda - loop0 split, data-disk use with merge times
+  reports:
+    exploratory_cpu: {fields: [F3], max_load_pct: 50}
+    knee_fields: [F3, F7]
+    burn_in: true
+    hourly_corr_field: F3
+    contention: {devices: [vda, loop0]}
   coverage: {conditional_below: 0.95, no_claim_below: 0.80}
   # A10 Clarification 3: day 6's residuals against the days 4-5 curves, the arm's six nodes, A5's per-node rule,
   # 3 training + 4 test days (days.final_training, days.test). Section 4: between the lines with design power below

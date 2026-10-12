@@ -533,67 +533,107 @@ def stage_freeze(work: str, cfg: dict, arms=None, reps: int | None = None, force
         ad = C.ArmData(work, cfg, arm, days=sorted(set(cd) | {rd} | set(fd)))
         am = {}
         for fid in judged_fields(cfg):
-            ch = choice["arms"][arm][fid]
-            if ch["variant"] is None:            # no informative definition: no curve, no CUSUM, undecided
-                am[fid] = {"variant": None, "knee": None, "alternative_used": False, "knee_used": False,
-                           "coef": None, "parts": {}, "choice_note": ch.get("note")}
-                continue
-            v = _variant(fid, ch["variant"])
-            knee = ch["knee"]
-            coefs23 = _costmodel_coefs(ad, cfg, fd) if v.needs_fit else None
-            coefs2 = _costmodel_coefs(ad, cfg, cd) if v.needs_fit else None
-            parts = {}
-            for part in v.parts:
-                target = _part_target(cfg, len(v.parts))
-                # threshold model and references: reference-day residuals of the curve-day curve (kill test: day-3
-                # residuals of the day-2 curve)
-                F2 = C.part_frame(ad, v, part, coefs2)
-                if F2.empty:
-                    continue
-                floor = (count_floor(F2, fd) * float(a["count_floor_per_node_day"])) if v.kind == "count" else 0.0
-                ps23 = C.PartSet(F2, v.kind, cfg, cd, [rd], peer=v.peer, scope=v.scope, floor_rate=floor)
-                E3 = ps23.residuals(ps23.point, winsorise=False)          # the CUSUM sees raw residuals
-                models = {}
-                for u in ps23.units:
-                    if not ps23.point[u].ok:
-                        continue
-                    if v.kind == "cont":
-                        models[u] = C.fit_cont_model(ps23, E3, u, knee, cfg, target)
-                    else:
-                        models[u] = C.fit_count_model(ps23, E3, u, cfg, target, ps23.point[u])
-                exc = C.excursion_counts(ps23, E3, knee, models)
-                ref = {"excursions": exc}
-                if v.kind == "cont":
-                    km = (lambda uu: ps23.knee_ok(uu, knee))
-                    sd, sd_bin = C.pooled_sd(ps23.residuals(ps23.point), ps23, km)   # winsorised, as the bias
-                    ref.update(noise_sd=sd, noise_sd_bin=sd_bin)
-                rgo = [C.bias_equivalent_ratio(m, cfg) for m in models.values() if np.isfinite(m.h0)]
-                fa = a["fa_check"]
-                mode = fa.get("ratio_go_mode", "bias_equivalent")
-                r_be = float(np.nanmedian(rgo)) if rgo else float("nan")
-                ref["ratio_go_bias_equivalent"] = r_be
-                ref["ratio_go_line"] = float(fa["ratio_ub_max"]) if mode == "fixed" or not np.isfinite(r_be) \
-                    else max(float(fa["ratio_ub_max"]), r_be)
-                # model-predicted excursion counts at k = 2, 3 (cross-check of the threshold model on day 3)
-                ref["predicted_excursions"] = {u: {f"k{k}": m.rate(k * K.LN10) * exc[u]["exposure"] for k in (2, 3)}
-                                               for u, m in models.items() if u in exc}
-                # frozen curves: refit on the final training days (kill test: days 2-3)
-                F23 = C.part_frame(ad, v, part, coefs23)
-                psF = C.PartSet(F23, v.kind, cfg, fd, [], peer=v.peer, scope=v.scope, floor_rate=floor)
-                units = {}
-                for u in psF.units:
-                    if u not in models:
-                        continue
-                    units[u] = {"curve": psF.point[u].to_dict(), "model": models[u].to_dict()}
-                parts[part.name] = {"kind": v.kind, "units": units, "ref": ref, "floor_rate": floor}
-            am[fid] = {"variant": v.name, "knee": knee,
-                       "alternative_used": False if ch.get("fixed") else v.name != "primary",
-                       "knee_used": knee is not None, "coef": coefs23, "parts": parts, "choice_note": ch.get("note")}
+            am[fid] = _freeze_field(ad, cfg, fid, choice["arms"][arm][fid])
         model["arms"][arm] = am
+    if (optional(cfg, ("analysis", "reports")) or {}).get("knee_fields"):
+        kp = _freeze_knee_variants(work, cfg, arms, choice, reps)
+        model["meta"]["knee_model_sha256"] = file_sha256(kp)
     write_json(mp, model)
     with open(os.path.join(work, "frozen", "model.sha256"), "w") as f:
         f.write(file_sha256(mp) + "\n")
     return model
+
+
+def _freeze_knee_variants(work: str, cfg: dict, arms, choice: dict, reps) -> str:
+    """A10 section 8 (reported only): the knee variants of analysis.reports.knee_fields (F3-rel, F7-rel), with s*
+    chosen by the plan's rule on the choice days (the first knee candidate whose check on the reference day passes,
+    the kill test's search order), frozen with the model in frozen/knee_model.json. They decide nothing."""
+    a = cfg["analysis"]
+    reps = _check_reps(cfg, reps)
+    dr = day_roles(cfg)
+    out = {"arms": {}, "candidates": [float(k) for k in a["knee"]["candidates"]]}
+    for arm in arms:
+        ad = C.ArmData(work, cfg, arm, days=sorted(set(dr["curve"]) | {dr["reference"]} | set(dr["final_training"])))
+        out["arms"][arm] = {}
+        for fid in optional(cfg, ("analysis", "reports"))["knee_fields"]:
+            v = _variant(fid, choice["arms"][arm][fid]["variant"])
+            if not v.knee:
+                out["arms"][arm][fid] = {"variant": v.name, "s_star": None, "note": "no knee for this definition"}
+                continue
+            r = _try_variant(ad, cfg, v, reps, _rng(cfg, f"knee/{arm}/{fid}"), None, a["bias"]["ci"])
+            s_star = next((k for k in _knees(cfg, v) if k is not None and r["passed"].get(k)), None)
+            e = {"variant": v.name, "s_star": s_star, "passed": {str(k): bool(x) for k, x in r["passed"].items()},
+                 "diag": r["diag"]}
+            if s_star is not None:
+                e["model"] = _freeze_field(ad, cfg, fid, {"variant": v.name, "knee": s_star, "fixed": True})
+            else:
+                e["note"] = "no knee candidate passed on the reference day"
+            out["arms"][arm][fid] = e
+    kp = os.path.join(work, "frozen", "knee_model.json")
+    write_json(kp, out)
+    return kp
+
+
+def _freeze_field(ad, cfg: dict, fid: str, ch: dict) -> dict:
+    """One field's frozen entry: threshold models and references from the reference day's residuals against the
+    curve days' curve, and the curves refitted on the final training days."""
+    a = cfg["analysis"]
+    dr = day_roles(cfg)
+    cd, rd, fd = dr["curve"], dr["reference"], dr["final_training"]
+    if ch["variant"] is None:            # no informative definition: no curve, no CUSUM, undecided
+        return {"variant": None, "knee": None, "alternative_used": False, "knee_used": False,
+                "coef": None, "parts": {}, "choice_note": ch.get("note")}
+    v = _variant(fid, ch["variant"])
+    knee = ch["knee"]
+    coefs23 = _costmodel_coefs(ad, cfg, fd) if v.needs_fit else None
+    coefs2 = _costmodel_coefs(ad, cfg, cd) if v.needs_fit else None
+    parts = {}
+    for part in v.parts:
+        target = _part_target(cfg, len(v.parts))
+        # threshold model and references: reference-day residuals of the curve-day curve (kill test: day-3
+        # residuals of the day-2 curve)
+        F2 = C.part_frame(ad, v, part, coefs2)
+        if F2.empty:
+            continue
+        floor = (count_floor(F2, fd) * float(a["count_floor_per_node_day"])) if v.kind == "count" else 0.0
+        ps23 = C.PartSet(F2, v.kind, cfg, cd, [rd], peer=v.peer, scope=v.scope, floor_rate=floor)
+        E3 = ps23.residuals(ps23.point, winsorise=False)          # the CUSUM sees raw residuals
+        models = {}
+        for u in ps23.units:
+            if not ps23.point[u].ok:
+                continue
+            if v.kind == "cont":
+                models[u] = C.fit_cont_model(ps23, E3, u, knee, cfg, target)
+            else:
+                models[u] = C.fit_count_model(ps23, E3, u, cfg, target, ps23.point[u])
+        exc = C.excursion_counts(ps23, E3, knee, models)
+        ref = {"excursions": exc}
+        if v.kind == "cont":
+            km = (lambda uu: ps23.knee_ok(uu, knee))
+            sd, sd_bin = C.pooled_sd(ps23.residuals(ps23.point), ps23, km)   # winsorised, as the bias
+            ref.update(noise_sd=sd, noise_sd_bin=sd_bin)
+        rgo = [C.bias_equivalent_ratio(m, cfg) for m in models.values() if np.isfinite(m.h0)]
+        fa = a["fa_check"]
+        mode = fa.get("ratio_go_mode", "bias_equivalent")
+        r_be = float(np.nanmedian(rgo)) if rgo else float("nan")
+        ref["ratio_go_bias_equivalent"] = r_be
+        ref["ratio_go_line"] = float(fa["ratio_ub_max"]) if mode == "fixed" or not np.isfinite(r_be) \
+            else max(float(fa["ratio_ub_max"]), r_be)
+        # model-predicted excursion counts at k = 2, 3 (cross-check of the threshold model on day 3)
+        ref["predicted_excursions"] = {u: {f"k{k}": m.rate(k * K.LN10) * exc[u]["exposure"] for k in (2, 3)}
+                                       for u, m in models.items() if u in exc}
+        # frozen curves: refit on the final training days (kill test: days 2-3)
+        F23 = C.part_frame(ad, v, part, coefs23)
+        psF = C.PartSet(F23, v.kind, cfg, fd, [], peer=v.peer, scope=v.scope, floor_rate=floor)
+        units = {}
+        for u in psF.units:
+            if u not in models:
+                continue
+            units[u] = {"curve": psF.point[u].to_dict(), "model": models[u].to_dict()}
+        parts[part.name] = {"kind": v.kind, "units": units, "ref": ref, "floor_rate": floor}
+    return {"variant": v.name, "knee": knee,
+            "alternative_used": False if ch.get("fixed") else v.name != "primary",
+            "knee_used": knee is not None, "coef": coefs23, "parts": parts, "choice_note": ch.get("note")}
 
 
 def file_sha256(path: str) -> str:
@@ -659,7 +699,7 @@ def check_frozen(model: dict, cfg: dict, allow_deviation: str | None = None, wor
 
 # ====================================================================== verdict / confirmation
 def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: float, reps: int,
-                rng: np.random.Generator, power: dict | None = None) -> dict:
+                rng: np.random.Generator, power: dict | None = None, max_bin: int | None = None) -> dict:
     a = cfg["analysis"]
     if fm["variant"] is None:
         return {"field": fid, "variant": None, "knee": None, "verdict": "undecided",
@@ -675,6 +715,8 @@ def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: flo
             part_res[part.name] = {"status": C.NA, "reason": "no frozen model"}
             continue
         F = C.part_frame(ad, v, part, coefs)
+        if max_bin is not None:                  # A10 section 8, exploratory: only the load bins up to max_bin
+            F = F[F["bin"] <= int(max_bin)]
         if F.empty or not F["day"].isin(test_days).any():
             part_res[part.name] = {"status": C.NA, "reason": "no test data"}
             continue
@@ -683,7 +725,8 @@ def judge_field(ad: C.ArmData, cfg: dict, fm: dict, fid: str, test_days, ci: flo
         frozen = {u: Curve.from_dict(d["curve"]) for u, d in pm["units"].items()}
         models = {u: K.model_from_dict(d["model"]) for u, d in pm["units"].items()}
         drift = [u for u in ps.units if u in frozen and ps.point[u].ok and
-                 not np.allclose(ps.point[u].values, frozen[u].values, rtol=1e-6, atol=1e-9)]
+                 (np.shape(ps.point[u].values) != np.shape(frozen[u].values) or
+                  not np.allclose(ps.point[u].values, frozen[u].values, rtol=1e-6, atol=1e-9))]
         for u in list(ps.units):
             if u in frozen:
                 ps.point[u] = frozen[u]
@@ -896,8 +939,11 @@ def _episode_windows(ep: dict, cfg: dict) -> dict:
     f = cfg["faults"]
     skip = float(cfg["analysis"]["real_faults"]["skip_first_s"])
     fs, fe = float(ep["fault_start"]), float(ep["fault_end"])
-    return {"base": (float(ep.get("baseline_start", fs - f["baseline_s"])), fs), "fault": (fs + skip, fe),
-            "onset": fs, "censor": float(cfg["analysis"]["real_faults"]["censor_s"])}
+    # A10 Clarification 1: the shift window ends shift_end_s after onset (fault minutes 2-5); the kill test: fault end
+    se = optional(cfg, ("analysis", "real_faults", "shift_end_s"))
+    shift_end = fe if se is None else min(fe, fs + float(se))
+    return {"base": (float(ep.get("baseline_start", fs - f["baseline_s"])), fs), "fault": (fs + skip, shift_end),
+            "onset": fs, "censor": float(cfg["analysis"]["real_faults"]["censor_s"]), "end": fe}
 
 
 def _in(t: np.ndarray, w: tuple) -> np.ndarray:
@@ -913,6 +959,51 @@ def _shift_stats(e: np.ndarray, t: np.ndarray, win: dict, rho: float) -> dict:
     fac = OC.ar_factor(rho)
     se = math.sqrt(np.var(e[b], ddof=1) * fac / b.sum() + np.var(e[f], ddof=1) * fac / f.sum())
     return {"n_base": int(b.sum()), "n_fault": int(f.sum()), "shift": float(e[f].mean() - e[b].mean()), "se": se}
+
+
+def fault_targets(cfg: dict) -> dict:
+    """Fault type -> judged fields: analysis.real_faults.targets, or the kill test's episodes.TARGETS."""
+    from ..episodes import TARGETS
+    t = optional(cfg, ("analysis", "real_faults", "targets"))
+    return dict(TARGETS) if t is None else {k: list(v) for k, v in t.items()}
+
+
+def _slowed(work: str, cfg: dict, ep: dict, win: dict, day: int, cache: dict) -> dict:
+    """A10 section 4: did the faulted node measurably slow? The change in its local read latency (Jolokia table
+    reads: total time / count) in the shift window against the baseline, with a 90% moving-block bootstrap
+    interval (blocks of 6 intervals, 2000 reps); slowed when the interval lies wholly above zero."""
+    from .ingest import load_intervals
+    node = ep["node"]
+    if node not in cache:
+        iv = load_intervals(work, node)
+        cache[node] = iv[iv["day"] == day] if "day" in iv else iv
+    iv = cache[node]
+    if "d_j_tbl_read_total_us" not in iv or "d_j_tbl_read_count" not in iv:
+        return {"slowed": None, "reason": "no Jolokia read latency in the interval table"}
+    t = iv["t0"].to_numpy(float)
+
+    def sums(w):
+        m = (t >= w[0]) & (t + 10.0 <= w[1])
+        return (iv.loc[m, "d_j_tbl_read_total_us"].fillna(0).to_numpy(float),
+                iv.loc[m, "d_j_tbl_read_count"].fillna(0).to_numpy(float))
+    tb, cb = sums(win["base"])
+    tf, cf = sums(win["fault"])
+    if cb.sum() <= 0 or cf.sum() <= 0:
+        return {"slowed": None, "reason": "no local reads in a window"}
+    rng = _rng(cfg, f"slowed/{ep.get('arm')}/{ep['n']}")
+
+    def bidx(n):
+        nb = int(np.ceil(n / 6))
+        st = rng.integers(0, max(n - 6 + 1, 1), size=nb)
+        return np.concatenate([np.arange(x, min(x + 6, n)) for x in st])[:n]
+    reps = np.empty(2000)
+    for r in range(len(reps)):
+        ib, jf = bidx(len(tb)), bidx(len(tf))
+        reps[r] = (tf[jf].sum() / cf[jf].sum()) / (tb[ib].sum() / cb[ib].sum())
+    lo, hi = np.nanpercentile(reps, [5, 95])
+    base, flt = tb.sum() / cb.sum() / 1000.0, tf.sum() / cf.sum() / 1000.0
+    return {"slowed": bool(lo > 1.0), "base_ms": base, "fault_ms": flt, "pct": 100 * (flt / base - 1),
+            "pct_lo": 100 * (lo - 1), "pct_hi": 100 * (hi - 1), "n_base": len(tb), "n_fault": len(tf)}
 
 
 def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None = None, day: int | None = None) -> dict:
@@ -932,13 +1023,22 @@ def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None =
     z = float(stats.norm.ppf(a["ci_one_sided"]))
     for arm in model["arms"]:
         ad = C.ArmData(work, cfg, arm, days=sorted(set(fd) | {day}))
-        cache = {}
+        cache, icache = {}, {}
+        all_fields = optional(cfg, ("analysis", "real_faults", "all_fields"))
+        gated = optional(cfg, ("analysis", "real_faults", "slowed_gate"))
         for ep in [e for e in eps if e.get("arm") == arm]:
             win = _episode_windows(ep, cfg)
             node = ep["node"]
-            fields = list(dict.fromkeys(FAULT_FIELDS.get(ep["fault"], []) + MUST_NOT_MOVE.get(ep["fault"], [])))
+            if all_fields:                   # A10 sections 6-7: every judged field, for T_D by any field and attribution
+                fields = list(dict.fromkeys(judged_fields(cfg)))
+            else:
+                fields = list(dict.fromkeys(FAULT_FIELDS.get(ep["fault"], []) + MUST_NOT_MOVE.get(ep["fault"], [])))
             rec = {"arm": arm, "n": ep["n"], "fault": ep["fault"], "level_pct": ep["level_pct"], "node": node,
                    "gate_flagged": ep.get("gate_flagged", False), "fields": {}}
+            if ep.get("gate_crashed"):
+                rec["gate_crashed"] = True
+            if ep["fault"] in gated:
+                rec["slowed"] = _slowed(work, cfg, dict(ep, arm=arm), win, day, icache)
             for fid in fields:
                 fm = model["arms"][arm].get(fid)
                 if not fm or fm["variant"] is None:
@@ -961,8 +1061,16 @@ def stage_faults(work: str, cfg: dict, faults_file: str, deviation: str | None =
                     ps, E, models = cache[key]
                     units = [u for u in ps.units if (u == node if v.scope == "node" else u.endswith(">" + node))]
                     rec["fields"][part.name] = _fault_field(ps, E, models, units, fm["knee"], win, v.kind, cfg, z, D0)
+                    if all_fields:
+                        rec["fields"][part.name]["field"] = fid
+            if all_fields:
+                rec["td"] = _episode_td(rec, cfg)
             out["episodes"].append(rec)
     out["summary"] = _fault_summary(out["episodes"], cfg, D0)
+    if gated:                            # A10 section 4: results without the slowed-node gate, side by side
+        out["summary_ungated"] = _fault_summary(out["episodes"], cfg, D0, gate=False)
+    if all_fields:
+        out["td_summary"] = _td_summary(out["episodes"], cfg)
     write_stage(work, "faults", out)
     stage_final(work, cfg)
     return out
@@ -998,6 +1106,20 @@ def _fault_field(ps, E, models, units, knee, win, kind, cfg, z, D0) -> dict:
                 tt = t[sl]
                 after = np.flatnonzero((tt + 10.0 > win["onset"]) & (path >= m.h))
                 td = float(tt[after[0]] + 10.0 - win["onset"]) if len(after) else float("inf")
+                if optional(cfg, ("analysis", "real_faults", "td_rule")) == "below_at_onset":
+                    # A10 section 7: a CUSUM already at or above its threshold at onset is "alarm at onset", left
+                    # out of T_D; the excess phi - k over the fault window feeds attribution (section 6)
+                    pre = np.flatnonzero(tt + 10.0 <= win["onset"])
+                    at_onset = bool(len(pre) and path[pre[-1]] >= m.h)
+                    infw = (tt + 10.0 > win["onset"]) & (tt < win["end"])
+                    exc = float((path[infw].max() - m.h) / K.LN10) if infw.any() else float("nan")
+                    alarm = bool(np.isfinite(td) and td <= win["end"] - win["onset"])
+                    censored = not np.isfinite(td) or td > win["censor"]
+                    res.setdefault("td_unit", {})[u] = {"td_s": None if at_onset or censored else td,
+                                                        "alarm_at_onset": at_onset, "alarm_in_fault": alarm
+                                                        and not at_onset, "max_excess_phi": exc}
+                    if at_onset:
+                        continue
                 tds.append(td if td <= win["censor"] else float("inf"))
     if kind == "cont":
         sh = np.array(shifts, float)
@@ -1016,6 +1138,109 @@ def _fault_field(ps, E, models, units, knee, win, kind, cfg, z, D0) -> dict:
             res.update(rate_ratio=rr, rate_ratio_lb=lb)
     res["td_s"] = tds
     return res
+
+
+def _episode_td(rec: dict, cfg: dict) -> dict:
+    """A10 section 7: an episode's T_D, from onset to the first crossing by a CUSUM that was below its threshold at
+    onset, taken by the fields the fault is judged on and by any field of the deployed set (report-only fields
+    out). inf = censored (no crossing within analysis.real_faults.censor_s)."""
+    censor = float(cfg["analysis"]["real_faults"]["censor_s"])
+    judged = set(fault_targets(cfg).get(rec["fault"], []))
+    ro = set(report_only_fields(cfg))
+    out = {"judged_s": float("inf"), "any_s": float("inf"), "any_field": None, "alarm_at_onset": []}
+    for pn, f in rec["fields"].items():
+        fid = f.get("field", pn)
+        if fid in ro:
+            continue
+        for u, x in (f.get("td_unit") or {}).items():
+            if x["alarm_at_onset"]:
+                out["alarm_at_onset"].append(f"{pn}/{u}")
+                continue
+            td = x["td_s"]
+            if td is None or td > censor:
+                continue
+            if td < out["any_s"]:
+                out["any_s"], out["any_field"] = td, pn
+            if fid in judged:
+                out["judged_s"] = min(out["judged_s"], td)
+    return out
+
+
+def _td_summary(episodes: list[dict], cfg: dict) -> dict:
+    """Kaplan-Meier medians of the per-episode T_D by fault type (all loads, and per load), censored at censor_s,
+    with the share detected within the detection line (A10: 10 minutes; descriptive only)."""
+    censor = float(cfg["analysis"]["real_faults"]["censor_s"])
+    line = float(cfg["analysis"]["detection"]["go_median_s"])
+    out = {}
+    for arm in sorted(set(e["arm"] for e in episodes)):
+        out[arm] = {}
+        for fault in sorted(set(e["fault"] for e in episodes if e["arm"] == arm)):
+            rows = [e for e in episodes if e["arm"] == arm and e["fault"] == fault and "td" in e]
+            for lvl in [None] + sorted(set(e["level_pct"] for e in rows)):
+                sel = [e for e in rows if lvl is None or e["level_pct"] == lvl]
+                key = fault if lvl is None else f"{fault}@{lvl}"
+                out[arm][key] = {}
+                for by in ("judged_s", "any_s"):
+                    t = [e["td"][by] for e in sel]
+                    out[arm][key][by[:-2]] = {"km_median_s": _km_median(t, censor), "episodes": len(t),
+                                              "censored": int(sum(not np.isfinite(x) for x in t)),
+                                              "within_line": int(sum(np.isfinite(x) and x <= line for x in t)),
+                                              "line_s": line}
+    return out
+
+
+def stage_attribution(work: str, cfg: dict) -> dict:
+    """A10 section 6 (descriptive): for each detected episode (an alarm on the target during the fault window), each
+    resource's component is the largest excess over threshold, phi - k, among its fields' CUSUMs that were below
+    threshold at onset (LINKR: every monitor's link CUSUM to the target), over the fault window. The resource with
+    the largest component is named if it exceeds the runner-up by at least the margin; otherwise the episode is
+    unattributed (wrong). Correct only if the named resource is the injected one."""
+    at = optional(cfg, ("analysis", "attribution"))
+    if not at:
+        raise SystemExit("kt attribution needs analysis.attribution in the configuration")
+    flt = read_json(stage_path(work, "faults"))
+    res_of = {f: r for r, fs in at["resources"].items() for f in fs}
+    margin = float(at["margin"])
+    rows = []
+    for ep in flt["episodes"]:
+        comp, alarm = {}, False
+        for pn, f in ep["fields"].items():
+            r = res_of.get(f.get("field", pn))
+            if r is None:
+                continue
+            for u, x in (f.get("td_unit") or {}).items():
+                if x["alarm_at_onset"]:
+                    continue
+                alarm |= bool(x["alarm_in_fault"])
+                e = x["max_excess_phi"]
+                if e is not None and np.isfinite(e):
+                    comp[r] = max(comp.get(r, -np.inf), e)
+        row = {"arm": ep["arm"], "n": ep["n"], "fault": ep["fault"], "level_pct": ep["level_pct"], "node": ep["node"],
+               "injected": at["fault_resource"].get(ep["fault"]), "detected": alarm,
+               "components": {k: float(v) for k, v in comp.items()}}
+        if alarm:
+            order = sorted(comp.items(), key=lambda kv: -kv[1])
+            top = order[0] if order else (None, -np.inf)
+            second = order[1][1] if len(order) > 1 else -np.inf
+            row["named"] = top[0] if top[0] is not None and top[1] - second >= margin else "unattributed"
+            row["correct"] = row["named"] == row["injected"]
+        rows.append(row)
+    conf = {}
+    for r in rows:
+        c = conf.setdefault(r["arm"], {}).setdefault(r["fault"], {"episodes": 0, "undetected": 0, "named": {},
+                                                                   "correct": 0})
+        c["episodes"] += 1
+        if not r["detected"]:
+            c["undetected"] += 1
+            continue
+        c["named"][r["named"]] = c["named"].get(r["named"], 0) + 1
+        c["correct"] += int(r["correct"])
+    out = {"stage": "attribution", "time": time.time(), "margin": margin, "resources": at["resources"],
+           "episodes": rows, "confusion": conf,
+           "note": "Descriptive only (A10 section 6): no go or kill line. Memory episodes: only naming memory is "
+                   "correct. Contention episodes are scored as disk episodes. CPU, memory and contention carry no claim."}
+    write_stage(work, "attribution", out)
+    return out
 
 
 def _km_median(times: list[float], censor: float) -> float:
@@ -1041,17 +1266,20 @@ def _parts_of(fid: str, names) -> list[str]:
     return [n for n in names if n == fid]
 
 
-def _fault_summary(episodes: list[dict], cfg: dict, D0: float) -> dict:
-    """Per arm and fault type: the target field's lower bound at each load (60% pools n02 and n03), the verdict."""
+def _fault_summary(episodes: list[dict], cfg: dict, D0: float, gate: bool = True) -> dict:
+    """Per arm and fault type: the target field's lower bound at each load (the episodes at a load are pooled: in the
+    kill test 60% pools n02 and n03), the verdict. With analysis.real_faults.slowed_gate, episodes of those fault
+    types count only where the node measurably slowed (gate=False: all episodes, reported beside)."""
     from scipy import stats
-    from ..episodes import TARGETS
     a = cfg["analysis"]["real_faults"]
     z = float(stats.norm.ppf(a["ci_one_sided"]))
     out = {}
     for arm in sorted(set(e["arm"] for e in episodes)):
         out[arm] = {}
-        for fault, fids in TARGETS.items():
+        for fault, fids in fault_targets(cfg).items():
             rows = [e for e in episodes if e["arm"] == arm and e["fault"] == fault]
+            if gate:
+                rows = [e for e in rows if "slowed" not in e or e["slowed"].get("slowed")]
             names = set(p for e in rows for p in e["fields"])
             for fid in fids:
                 for p in _parts_of(fid, names):
@@ -1079,13 +1307,22 @@ def _fault_summary(episodes: list[dict], cfg: dict, D0: float) -> dict:
                         tds = [x for s in sel for x in s.get("td_s", [])]
                         lv[level]["td_km_median_s"] = _km_median(tds, a["censor_s"])
                         lv[level]["td_n"] = len(tds)
-                    out[arm][f"{fault}:{p}"] = {"field": fid, "levels": lv, "status": _fault_status(lv, a)}
+                    out[arm][f"{fault}:{p}"] = {"field": fid, "levels": lv,
+                                                "status": _fault_status(lv, a, fault, cfg)}
     return out
 
 
-def _fault_status(lv: dict, a: dict) -> str:
-    """Go/kill at both 60% and 85% (the main faults); single-level faults (large CPU, disk delay) at 60% only."""
-    both = [x for x in (lv.get(60), lv.get(85)) if x is not None]
+def _fault_status(lv: dict, a: dict, fault: str | None = None, cfg: dict | None = None) -> str:
+    """Go/kill at both 60% and 85% (the main faults); single-level faults (analysis.real_faults.single_level; kill
+    test: large CPU and disk delay) at 60% only. With both_loads_required (A10), a main fault type without a
+    qualifying result at 60% or at 85% is not evaluable (n/a)."""
+    single = cfg is not None and fault in optional(cfg, ("analysis", "real_faults", "single_level"))
+    if single:
+        both = [x for x in (lv.get(60),) if x is not None]
+    else:
+        both = [x for x in (lv.get(60), lv.get(85)) if x is not None]
+        if cfg is not None and optional(cfg, ("analysis", "real_faults", "both_loads_required")) and len(both) < 2:
+            return C.NA
     if not both:
         return C.NA
     if both[0]["kind"] == "cont":
@@ -1108,7 +1345,7 @@ def stage_final(work: str, cfg: dict) -> dict:
     """Each field's final verdict: the healthy-day verdict (after confirmation, if run) combined with its real-fault
     checks. A real-fault kill kills the field; a real-fault result between the columns, or a target fault that could
     not be judged (n/a or missing) once the fault day has been analysed, makes a go conditional."""
-    from ..episodes import TARGETS
+    TARGETS = fault_targets(cfg)
     ver = read_json(stage_path(work, "verdict")) if os.path.exists(stage_path(work, "verdict")) else None
     con = read_json(stage_path(work, "confirm")) if os.path.exists(stage_path(work, "confirm")) else None
     flt = read_json(stage_path(work, "faults")) if os.path.exists(stage_path(work, "faults")) else None
@@ -1141,5 +1378,17 @@ def stage_final(work: str, cfg: dict) -> dict:
             fields[fid] = {"healthy": healthy, "real_faults": rf, "final": final}
         out["arms"][arm] = {"fields": fields,
                             "resources": rollup(fields, key="final", exclude=report_only_fields(cfg))}
+        hyp = optional(cfg, ("analysis", "hypotheses"))
+        if hyp:              # A10 section 4: confirmed only by a go on the healthy checks and on its real-fault check
+            out["arms"][arm]["hypotheses"] = {}
+            for name, h in hyp.items():
+                fs = {f: fields.get(f, {}).get("final") for f in h["fields"]}
+                rf_ok = {f: {k: v for k, v in fields.get(f, {}).get("real_faults", {}).items()
+                             if k.split(":")[0] in h["faults"]} for f in h["fields"]}
+                go = [f for f in h["fields"] if str(fs[f]).startswith("go") and rf_ok[f]
+                      and all(v == C.GO for v in rf_ok[f].values())]
+                out["arms"][arm]["hypotheses"][name] = {
+                    "status": "confirmed" if go else "not confirmed", "confirmed_by": go, "finals": fs,
+                    "real_faults": rf_ok}
     write_stage(work, "final", out)
     return out

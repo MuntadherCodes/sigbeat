@@ -788,7 +788,9 @@ def detection(ps: PartSet, E, knee, models: dict, cfg: dict, rng, losses=None) -
     """Semi-synthetic detection: a shift ln(1/(1-s)) added to held-out residuals at random onsets."""
     a = cfg["analysis"]["detection"]
     losses = list(losses or a["losses"])
-    W = 60                                        # 600 s window; T_D beyond it is censored
+    # synthetic window (kill test: 600 s = 60 intervals; A10: analysis.detection.window_s = 1,200 s); T_D beyond it
+    # is censored, and an onset must be followed by W contiguous intervals
+    W = int(_optional(cfg, ("analysis", "detection", "window_s"))) // int(cfg["interval_s"])
     n_on = int(a["onsets_per_node"])
     res = {}
     for s in losses:
@@ -839,7 +841,13 @@ def judge_detection(det: dict, cfg: dict) -> dict:
         st = GO
     else:
         st = BETWEEN
-    return {"status": st, "median_s": {str(k): v.get("median_s") for k, v in det.items()}, "detail": det}
+    out = {"status": st, "median_s": {str(k): v.get("median_s") for k, v in det.items()}, "detail": det}
+    lines = _optional(cfg, ("analysis", "detection", "report_lines_s"))
+    if lines:                     # A10 section 5: the same medians against other lines, labelled, deciding nothing
+        n25, n50 = det.get(0.25, {}).get("n", 0), det.get(0.5, {}).get("n", 0)
+        out["other_lines"] = {str(L): (KILL if n50 > 0 and m50 > L else GO if n25 > 0 and m25 <= L else BETWEEN)
+                              for L in lines}
+    return out
 
 
 # ====================================================================== roll-up

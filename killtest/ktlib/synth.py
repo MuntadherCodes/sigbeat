@@ -104,7 +104,10 @@ def _timeline(cfg_s: dict, t0: int, days, hotspot_pct: float, faults: bool, faul
 
 def generate(out: str, cfg: dict, scale: float = 0.25, fault_scale: float = 1.0, seed: int = 7,
              noise: float = 0.06, rho: float = 0.5, bias: list | None = None, faults: bool = True,
-             days=(2, 3, 4, 5), t0: int = T0_DEFAULT, fault_day: int = 6) -> dict:
+             days=(2, 3, 4, 5), t0: int = T0_DEFAULT, fault_day: int = 6, jolokia_latency: bool = False) -> dict:
+    """jolokia_latency (A10, WP6): also write Cassandra's local read latency totals (jmx tbl_read_total_us),
+    deterministic (no random draws, so every other series is unchanged): slower under disk delay and the memory
+    hog, as the slowed-node gate needs."""
     rng = np.random.default_rng(seed)
     cfg_s = scaled_config(cfg, scale)
     os.makedirs(out, exist_ok=True)
@@ -157,13 +160,13 @@ def generate(out: str, cfg: dict, scale: float = 0.25, fault_scale: float = 1.0,
                 for e in eps:
                     f.write(json.dumps(dict(e, arm=arm, node=nodes[e["node_index"]])) + "\n")
         _write_nodes(out, cfg_s, arm, nodes, hosts, steps, eps if faults else [], repairs, t0 - 600, t_end, rng,
-                     noise, rho, bias, D0, x100, c100)
+                     noise, rho, bias, D0, x100, c100, jolokia_latency)
         summary["arms"][arm] = {"steps": len(steps), "episodes": len(eps), "t_end": t_end}
     return summary
 
 
 def _write_nodes(out, cfg_s, arm, nodes, hosts, steps, eps, repairs, t_start, t_end, rng, noise, rho, bias, D0,
-                 x100, c100):
+                 x100, c100, jolokia_latency=False):
     N = int((t_end - t_start) // 10) + 1
     T = t_start + 10 * np.arange(N)                 # boundary times; slot k covers (T[k-1], T[k]]
     mid = T - 5.0
@@ -276,6 +279,9 @@ def _write_nodes(out, cfg_s, arm, nodes, hosts, steps, eps, repairs, t_start, t_
         thr_ut_req = cum(np.round(cpu_s * CLK * 0.7))
         j_tr, j_tw = cum(np.round(R["tr"])), cum(np.round(R["tw"]))
         j_crr, j_crw = cum(np.round(R["cr_r"])), cum(np.round(R["cr_w"]))
+        if jolokia_latency:
+            lat_us = 300.0 * (1.0 + u) * np.where(fj == "ddelay", 3.0, np.where(fj == "mem", 2.0, 1.0))
+            j_tr_us = cum(np.round(np.round(R["tr"]) * lat_us))
         cp_bytes = cum(np.round(R["tw"] * 1024 * 3 * (1 + 3 * drain)))
         d_reads, d_writes = cum(reads_io), cum(writes_io)
         d_rms, d_wms = cum(np.round(rms)), cum(np.round(wms))
@@ -345,7 +351,8 @@ def _dump(out, n, arm, hosts, T, peers, v):
                        "all": [i("ut"), i("st_"), 0, i("thr_wait_all"), 0, 180]},
                "jmx": {"tbl_read_count": i("j_tr"), "tbl_write_count": i("j_tw"), "cr_read_count": i("j_crr"),
                        "cr_write_count": i("j_crw"), "cp_bytes": i("cp_bytes"), "tbl_live_sstables": 8,
-                       "tbl_pending_compactions": 0, "cp_pending": 0},
+                       "tbl_pending_compactions": 0, "cp_pending": 0,
+                       **({"tbl_read_total_us": i("j_tr_us")} if "j_tr_us" in v else {})},
                "ss": [{"peer": hosts[p], "lport": 7000, "rport": rport[p], "dir": "out",
                        "rtt": round(float(v["link_rtt"][p][k]), 3), "rttvar": 0.05,
                        "retrans": int(v["link_ret"][p][k]), "segs_out": int(v["link_segs"][p][k])} for p in peers],

@@ -172,6 +172,9 @@ def write_report(work: str, cfg: dict, out: str | None = None) -> str:
             L.append("Memory hog side check (field 3 must not move): " + "; ".join(
                 f"{a} ep{n} {lv}%: {_f(s)} Δ₀" for a, n, fl, lv, p, s in side) + ".\n")
 
+    # ------------------------------------------------------------ A10 sections (present only when their stages ran)
+    L += _a10_sections(work, faults, final)
+
     # ------------------------------------------------------------ figures
     figs = []
     try:
@@ -191,6 +194,74 @@ def write_report(work: str, cfg: dict, out: str | None = None) -> str:
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(L))
     return out
+
+
+def _a10_sections(work, faults, final) -> list[str]:
+    """Amendment A10's additions: hypotheses, gated and ungated real faults, per-episode T_D, attribution, and the
+    descriptive reports. Empty for the kill test (none of these stages or keys exist there)."""
+    L = []
+    hyp = {arm: ar["hypotheses"] for arm, ar in (final or {}).get("arms", {}).items() if ar.get("hypotheses")}
+    if hyp:
+        L.append("## Hypotheses (A10 section 4)\n")
+        L.append("| Arm | Hypothesis | Status | Confirmed by | Finals |\n| --- | --- | --- | --- | --- |")
+        for arm, h in hyp.items():
+            for name, x in h.items():
+                L.append(f"| {arm} | {name} | **{x['status']}** | {', '.join(x['confirmed_by']) or '–'} | "
+                         + "; ".join(f"{f}: {v}" for f, v in x["finals"].items()) + " |")
+        L.append("")
+    if faults and faults.get("summary_ungated"):
+        L.append("## Real faults without the slowed-node gate (A10 section 4, reported beside)\n")
+        L.append("| Arm | Fault : field | 60% | 85% | Status |\n| --- | --- | --- | --- | --- |")
+        for arm, s in faults["summary_ungated"].items():
+            for k, v in s.items():
+                cells = []
+                for lvl in ("60", "85"):
+                    x = v["levels"].get(lvl) or v["levels"].get(int(lvl))
+                    cells.append("–" if not x else (f"lb {_f(x['lb_D0'])} Δ₀ ({x['episodes']} ep.)" if x["kind"] == "cont"
+                                                    else f"lb ×{_f(x['lb'], '{:.1f}')} ({x['episodes']} ep.)"))
+                L.append(f"| {arm} | {k} | " + " | ".join(cells) + f" | {v['status']} |")
+        gated = [(e["arm"], e["n"], e["fault"], e["level_pct"], e["node"], e["slowed"]) for e in faults["episodes"]
+                 if "slowed" in e]
+        L.append("\nSlowed-node gate (local read latency, fault minutes 2–5 against the baseline, 90% interval): "
+                 + "; ".join(f"{a} ep{n} {f} {lv}% {nd}: {_f(s.get('pct'), '{:+.0f}')}% "
+                             f"[{_f(s.get('pct_lo'), '{:+.0f}')}, {_f(s.get('pct_hi'), '{:+.0f}')}] → "
+                             f"{'counts' if s.get('slowed') else 'not counted'}" for a, n, f, lv, nd, s in gated) + "\n")
+    if faults and faults.get("td_summary"):
+        L.append("## Real-fault T_D per episode (A10 section 7, descriptive)\n")
+        L.append("| Arm | Fault | Judged field: KM median, censored, within line | Any field: KM median, censored, "
+                 "within line |\n| --- | --- | --- | --- |")
+        for arm, s in faults["td_summary"].items():
+            for k, v in s.items():
+                cell = (lambda x: f"{_f(x['km_median_s'], '{:.0f}')} s, {x['censored']}/{x['episodes']}, "
+                                  f"{x['within_line']}/{x['episodes']} ≤ {x['line_s']:.0f} s")
+                L.append(f"| {arm} | {k} | {cell(v['judged'])} | {cell(v['any'])} |")
+        L.append("")
+    att = _load(work, "attribution")
+    if att:
+        L.append("## Attribution (A10 section 6, descriptive)\n")
+        L.append("| Arm | Fault | Episodes | Undetected | Named | Correct |\n| --- | --- | --- | --- | --- | --- |")
+        for arm, c in att["confusion"].items():
+            for fault, x in c.items():
+                L.append(f"| {arm} | {fault} | {x['episodes']} | {x['undetected']} | "
+                         + ", ".join(f"{k} {v}" for k, v in x["named"].items()) + f" | {x['correct']} |")
+        L.append(f"\n{att['note']}\n")
+    rep = _load(work, "reports")
+    if rep:
+        L.append("## Reports beside the verdict (A10 section 8)\n")
+        ex = rep.get("exploratory_cpu")
+        if ex:
+            L.append(f"**{ex['label']}.** Load bins up to {ex['max_load_pct']:.0f}%: "
+                     + "; ".join(f"{arm} {fid}: {x['verdict']}, bias power "
+                                 + ", ".join(f"{_f(p, '{:.3f}')}" for p in (x.get("power") or {}).values())
+                                 for arm, fs in ex["arms"].items() for fid, x in fs.items()) + "\n")
+        kv = rep.get("knee_variants", {})
+        if kv.get("arms"):
+            L.append("Knee variants (reported only): " + "; ".join(
+                f"{arm} {fid}: s* = {x['s_star']}, {x.get('verdict', x.get('note'))}"
+                for arm, fs in kv["arms"].items() for fid, x in fs.items()) + "\n")
+        L.append("Also in `stages/reports.json`: " + ", ".join(k for k in ("burn_in", "hourly_corr", "contention",
+                                                                         "disk_use") if k in rep) + ".\n")
+    return L
 
 
 def _final_table(final) -> str:
