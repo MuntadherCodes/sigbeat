@@ -1014,7 +1014,7 @@ end of the raw files.
 - **EXPLORE-05.md updated:** the ten cells, the "no data" note (now describing the correction), the M4 summary row,
   the D6/D8 sentence, the Limits bullet, and the runs list.
 
-## 2026-10-12 08:15: run 27, `q6_power.py`, design calculation for amendment A10 (section 13 item 3), planned before running
+## 2026-10-12 07:44: run 27, `q6_power.py`, design calculation for amendment A10 (section 13 item 3), planned before running
 
 **A design calculation, not an exploration question.** It uses only noise estimates (per-bin residual SD,
 autocorrelation, rows per bin, cross-node correlation) from data already open. It computes no verdict, threshold,
