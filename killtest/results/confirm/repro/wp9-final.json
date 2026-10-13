@@ -1,0 +1,156 @@
+{
+ "label": "wp9-final",
+ "started": "2026-10-13 01:32:58 UTC",
+ "head": "fccca09f2921f8ad38144f27955a168d80531d09",
+ "frozen_paths_dirty": false,
+ "code_sha256": "45385b927715df9cc9f30fab5f1813d4aa5b418f25d05d9bc44e11a802a26986",
+ "copy": "/tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/repro-wp9/repro-wp9-final-3ew1esvp/work",
+ "ignored_keys": [
+  "ingest_log",
+  "previous_runs"
+ ],
+ "checks": {
+  "R0": {
+   "pass": true,
+   "config_sha256": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618",
+   "frozen": "8210925b8eb911ad46293f34ab834ef032183a31aae82c3ee306fee4e9483618"
+  },
+  "R1": {
+   "pass": true,
+   "summary": "124 passed, 2 warnings in 1016.94s (0:16:56)",
+   "seconds": 1017
+  },
+  "R2": {
+   "pass": true,
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "meta_differences": 0,
+   "first": [],
+   "seconds": 222,
+   "ignored": [
+    "ingest_log"
+   ],
+   "rules": {
+    "frozen_at": {
+     "rule": "a number within this harness run",
+     "pass": true
+    },
+    "git": {
+     "rule": "== stages.git_state() now",
+     "pass": true
+    },
+    "code_sha256": {
+     "rule": "== stages.code_hash() now",
+     "pass": true
+    },
+    "files": {
+     "rule": "== stages.code_hash() now (number of hashed files)",
+     "pass": true
+    },
+    "forced": {
+     "rule": "True (the harness re-freezes with force)",
+     "pass": true
+    },
+    "breach": {
+     "rule": "== stages._sealed_breach(copy) (the copy holds days 4-8)",
+     "pass": true
+    },
+    "days_seen": {
+     "rule": "== stages.ingested_days(copy), containing the reference's days",
+     "pass": true
+    }
+   }
+  },
+  "R3": {
+   "pass": true,
+   "test_days": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "first": [],
+   "issues_now": [
+    "analysis code changed since the freeze"
+   ],
+   "seconds": 306,
+   "ignored": [
+    "ingest_log",
+    "previous_runs"
+   ],
+   "rules": {
+    "time": {
+     "rule": "a number within this harness run",
+     "pass": true
+    },
+    "git": {
+     "rule": "== stages.git_state() now",
+     "pass": true
+    },
+    "deviation": {
+     "rule": "== the harness's declared deviation",
+     "pass": true
+    },
+    "issues": {
+     "rule": "[] if the code hash equals the frozen one, else exactly ['analysis code changed since the freeze']",
+     "pass": true
+    }
+   }
+  },
+  "R4": {
+   "pass": true,
+   "day": 8,
+   "differences": 0,
+   "numeric_beyond_1e9": 0,
+   "final_differences": 0,
+   "first": [],
+   "seconds": 16,
+   "ignored": [
+    "previous_runs"
+   ],
+   "rules": {
+    "time": {
+     "rule": "a number within this harness run",
+     "pass": true
+    },
+    "deviation": {
+     "rule": "== the harness's declared deviation",
+     "pass": true
+    },
+    "issues": {
+     "rule": "[] if the code hash equals the frozen one, else exactly ['analysis code changed since the freeze']",
+     "pass": true
+    },
+    "final/time": {
+     "rule": "a number within this harness run",
+     "pass": true
+    }
+   }
+  },
+  "R5": {
+   "pass": true,
+   "files_compared": 12,
+   "ingest_json_equal": true,
+   "differing_files": [],
+   "seconds": 503,
+   "days": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "code_dir": "/home/kt/sigphi-experiment/killtest",
+   "code_rev": "fccca09f2921f8ad38144f27955a168d80531d09",
+   "code_dirty": false,
+   "stdout_tail": "n01: 55483 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2113/s, 110966 link rows\nn02: 55482 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 3364/s, 110964 link rows\nn03: 55482 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2736/s, 110964 link rows\nd01: 55420 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 1594/s, 110818 link rows\nd02: 55435 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2229/s, 110870 link rows\nd03: 55438 intervals, days [2, 3, 4, 5, 6, 7, 8], x100 2593/s, 110876 link rows\ningest done in 497s -> /tmp/claude-1001/-home-kt-sigphi-experiment/28762166-f194-4ba7-a3ba-eb83c144001f/scratchpad/repro-wp9/repro-wp9-final-3ew1esvp/work-ingest\n",
+   "stderr_tail": ""
+  }
+ },
+ "finished": "2026-10-13 02:07:24 UTC",
+ "all_pass": true
+}

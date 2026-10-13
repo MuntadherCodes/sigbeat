@@ -17,7 +17,8 @@ Part B, the fault runner and day-1 probe (bin/kt-faults, bin/kt-probe, --dry-run
   B4 a gate that never passes (exit 3): the episode starts after gate_timeout_s, flagged gate_flagged
 
 The only settings changed from confirm.yaml: Part A's synthetic copy scales the schedule (kt synth) and names the
-synthetic disks for the contention report (vda, vdb: the synthetic data's root disk and dm-0's slave; real: vda, loop0);
+synthetic disks for the contention report (dm-0 and its slave vdb, the only disks the synthetic data writes; real: vda,
+loop0, both present in the kill-test archive);
 Part B's copy points paths.results, paths.data and faults.code_manifest into --out.
 
 Run from killtest/ (detached, single-threaded):  .venv/bin/python results/confirm/tools/dryrun_a10.py --out DIR
@@ -88,7 +89,7 @@ def part_a(out, args, log):
     print(f"synth: {time.time() - t:.0f} s", flush=True)
     cpath = os.path.join(out, "config-synth.json")
     cs = read(cpath)
-    cs["analysis"]["reports"]["contention"]["devices"] = ["vda", "vdb"]
+    cs["analysis"]["reports"]["contention"]["devices"] = ["dm-0", "vdb"]      # the synthetic data has no vda
     json.dump(cs, open(cpath, "w"), indent=1)
     c = ["--config", cpath]
     work = os.path.join(out, "work")
@@ -154,17 +155,17 @@ def check_a(out, work, cs, dr):
     f = st("faults")
     eps = f["episodes"]
     tab = [(e["fault"], e["level_pct"], e["node"]) for e in cs["faults"]["episodes"]]
-    nodes = cs["arms"]["dedicated"]["nodes"]
-    got = [(e["fault"], e["level_pct"], nodes[e["node_index"]]) for e in eps if e.get("arm", "dedicated") == "dedicated"]
+    got = [(e["fault"], e["level_pct"], e["node"]) for e in eps if e["arm"] == "dedicated"]
     slowed = {e["fault"] for e in eps if "slowed" in e}
+    slowed_true = all(e["slowed"].get("slowed") is True for e in eps if "slowed" in e)   # synthetic latency rises
     s = f["summary"]["dedicated"]
     record("A6 faults: the 22-episode table on day 11, slowed-node gate on disk delay and memory, both loads judged",
-           got == tab and slowed == {"ddelay", "mem"} and "summary_ungated" in f and "td_summary" in f
+           got == tab and slowed == {"ddelay", "mem"} and slowed_true and "summary_ungated" in f and "td_summary" in f
            and {"net:F11", "net:LINKR", "ddelay:F7", "cpu:F3", "cpu_large:F3"} <= set(s)
            and not any(k.startswith(("mem:", "disk:")) for k in s)
            and set(map(str, s["cpu_large:F3"]["levels"])) == {"60"}
            and all(set(map(str, s[k]["levels"])) == {"60", "85"} for k in ("net:F11", "net:LINKR", "ddelay:F7", "cpu:F3")),
-           episodes=len(got), summary={k: x["status"] for k, x in s.items()})
+           episodes=len(got), slowed_all_true=slowed_true, summary={k: x["status"] for k, x in s.items()})
     fin = st("final")
     h = fin["arms"]["dedicated"]["hypotheses"]
     record("A7 final: H-NET and H-DISK decided (synthetic values are not results)",
@@ -237,12 +238,12 @@ def part_b(out, args, log, synth_out):
     record("B1 manifest: this tree matches; a changed hash is refused (exit 2) before anything runs",
            ok_bad and r.returncode == 0 and len(lines) > 30, files=len(lines))
 
-    def faults_run(tag, gate_cmd, extra=()):
+    def faults_run(tag, gate_cmd, extra=(), speed=None):
         if os.path.exists(fl):
             os.replace(fl, fl + f".{tag}-before")
         t = time.time()
         r = run([PY, ROOT / "bin" / "kt-faults", "--config", cpath, "run", "--hosts", hosts, "--work",
-                 os.path.join(synth_out, "work"), "--dry-run", "--speed", str(args.speed), *extra], log,
+                 os.path.join(synth_out, "work"), "--dry-run", "--speed", str(speed or args.speed), *extra], log,
                 env={"KT_GATE_CMD": gate_cmd})
         recs = jsonl(fl)
         os.replace(fl, fl + f".{tag}")
@@ -280,7 +281,9 @@ def part_b(out, args, log, synth_out):
     gate = " ".join(shlex.quote(str(x)) for x in KT + [
         "--config", synth_cfg, "gate", "--work", os.path.join(synth_out, "work"), "--arm", "dedicated",
         "--hosts", hosts, "--seconds", "900", "--target", "d06"])
-    r, recs, secs = faults_run("crash", gate, ("--from", "21"))
+    # a real gate run takes about a second, so the 15-minute timeout must stay long against it: --gate-speed (20x:
+    # 45 s of wall time for 3 crashes at a 1.5-s poll), not --speed (600x would leave 1.5 s)
+    r, recs, secs = faults_run("crash", gate, ("--from", "21"), speed=args.gate_speed)
     eps = [x for x in recs if x.get("event") == "episode"]
     cr = [x for x in recs if x.get("event") == "gate_crash"]
     record("B3 gate crash: the real `kt gate` fails (no collectors), each crash logged with exit code and reason, "
@@ -310,6 +313,7 @@ def main(argv=None):
     ap.add_argument("--noise", type=float, default=0.06)
     ap.add_argument("--reps", type=int, default=200)
     ap.add_argument("--speed", type=float, default=600.0)
+    ap.add_argument("--gate-speed", type=float, default=20.0, help="B3's speed (real gate runs take real seconds)")
     ap.add_argument("--part", choices=["A", "B", "AB"], default="AB")
     a = ap.parse_args(argv)
     out = os.path.abspath(a.out)

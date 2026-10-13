@@ -680,3 +680,80 @@ header now says none remain; the code manifest is generated at the tag (WP9).
 
 Ignored keys: `ingest_log`, `previous_runs` only. WP8 done. Stop and report (the author's instruction): WP5–WP8
 harness results and the plan. Nothing was applied or provisioned.
+
+## WP9: end-to-end dry run and pre-flight (13 October 2026)
+
+The author's go for WP9 (13 October), after the config-vs-A10 table (no mismatch) and the author's two Ansible
+checks.
+
+### The author's Ansible checks (run by the author, offline)
+
+- `ansible-playbook -i inventory.sample-confirm.ini confirm.yml --syntax-check` → `playbook: confirm.yml`.
+  (`confirm-inventory.ini` exists only after `terraform apply`; rerun this with it then.)
+- `ansible-playbook -i inventory.sample-confirm.ini check-vars.yml -e kt_vars_file=vars/confirm.yml` → all 8 hosts
+  `failed=0` (c0 ok=3 skipped=1, d01–d06 ok=2, w1 ok=1 skipped=1).
+
+### Code (`fccca09`)
+
+- **`kt preflight`** (`ktlib/preflight.py`; read-only, no host or API contacted): P1–P11 for A10 section 9. P1
+  checks 90 outcome-deciding values of `confirm.yaml` against A10 and its clarifications (`A10_VALUES`, plus the
+  episode table: counts per fault and load, two distinct nodes each, two fault types per node, memory last). P8
+  (public IP vs `ssh_allow_cidrs`; the ranges are never printed) and P9 (token expiry) are MANUAL unless their
+  values are passed. P11 requires the dry run's code hash to equal this tree's.
+- **`results/confirm/tools/dryrun_a10.py`**: the synthetic dry run (below).
+- **`tests/test_a10_preflight.py`** (5): `confirm.yaml` equals A10; `killtest.yaml` does not; each single change of a
+  deciding value is caught alone; the episode-table rules; the checklist offline.
+
+### Synthetic dry run (`repro/wp9-dryrun.json`): ALL PASS, 15 checks, 986 s, code hash `1af3aea2…` (`fccca09`)
+
+`confirm.yaml` with the schedule scaled 0.2 (`kt synth`), healthy days 2–10, fault day 11, seed 11, 200 reps; the
+contention report reads the synthetic disks (dm-0, vdb; the real raw files carry vda and loop0, checked on d02 of the
+kill-test archive). A synthetic run is never a result.
+
+| Check | Result |
+| --- | --- |
+| A1 | ingest of day 7 before the freeze: refused |
+| A2 | ingest of day 11 before the verdict: refused |
+| A3 | power, reference mode: 3 training + 4 test days, design probability for the 5 bias-checked fields |
+| A4 | freeze: 9 CUSUM fields + LINK; peer F2 F3 F7 D7; no knee |
+| A5 | verdict days 7–10, every field judged, 2-minute line beside (synthetic F3-rel: undecided by the power rule, design probability 0.01) |
+| A6 | faults day 11: the 22-episode table, slowed-node gate on disk delay and memory, 60% and 85% (large CPU 60% only) |
+| A7 | final: H-NET and H-DISK decided |
+| A8 | attribution: all six fault types scored; LINK not a component |
+| A9 | reports: exploratory CPU (labelled, bins ≤ 50%), knee variants F3 F7, burn-in days 2–3, hourly F3 correlation, contention split (4 episodes) |
+| A10 | REPORT.md has the A10 sections |
+| B0 | `kt-probe contention --dry-run`: targets d04 d05, 25/50/75%, 60% load, 5 min; nothing measured, so 75% flagged |
+| B1 | manifest of this tree accepted; one changed hash (bin/kt-faults) → `kt-faults run` refuses, exit 2 |
+| B2 | `kt-faults run --dry-run` (600×): 22 episodes in the table's order on day 11, A10 sizes, 15-min faults, memory recovery 15 min, `KT_FAULT_MAX_S=1500` on every node call, `--seq 9001…9022` output files, episode 1's file checked after episode 2, `kt-runner --config …/confirm.yaml` |
+| B3 | the real `kt gate` against unreachable collectors (20×): 6 crashes logged with exit code 1 and the reason, episodes 21–22 started `gate_crashed`, never `gate_flagged` |
+| B4 | a gate that never passes: starts after 904 s (scaled), `gate_flagged`, no crash records |
+
+Shakedown runs before it (scratchpad, not results): run 1 stopped at the verdict because `ktlib/preflight.py` was
+added while it ran (the freeze's code-hash check refused, as designed); runs 2–3 found two errors in the driver's own
+checks (a field name; synthetic disk names) and one in its timing (B3 at 600× gives the 15-min timeout only 1.5 s
+of wall time against a ~1-s gate run, so it timed out after 2 crashes; in real time 3 crashes take about 100 s).
+No code under `bin/`, `ktlib/`, `node/` or `config/` changed for them.
+
+**Edge case for the author (no change made):** the crash counter resets on a gate exit 3 ("φ not below 1"). A gate
+that alternates crashes and exit 3 for 15 minutes ends as `gate_flagged` (the timeout), not `gate_crashed`; every
+crash is still logged. Clarification 2 asks for 3 *consecutive* crashes, so this follows it.
+
+### Pre-flight (`repro/wp9-preflight.json`, code hash `1af3aea2…`)
+
+PASS P1 P3 P4 P5 P6 P7 P10 P11; PENDING P2 (the manifest, generated at the tag); MANUAL P8 (public IP) and P9 (the
+new token's expiry): `kt preflight --public-ip … --token-expires YYYY-MM-DD --test-end YYYY-MM-DD`. Also the
+author's: `bash tools/do-check.sh 10.131.0.0/20` (account, droplet room, VPC overlap) with the token set.
+
+### Harness `wp9-final` (R0–R5) on `fccca09`: ALL PASS, 01:32:58–02:07:24 UTC
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 124 passed (1017 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (222 s) |
+| R3 | verdict days 4–7: 0 differences; issues exactly the code change (306 s) |
+| R4 | faults day 8 and final: 0 and 0 (16 s) |
+| R5 | re-ingest days 2–8 through `kt ingest`: 12 of 12 tables identical, `ingest.json` equal (503 s) |
+
+WP9 done up to the tag. Stop: the tag `confirm-prereg` (with `CODE_MANIFEST.sha256` generated and committed first)
+needs the author's go; provisioning is a separate go.
