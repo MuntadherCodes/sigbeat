@@ -259,8 +259,17 @@ def _a10_sections(work, faults, final) -> list[str]:
             L.append("Knee variants (reported only): " + "; ".join(
                 f"{arm} {fid}: s* = {x['s_star']}, {x.get('verdict', x.get('note'))}"
                 for arm, fs in kv["arms"].items() for fid, x in fs.items()) + "\n")
+        gf = rep.get("gate_flags")
+        if gf:
+            L.append(f"**Gate flags (A10 Clarification 2).** {len(gf['flagged'])} of {gf['episodes']} episodes started "
+                     "flagged" + (": " + "; ".join(
+                         f"{x['arm']} ep{x['n']} {x['fault']} {x['level_pct']}% {x['node']}: {x['flag']}, "
+                         f"{x['gate_crashes']} gate crash{'' if x['gate_crashes'] == 1 else 'es'}"
+                         for x in gf["flagged"]) if gf["flagged"] else "") +
+                     f". Gate crashes logged: {gf['crashes_total']} in all, {gf['crashes_unflagged']} in episodes "
+                     "that started unflagged.\n")
         L.append("Also in `stages/reports.json`: " + ", ".join(k for k in ("burn_in", "hourly_corr", "contention",
-                                                                         "disk_use") if k in rep) + ".\n")
+                                                                         "disk_use", "gate_flags") if k in rep) + ".\n")
     return L
 
 

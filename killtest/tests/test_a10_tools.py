@@ -147,6 +147,36 @@ def test_gate_crash_rule(env, gate_rc, crashed):
         assert all(x["gate_flagged"] and not x.get("gate_crashed") for x in eps) and not crashes
 
 
+def test_gate_flag_report_counts_crashes(env):
+    """The edge case kept as is (author, 2026-10-13): a gate alternating crash and "not below 1" never reaches three
+    consecutive crashes, so the episode ends gate_flagged at the timeout; the report lists it with its crash count."""
+    from ktlib.analysis.a10 import gate_flags
+    from ktlib.analysis.report import _a10_sections
+    from ktlib.analysis.stages import write_stage
+    tmp, cfg, cp, hp = env
+    c2, work = _two_eps(cfg, tmp)
+    cnt = tmp / "gate-calls"
+    e = dict(os.environ, KT_GATE_CMD=f"bash -c 'echo x >> {cnt}; [ $(( $(wc -l < {cnt}) % 2 )) -eq 0 ] && exit 3 "
+                                     f"|| exit 1'")      # odd calls crash, even calls answer "not below 1"
+    r = subprocess.run([PY, str(ROOT / "bin/kt-faults"), "--config", str(c2), "run", "--hosts", str(hp), "--dry-run",
+                        "--speed", "1000", "--work", str(work), "--out", str(tmp / "results")],
+                       capture_output=True, text=True, timeout=600, env=e)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    fl = str(tmp / "results/faults/faults.jsonl")
+    rows = [json.loads(l) for l in open(fl)]
+    crashes = {n: sum(1 for x in rows if x["event"] == "gate_crash" and x["n"] == n) for n in (1, 2)}
+    gf = gate_flags(fl, 11)
+    # crash, "not below 1", crash, ... -> never 3 crashes in a row -> each episode times out, flagged gate_flagged
+    assert [(x["n"], x["flag"]) for x in gf["flagged"]] == [(1, "gate_flagged"), (2, "gate_flagged")]
+    assert [x["gate_crashes"] for x in gf["flagged"]] == [crashes[1], crashes[2]] and crashes[1] >= 3
+    assert gf["crashes_total"] == crashes[1] + crashes[2] and gf["crashes_unflagged"] == 0
+    assert max(x["consecutive"] for x in rows if x["event"] == "gate_crash") == 1
+    write_stage(str(work), "reports", {"gate_flags": gf})
+    text = "\n".join(_a10_sections(str(work), None, None))
+    assert f"ep1 {gf['flagged'][0]['fault']}" in text and f"gate_flagged, {crashes[1]} gate crashes" in text
+    assert "2 of 2 episodes started flagged" in text
+
+
 def test_runner_refuses_on_a_manifest_mismatch(env):
     tmp, cfg, cp, hp = env
     man = tmp / "MANIFEST.sha256"

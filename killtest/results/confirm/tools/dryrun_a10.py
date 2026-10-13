@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
 
 from ktlib import config as KC  # noqa: E402
+from ktlib.analysis.a10 import gate_flags  # noqa: E402
 
 PY = sys.executable
 KT = [PY, str(ROOT / "bin" / "kt")]
@@ -286,20 +287,28 @@ def part_b(out, args, log, synth_out):
     r, recs, secs = faults_run("crash", gate, ("--from", "21"), speed=args.gate_speed)
     eps = [x for x in recs if x.get("event") == "episode"]
     cr = [x for x in recs if x.get("event") == "gate_crash"]
+    gf = gate_flags(fl + ".crash", 11)
     record("B3 gate crash: the real `kt gate` fails (no collectors), each crash logged with exit code and reason, "
-           "after 3 in a row the episode starts flagged gate_crashed, never gate_flagged",
-           len(eps) == 2 and all(e.get("gate_crashed") and not e.get("gate_flagged") and e.get("gate_crash_rc") not in (0, 3)
+           "after 3 in a row the episode starts flagged gate_crashed, never gate_flagged; the report lists each "
+           "flagged episode with its gate-crash count (3)",
+           [(x["n"], x["flag"], x["gate_crashes"]) for x in gf["flagged"]] == [(21, "gate_crashed", 3),
+                                                                             (22, "gate_crashed", 3)]
+           and gf["crashes_total"] == 6 and gf["crashes_unflagged"] == 0 and len(eps) == 2 and all(e.get("gate_crashed") and not e.get("gate_flagged") and e.get("gate_crash_rc") not in (0, 3)
                                  and e.get("gate_crash_reason") for e in eps)
            and len(cr) == 6 and [x["consecutive"] for x in cr] == [1, 2, 3, 1, 2, 3]
            and all(x["rc"] not in (0, 3) and x["stderr_tail"] for x in cr),
            episodes=[(e["n"], e["fault"], e["node"], e.get("gate_crash_rc")) for e in eps], crashes=len(cr),
+           report_gate_flags=[(x["n"], x["flag"], x["gate_crashes"]) for x in gf["flagged"]],
            reason=(cr[0]["stderr_tail"].strip().splitlines() or [""])[-1][:200] if cr else None)
 
     # B4: a gate that never passes -> timeout after gate_timeout_s, flagged
     r, recs, secs = faults_run("timeout", "sh -c 'exit 3'", ("--from", "22"))
     eps = [x for x in recs if x.get("event") == "episode"]
-    record("B4 gate timeout: phi never below 1 -> starts after 15 min, flagged gate_flagged (no crash records)",
-           len(eps) == 1 and eps[0].get("gate_flagged") and not eps[0].get("gate_crashed")
+    gf = gate_flags(fl + ".timeout", 11)
+    record("B4 gate timeout: phi never below 1 -> starts after 15 min, flagged gate_flagged (no crash records); "
+           "the report lists it with 0 gate crashes",
+           [(x["n"], x["flag"], x["gate_crashes"]) for x in gf["flagged"]] == [(22, "gate_flagged", 0)]
+           and len(eps) == 1 and eps[0].get("gate_flagged") and not eps[0].get("gate_crashed")
            and abs(eps[0]["gate_wait_s"] * args.speed - 900) < 120
            and not any(x.get("event") == "gate_crash" for x in recs),
            gate_wait_s_scaled=round(eps[0]["gate_wait_s"] * args.speed) if eps else None)

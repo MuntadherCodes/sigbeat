@@ -11,6 +11,9 @@ changes a verdict, a threshold or a model. Run after `kt verdict` (and `kt fault
   contention        per disk-contention episode: I/O rate and ms per I/O of the root disk and loop0, baseline and
                     fault minutes 2-5, from the raw per-second diskstats (the vda - loop0 split)
   disk_use          per-node data-disk use with merge (compaction) times, when the day captures exist
+  gate_flags        every fault-day episode started flagged (gate_flagged: 15-minute timeout; gate_crashed: three
+                    consecutive gate crashes) with its gate-crash count from the faults log's gate_crash records,
+                    plus the crash count of episodes that started unflagged
 """
 from __future__ import annotations
 
@@ -263,6 +266,29 @@ def contention(cfg: dict, raw_dir: str, faults_file: str, day: int) -> dict:
     return {"devices": devs, "windows": "baseline and fault minutes 2-5 (stages._episode_windows)", "episodes": rows}
 
 
+# ------------------------------------------------------------------ gate flags and gate crashes
+def gate_flags(faults_file: str, day: int) -> dict:
+    """Per flagged episode (gate_flagged or gate_crashed), the number of gate crashes logged for it. The crash
+    counter of the gate rule resets on "phi not below 1" (A10 Clarification 2), so a gate_flagged episode can carry
+    crashes; every crash is a gate_crash record (day, arm, n) in the faults log, counted here."""
+    recs = [json.loads(x) for x in open(faults_file, encoding="utf-8") if x.strip()]
+    recs = [r for r in recs if r.get("day") is not None and int(r["day"]) == int(day)]
+    crashes: dict = {}
+    for r in recs:
+        if r.get("event") == "gate_crash":
+            k = (r.get("arm"), r.get("n"))
+            crashes[k] = crashes.get(k, 0) + 1
+    eps = sorted((r for r in recs if r.get("event") == "episode"), key=lambda r: (r.get("arm", ""), r["n"]))
+    flagged = [{"arm": r.get("arm"), "n": r["n"], "fault": r["fault"], "level_pct": r["level_pct"], "node": r["node"],
+                "flag": "gate_crashed" if r.get("gate_crashed") else "gate_flagged",
+                "gate_wait_s": r.get("gate_wait_s"), "gate_crashes": crashes.get((r.get("arm"), r["n"]), 0)}
+               for r in eps if r.get("gate_flagged") or r.get("gate_crashed")]
+    keys = {(f["arm"], f["n"]) for f in flagged}
+    return {"episodes": len(eps), "flagged": flagged,
+            "crashes_total": sum(crashes.values()),
+            "crashes_unflagged": sum(v for k, v in crashes.items() if k not in keys)}
+
+
 # ------------------------------------------------------------------ data-disk use and merges
 def _raw_disk_use(raw_dir: str, nodes, every_s: int = 600) -> list[dict]:
     """The collector's data file-system use ("dsk" records), one sample per every_s per node."""
@@ -328,6 +354,8 @@ def stage_reports(work: str, cfg: dict, raw_dir: str | None = None, faults_file:
         out["hourly_corr"] = hourly_corr(work, cfg, test_days, rc["hourly_corr_field"])
     if raw_dir and faults_file and os.path.exists(faults_file):
         out["contention"] = contention(cfg, raw_dir, faults_file, int(day_roles(cfg)["fault"]))
+    if faults_file and os.path.exists(faults_file):
+        out["gate_flags"] = gate_flags(faults_file, int(day_roles(cfg)["fault"]))
     out["disk_use"] = disk_use(cfg, capture_dir, raw_dir)
     write_stage(work, "reports", out)
     return out
