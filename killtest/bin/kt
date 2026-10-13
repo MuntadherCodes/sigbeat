@@ -14,7 +14,7 @@ Stages, in pre-registered order (see PREREG.md):
   kt attribution                A10 section 6: attribution of the fault-day episodes (descriptive)
   kt reports                    A10 section 8: reports beside the verdict (descriptive)
 
-Helpers: kt plancheck, kt synth, kt dryrun, kt oc, kt gate, kt status.
+Helpers: kt plancheck, kt synth, kt dryrun, kt oc, kt gate, kt status, kt preflight (A10 section 9).
 """
 from __future__ import annotations
 
@@ -276,6 +276,20 @@ def cmd_gate(args):
     sys.exit(0 if r.get("pass") else 3)
 
 
+def cmd_preflight(args):
+    """A10 section 9: the pre-flight checklist (read-only; ktlib/preflight.py). Exit 1 on any FAIL or CHECK."""
+    from ktlib.preflight import run
+    r = run(args.config or str(ROOT / "config" / "confirm.yaml"), public_ip=args.public_ip,
+            token_expires=args.token_expires, test_end=args.test_end)
+    for k, v in r["items"].items():
+        extra = {x: y for x, y in v.items() if x != "status"}
+        print(f"{v['status']:8s} {k}" + (f"  {json.dumps(extra, default=str)[:400]}" if extra else ""))
+    if args.out:
+        with open(args.out, "w") as f:
+            json.dump(r, f, indent=1, default=str)
+    sys.exit(1 if r["fails"] else 0)
+
+
 def cmd_status(args):
     from ktlib.analysis.stages import ingested_days
     w = args.work
@@ -362,6 +376,11 @@ def main(argv=None):
     sp.add_argument("--hosts", required=True)
     sp.add_argument("--seconds", type=int, default=900)
     sp.add_argument("--target", default=None, help="A10: only this node's CUSUMs and the links to it")
+    sp = p("preflight", cmd_preflight, work=False)
+    sp.add_argument("--public-ip", default=None, help="this laptop's public IP, checked against ssh_allow_cidrs")
+    sp.add_argument("--token-expires", default=None, help="the DigitalOcean token's expiry date, YYYY-MM-DD")
+    sp.add_argument("--test-end", default=None, help="the test's last day (teardown), YYYY-MM-DD")
+    sp.add_argument("--out", default=None, help="write the checklist as JSON")
     p("status", cmd_status)
     args = ap.parse_args(argv)
     if not hasattr(args, "config"):
