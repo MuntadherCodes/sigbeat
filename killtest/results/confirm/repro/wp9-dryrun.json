@@ -1,6 +1,6 @@
 {
- "time": 1791855152.0777278,
- "wall_s": 986,
+ "time": 1791892528.1828547,
+ "wall_s": 1059,
  "args": {
   "scale": 0.2,
   "seed": 11,
@@ -10,8 +10,8 @@
   "gate_speed": 20.0,
   "part": "AB"
  },
- "code_hash": "1af3aea289b369bc7f8547d34fe0135a85aea37ac00f255b53508f96737c9af2",
- "git": "fccca09f2921f8ad38144f27955a168d80531d09",
+ "code_hash": "1ebcb8d5a7c59645045dedd7fa75ba5c44a5204a1bfb46b355f60783b703e80a",
+ "git": "cbf5b78cc8a955b19d64a115a7db827340cae8de",
  "results": {
   "A1 sealed: a test day before the freeze": {
    "pass": true,
@@ -164,7 +164,7 @@
   "A10 report: the A10 sections are present": {
    "pass": true,
    "missing": [],
-   "bytes": 8630
+   "bytes": 8783
   },
   "B0 contention probe (dry): targets d04 d05, 25/50/75%, 60% load, 5 min; none measured so 75% flagged": {
    "pass": true,
@@ -209,7 +209,7 @@
    "runner_config": true,
    "wall_s": 74
   },
-  "B3 gate crash: the real `kt gate` fails (no collectors), each crash logged with exit code and reason, after 3 in a row the episode starts flagged gate_crashed, never gate_flagged": {
+  "B3 gate crash: the real `kt gate` fails (no collectors), each crash logged with exit code and reason, after 3 in a row the episode starts flagged gate_crashed, never gate_flagged; the report lists each flagged episode with its gate-crash count (3)": {
    "pass": true,
    "episodes": [
     [
@@ -226,11 +226,23 @@
     ]
    ],
    "crashes": 6,
+   "report_gate_flags": [
+    [
+     21,
+     "gate_crashed",
+     3
+    ],
+    [
+     22,
+     "gate_crashed",
+     3
+    ]
+   ],
    "reason": "urllib.error.URLError: <urlopen error [Errno 111] Connection refused>"
   },
-  "B4 gate timeout: phi never below 1 -> starts after 15 min, flagged gate_flagged (no crash records)": {
+  "B4 gate timeout: phi never below 1 -> starts after 15 min, flagged gate_flagged (no crash records); the report lists it with 0 gate crashes": {
    "pass": true,
-   "gate_wait_s_scaled": 904
+   "gate_wait_s_scaled": 924
   }
  },
  "all_pass": true

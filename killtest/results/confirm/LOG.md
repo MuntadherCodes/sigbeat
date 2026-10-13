@@ -757,3 +757,55 @@ author's: `bash tools/do-check.sh 10.131.0.0/20` (account, droplet room, VPC ove
 
 WP9 done up to the tag. Stop: the tag `confirm-prereg` (with `CODE_MANIFEST.sha256` generated and committed first)
 needs the author's go; provisioning is a separate go.
+
+## 2026-10-13 — WP9 tag: gate-flag report, dry run and harness on `cbf5b78`, manifest, tag `confirm-prereg`
+
+Author's go: "go tag. Keep the gate edge case as is; the report should list each flagged episode's gate-crash
+count." The gate rule is unchanged (the crash counter still resets on "φ not below 1", per Clarification 2).
+
+### Code (`cbf5b78`)
+
+- **`ktlib/analysis/a10.py` `gate_flags`** (in `kt reports`, `stages/reports.json` key `gate_flags`): every fault-day
+  episode that started flagged (`gate_flagged` or `gate_crashed`) with its gate-crash count, counted from the faults
+  log's `gate_crash` records (day, arm, n); plus all crashes and those in episodes that started unflagged.
+  Descriptive; changes no verdict.
+- **`ktlib/analysis/report.py`**: one line under "Reports beside the verdict", e.g. `dedicated ep1 cpu 60% d06:
+  gate_flagged, 7 gate crashes`. Kill-test reports have no reports stage, so they are unchanged (R3–R5 below).
+- **`tests/test_a10_tools.py::test_gate_flag_report_counts_crashes`**: a stand-in gate alternating crash and exit 3
+  (the kept edge case) never reaches 3 consecutive crashes; both episodes end `gate_flagged`, and the report lists
+  each with its crash count. All 36 A10 tests passed (371 s) before the commit.
+- **Dry-run driver**: B3 and B4 also check the report's list (B3: episodes 21–22 `gate_crashed`, 3 crashes each, 6
+  in all; B4: episode 22 `gate_flagged`, 0 crashes).
+
+### Synthetic dry run on `cbf5b78`: run 1 FAIL (B2 timing), run 2 ALL PASS
+
+- **Run 1** (`repro/wp9-dryrun-cbf5b78-run1.json`, 1206 s): 14 of 15 PASS, including the new B3/B4 counts. B2
+  failed on its timing check only: episode 22's fault started 0.15 s of wall time late at 600× (a 392 s baseline
+  scaled, against 300 ± 30 s); the other 21 baselines, all 22 fault durations and the memory recoveries were in
+  tolerance. At 600× the ±10% band is 50 ms of wall time, inside scheduling jitter; the runner's baseline is a plain
+  `sleep(baseline_s)`. The driver's check now fails a short phase and allows lateness up to the nominal tolerance or
+  0.25 s of wall time, whichever is larger. No code under `bin/`, `ktlib/`, `node/` or `config/` changed.
+- **Run 2** (`repro/wp9-dryrun.json`): ALL PASS, 15 checks, 1059 s, code hash `1ebcb8d5…` (`cbf5b78`). The first WP9
+  run on `fccca09` is kept as `repro/wp9-dryrun-fccca09.json`.
+
+### Harness `wp9-tag` (R0–R5) on `cbf5b78`: ALL PASS, 11:55:52–12:32:33 UTC
+
+| Check | Result |
+| --- | --- |
+| R0 | config hash `8210925b…` = frozen |
+| R1 | 125 passed (1121 s) |
+| R2 | freeze rebuild: 0 differences, 0 meta differences (226 s) |
+| R3 | verdict days 4–7: 0 differences; issues exactly the code change (315 s) |
+| R4 | faults day 8 and final: 0 and 0 (16 s) |
+| R5 | re-ingest days 2–8: 12 of 12 tables identical, `ingest.json` equal (523 s) |
+
+### Manifest and pre-flight
+
+- **`results/confirm/CODE_MANIFEST.sha256`**: 35 files (git-tracked `bin/`, `ktlib/`, `node/`, `config/` at
+  `cbf5b78`); `code_manifest.py --check`: matches.
+- **`kt preflight`** (`repro/tag-preflight.json`): PASS P1–P7, P10, P11 (P2: 35 files, matches the tree; P11: the
+  dry run on this exact code). MANUAL P8 (public IP) and P9 (new token expiry), the author's before provisioning:
+  `kt preflight --public-ip … --token-expires YYYY-MM-DD --test-end YYYY-MM-DD` and `bash tools/do-check.sh
+  10.131.0.0/20` with the token set; after `terraform apply`, the syntax check again with `-i confirm-inventory.ini`.
+
+The tag `confirm-prereg` is on the commit that adds this entry and the manifest. Provisioning is a separate go.

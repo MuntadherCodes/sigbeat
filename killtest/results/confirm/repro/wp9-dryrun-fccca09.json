@@ -1,0 +1,237 @@
+{
+ "time": 1791855152.0777278,
+ "wall_s": 986,
+ "args": {
+  "scale": 0.2,
+  "seed": 11,
+  "noise": 0.06,
+  "reps": 200,
+  "speed": 600.0,
+  "gate_speed": 20.0,
+  "part": "AB"
+ },
+ "code_hash": "1af3aea289b369bc7f8547d34fe0135a85aea37ac00f255b53508f96737c9af2",
+ "git": "fccca09f2921f8ad38144f27955a168d80531d09",
+ "results": {
+  "A1 sealed: a test day before the freeze": {
+   "pass": true,
+   "rc": 1,
+   "said": [
+    "refusing to ingest a sealed test day before `kt freeze`"
+   ]
+  },
+  "A2 sealed: the fault day before the verdict": {
+   "pass": true,
+   "rc": 1,
+   "said": [
+    "days [11] are confirmation days: they stay sealed until `kt verdict` on days [7, 8, 9, 10] has been written"
+   ]
+  },
+  "A3 power: reference mode, 3 training + 4 test days, a design probability per field": {
+   "pass": true,
+   "fields": 5,
+   "train": 3,
+   "test": 4
+  },
+  "A4 freeze: the nine CUSUM fields and LINK, fixed variants (peer for F2 F3 F7 D7), no knee": {
+   "pass": true,
+   "variants": {
+    "F2": "peer",
+    "F3": "peer",
+    "F4": "primary",
+    "F5": "primary",
+    "F7": "peer",
+    "D7": "peer",
+    "F10": "primary",
+    "F11": "primary",
+    "LINKR": "primary",
+    "LINK": "primary"
+   },
+   "knees": {}
+  },
+  "A5 verdict: test days 7-10, every field judged, detection with the 2-minute line beside": {
+   "pass": true,
+   "test_days": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "verdicts": {
+    "F2": "go",
+    "F3": "undecided",
+    "F4": "go",
+    "F5": "go",
+    "F7": "go",
+    "D7": "go",
+    "F10": "go",
+    "F11": "go",
+    "LINKR": "go",
+    "LINK": "go"
+   },
+   "resources": {
+    "cpu": {
+     "passing": [
+      "F2",
+      "F4"
+     ],
+     "status": "kept"
+    },
+    "memory": {
+     "passing": [
+      "F5"
+     ],
+     "status": "kept"
+    },
+    "disk": {
+     "passing": [
+      "F7"
+     ],
+     "status": "kept"
+    },
+    "network": {
+     "passing": [
+      "F10",
+      "F11",
+      "LINKR"
+     ],
+     "status": "kept"
+    }
+   }
+  },
+  "A6 faults: the 22-episode table on day 11, slowed-node gate on disk delay and memory, both loads judged": {
+   "pass": true,
+   "episodes": 22,
+   "slowed_all_true": true,
+   "summary": {
+    "net:F11": "go",
+    "net:LINKR": "go",
+    "ddelay:F7": "go",
+    "cpu:F3": "go",
+    "cpu_large:F3": "go"
+   }
+  },
+  "A7 final: H-NET and H-DISK decided (synthetic values are not results)": {
+   "pass": true,
+   "hypotheses": {
+    "H-NET": "confirmed",
+    "H-DISK": "confirmed"
+   }
+  },
+  "A8 attribution: every fault type scored, LINK not a component": {
+   "pass": true,
+   "confusion": {
+    "net": {
+     "episodes": 4,
+     "undetected": 0,
+     "correct": 4
+    },
+    "ddelay": {
+     "episodes": 4,
+     "undetected": 0,
+     "correct": 4
+    },
+    "disk": {
+     "episodes": 4,
+     "undetected": 0,
+     "correct": 4
+    },
+    "cpu_large": {
+     "episodes": 2,
+     "undetected": 0,
+     "correct": 2
+    },
+    "cpu": {
+     "episodes": 4,
+     "undetected": 0,
+     "correct": 4
+    },
+    "mem": {
+     "episodes": 4,
+     "undetected": 0,
+     "correct": 4
+    }
+   }
+  },
+  "A9 reports: exploratory CPU (labelled), knee variants, burn-in days 2-3, hourly F3 correlation, contention split": {
+   "pass": true,
+   "burn_in": [
+    2,
+    3
+   ],
+   "contention": 4
+  },
+  "A10 report: the A10 sections are present": {
+   "pass": true,
+   "missing": [],
+   "bytes": 8630
+  },
+  "B0 contention probe (dry): targets d04 d05, 25/50/75%, 60% load, 5 min; none measured so 75% flagged": {
+   "pass": true,
+   "chosen": {
+    "d04": {
+     "frac": 0.75,
+     "flagged": true,
+     "dry_run": true
+    },
+    "d05": {
+     "frac": 0.75,
+     "flagged": true,
+     "dry_run": true
+    }
+   },
+   "settings": {
+    "fracs": [
+     0.25,
+     0.5,
+     0.75
+    ],
+    "level_pct": 60,
+    "minutes": 5,
+    "min_rise_pct": 25,
+    "skip_s": 60
+   }
+  },
+  "B1 manifest: this tree matches; a changed hash is refused (exit 2) before anything runs": {
+   "pass": true,
+   "files": 35
+  },
+  "B2 runner: 22 episodes in the table's order on day 11, A10 sizes, 15-min faults, dead-man 1500 s, per-episode output (episode 1's file checked after episode 2), the run's config passed on": {
+   "pass": true,
+   "episodes": 22,
+   "order_ok": true,
+   "params_ok": true,
+   "outputs_ok": true,
+   "fault_starts": 22,
+   "dead_man_calls": 70,
+   "timing_ok": true,
+   "mem_recovery_15min": true,
+   "runner_config": true,
+   "wall_s": 74
+  },
+  "B3 gate crash: the real `kt gate` fails (no collectors), each crash logged with exit code and reason, after 3 in a row the episode starts flagged gate_crashed, never gate_flagged": {
+   "pass": true,
+   "episodes": [
+    [
+     21,
+     "mem",
+     "d02",
+     1
+    ],
+    [
+     22,
+     "mem",
+     "d06",
+     1
+    ]
+   ],
+   "crashes": 6,
+   "reason": "urllib.error.URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  "B4 gate timeout: phi never below 1 -> starts after 15 min, flagged gate_flagged (no crash records)": {
+   "pass": true,
+   "gate_wait_s_scaled": 904
+  }
+ },
+ "all_pass": true
+}
