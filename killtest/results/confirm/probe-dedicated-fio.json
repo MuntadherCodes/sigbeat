@@ -1,0 +1,127 @@
+{
+ "time": 1792157067.110631,
+ "arm": "dedicated",
+ "what": "fio",
+ "results": [
+  {
+   "check": "d01: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 9905.284912, kernel 6.8.0-142-generic, rc 0  ms\n[13:14:06] dm-delay cass-delay: '0 52428800 delay 7:0 0 1' -> '0 52428800 delay 7:0 0 0'\n[13:14:07] measured 9905 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "d01: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.7450651558630002 ms (QD1 396.110838421 -> 1141.1759942840001 us)"
+  },
+  {
+   "check": "d01: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "d01: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "d02: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 35128.281195, kernel 6.8.0-142-generic, rc 0 ms\n[13:16:11] dm-delay cass-delay: '0 52428800 delay 7:0 0 1' -> '0 52428800 delay 7:0 0 0'\n[13:16:11] measured 35128 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "d02: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.87253267225 ms (QD1 120.146765586 -> 992.679437836 us)"
+  },
+  {
+   "check": "d02: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "d02: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "d03: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 33779.487009, kernel 6.8.0-142-generic, rc 0 ms\n[13:18:14] dm-delay cass-delay: '0 52428800 delay 7:0 0 1' -> '0 52428800 delay 7:0 0 0'\n[13:18:14] measured 33779 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "d03: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.8764373093439999 ms (QD1 117.41640571399999 -> 993.8537150579999 us)"
+  },
+  {
+   "check": "d03: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "d03: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "d04: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 33172.913785, kernel 6.8.0-142-generic, rc 0 ms\n[13:20:18] dm-delay cass-delay: '0 52428800 delay 7:0 0 1' -> '0 52428800 delay 7:0 0 0'\n[13:20:19] measured 33172 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "d04: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.8761423036660001 ms (QD1 116.882426372 -> 993.024730038 us)"
+  },
+  {
+   "check": "d04: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "d04: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "d05: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 36960.983984, kernel 6.8.0-142-generic, rc 0 ms\n[13:22:22] dm-delay cass-delay: '0 52428800 delay 7:0 0 1' -> '0 52428800 delay 7:0 0 0'\n[13:22:22] measured 36960 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "d05: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.8903600927980001 ms (QD1 103.455545082 -> 993.81563788 us)"
+  },
+  {
+   "check": "d05: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "d05: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  },
+  {
+   "check": "d06: fio baseline ran (IOPS of the co-tenant's disk)",
+   "ok": true,
+   "detail": "IOPS 32776.053732, kernel 6.8.0-142-generic, rc 0 ms\n[13:24:26] dm-delay cass-delay: '0 52428800 delay 7:0 0 1' -> '0 52428800 delay 7:0 0 0'\n[13:24:26] measured 32776 IOPS; written to /etc/sigphi-kt/fault.env and /var/lib/sigphi-kt/fio-baseline.json"
+  },
+  {
+   "check": "d06: dm-delay 1 ms adds a real delay at queue depth 1",
+   "ok": true,
+   "detail": "added 0.871873143065 ms (QD1 120.22394952100001 -> 992.097092586 us)"
+  },
+  {
+   "check": "d06: disk co-tenant shares dm-0's physical disk (A6)",
+   "ok": true,
+   "detail": "co-tenant vda, dm-0 backing vda"
+  },
+  {
+   "check": "d06: loop device uses direct I/O",
+   "ok": true,
+   "detail": "loop0 dio=1"
+  }
+ ]
+}

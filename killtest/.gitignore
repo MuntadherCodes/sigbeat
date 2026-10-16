@@ -32,3 +32,8 @@ infra/terraform-confirm/crash.log
 infra/ansible/confirm-inventory.ini
 config/hosts-confirm.json
 infra/ssh_config_confirm
+
+# data, confirmatory test (A10): archive separately, never commit (as results/killtest/ above)
+results/confirm/raw/
+results/confirm/work*/intervals/
+results/confirm/work*/links/

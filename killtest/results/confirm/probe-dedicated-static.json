@@ -1,0 +1,323 @@
+{
+ "time": 1792156275.0346665,
+ "arm": "dedicated",
+ "what": "static",
+ "results": [
+  {
+   "check": "keyspace1 has replication factor 3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "d01: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 2,
+    "flush": 2,
+    "messaging": 3,
+    "netio": 4,
+    "request": 149,
+    "repair": 2
+   }
+  },
+  {
+   "check": "d01: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 702906003 ns over 60 s"
+  },
+  {
+   "check": "d01: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "d01: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 49% (now 10%, data 2.57 GB)"
+  },
+  {
+   "check": "d01: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 63% of 51 GB (now 31%; loop file /var/lib/cassandra-backing.img: 10.6 of 26.8 GB allocated)"
+  },
+  {
+   "check": "d01: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0046 vCPU"
+  },
+  {
+   "check": "d01: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "d01: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "d02: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 2,
+    "flush": 2,
+    "messaging": 3,
+    "repair": 3,
+    "netio": 4,
+    "request": 151
+   }
+  },
+  {
+   "check": "d02: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 798275091 ns over 60 s"
+  },
+  {
+   "check": "d02: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "d02: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 49% (now 10%, data 2.57 GB)"
+  },
+  {
+   "check": "d02: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 63% of 51 GB (now 30%; loop file /var/lib/cassandra-backing.img: 10.0 of 26.8 GB allocated)"
+  },
+  {
+   "check": "d02: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0034 vCPU"
+  },
+  {
+   "check": "d02: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "d02: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "d03: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 3,
+    "flush": 2,
+    "messaging": 3,
+    "repair": 2,
+    "netio": 4,
+    "request": 130
+   }
+  },
+  {
+   "check": "d03: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 51440389 ns over 60 s"
+  },
+  {
+   "check": "d03: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "d03: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 52% (now 11%, data 2.70 GB)"
+  },
+  {
+   "check": "d03: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 63% of 51 GB (now 30%; loop file /var/lib/cassandra-backing.img: 10.2 of 26.8 GB allocated)"
+  },
+  {
+   "check": "d03: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0028 vCPU"
+  },
+  {
+   "check": "d03: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "d03: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "d04: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 3,
+    "flush": 2,
+    "messaging": 3,
+    "repair": 2,
+    "netio": 4,
+    "request": 154
+   }
+  },
+  {
+   "check": "d04: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 51406733 ns over 60 s"
+  },
+  {
+   "check": "d04: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "d04: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 50% (now 10%, data 2.63 GB)"
+  },
+  {
+   "check": "d04: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 63% of 51 GB (now 30%; loop file /var/lib/cassandra-backing.img: 10.0 of 26.8 GB allocated)"
+  },
+  {
+   "check": "d04: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0032 vCPU"
+  },
+  {
+   "check": "d04: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "d04: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "d05: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 3,
+    "flush": 6,
+    "messaging": 3,
+    "repair": 2,
+    "netio": 4,
+    "request": 148
+   }
+  },
+  {
+   "check": "d05: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 75503525 ns over 60 s"
+  },
+  {
+   "check": "d05: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "d05: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 51% (now 11%, data 2.63 GB)"
+  },
+  {
+   "check": "d05: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 63% of 51 GB (now 30%; loop file /var/lib/cassandra-backing.img: 10.2 of 26.8 GB allocated)"
+  },
+  {
+   "check": "d05: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0030 vCPU"
+  },
+  {
+   "check": "d05: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "d05: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "d06: Java thread names visible (request-thread alternatives possible)",
+   "ok": true,
+   "detail": {
+    "other": 43,
+    "gc": 8,
+    "jit": 3,
+    "jolokia": 2,
+    "compaction": 2,
+    "flush": 2,
+    "messaging": 3,
+    "repair": 2,
+    "netio": 4,
+    "request": 156
+   }
+  },
+  {
+   "check": "d06: run_delay read from task/*/schedstat",
+   "ok": true,
+   "detail": "wait delta 180531449 ns over 60 s"
+  },
+  {
+   "check": "d06: Jolokia bulk read",
+   "ok": true,
+   "detail": "jmx_ok=True"
+  },
+  {
+   "check": "d06: disk budget (OS, swap, commitlog + 5 copies of the data) < 80%",
+   "ok": true,
+   "detail": "projected 54% (now 13%, data 2.63 GB)"
+  },
+  {
+   "check": "d06: root disk budget (OS, swap, logs, raw data + the loop file at its full size) < 80%",
+   "ok": true,
+   "detail": "projected 63% of 51 GB (now 30%; loop file /var/lib/cassandra-backing.img: 10.3 of 26.8 GB allocated)"
+  },
+  {
+   "check": "d06: collector overhead < 1% of a vCPU",
+   "ok": true,
+   "detail": "0.0032 vCPU"
+  },
+  {
+   "check": "d06: disk_access_mode recorded",
+   "ok": null,
+   "detail": "not found"
+  },
+  {
+   "check": "d06: kernel",
+   "ok": null,
+   "detail": "6.8.0-142-generic"
+  },
+  {
+   "check": "work per client operation flat",
+   "ok": null,
+   "detail": "/opt/sigphi/results/confirm/capacity-dedicated.json missing: run kt-calibrate first"
+  }
+ ]
+}

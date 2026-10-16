@@ -286,6 +286,203 @@ mkdir -p $L/cqlsh-disabled && mv $L/six-1.12.0-py2.py3-none-any.zip $L/cqlsh-dis
 Recorded as a dated note under "Deviations" in `AMENDMENT_A10.md` (16 October 2026, cqlsh). The code, the manifest
 and A10 9.5's method are unchanged.
 
-## Still to do on day 1
+Committed as `c59a14a` (13:11); manifest check: matches; backup `/out/sigphi-experiment-20261016T131144Z.bundle`
+verified.
 
-`kt-probe fio`; the calibration; then the remaining probes.
+## kt-probe fio (c0, detached unit `kt-probe-fio`, 13:12:00–13:24:56 UTC, quiet disks, before calibration)
+
+All PASS on every node; `/opt/sigphi/results/confirm/probe-dedicated-fio.json`. The dm-delay was put back to 0 after
+each node.
+
+| Node | CPU | IOPS (co-tenant's disk, written as KT_DISK_IOPS) | QD1 latency 0 → 1 ms | Added delay | Loop direct I/O | Co-tenant on dm-0's disk (A6) |
+| --- | --- | --- | --- | --- | --- | --- |
+| d01 | 8168 | 9,905 | 396 → 1,141 µs | 0.745 ms | loop0 dio=1 | yes (vda) |
+| d02 | 8280 | 35,128 | 120 → 993 µs | 0.873 ms | loop0 dio=1 | yes (vda) |
+| d03 | 8358 | 33,779 | 117 → 994 µs | 0.876 ms | loop0 dio=1 | yes (vda) |
+| d04 | 8358 | 33,172 | 117 → 993 µs | 0.876 ms | loop0 dio=1 | yes (vda) |
+| d05 | 8280 | 36,960 | 103 → 994 µs | 0.890 ms | loop0 dio=1 | yes (vda) |
+| d06 | 8358 | 32,776 | 120 → 992 µs | 0.872 ms | loop0 dio=1 | yes (vda) |
+
+Kernel 6.8.0-142-generic on all six. **d01's disk is slower:** about 3.5× fewer IOPS and 3× the QD1 latency of the
+other five, on the same node that has the oldest CPU. d01 is not a disk-contention target (those are d04 and d05,
+`config/confirm.yaml` episodes), so its KT_DISK_IOPS sizes no fault. d01 does carry the network and CPU faults. Its
+slower disk may also set the cluster's capacity in the calibration. The real added delay of dm-delay at 1 ms
+nominal is 0.75–0.89 ms (A10 section 7: "real delay measured on day 1").
+
+## Calibration (w1, detached unit `kt-calibrate`, started 13:26:05 UTC)
+
+- **Dry run first** (13:25): the commands were right (`mixed ratio(write=1,read=3)`, `gaussian(1..5000000,1.5)`, QUORUM,
+  512 threads, the extended ladder). But the dry run **wrote its synthetic results to the real paths**:
+  `/var/lib/sigphi-kt/capacity-dedicated.json` (holds of 3,500–5,000 op/s, p99 12.0 ms) and 72-byte placeholder files
+  `calibration/dedicated/cal-*.out`. Both were renamed before the real run, so that a failed calibration cannot
+  leave a synthetic capacity file behind. They are now
+  `/var/lib/sigphi-kt/DRYRUN-not-a-result-capacity-dedicated-20261016T132526.json` and
+  `/var/lib/sigphi-kt/DRYRUN-not-a-result-calibration-dedicated-20261016T132526/`. kt-sync had not copied them to c0.
+- **Real run:** `systemd-run --unit=kt-calibrate /usr/local/bin/kt-calibrate --arm dedicated --hosts
+  /opt/sigphi/killtest/hosts.json`, with no restart on failure.
+- **w1 CPU for A10's c-4 rule** ("if its CPU passes 0.70 at the calibrated 95% step"): kt-calibrate does not record
+  it. A sampler unit `kt-cal-cpu` on w1 appends w1's aggregate `/proc/stat` line every 10 s to
+  `/var/lib/sigphi-kt/cal-w1-procstat.txt` and exits when kt-calibrate ends. The busy fraction over the 95% step is
+  computed as kt-runner's guard does (`bin/kt-runner` `cpu_busy`: 1 − (idle + iowait) / total, steal counted as busy).
+
+**Calibrated: exit 0 at 14:26:29 UTC** (`Result=success`; `/var/lib/sigphi-kt/capacity-dedicated.json` on w1, 4,399
+bytes; 1 h 0 min). From the capacity file:
+
+- **S** (5-minute saturation) = 13,064 op/s (`saturation_ops` 13063.7).
+- **Holds:** 70% of S (9,145/s) sustained, achieved 9,145.2, p99 75.7 ms, compactions stable; 80% of S (10,451/s) not
+  sustained, p99 117.6 ms (limit 100 ms), compactions rising.
+- **100% = 9,145 client op/s** (`client_ops_100` 9144.59), 70% of S.
+- **Work per client op:** 3.250 / 3.248 / 3.261 at 5 / 20 / 95%, spread 0.004 (rule ≤ 0.10). The 95% step achieved
+  8,685 op/s.
+- **x100 per node:**
+
+| d01 | d02 | d03 | d04 | d05 | d06 |
+| --- | --- | --- | --- | --- | --- |
+| 3,033 | 5,203 | 6,063 | 4,805 | 5,369 | 5,125 |
+
+  d01 (slowest disk, oldest CPU) does about half of d03's work, at a similar share of client requests (1,256 vs
+  1,618 /s at 95%).
+- **Hotspot level 20%** (`hotspot_pct`), the lowest candidate. The rule is coordinator work at most 0.9 × its work at
+  95% load. The reference 2,881.1 is d01's work at 95%, so the level was measured on d01 as coordinator; the limit
+  is 2,593. Coordinator work: 60% 6,170, 50% 5,138, 40% 4,109, 30% 3,071 (all no); **20% 2,053 (ok)**, p99 25.3 ms,
+  compactions stable.
+- **w1 CPU, A10's c-4 rule:** busy over the 95% step (13:57:55–14:00:45, the first 10 s skipped, as kt-runner's
+  achieved rate does) **0.445**, steal 0.019, **below 0.70: no resize**. For reference: 5% step 0.070, 20% step 0.172,
+  hotspot 20% 0.171; the highest 10-s value of the run was 0.876 at 13:41:33, during the holds. Sampler file:
+  `/var/lib/sigphi-kt/cal-w1-procstat.txt` on w1 (357 samples, 13:27:01–14:26:28), copied to the laptop scratchpad
+  for the computation.
+
+## kt-sync: the destination trap, and the daily sync command
+
+`kt-sync`'s default destination is the kill test's `/opt/sigphi/results/killtest` (`bin/kt-sync`, `DEST=`), and the
+c0 wrapper sets only `KT_CONFIG`. It is the same kind of trap as the missing config the build caught. Every sync of
+the confirmatory test passes `--dest` explicitly. **Daily sync, run from the laptop in `killtest/` after day N's 21:00
+UTC boundary** (D = the boundary that ends day N, e.g. day 2 ends 2026-10-17 21:00):
+
+```
+ssh -F infra/ssh_config_confirm c0 'kt-sync --config /opt/sigphi/killtest/config/confirm.yaml --hosts /opt/sigphi/killtest/hosts.json --dest /opt/sigphi/results/confirm --day-end $(date -u -d "2026-10-17 21:00" +%s) --captures; test -e /opt/sigphi/results/killtest && echo "KILL-TEST FOLDER EXISTS ON c0: STOP" || echo "kill-test folder absent on c0: OK"'
+```
+
+`--day-end` makes it exit 3 and copy nothing if any node's last hourly file of the day has not closed (A10 9.5); then
+it is re-run later. **After every sync, two checks that nothing landed in the kill test's results:**
+
+- on c0: `/opt/sigphi/results/killtest` must not exist (it did not at 14:30 UTC today; `/opt/sigphi/results/` holds
+  only `confirm/`);
+- on the laptop: `find results/killtest -newermt '2026-10-16 00:00' | wc -l` must stay 0. `git status` cannot show
+  it, because `results/killtest/raw/` is git-ignored. It was 0 at 14:30 UTC.
+
+Today's sync after the calibration (14:27) used `--dest /opt/sigphi/results/confirm`: 18 raw files, the capacity file;
+no kill-test folder on c0.
+
+## kt-probe faults, round 1 (c0, detached unit `kt-probe-faults`, 14:28:34–14:57 UTC; target d02, 20% hold from w1)
+
+**6 PASS, 1 FAIL; unit exit 1.** `/opt/sigphi/results/confirm/probe-dedicated-faults.json`.
+
+| Check | Result | Values |
+| --- | --- | --- |
+| CPU burn moves run-queue wait per request (field 3) | PASS | 230,131 → 642,185 ns/req |
+| dm-delay 1 ms moves latency per I/O (field 7) | PASS | 0.275 → 1.025 ms/IO |
+| netem 1 ms moves link RTT (monitor side) | PASS | 0.294 → 1.224 ms |
+| Memory hog moves major faults per request (field 5) | PASS | 0.139 → 0.527 /req |
+| Memory hog leaves run-queue wait unchanged (field 3, within 30%) | **FAIL** | 275,130 → 374,922 ns/req (+36%) |
+| Page cache stays near 300 MB during the hog | PASS | Cached 530–568 MB |
+| Disk reads per client read ≥ 0.2 | PASS | 1.585 |
+
+Faults on d02 (its journal): cpu, ddelay 14:37:40–14:39:42, net 14:42:44–14:44:46, mem (stress-ng, 1,592 MB locked)
+14:50:48–14:55:49. **Revert clean:** `kt-fault.sh status` on d02: cpu, mem and disk units inactive, qdisc fq_codel
+(default), dm-delay 0 ms, no fio file.
+
+**The FAIL, diagnosed** (day-1 collector records through kt-probe's own `window`/`per`/`thr_wait`/`work`/`majflt`;
+baseline 14:45:48–14:50:48, hog 14:51:08–14:55:49, the probe's own windows):
+
+| Node | Field 3 per request | Change | Steal | Major faults/s |
+| --- | --- | --- | --- | --- |
+| d01 | 322,289 → 333,372 | +3% | 0.03% → 0.03% | 200 → 184 |
+| **d02** | **275,130 → 372,124** | **+35%** | 0.06% → 0.07% | **114 → 454** |
+| d03 | 187,403 → 209,260 | +12% | 0.01% → 0.01% | 350 → 414 |
+| d04 | 191,257 → 199,550 | +4% | 0.05% → 0.04% | 357 → 410 |
+| d05 | 208,477 → 210,343 | +1% | 0.01% → 0.01% | 351 → 352 |
+| d06 | 200,981 → 228,959 | +14% | 0.01% → 0.01% | 363 → 391 |
+
+Unlike the kill test's shared-arm failure (CPU steal across the arm), steal is negligible everywhere and the peers
+moved +1% to +14%: the rise is d02's own. On d02, CPU busy went 0.227 → 0.264 and iowait 1.2% → 5.3%, with major
+faults ×4. The hog's reclaim and page-in I/O made Cassandra's threads wait for the 2 vCPUs. That looks like a real
+side effect of the memory fault on this node, not noise. (The kill test's dedicated arm, all 8168, passed at +16%
+after its compaction.) Raised with the author.
+
+**Found while checking the cleanup:** the probe's `pkill -TERM -f 'kt-runner hold --arm dedicated'` did not stop
+the hold. The confirm command line is `kt-runner --config /opt/sigphi/killtest/config/confirm.yaml hold --arm
+dedicated …`, so the pattern does not match. The hold ran to its own end (1,740 s, about 14:57:34). The same pattern
+is in `bin/kt-faults:178` (`stop_load`, after every fault-day episode) and `:295` (revert-all), and in
+`bin/kt-probe:210, 311`. On day 11 each episode's hold lasts `stress_settle_s + gate_timeout_s + baseline_s +
+fault_s + recovery + 120` (`bin/kt-faults`). When the gate passes early, the hold would outlive its episode by up to
+about 17 minutes and overlap the next episode's load. In the kill test the pattern matched, because no `--config`
+was passed. Raised with the author (frozen code: a fix is a deviation).
+
+## Start moved to 2026-10-17 21:00 UTC (author, 20:41 UTC)
+
+At 20:41 UTC the fault-probe FAIL and the hold-stop bug (both above) were still open, the contention probe (about
+1 h) had not run, and the pattern fix could not be made and checked before 21:00. As agreed in the morning ("If trouble
+means day 1 can't finish calmly by 21:00 UTC, we move the start to tomorrow's 21:00 UTC rather than rush"), the author
+moved the **schedule start to 2026-10-17 21:00:00 UTC**. Nothing was started tonight. The droplets stay up (about
+$0.51/h, so one more day costs about $12). Every later date moves by one day: day 2 runs 17→18 Oct and day 10 ends
+2026-10-26 21:00; day 11 (faults) runs 26→27 Oct. That is still before the token expiry and the 2026-10-28 test end
+checked in preflight.
+
+**Nothing armed for tonight** (20:44 UTC, all eight droplets): no `kt-runner`, `kt-probe` or `kt-faults` process,
+no `kt-*` unit except the round-1 `kt-probe-faults` (failed, kept for its record) on c0, no kt or transient timers,
+no at or cron jobs. The six `kt-collector` units run, as intended.
+
+**Author's decisions (20:41 UTC):**
+
+1. Memory-hog FAIL: re-run the fault probes once, unchanged, on the morning of 17 Oct. If the FAIL repeats, it is
+   recorded as a property of this hardware (the kill test's day 8 also saw the memory hog raise field 3 at high load)
+   and noted in the attribution report. Round 1's result is kept (`probe-dedicated-faults.json`, renamed
+   `.round1.json` before the re-run, as in the kill test).
+2. Hold-stop bug: fixed on 17 Oct, before the start, so the fix predates all data: first a search of every
+   process-matching pattern in `bin/`, `ktlib/` and `node/`, then a pattern fix, a test, a new manifest, the dry run
+   and the R0–R5 harness, preflight, and a Deviations entry shown to the author before the commit. The author runs the
+   Ansible update for c0 and any other host that runs the changed scripts.
+3. The contention probe runs after the fault-probe re-run. Both probes run on the droplets with the code as deployed
+   now, while the fix and its checks run on the laptop. The fixed code is deployed only after both probes have
+   finished.
+
+**Pattern search (20:47 UTC, read-only):** every `pkill`, `pgrep`, `kill`, signal, `ps`, `pidof` and cmdline use in
+`bin/`, `ktlib/` and `node/`:
+
+| Site | What it matches | Same assumption? |
+| --- | --- | --- |
+| `bin/kt-faults:178` (`stop_load`) | `pkill -TERM -f 'kt-runner hold --arm {arm}'` | **yes** (the hold is started with `kt-runner{cfg_arg} hold`, `:158`) |
+| `bin/kt-faults:295` (revert-all) | the same pattern | **yes** |
+| `bin/kt-probe:210` (faults probe cleanup) | the same pattern | **yes** (hold started `:201` with `runner_cfg_arg`) |
+| `bin/kt-probe:311` (contention probe cleanup) | the same pattern | **yes** (hold started `:298`) |
+| `bin/kt-runner:164` | `p.kill()` on its own cassandra-stress child (Popen handle) | no |
+| `bin/kt-runner:187–188`, `kt-probe:212–213, 313–314`, `kt-faults:328–329`, `node/kt_collector.py:787–788` | signal handlers in the process itself | no |
+| `node/kt-fault.sh:25, 44, 51` | systemd unit names (`kt-fault-<name>`, `kt-revert-<name>.timer`) | no |
+| `bin/kt-health:65` | runs `{base}/bin/kt-runner status --arm {arm}` on the load generator without `--config` (not the wrapper), so kt-runner loads `config/killtest.yaml` | related, but harmless: both configs have `paths.data: /var/lib/sigphi-kt`, an arm named `dedicated` and `achieved_min_step: 0.98`, so it reads the confirm runner's folder and STOP file |
+
+No other process matching. So four sites have the bug, and all are the same string.
+
+## End of day 1 (20:45–21:00 UTC)
+
+- **kt-sync** on c0 at 20:45:54 with `--config …/confirm.yaml --hosts … --dest /opt/sigphi/results/confirm
+  --captures` (no `--day-end`: day 1 is not a schedule day): rc 0, 54 raw files, 1 step log, the six
+  `compaction_history` captures and `df` captures. **Kill-test checks:** `/opt/sigphi/results/killtest` absent on
+  c0; on the laptop `find results/killtest -newermt '2026-10-16 00:00' | wc -l` = 0.
+- **rsync to the laptop:** `rsync -a -e "ssh -F infra/ssh_config_confirm" c0:/opt/sigphi/results/confirm/
+  results/confirm/` (raw 41 MB; the capacity file, fio, the three probe results including round 1 of the faults
+  probe, the captures, runner logs). `.gitignore` now ignores `results/confirm/raw/` and
+  `results/confirm/work*/{intervals,links}/`, as it does for the kill test (raw data is archived, never committed).
+- **Addresses:** `results/confirm/hosts.json`, a copy of `config/hosts-confirm.json` (git-ignored, written by
+  Terraform, deleted at teardown). It has the same content as c0's `/opt/sigphi/killtest/hosts.json`.
+- **CPU models at 20:47:** unchanged (d01 8168; d02, d05 8280; d03, d04, d06 8358).
+
+## For 17 Oct (before 21:00 UTC)
+
+1. Fault probes round 2 (c0; `systemctl reset-failed kt-probe-faults` and rename round 1 first); then the contention
+   probe (about 1 h). In parallel on the laptop: the hold-stop fix and its checks, with no deploy until both probes
+   are done.
+2. Deviations entry shown to the author, commit, then the author's Ansible update (`--tags kt`) for c0 and any other
+   host that runs the changed scripts. Preflight against the new manifest.
+3. kt-sync with `--dest` and both kill-test checks; `tools/backup.sh`.
+4. The runner unit's full command line shown to the author before it is armed for 2026-10-17 21:00:00 UTC.
