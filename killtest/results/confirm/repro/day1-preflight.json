@@ -1,0 +1,67 @@
+{
+ "time": "2026-10-16T11:08:25+00:00",
+ "code_hash": "1ebcb8d5a7c59645045dedd7fa75ba5c44a5204a1bfb46b355f60783b703e80a",
+ "items": {
+  "P1 configuration equals A10": {
+   "status": "PASS",
+   "file": "config/confirm.yaml",
+   "values_checked": 90,
+   "mismatches": [],
+   "pending": "none. Every section carries A10's values (WP4-WP8); what is fixed only at the tag (the code manifest,"
+  },
+  "P2 code manifest": {
+   "status": "PASS",
+   "manifest": "results/confirm/CODE_MANIFEST.sha256",
+   "files": 35,
+   "matches_tree": true
+  },
+  "P3 gate: target scope, crashes logged and retried (3 -> gate_crashed), 15-min timeout": {
+   "status": "PASS",
+   "gate_scope": "target",
+   "crash_retries": 3,
+   "timeout_s": 900
+  },
+  "P4 one client output file per episode, episode 1's checked after episode 2": {
+   "status": "PASS"
+  },
+  "P5 readers' time window from the data": {
+   "status": "PASS",
+   "ingest_max_end_gap_s": 60
+  },
+  "P6 sync after the day's last hourly file; compaction history through cqlsh": {
+   "status": "PASS",
+   "note": "run as: kt-sync --config config/confirm.yaml --day-end <21:00 UTC epoch> --captures"
+  },
+  "P7 nodetool only in the schedule's repair step": {
+   "status": "PASS",
+   "repair_step": [
+    "bin/kt-runner:124",
+    "bin/kt-runner:299"
+   ],
+   "other_mentions": []
+  },
+  "P8 public IP inside ssh_allow_cidrs": {
+   "status": "PASS",
+   "ranges": 1,
+   "inside": true
+  },
+  "P9 DigitalOcean token valid past the test": {
+   "status": "PASS",
+   "expires": "2026-12-15",
+   "must_outlast": "2026-10-28"
+  },
+  "P10 laptop analysis: single-threaded BLAS, bounded caches": {
+   "status": "PASS",
+   "note": "long jobs: nohup setsid, ulimit -v, OPENBLAS/OMP/MKL_NUM_THREADS=1 (CLAUDE_CONFIRM.md)"
+  },
+  "P11 synthetic dry run on this code": {
+   "status": "PASS",
+   "all_pass": true,
+   "same_code": true,
+   "checks": 15
+  }
+ },
+ "fails": [],
+ "manual": [],
+ "pending": []
+}

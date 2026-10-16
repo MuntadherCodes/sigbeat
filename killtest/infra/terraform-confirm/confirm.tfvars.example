@@ -4,7 +4,7 @@
 #   terraform -chdir=infra/terraform-confirm plan -var-file=confirm.tfvars                    (Claude may run this)
 #   terraform -chdir=infra/terraform-confirm plan -var-file=confirm.tfvars -out=confirm.plan  (you, then:)
 #   terraform -chdir=infra/terraform-confirm apply confirm.plan                               (you, after your go)
-region          = "fra1"
+region          = "lon1"             # A10 Deviations, 16 Oct 2026 (was fra1)
 ssh_key_name    = "CHANGE-ME"            # the key's name in DigitalOcean: Settings > Security > SSH keys
 ssh_user        = "root"
 ssh_allow_cidrs = ["203.0.113.0/21"]     # the /21 that held from 5 October (A10 9.7), or your IP as /32

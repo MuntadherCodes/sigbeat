@@ -6,7 +6,7 @@ variable "do_token" {
 
 variable "region" {
   type    = string
-  default = "fra1"
+  default = "lon1"   # A10 Deviations, 16 Oct 2026: c2-2vcpu-4gb no longer offered in fra1
 }
 
 variable "vpc_cidr" {

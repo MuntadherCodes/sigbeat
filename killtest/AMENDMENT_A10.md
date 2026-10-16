@@ -556,3 +556,31 @@ does not count toward (a).
      - 4 are flagged and use the bin means, which jump by 0.53–0.60: frozen shared n01>n03 and n02>n03, and
        model A shared n01>n03 and n02>n03.
    - The acceptance check is re-run on the implemented rule, and the result is logged.
+
+## Deviations
+
+### 16 October 2026 (day 1, before any data): region fra1 → lon1
+
+Agreed by the user. No data from the confirmatory test exist: the partial apply created only w1, c0 and the VPC,
+unconfigured, and no node.
+
+- **Why.** The day-1 `terraform apply` (11:20 UTC) created the VPC, w1 and c0 in fra1, and all six Cassandra
+  droplets d01–d06 failed with "422 … Size is not available in this region": c2-2vcpu-4gb was no longer offered in
+  fra1 on 16 October. The only 2-vCPU, 4 GB sizes with at least 50 GB in fra1 are Basic (shared CPU), which section 7
+  rules out. lon1 offered all four sizes the test may use (c2-2vcpu-4gb, s-4vcpu-8gb, s-1vcpu-2gb and c-4 for the
+  pre-agreed resize), checked read-only through the API that day.
+- **Change.** The whole testbed moves from fra1 to lon1: the region in `infra/terraform-confirm` (the `region`
+  default in `variables.tf`, `confirm.tfvars.example` and the local `confirm.tfvars`); the VPC is named
+  `sigphi-confirm-lon1`. `config/confirm.yaml` keeps `region: fra1`: no code reads the key, it is not one of the
+  values pre-flight P1 checks, and leaving it keeps the tagged code manifest (`confirm-prereg`) unchanged. This entry
+  supersedes it. A10's text does not name a region; the change is recorded here because the region is set in frozen
+  setup files.
+- **Unchanged.** Sizes and counts (six c2-2vcpu-4gb, w1 s-4vcpu-8gb, c0 s-1vcpu-2gb; c-4 for the resize), prices
+  (lon1 list prices 0.06994, 0.07143 and 0.01786 $/h, $0.509/h in all; c-4 0.125 $/h), the VPC range 10.131.0.0/20,
+  the SSH range, the schedule, every other setting in `config/confirm.yaml` and every analysis setting, threshold,
+  line and rule of this amendment.
+- **Hardware.** The CPU behind c2-2vcpu-4gb in lon1 may differ from the kill test's fra1 nodes, whose collectors
+  logged "Intel(R) Xeon(R) Platinum 8168 CPU @ 2.70GHz" (`results/killtest/raw/d01–d03`, `platform.model`, 2 October).
+  The collector logs each node's CPU model (`platform.model`) and clock (`platform.mhz`). The model on each node is
+  recorded in the day-1 notes and the report. The verdict uses only this test's own training and test days, so no
+  kill-test number enters it.
