@@ -584,3 +584,23 @@ unconfigured, and no node.
   The collector logs each node's CPU model (`platform.model`) and clock (`platform.mhz`). The model on each node is
   recorded in the day-1 notes and the report. The verdict uses only this test's own training and test days, so no
   kill-test number enters it.
+
+### 16 October 2026 (day 1, before any data): two environment steps so that cqlsh runs (A10 9.5)
+
+Agreed by the user. No data from the confirmatory test exist: the cluster was populated and idle; no calibration
+had run.
+
+- **Why.** cqlsh of Cassandra 4.1.9 fails on Ubuntu 24.04's Python 3.12 (`ModuleNotFoundError: No module named
+  'six.moves'`): cqlsh.py loads the bundled `six-1.12.0` zip, which does not import on Python 3.12, and the bundled
+  driver needs `asyncore`, which Python 3.12 removed. 9.5's daily capture of `system.compaction_history`
+  (`kt-sync --captures`) and `kt-probe`'s replication-factor check both use this cqlsh, so every capture would have
+  failed. The frozen setup files (`infra/ansible`) do not provide for it. The synthetic dry run could not show it.
+- **Change.** The frozen setup was supplemented by two environment steps on day 1, on w1 and d01–d06 (the hosts
+  where cqlsh runs): `python3-pyasyncore` (1.0.2-2) installed from Ubuntu's archive, and the bundled
+  `lib/six-1.12.0-py2.py3-none-any.zip` moved, not deleted, to `lib/cqlsh-disabled/`, so that cqlsh uses the system's
+  six 1.16.0. Cassandra's JVM reads neither, and it was not restarted. The exact commands and the checks are in
+  `results/confirm/DAY1.md`.
+- **Unchanged.** The code, the code manifest (`confirm-prereg`) and 9.5's method (cqlsh, never nodetool) are
+  unchanged.
+- **Verified** before this entry was committed: the exact capture command and `kt-sync --captures` end to end, into
+  a scratch folder, with no day marked synced; kt-probe's RF check passes.

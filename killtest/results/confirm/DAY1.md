@@ -132,7 +132,160 @@ unchanged. Sizes, counts, prices, the VPC range and every analysis setting are u
 nodes logged "Intel(R) Xeon(R) Platinum 8168 CPU @ 2.70GHz" (`results/killtest/raw/d01–d03`, `platform.model`); each
 lon1 node's model is recorded here after provisioning.
 
+Committed as `ff69e99` (11:36 UTC). Then: `code_manifest.py --check` → matches (no change under `bin/ ktlib/ node/
+config/` since `confirm-prereg`); `kt preflight` (same IP and dates; `repro/day1-preflight-lon1.json`) → PASS P1–P11,
+code hash `1ebcb8d5…`, the same as this morning's; `backup.sh` 11:36:32 → `/out/sigphi-experiment-20261016T113632Z.bundle`
+verified (main `ff69e99`, tag object `d32e399…`), plus `terraform-confirm.tfstate.20261016T113632Z` (the partial
+fra1 state).
+
+## Plan in lon1 (author's window, saved 11:38:42 UTC)
+
+**14 to add, 0 to change, 3 to destroy.** Destroyed and recreated: c0, w1 (`region "fra1" -> "lon1"`, forces
+replacement; sizes unchanged and hidden; memory 2048/8192, vcpus 1/4) and the VPC (`sigphi-confirm-fra1` →
+`sigphi-confirm-lon1`, range unchanged). Created: d01–d06 c2-2vcpu-4gb in lon1, the firewall (SSH only from the /21,
+all ports inside 10.131.0.0/20), the project and the three local files. The `droplets` and `hourly_cost_usd`
+outputs are unchanged and so not listed; local state holds them: 6 × c2-2vcpu-4gb 0.07, w1 s-4vcpu-8gb 0.0714,
+c0 s-1vcpu-2gb 0.0179, **0.5093 $/h**. Matches A10 section 7 and the deviation entry; also checked by the author's
+supervisor. Author's go: "this is my go for the apply: 8 droplets in lon1, about $0.509/h."
+
+## Apply in lon1: complete (author's window)
+
+`Apply complete! Resources: 14 added, 0 changed, 3 destroyed.` The fra1 w1 and c0 were destroyed after 21–22 s and
+the fra1 VPC after 5 s (no "VPC with members" error); the lon1 VPC was created at 11:42:50 and **all eight droplets at
+11:42:51 UTC** (the cost of the test runs from here), the firewall and project at 11:43:24. The plan file was deleted
+by the author ("plan file gone") and checked here.
+
+From local state: every droplet in lon1 and active; d01–d06 c2-2vcpu-4gb (2 vCPU, 4096 MB, 50 GB) at 0.06994 $/h,
+w1 s-4vcpu-8gb (4, 8192, 160 GB) at 0.07143, c0 s-1vcpu-2gb (1, 2048, 50 GB) at 0.01786: **DigitalOcean's
+`price_hourly` sum 0.50893 $/h** (the configuration's table: 0.5093). VPC `sigphi-confirm-lon1` 10.131.0.0/20; the
+firewall covers all 8 droplets. Private addresses 10.131.0.2–.9. Written: `config/hosts-confirm.json`,
+`infra/ansible/confirm-inventory.ini`, `infra/ssh_config_confirm`.
+
+The fra1 droplets ran 11:20:46 to about 11:42:30 at 0.0893 $/h, about $0.03.
+
+Backup 11:44:22: `/out/sigphi-experiment-20261016T114422Z.bundle` (verified) and
+`/out/terraform-confirm.tfstate.20261016T114422Z`, the state with the eight lon1 droplets.
+
+## Ansible `confirm.yml` (author's window; log `~/confirm-ansible-day1.log`, ended 12:17 UTC)
+
+Syntax check passed (author). Full run: PLAY RECAP failed=0, unreachable=0 on all 8 hosts (c0 ok=43, w1 ok=53, each
+d0x ok=107). The final "Checks" play passed: "kt-dedicated d01,d02,d03,d04,d05,d06, 6 x UN; swap off", "Time synced,
+Jolokia on, SIG-φ agent off, commitlog capped, collectors answering". Notes from the log: c0's chrony was not yet
+synchronised at the base play (waitsync rc=1) but passed the final time-sync check; the SIG-φ detector jar is absent,
+as intended (no SIG-φ agent in the kill test or here); one Ansible deprecation warning.
+
+Read-only checks on the nodes (12:20 UTC, ssh with `infra/ssh_config_confirm`):
+
+- **Loop file:** on each of d01–d06, `/dev/loop0` → `/var/lib/cassandra-backing.img`, **25G**, direct I/O on (DIO 1);
+  dm table `cass-delay: 0 52428800 delay 7:0 0 0` (25 GiB, 0 ms); `/var/lib/cassandra` on `/dev/mapper/cass-delay`,
+  24.4G, 0% used. Root disk 48G, 12% used.
+- **Swap:** no swap device on any node. **fstrim.timer:** masked on every node (`systemctl` shows the unit as
+  "failed (Result: resources)", the state left by masking; it cannot fire).
+- **Clocks:** System time within 0.00026 s and Last offset within 0.0006 s on d01–d06 and c0; w1 Last offset
+  0.0030 s (all below 0.005 s).
+- **CPU models** (`/proc/cpuinfo`, the same source as the collector's `platform.model`), 2 vCPU each:
+
+| Node | CPU model |
+| --- | --- |
+| d01 | Intel(R) Xeon(R) Platinum 8168 CPU @ 2.70GHz (as in the kill test's fra1 d01–d03) |
+| d02 | Intel(R) Xeon(R) Platinum 8280 CPU @ 2.70GHz |
+| d03 | Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz |
+| d04 | Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz |
+| d05 | Intel(R) Xeon(R) Platinum 8280 CPU @ 2.70GHz |
+| d06 | Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz |
+
+  w1 (4 vCPU) and c0 (1 vCPU): "DO-Regular". Three CPU generations across the six nodes (8168 Skylake, 8280 Cascade
+  Lake, 8358 Ice Lake); the kill test's dedicated nodes were all 8168.
+
+## kt-probe static (c0, about 12:25 UTC, before the populate)
+
+`kt-probe static --hosts /opt/sigphi/killtest/hosts.json --arm dedicated` → exit 0,
+`/opt/sigphi/results/confirm/probe-dedicated-static.json`. No FAIL. PASS on every node: thread names, run_delay,
+Jolokia bulk read, data-disk budget, root-disk budget (projected 63% of 51 GB with the loop file at its full 26.8 GB),
+collector overhead 0.0018–0.0032 vCPU. Information only: kernel 6.8.0-142-generic on all six; disk_access_mode not
+found; the replication-factor and work-per-operation checks wait for the populate and the calibration.
+
+**Author's decision (about 12:27 UTC): the CPU mix is accepted.** It is an observation, not a deviation (A10 sets no
+hardware-uniformity rule). The report lists each node's CPU model beside its results. If any node's CPU model changes
+during the test (a live migration), that day's notes flag it.
+
+## Populate (w1, detached unit `kt-populate`, started 12:28:35 UTC)
+
+`systemd-run --unit=kt-populate /usr/local/bin/kt-runner populate --arm dedicated --hosts /opt/sigphi/killtest/hosts.json`
+(the wrapper exports `KT_CONFIG=…/confirm.yaml`). Command, as in the dry run: `cassandra-stress write n=5000000
+cl=QUORUM no-warmup -schema 'replication(factor=3)' -pop seq=1..5000000 -rate threads=128 -col 'n=fixed(1)'
+'size=fixed(1024)' -errors ignore` against all six private addresses.
+
+Ended **12:33:37 UTC**: rc=0 in 302 s (`populate.jsonl` on w1). From `/var/lib/sigphi-kt/runner/dedicated/populate.out`:
+5,000,000 partitions, **0 errors**, 17,761 op/s, operation time 00:04:41, write latency mean 7.2 / p95 17.4 / p99
+56.1 / max 621.8 ms. At 12:34 (Jolokia, `Compaction PendingTasks`): 1–2 pending per node; data 2.7–3.3 GB per node.
+
+**No settling rule before the start** (author's correction, about 12:35): A10 section 2, row 3 replaces the kill
+test's "major compaction and 2 h of settling" with "No major compaction; a 48-h burn-in before training". The kill
+test's `README.md:145` ("at least 2 h after the populate") is superseded by it; `kt-runner` enforces no settle. The
+21:00 UTC start does not depend on when the populate or its compactions end. Pending compactions must still reach 0
+before the calibration, so capacity is not measured during compaction.
+
+**Pending compactions 0 on all six nodes at 12:36:00 UTC** (Jolokia, polled every 30 s). keyspace1 2.5–2.6 GB per
+node; data file system 14–15% used.
+
+## kt-probe static after the populate (about 12:38 UTC)
+
+Exit 0, 36 PASS, no FAIL. Data-disk budget projected 52–54% (data 2.57–2.70 GB per node; A10's rule: at most 60%),
+root disk projected 63% of 51 GB (now 30–31%). Work per operation waits for the calibration.
+
+**Replication factor: kt-probe's check could not run** ("no output (dry run or cqlsh missing)"). cqlsh of Cassandra
+4.1.9 fails on the nodes' Python 3.12.3, as in the kill test (`results/killtest/DAY1.md`): `ModuleNotFoundError: No
+module named 'six.moves'`. Cause, read on w1 (same tarball): cqlsh.py puts the bundled
+`/opt/cassandra/lib/six-1.12.0-py2.py3-none-any.zip` ahead of the system's six 1.16.0, and six 1.12 does not import
+on Python 3.12; the bundled driver 3.25 also needs `asyncore`, which Python 3.12 removed (`python3-pyasyncore` is in
+Ubuntu's archive, not installed). Checked with nodetool instead (allowed on day 1): `nodetool describering keyspace1`
+on d01 lists **3 endpoints for each of the 192 ranges**; `getendpoints keyspace1 standard1 4f4f4f4f` → 10.131.0.4,
+10.131.0.2, 10.131.0.9. RF 3 confirmed.
+
+**Consequence for A10 9.5:** `kt-sync --captures` takes `system.compaction_history` with the same cqlsh
+(`bin/kt-sync:67–73`), so as things stand every daily capture would fail (it writes a warning and goes on). Raised
+with the author before going on.
+
+## cqlsh fix: two environment steps (author's go "Go for option A", about 13:05 UTC)
+
+Option A of three (A: fix the nodes' environment; B: Jolokia in `kt-sync`, a code change; C: leave the capture
+missing). Done in the author's order: w1 first, then the hosts that run cqlsh for `kt-sync --captures` and
+`kt-probe static`. Both run cqlsh on the Cassandra nodes themselves (`bin/kt-sync:67–73`, `bin/kt-probe:108–109`),
+so those are d01–d06. c0 does not run cqlsh.
+
+On each of w1 (13:07:51 UTC), then d01–d06 (about 13:09), as root:
+
+```
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pyasyncore
+L=$(readlink -f /opt/cassandra/lib)        # /opt/dist/apache-cassandra-4.1.9/lib
+mkdir -p $L/cqlsh-disabled && mv $L/six-1.12.0-py2.py3-none-any.zip $L/cqlsh-disabled/
+```
+
+- **Package:** `python3-pyasyncore 1.0.2-2` ("asyncore for Python 3.12 onwards"), the only package installed. Each
+  host's `/var/log/apt/history.log` shows `Commandline: apt-get install -y --no-install-recommends
+  python3-pyasyncore` and `Install: python3-pyasyncore:amd64 (1.0.2-2)`, nothing else.
+- **The zip:** moved, not deleted, to `/opt/dist/apache-cassandra-4.1.9/lib/cqlsh-disabled/six-1.12.0-py2.py3-none-any.zip`
+  (10,586 bytes, owner cassandra). cqlsh now uses the system's six 1.16.0 (`/usr/lib/python3/dist-packages`). The
+  zip is read only by cqlsh.py, never by Cassandra's JVM, and Cassandra was not restarted.
+- **Tests:**
+  - w1 → d01: `DESCRIBE KEYSPACE keyspace1` → `replication = {'class': 'SimpleStrategy', 'replication_factor': '3'}`.
+  - w1 → d01: kt-sync's exact `COPY system.compaction_history (id, keyspace_name, columnfamily_name, compacted_at,
+    bytes_in, bytes_out) TO STDOUT WITH HEADER = true` → rc 0, header plus 14 rows.
+  - Each of d01–d06 on its own address: `DESCRIBE` → RF 3.
+- **End to end, marking no day synced:** on c0 at 13:10, `kt-sync --config /opt/sigphi/killtest/config/confirm.yaml
+  --hosts /opt/sigphi/killtest/hosts.json --dest /tmp/kt-sync-captest-131002 --captures`. kt-sync keeps no "synced"
+  record; it only copies into `--dest`. This was a scratch folder, without `--day-end`, so nothing went to
+  `/opt/sigphi/results/confirm`. Result: rc 0, no capture warning; `compaction_history-d0x-20261016T131008.csv` on
+  all six nodes (13–14 rows each, the expected header), `df-d0x.jsonl` written. The laptop's
+  `ktlib.analysis.a10.disk_use` read the six files into compaction records (node, compacted_at, bytes in/out). The
+  scratch folder on c0 and the test files on w1 were then removed.
+- **kt-probe static again** (13:12): exit 0, 37 PASS, 0 FAIL; **`[PASS] keyspace1 has replication factor 3`**. Its
+  detail text is blank because the probe prints the second line of the `DESCRIBE` output, which is empty; cosmetic.
+
+Recorded as a dated note under "Deviations" in `AMENDMENT_A10.md` (16 October 2026, cqlsh). The code, the manifest
+and A10 9.5's method are unchanged.
+
 ## Still to do on day 1
 
-The commit of the deviation, the manifest check, pre-flight and backup; a new plan in lon1 (expected: 14 to add, 3 to
-destroy); the apply (author's go); then provisioning and the day-1 probes.
+`kt-probe fio`; the calibration; then the remaining probes.
