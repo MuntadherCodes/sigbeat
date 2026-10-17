@@ -641,3 +641,18 @@ it did not exist). On c0 at 11:55:56: SHA-256 `41f552f4…` (= committed). `kt-f
 mismatches**, `bin/kt-faults`, `bin/kt-probe`, `ktlib/remote.py` (c0 still had the old code: `a55c1564…`,
 `517a2d60…`, `0a3043d8…`). After the `--tags kt` deploy it must report 0. Dated note under Deviations in
 `AMENDMENT_A10.md`.
+
+## After the deploy (author's `--tags kt --limit c0,w1`, ended about 11:58 UTC)
+
+PLAY RECAP: c0 ok=16 changed=1, w1 ok=11 changed=1, failed=0, unreachable=0 (log `~/confirm-ansible-holdstop.log`);
+the one change on each is the package copy. The closing "Checks passed: … 6 x UN … collectors answering" is a fixed
+message: with `--limit c0,w1` the node checks were skipped (skipped=10 per host).
+
+- **c0:** `kt-faults`' `check_manifest`: **0 mismatches** (11:58:55); `sha256sum -c` of the manifest: all 35 OK; the
+  manifest copy (`41f552f4…`) survived the deploy. **w1:** `sha256sum -c` of the manifest: all 35 OK.
+- **kt-sync** (11:59, `--config …/confirm.yaml --hosts … --dest /opt/sigphi/results/confirm --captures`, no
+  `--day-end`): 144 raw files, 1 step log, six new `compaction_history-d0x-20261017T115911.csv` (SHA-256 equal to
+  c0's). Kill-test checks: `/opt/sigphi/results/killtest` absent on c0; laptop `find results/killtest -newermt
+  '2026-10-16 00:00' | wc -l` = 0. rsync to the laptop: every change only adds data (`df-*.jsonl` +1 line each,
+  `steps.jsonl` +3 day-1 holds); `probe-dedicated-faults.round1.json` is byte-identical to the round-1 file committed
+  as `probe-dedicated-faults.json`, which now holds round 2.

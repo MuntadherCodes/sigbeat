@@ -1,0 +1,66 @@
+{
+ "time": 1792233865.0551114,
+ "arm": "dedicated",
+ "what": "contention",
+ "results": [
+  {
+   "check": "d04 contention at 25% of IOPS: local read latency",
+   "ok": null,
+   "detail": "0.5789947218967135 -> 0.9337395851185846 ms (61.26910139349313 %)"
+  },
+  {
+   "check": "d04 contention size chosen",
+   "ok": true,
+   "detail": "25% of IOPS"
+  },
+  {
+   "check": "d05 contention at 25% of IOPS: local read latency",
+   "ok": null,
+   "detail": "1.1952875333932425 -> 1.3962634223669925 ms (16.814020338956404 %)"
+  },
+  {
+   "check": "d05 contention at 50% of IOPS: local read latency",
+   "ok": null,
+   "detail": "0.965121524647242 -> 1.4473366761156685 ms (49.964189913252554 %)"
+  },
+  {
+   "check": "d05 contention size chosen",
+   "ok": true,
+   "detail": "50% of IOPS"
+  }
+ ],
+ "settings": {
+  "fracs": [
+   0.25,
+   0.5,
+   0.75
+  ],
+  "level_pct": 60,
+  "minutes": 5,
+  "min_rise_pct": 25,
+  "skip_s": 60
+ },
+ "targets": [
+  "d04",
+  "d05"
+ ],
+ "chosen": {
+  "d04": {
+   "frac": 0.25,
+   "flagged": false
+  },
+  "d05": {
+   "frac": 0.5,
+   "flagged": false
+  }
+ },
+ "rises": {
+  "d04": {
+   "0.25": 61.26910139349313
+  },
+  "d05": {
+   "0.25": 16.814020338956404,
+   "0.5": 49.964189913252554
+  }
+ }
+}

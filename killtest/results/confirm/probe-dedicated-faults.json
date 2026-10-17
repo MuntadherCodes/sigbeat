@@ -1,42 +1,42 @@
 {
- "time": 1792162613.3454497,
+ "time": 1792231681.5433302,
  "arm": "dedicated",
  "what": "faults",
  "results": [
   {
    "check": "CPU burn moves run-queue wait per request (field 3)",
    "ok": true,
-   "detail": "230130.52474006684 -> 642184.5102532218 ns/req"
+   "detail": "257012.7133027749 -> 952201.0706281685 ns/req"
   },
   {
    "check": "dm-delay 1 ms moves latency per I/O (field 7)",
    "ok": true,
-   "detail": "0.27487947038929267 -> 1.0252173199934393 ms/IO"
+   "detail": "0.312413502617486 -> 1.2815679803685134 ms/IO"
   },
   {
    "check": "netem 1 ms moves link RTT (monitor side)",
    "ok": true,
-   "detail": "0.29362499999999997 -> 1.224 ms"
+   "detail": "0.23146666666666665 -> 1.22193 ms"
   },
   {
    "check": "memory hog moves major faults per request (field 5)",
-   "ok": true,
-   "detail": "0.13939050259382943 -> 0.5274162498354613 /req"
+   "ok": false,
+   "detail": "0.25034608619657694 -> 0.4454292964821502 /req"
   },
   {
    "check": "memory hog leaves run-queue wait unchanged (field 3, within 30%)",
    "ok": false,
-   "detail": "275130.30780669145 -> 374922.3699486639"
+   "detail": "300598.7364310343 -> 403033.87026007386"
   },
   {
    "check": "page cache stays near 300 MB during the hog",
    "ok": true,
-   "detail": "Cached 530-568 MB"
+   "detail": "Cached 540-578 MB"
   },
   {
    "check": "disk reads per client read >= 0.2 (reads exercise the disk)",
    "ok": true,
-   "detail": "1.5850166790214975"
+   "detail": "1.8886587181021652"
   }
  ]
 }
