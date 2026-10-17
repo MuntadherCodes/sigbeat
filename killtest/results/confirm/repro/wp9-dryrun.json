@@ -1,6 +1,6 @@
 {
- "time": 1791892528.1828547,
- "wall_s": 1059,
+ "time": 1792235711.3116226,
+ "wall_s": 1132,
  "args": {
   "scale": 0.2,
   "seed": 11,
@@ -10,8 +10,8 @@
   "gate_speed": 20.0,
   "part": "AB"
  },
- "code_hash": "1ebcb8d5a7c59645045dedd7fa75ba5c44a5204a1bfb46b355f60783b703e80a",
- "git": "cbf5b78cc8a955b19d64a115a7db827340cae8de",
+ "code_hash": "41f552f4311b7ab41f5d6c034a3576cf21b1af92e5b10b25e609198b10a51b30",
+ "git": "0052f65acfbd34720168103686251de7f77dbd21",
  "results": {
   "A1 sealed: a test day before the freeze": {
    "pass": true,
@@ -207,7 +207,7 @@
    "timing_ok": true,
    "mem_recovery_15min": true,
    "runner_config": true,
-   "wall_s": 74
+   "wall_s": 73
   },
   "B3 gate crash: the real `kt gate` fails (no collectors), each crash logged with exit code and reason, after 3 in a row the episode starts flagged gate_crashed, never gate_flagged; the report lists each flagged episode with its gate-crash count (3)": {
    "pass": true,
@@ -242,7 +242,7 @@
   },
   "B4 gate timeout: phi never below 1 -> starts after 15 min, flagged gate_flagged (no crash records); the report lists it with 0 gate crashes": {
    "pass": true,
-   "gate_wait_s_scaled": 924
+   "gate_wait_s_scaled": 903
   }
  },
  "all_pass": true

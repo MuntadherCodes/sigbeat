@@ -599,7 +599,7 @@ In both, SIGTERM to the group was enough (no SIGKILL). Two of my own "after" lis
 itself (its text held the patterns); the counts by process group and pid above do not. Test 2 left a step record for
 day 1, seq 8100 in the runner's `steps.jsonl` (day 1 is not a schedule day).
 
-## Hold-stop deviation: approved (author, about 11:05 UTC)
+## Hold-stop deviation: approved (author, about 10:55 UTC)
 
 The entry "17 October 2026 … the hold stop of `kt-faults` and `kt-probe`" in `AMENDMENT_A10.md` was approved as
 shown, with one sentence added by the author at the end of "Change" (the new manifest replaces confirm-prereg's as the
@@ -607,3 +607,28 @@ reference for A10 9 item 1 and pre-flight P2). The ingest ignores day-1 step rec
 Test 2's seq 8100): `kt ingest` requires `--days` (`bin/kt:326`), `attach_steps` labels intervals by the step whose
 window holds them (`ktlib/analysis/ingest.py:264–282`), and `iv["day"].isin(days)` (`:409`) and `day_window`
 (`:359`) keep only the requested days; the kill test's five day-1 steps re-ingest byte-identically (R5).
+
+## Hold-stop fix: commit, checks, new manifest (10:55–11:20 UTC)
+
+- **Commit `0052f65`** (code, `tests/test_stop_hold.py`, the Deviations entry, these notes, `repro/day1-holdstop.json`).
+  `stages.code_hash()` of the commit: `0c426ce3214acb3a…`, 32 files, equal to the harness run's (it ran on the
+  working tree before the commit).
+- **Synthetic dry run on `0052f65`** (work folder in the laptop scratchpad; seed 11, scale 0.2, 200 reps, 600×):
+  **ALL PASS, 15 checks (A1–A10, B0–B4), 1,132 s**, code hash `41f552f4…`. The driver writes its record to the fixed
+  `repro/wp9-dryrun.json`, which pre-flight P11 reads; that file now holds this run, and the `cbf5b78` run it
+  replaced is kept as `repro/wp9-dryrun-cbf5b78.json` (restored from git; `cbf5b78`, `1ebcb8d5…`, all pass), as
+  `wp9-dryrun-fccca09.json` was kept on 13 October. A first launch at 09:50 had pointed `--out` into
+  `results/confirm/repro/` before the commit; it was stopped after a minute and its synthetic folder moved out.
+- **`results/confirm/CODE_MANIFEST.sha256`** regenerated at `0052f65` (`code_manifest.py --out`): 35 files; exactly
+  three lines differ from confirm-prereg's: `bin/kt-faults` `34e1e345…`, `bin/kt-probe` `d3254625…`,
+  `ktlib/remote.py` `b627aa96…`. SHA-256 of the manifest `41f552f4…` = the dry run's code hash. `--check`: matches.
+  From this commit on it is the reference for A10 9 item 1 and P2 (Deviations, 17 October).
+- **`kt preflight --token-expires 2026-12-15 --test-end 2026-10-28`** (`repro/day1-holdstop-preflight.json`): PASS
+  P1–P7, P9–P11 (P2: 35 files, matches; P11: same code, 15 checks); P8 MANUAL (no public IP passed; it passed on 16
+  October and no code is involved).
+
+**Found while preparing the deploy (raised with the author):** `kt-faults run` refuses to start unless
+`faults.code_manifest` (`results/confirm/CODE_MANIFEST.sha256`, relative to `/opt/sigphi/killtest` on c0) exists
+and matches (`bin/kt-faults:72–90, 330–336`). The Ansible `kt` roles exclude `results/` from the package copy, and
+c0 has no `/opt/sigphi/killtest/results/` at all (checked 11:10). So since the tag the fault day would have stopped
+with "manifest … missing". The dry run could not show it (it points the setting into its own folder).
