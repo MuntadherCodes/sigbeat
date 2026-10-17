@@ -653,3 +653,20 @@ this change does not touch; the fault probe's round 2 and the contention probe r
      group 27780), stopped after 20 s at 10:51:17: the same result, the step closed 23 s after its start.
   After each, w1 had no kt-runner, no cassandra-stress sh wrapper and no stress Java (`pgrep` counts 0, 0, 0; the
   three pids gone). The dry run, the manifest and pre-flight on the commit are recorded in `results/confirm/DAY1.md`.
+
+### 17 October 2026 (day 1, before any schedule data): the code manifest copied to c0 (A10 9.1)
+
+Agreed by the user. No schedule data exist.
+
+- **Why.** `kt-faults run` checks c0's code against `faults.code_manifest` (`results/confirm/CODE_MANIFEST.sha256`,
+  relative to `/opt/sigphi/killtest`) and refuses to start if the file is missing or any listed file differs
+  (`bin/kt-faults:72–90, 330–336`). The Ansible `kt` roles copy the package without `results/`, so the manifest never
+  reached c0, and the fault day would have stopped with "manifest … missing". The synthetic dry run could not show
+  it, because it points the setting into its own folder.
+- **Change.** The committed manifest (`cbb78ca`, SHA-256 `41f552f4…`) copied with `scp` to
+  `/opt/sigphi/killtest/results/confirm/CODE_MANIFEST.sha256` on c0, a setup step on day 1. The code, the manifest's
+  content and A10 9.1's rule are unchanged. The `kt` deploy excludes `results/`, so it neither overwrites nor removes
+  the copy; any later manifest change is copied the same way.
+- **Verified.** `kt-faults`' own `check_manifest` on c0, run before the hold-stop deploy, reported exactly the three
+  files that deploy changes (`bin/kt-faults`, `bin/kt-probe`, `ktlib/remote.py`: differs), the refusal working as
+  designed; after the deploy it must report none (recorded in `results/confirm/DAY1.md`).

@@ -632,3 +632,12 @@ window holds them (`ktlib/analysis/ingest.py:264–282`), and `iv["day"].isin(da
 and matches (`bin/kt-faults:72–90, 330–336`). The Ansible `kt` roles exclude `results/` from the package copy, and
 c0 has no `/opt/sigphi/killtest/results/` at all (checked 11:10). So since the tag the fault day would have stopped
 with "manifest … missing". The dry run could not show it (it points the setting into its own folder).
+
+## Code manifest copied to c0 (author's go, about 11:55 UTC)
+
+`scp results/confirm/CODE_MANIFEST.sha256` (`cbb78ca`) to `c0:/opt/sigphi/killtest/results/confirm/` (folder created;
+it did not exist). On c0 at 11:55:56: SHA-256 `41f552f4…` (= committed). `kt-faults`' own `check_manifest`
+(`bin/kt-faults:72`, loaded from c0's copy, run with c0's venv from `/opt/sigphi/killtest`) before the deploy: **3
+mismatches**, `bin/kt-faults`, `bin/kt-probe`, `ktlib/remote.py` (c0 still had the old code: `a55c1564…`,
+`517a2d60…`, `0a3043d8…`). After the `--tags kt` deploy it must report 0. Dated note under Deviations in
+`AMENDMENT_A10.md`.
