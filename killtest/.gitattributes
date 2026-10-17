@@ -9,3 +9,5 @@
 *.jar binary
 *.docx binary
 *.xlsx binary
+# Captured data (A10 day 1): stored byte for byte, as copied from c0 (cqlsh COPY writes CRLF), so its hashes match c0's
+results/confirm/captures/** -text

@@ -486,3 +486,41 @@ No other process matching. So four sites have the bug, and all are the same stri
    host that runs the changed scripts. Preflight against the new manifest.
 3. kt-sync with `--dest` and both kill-test checks; `tools/backup.sh`.
 4. The runner unit's full command line shown to the author before it is armed for 2026-10-17 21:00:00 UTC.
+
+# Day 1 continued — 2026-10-17 (start 21:00 UTC today)
+
+Author's additions this morning: (1) `bin/kt-health:65` stays as it is, recorded as a known quirk; (2) the deploy is
+`--tags kt` to both c0 and w1; (3) captured CSVs stored byte for byte; (4) three things shown before the runner is armed.
+
+## Known quirk: `kt-health` calls `kt-runner status` without `--config`
+
+`bin/kt-health:65` runs `{base}/bin/kt-runner status --arm {arm}` on the load generator directly (not the
+`KT_CONFIG` wrapper), so that call loads `config/killtest.yaml`. Left unchanged (author). It is harmless here because
+the values it uses are the same in both configs: `paths.data: /var/lib/sigphi-kt`, an arm named `dedicated`, and
+`achieved_min_step: 0.98`; so it reads the confirm runner's folder and STOP file and applies the confirm guard.
+
+## Line endings of captured CSVs
+
+cqlsh's `COPY … TO STDOUT` writes CRLF. The repository's `* text=auto eol=lf` made git store the six
+`compaction_history-d0x-20261016T204554.csv` of `9eeacf3` with the CRs stripped, so the committed blobs differed from
+c0's files (the working copies were equal to c0's). `.gitattributes` now has `results/confirm/captures/** -text`
+(stored as is, still diffable), and the six files are re-committed. SHA-256 of each committed blob equals the file on
+c0 (`/opt/sigphi/results/confirm/captures/`), checked for all 12 capture files (6 CSV, 6 `df-*.jsonl`):
+
+| File | SHA-256 (c0 = committed) |
+| --- | --- |
+| compaction_history-d01-20261016T204554.csv | `97545c6e863a5b7f469ebde459ca4f828fa3dc3267ea357a6749ad08de31cc00` |
+| compaction_history-d02-20261016T204554.csv | `f7209edad1d6bd555b59860def213e8f493d462b33632a26fd3f16636b884f35` |
+| compaction_history-d03-20261016T204554.csv | `1886a038fc482b42def19036895a129423964d73b6b54e9d986a056b82332732` |
+| compaction_history-d04-20261016T204554.csv | `92754deb47faca1c2b2041aa437be8d8e7433aae635015f2694ffaeab09d823f` |
+| compaction_history-d05-20261016T204554.csv | `ed83ef3a6888759af7ba2792396190d223de173bbfaf4391980790ad32cb3dc1` |
+| compaction_history-d06-20261016T204554.csv | `6e131859b9a248b3da75dd5262d28673c6163a96b9e2fc32cbb57aa828c02dfa` |
+
+The `df-d0x.jsonl` captures have no CR and were already equal.
+
+## kt-probe faults, round 2 (c0, detached unit `kt-probe-faults`, started 09:39:36 UTC; unchanged)
+
+Before: w1 idle (no kt-runner or cassandra-stress, load 0.00); d02 `kt-fault.sh status` clean (cpu, mem, disk
+inactive; qdisc fq_codel; dm-delay 0 ms; no fio file). Round 1's result renamed on c0 to
+`probe-dedicated-faults.round1.json`; `systemctl reset-failed kt-probe-faults`; then the same command as round 1:
+`systemd-run --unit=kt-probe-faults /usr/local/bin/kt-probe faults --hosts /opt/sigphi/killtest/hosts.json --arm dedicated`.
