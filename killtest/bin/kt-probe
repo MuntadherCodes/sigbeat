@@ -207,7 +207,7 @@ def cmd_faults(cfg, arm, hosts, args):
 
     def cleanup(*_):
         remote.run(user, hosts[tgt], f"sudo {base}/node/kt-fault.sh revert-all", timeout=120)
-        remote.run(user, hosts.get(lg, lg), f"pkill -TERM -f 'kt-runner hold --arm {arm}' || true", timeout=30)
+        remote.stop_hold(user, hosts.get(lg, lg), arm)
     import signal
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     signal.signal(signal.SIGHUP, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
@@ -308,7 +308,7 @@ def cmd_contention(cfg, arm, hosts, args):
     def cleanup(*_):
         for n in targets:
             remote.run(user, hosts[n], f"sudo {base}/node/kt-fault.sh revert-all", timeout=120)
-        remote.run(user, hosts.get(lg, lg), f"pkill -TERM -f 'kt-runner hold --arm {arm}' || true", timeout=30)
+        remote.stop_hold(user, hosts.get(lg, lg), arm)
     import signal
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     signal.signal(signal.SIGHUP, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))

@@ -175,7 +175,7 @@ class ArmRun:
 
     def stop_load(self, ep):
         try:
-            self.ssh(self.loadgen, f"pkill -TERM -f 'kt-runner hold --arm {self.arm}' || true")
+            remote.stop_hold(self.user, self.hosts.get(self.loadgen, self.loadgen), self.arm, dry_run=self.args.dry_run)
         except RuntimeError:
             pass
 
@@ -292,8 +292,7 @@ def revert_all(cfg, hosts, args, stop_load: bool = True, arms=None):
             print(f"{n}: revert-all rc={r.returncode} {r.stderr.strip()[-200:]}", flush=True)
         lg = spec["loadgen"]
         if stop_load and lg in hosts:
-            remote.run(user, hosts[lg], f"pkill -TERM -f 'kt-runner hold --arm {arm}' || true", timeout=60,
-                       dry_run=args.dry_run)
+            remote.stop_hold(user, hosts[lg], arm, dry_run=args.dry_run)
 
 
 def main(argv=None):

@@ -604,3 +604,52 @@ had run.
   unchanged.
 - **Verified** before this entry was committed: the exact capture command and `kt-sync --captures` end to end, into
   a scratch folder, with no day marked synced; kt-probe's RF check passes.
+
+### 17 October 2026 (day 1, before any schedule data): the hold stop of `kt-faults` and `kt-probe`
+
+Agreed by the user. No schedule data exist: the runner has not started (start 2026-10-17 21:00 UTC). Day-1 data
+open at the time: the calibration and the probe results (`capacity-dedicated.json`, `probe-dedicated-*.json`), which
+this change does not touch; the fault probe's round 2 and the contention probe ran with the old code.
+
+- **Why.** `kt-faults` (`stop_load` after every fault-day episode, and `revert-all`) and `kt-probe` (the cleanup of
+  the faults and contention probes) stopped the load generator's hold with `pkill -TERM -f 'kt-runner hold --arm
+  <arm>'`. Two faults:
+  1. *The pattern.* Since WP8 these tools pass the run's config to the hold (`kt-runner --config <file> hold …`),
+     so the pattern no longer matched the hold; it matched only the ssh shell that carried it. Found on day 1
+     (16 October): the fault probe's hold ran to its own end (1,740 s). On the fault day a hold lasts
+     `stress_settle_s + gate_timeout_s + baseline_s + fault_s + recovery + 120`; when the gate passes early it would
+     have outlived its episode by up to about 17 minutes and overlapped the next episode's load.
+  2. *The process group.* Even when the pattern matched (the kill test), SIGTERM reached only `kt-runner`, whose
+     handler terminates its child, the `cassandra-stress` sh wrapper; the wrapper's Java load ran on until its own
+     duration ended (`results/killtest/DAY1.md:284`). On 17 October the live hold on w1 showed the same tree:
+     `kt-runner` → `sh cassandra-stress` → `java`, all in the process group of the ssh shell that started them.
+- **Change.** One helper, `ktlib/remote.py` `stop_hold_cmd` / `stop_hold`, used at all four sites (`bin/kt-faults`
+  `stop_load` and `revert_all`, `bin/kt-probe` faults and contention cleanups). On the load generator it:
+  - matches the hold with `[k]t-runner( --config [^ ]+)? hold --arm <arm>( |$)`: with or without `--config`, not
+    another arm, not the main `kt-runner … run`, and (the bracket) not the shell that carries the pattern;
+  - sends SIGTERM to each matched process's whole process group, de-duplicated, never to a group ≤ 1 or its own;
+  - waits up to 30 s for the groups to empty, then sends SIGKILL to any group still running;
+  - prints what it matched, what it signalled and what survived; the callers print these lines in their logs.
+  The search of every process-matching command in `bin/`, `ktlib/` and `node/` (`results/confirm/DAY1.md`, 16
+  October) found no other site with this fault. `kt-runner` itself is unchanged. From this commit on, the code
+  manifest that A10 section 9 item 1 and pre-flight P2 check against is this commit's CODE_MANIFEST.sha256, which
+  replaces confirm-prereg's as the reference.
+- **Unchanged.** The schedule, the episode table, the gate, every analysis setting, threshold, line and rule. The
+  kill test's command line (no `--config`) is still matched, so the kill-test behaviour of stopping the hold is kept;
+  it now also stops the Java load.
+- **Verified** before this entry was committed: `tests/test_stop_hold.py` (9 tests, real processes, sh and bash): a
+  fake hold with an sh wrapper and a grandchild ends completely, with and without `--config`; a fake main runner
+  (`kt-runner --config … run --arm …`) and another arm's hold in other groups survive; a caller whose own command
+  line matches the pattern is not signalled and goes on; a group that ignores SIGTERM is killed after the wait. The
+  new pattern matched the live round-2 hold on w1 and not its own shell (`pgrep`, read-only). R0–R5 harness
+  (`results/confirm/repro/day1-holdstop.json`, on the working tree with this change, code hash `0c426ce3…`): ALL
+  PASS, R1 134 tests, R2–R4 0 differences, R5 12 of 12 tables identical. Two real stops on w1
+  with the exact `stop_hold_cmd("dedicated")` string, sent over ssh from the laptop (the deployed code was still the
+  old one):
+  1. the contention probe's leftover hold (60% load; kt-runner 25946 → sh 25947 → java 25981, process group 25945;
+     41 min into its 4,680 s) at 10:50:20 UTC: matched pid 25946, SIGTERM to group 25945, nothing running after it,
+     no SIGKILL needed; the step closed at 10:50:20 with "cassandra-stress exit code -15";
+  2. a 300 s hold at 20% started as `kt-faults` `start_load` starts one (kt-runner 27781 → sh 27782 → java 27816,
+     group 27780), stopped after 20 s at 10:51:17: the same result, the step closed 23 s after its start.
+  After each, w1 had no kt-runner, no cassandra-stress sh wrapper and no stress Java (`pgrep` counts 0, 0, 0; the
+  three pids gone). The dry run, the manifest and pre-flight on the commit are recorded in `results/confirm/DAY1.md`.

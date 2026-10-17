@@ -524,3 +524,86 @@ Before: w1 idle (no kt-runner or cassandra-stress, load 0.00); d02 `kt-fault.sh 
 inactive; qdisc fq_codel; dm-delay 0 ms; no fio file). Round 1's result renamed on c0 to
 `probe-dedicated-faults.round1.json`; `systemctl reset-failed kt-probe-faults`; then the same command as round 1:
 `systemd-run --unit=kt-probe-faults /usr/local/bin/kt-probe faults --hosts /opt/sigphi/killtest/hosts.json --arm dedicated`.
+
+**Round 2 result: 5 PASS, 2 FAIL; unit exit 1 at 10:08:01 UTC.** `/opt/sigphi/results/confirm/probe-dedicated-faults.json`.
+
+| Check | Round 1 (16 Oct) | Round 2 (17 Oct) |
+| --- | --- | --- |
+| CPU burn moves run-queue wait per request (field 3) | PASS 230,131 → 642,185 ns/req | PASS 257,013 → 952,201 |
+| dm-delay 1 ms moves latency per I/O (field 7) | PASS 0.275 → 1.025 ms/IO | PASS 0.312 → 1.282 |
+| netem 1 ms moves link RTT (monitor side) | PASS 0.294 → 1.224 ms | PASS 0.231 → 1.222 |
+| Memory hog moves major faults per request (field 5; rule > 2 × baseline) | PASS 0.139 → 0.527 /req | **FAIL 0.250 → 0.445 (× 1.78)** |
+| Memory hog leaves run-queue wait unchanged (field 3, within 30%) | FAIL 275,130 → 374,922 (+36%) | **FAIL 300,599 → 403,034 (+34%)** |
+| Page cache stays near 300 MB during the hog | PASS Cached 530–568 MB | PASS 540–578 MB |
+| Disk reads per client read ≥ 0.2 | PASS 1.585 | PASS 1.889 |
+
+Revert clean: `kt-fault.sh status` on d02 at 10:08: cpu, mem, disk inactive; qdisc fq_codel; dm-delay 0 ms; no fio
+file. The field-3 FAIL repeated (+34%, against +36%), so by the author's rule of 16 October it is recorded as a
+property of this hardware and noted in the attribution report. **New in round 2:** the field-5 check failed, because
+the baseline's major faults per request were higher (0.250 against 0.139); the hog's level was lower (0.445 against
+0.527).
+
+**The injection took effect in both rounds** (d02's journal for `kt-fault-mem`; collector `mem` records, medians over
+the 5 min before the hog and the 5 min of the hog; round 1 from `results/confirm/raw/d02`, round 2 from d02's
+`d02-20261017T090000.jsonl.gz` and the open `…T100000.jsonl.gz.part`, copied to the laptop scratchpad):
+
+| d02 | Round 1 | Round 2 |
+| --- | --- | --- |
+| stress-ng `--vm-locked` | 1,592 MB, 14:50:48–14:55:49, stopped by its unit | 1,573 MB, 10:01:56–10:06:57, stopped by its unit |
+| Cached | 2,142 → 557 MB | 2,131 → 568 MB |
+| MemAvailable | 1,904 → 308 MB | 1,893 → 315 MB |
+| MemFree | 121 → 121 MB | 122 → 118 MB |
+
+**Author's decision (about 10:40 UTC):** the field-5 FAIL is recorded like the field-3 result, as a property of this
+hardware, with no third round, because the injection worked. Memory carries no claim in A10, and the kill test
+already found F5's response to the memory hog weak and inconsistent, so a third round would change no decision.
+
+(While locating d02's raw folder, a `find / -xdev` ran once on d02 at about 10:42, a filesystem scan heavier than a
+`tail`. d02 is not a contention-probe target; the probe measures local read latency on d04 and d05 only.)
+
+The round-2 hold (kt-runner 24674, java 24709 on w1) was not stopped by the cleanup (old pattern) and ran to its
+planned end, 10:08:38 UTC; at 10:08:47 no kt-runner and no cassandra-stress Java remained on w1.
+
+## kt-probe contention (c0, detached unit `kt-probe-contention`, started 10:09:07 UTC)
+
+d04 and d05 `kt-fault.sh status` clean before. Command: `systemd-run --unit=kt-probe-contention
+/usr/local/bin/kt-probe contention --hosts /opt/sigphi/killtest/hosts.json --arm dedicated`. Its hold on w1 is
+4,680 s (120 + 2 targets × 3 fractions × (2 × 300 + 60) + 600).
+
+**Result: exit 0 at 10:44:54 UTC, no target flagged** (`/opt/sigphi/results/confirm/probe-dedicated-contention.json`;
+60% load, 5-min windows, the first 60 s skipped, rule: the lowest fraction with a rise ≥ 25% of local read latency):
+
+| Target | 25% of IOPS | 50% of IOPS | Chosen |
+| --- | --- | --- | --- |
+| d04 | +61.3% (0.579 → 0.934 ms) | not tried | **25%** |
+| d05 | +16.8% (1.195 → 1.396 ms) | +50.0% (0.965 → 1.447 ms) | **50%** |
+
+Revert clean on d04 and d05 at 10:45 (fault units inactive, qdisc fq_codel, dm-delay 0 ms, no fio file). The
+probe's hold on w1 (kt-runner 25946, java 25981, process group 25945; 4,680 s from 10:09:09) was not stopped by the
+cleanup (old pattern) and runs to about 11:27:09 at 60% load; left to end on its own.
+
+## Hold stop: two live tests on w1 (author's request, 10:48 UTC)
+
+The new `stop_hold_cmd("dedicated")` string (generated on the laptop from the working tree) sent over ssh to w1; the
+deployed code was unchanged.
+
+| | Test 1: the contention probe's leftover hold | Test 2: a short hold started as `start_load` does |
+| --- | --- | --- |
+| Hold | 60%, 4,680 s, seq 8000, 41 min in | 20%, 300 s, tag `holdstop-test`, day 1, seq 8100, 20 s in |
+| Tree | kt-runner 25946 → sh 25947 → java 25981, group 25945 | kt-runner 27781 → sh 27782 → java 27816, group 27780 |
+| Stop | 10:50:20: matched [25946], SIGTERM to [25945], still running [ ] | 10:51:17: matched [27781], SIGTERM to [27780], still running [ ] |
+| Step record | end 10:50:20, achieved/offered 1.000, "cassandra-stress exit code -15" | end 23 s after start, "cassandra-stress exit code -15" |
+| After | group 25945 empty; 25946, 25947, 25981 gone | runner 0, wrapper 0, java 0 at 10:51:21 |
+
+In both, SIGTERM to the group was enough (no SIGKILL). Two of my own "after" listings matched the checking shell
+itself (its text held the patterns); the counts by process group and pid above do not. Test 2 left a step record for
+day 1, seq 8100 in the runner's `steps.jsonl` (day 1 is not a schedule day).
+
+## Hold-stop deviation: approved (author, about 11:05 UTC)
+
+The entry "17 October 2026 … the hold stop of `kt-faults` and `kt-probe`" in `AMENDMENT_A10.md` was approved as
+shown, with one sentence added by the author at the end of "Change" (the new manifest replaces confirm-prereg's as the
+reference for A10 9 item 1 and pre-flight P2). The ingest ignores day-1 step records (the probes' seq 9000 and 8000,
+Test 2's seq 8100): `kt ingest` requires `--days` (`bin/kt:326`), `attach_steps` labels intervals by the step whose
+window holds them (`ktlib/analysis/ingest.py:264–282`), and `iv["day"].isin(days)` (`:409`) and `day_window`
+(`:359`) keep only the requested days; the kill test's five day-1 steps re-ingest byte-identically (R5).
