@@ -656,3 +656,42 @@ message: with `--limit c0,w1` the node checks were skipped (skipped=10 per host)
   '2026-10-16 00:00' | wc -l` = 0. rsync to the laptop: every change only adds data (`df-*.jsonl` +1 line each,
   `steps.jsonl` +3 day-1 holds); `probe-dedicated-faults.round1.json` is byte-identical to the round-1 file committed
   as `probe-dedicated-faults.json`, which now holds round 2.
+
+## Runner armed (author's go: arm now rather than at 20:00; 12:03:20 UTC)
+
+Shown to the author before arming and approved: the command line with every difference from the kill test's unit,
+`hosts.json` on w1 (d01–d06, c0, w1 at their lon1 VPC addresses; parsed equal to `results/confirm/hosts.json`; each
+address matching its droplet in the Terraform state and on the host itself), and the capacity file read on w1
+(`client_ops_100` 9144.59, `hotspot_pct` 20; byte-identical to c0's and the laptop's).
+
+| Difference from the kill test's unit (`results/killtest/DAY1.md:306`) | Kill test | Confirm | Reason |
+| --- | --- | --- | --- |
+| `--config` | none (`config/killtest.yaml`) | `/opt/sigphi/killtest/config/confirm.yaml` | the confirm config, visible in `ps` |
+| `--arm`, `--capacity` | shared / capacity-shared.json (w2: dedicated) | dedicated / capacity-dedicated.json | A10's one arm |
+| `--start` | 2026-10-02T21:00:00Z | 2026-10-17T21:00:00Z | the author's start (moved 16 Oct) |
+| `--days` | 2 3 4 5 | 2 3 4 5 6 7 8 9 10 | A10 `healthy_days`; the runner's default is 2–5 (`bin/kt-runner:298`) |
+
+Unchanged: unit name `kt-runner`, `-p Restart=on-failure`, the executable, `--hosts`. `plan` on w1 with the deployed
+code: 189 steps per day; days 2–10 are 1,701 steps, ending 2026-10-26 21:00 UTC.
+
+**Before arming, kt-health on c0 (12:03:11):** all six collectors fresh (record age 1 s, about 85,738 records each),
+Jolokia answering on all six; disk budget 45–59% (root); w1: 4 steps logged (day-1 holds), 0 under the achieved
+guard; "all healthy". w1: no `kt-*` unit, no STOP file, load 0.00.
+
+**Armed on w1 at 12:03:20 UTC:**
+
+```
+systemd-run --unit=kt-runner -p Restart=on-failure /opt/sigphi/killtest/bin/kt-runner --config /opt/sigphi/killtest/config/confirm.yaml run --arm dedicated --hosts /opt/sigphi/killtest/hosts.json --capacity /var/lib/sigphi-kt/capacity-dedicated.json --start 2026-10-17T21:00:00Z --days 2 3 4 5 6 7 8 9 10
+```
+
+`systemctl status kt-runner` (12:03:25): active (running) since 12:03:20, main PID 29653, transient unit; ExecStart
+as above. At 12:03:33: process state S in `hrtimer_nanosleep` (waiting for the first step's planned start),
+`Restart=on-failure`, `NRestarts=0`, no stress Java. The runner logs nothing before its first step; the journal has
+only systemd's "Started" line.
+
+## For 18 Oct (day 2)
+
+1. First check: day 2's first steps ran: `kt-health` on c0 (steps logged, achieved/offered, loadgen CPU),
+   `journalctl -u kt-runner` and the newest lines of `steps.jsonl` on w1 (the 50% buffer from 21:00:00, then the 20%
+   hotspot), collectors fresh. Hands off (CLAUDE_CONFIRM.md 3); no nodetool on the nodes.
+2. Daily kt-sync after 2026-10-18 21:00 with `--dest /opt/sigphi/results/confirm --day-end` and both kill-test checks.
