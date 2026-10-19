@@ -751,7 +751,7 @@ day (4–6) and no test day (7–10) has started.
   - `kt-runner` reads the capacity file once at start (`bin/kt-runner:175–186`), so it is stopped with
     `systemctl stop` a few seconds after a step boundary. It is then re-armed with the same command line, the same
     `--capacity` path (now the new file) and the same `--start`/`--days`.
-  - A re-armed runner joins the step in progress for its remaining time, so that one step is logged in two parts.
+  - A re-armed runner joins the step in progress for its remaining time, so that step can be logged in two parts.
   - The times and the split step are recorded in `results/confirm/DAY3.md` and below.
   - **Done on 19 October, during day 3:**
     - Seq 70 (trough 5%) ran at the old rate and ended at 07:34:00.
