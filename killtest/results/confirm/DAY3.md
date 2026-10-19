@@ -7,7 +7,8 @@ day-2 analysis behind it is in `DAY2.md`. No nodetool was run, and nothing on th
 
 ### Before the switch
 
-- **Rule result** (day-2 and day-3 load steps up to 06:02 UTC; 255 steps; repair and idle trough left out):
+- **Rule result** (day-2 and day-3 load steps up to 06:02 UTC; 255 steps; repair and idle trough left out; the 255 run
+  to day-3 seq 67, ended 06:34:03, see the wording addition of 19 Oct evening in `AMENDMENT_A10.md`):
   - L = 0.50: 22 steps at 50%, worst p99 96.4 ms.
   - First failures at 55% and 60%.
   - New 100% = 4,572.30 op/s.
@@ -63,3 +64,29 @@ seq-71 record that starts 130 s late. There is no duplicate record and no load s
 **The fault day** uses the new value. `kt-faults` starts every hold with w1's
 `/var/lib/sigphi-kt/capacity-dedicated.json` (`bin/kt-faults:152–159`), which is now the new file. c0's copy under
 `/opt/sigphi/results/confirm/` is updated by the next `kt-sync`; no code reads c0's copy on the fault day.
+
+## Evening check (19 October, 19:31–19:40 UTC, before day 4)
+
+Read-only. No nodetool, nothing on the nodes changed; node access was only `kt-sync` (no `--captures`, no `--day-end`)
+from c0, rsync to the laptop (kill-test checks: c0 folder absent, laptop count 0). Scripts in the laptop scratchpad,
+using `tools/day2_metrics.py`; collector data 07:44–19:00 (the 19:00 hourly file was still open).
+
+- **Load steps since the switch** (seq 72–179, `runner/dedicated/steps.jsonl`): 107 load steps at 5–95%, plus the
+  repair. None under 0.98 (lowest ratio 0.9981, seq 80 at 81% and seq 162 at 90%); none with p99 at or above 100 ms
+  (highest 85.3 ms, seq 153, spikes 95%; per level: 50% 31.0, 80% 55.0, 90% 62.4). Errors 0, rc 0, loadgen CPU at
+  most 0.408. `health.jsonl` has no warning after day-3 seq 34.
+- **Peak CPU busy per node** (step windows from start + 60 s): d01 0.530 (seq 159, 95%), d02 0.655 (seq 159), d03
+  0.784 (seq 162, 90%), d04 0.689 (seq 174, 95%), d05 0.757 (seq 153, spikes 95%), d06 0.750 (seq 168, 80%). CPU
+  models unchanged.
+- **d01's late samples:** none. The `late` counter stays at 921 from 06:59 to 18:59; no gaps in the 1-s records on
+  any node, no sample over 1 s.
+- **Top merges since the switch** (`jmx.cp_bytes` step of about 8.5 GB, live disk 9.4–10.6 GB → 3.0–4.0 GB):
+  d05 08:29, d04 10:41, d01 09:47, d02 10:52, d03 17:07, d06 18:14. One per node; at the new load the cycle is about
+  10 h. The 145–217 GB `cp_bytes` steps at 16:43–16:48 are the repair's validation, not merges.
+- **Cost per op near each merge** (node CPU ms and vda KB read per cluster client op; last steps before, first
+  after): before 0.26–0.43 ms and 9–120 KB, after 0.19–0.33 ms and 1–32 KB. Cluster, steps at 40% or more:
+  1.49–2.12 ms and 162–428 KB per op (highest at 16:20–16:36, with d03 and d06 both near their merge).
+- **Repair (seq 165, 16:44):** `repairs.jsonl` rc 0 on all six nodes.
+- **w1 (19:36):** kt-runner active (running) since 07:36:09, main PID 191046, `NRestarts=0`, no STOP file in
+  `/var/lib/sigphi-kt/runner/dedicated/`. **kt-health on c0:** all healthy, 373 steps logged, 10 under the guard
+  (unchanged since the switch), disk 61% on every node.
