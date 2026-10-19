@@ -670,3 +670,86 @@ Agreed by the user. No schedule data exist.
 - **Verified.** `kt-faults`' own `check_manifest` on c0, run before the hold-stop deploy, reported exactly the three
   files that deploy changes (`bin/kt-faults`, `bin/kt-probe`, `ktlib/remote.py`: differs), the refusal working as
   designed; after the deploy it must report none (recorded in `results/confirm/DAY1.md`).
+
+### 19 October 2026 (day 3, burn-in; before any training data): 100% re-derived from the burn-in
+
+Agreed by the user. Data open at the time: day 1 (calibration, probes), day 2 (burn-in, read in full:
+`results/confirm/DAY2.md`) and day 3 up to the switch (burn-in; its runner log read for the rule below). No training
+day (4–6) and no test day (7–10) has started.
+
+- **Finding.**
+  - The day-1 calibration (`capacity-dedicated.json`, 16 October) ran about an hour after the populate, on freshly
+    loaded data. Its 95% step cost 0.955 ms of cluster CPU and 49 KB of disk reads per client op.
+  - By day 2 the cost of a request cycles with size-tiered compaction. Each node runs a cycle of about 5 hours that
+    ends in a merge of the whole table (about 8.5 GB in, 2.6 GB out). Between merges, the cost climbs from about
+    1.1 ms and 100–180 KB per op to about 1.65 ms and 500 KB per op near each cycle's end.
+  - In 8 of the 49 day-2 steps at 80–95% (block 90%, sweep 80/90/95/90%, diurnal 85/84/81%), the whole cluster
+    saturated: CPU busy 0.96–0.99 on d02–d06, achieved/offered 0.81–0.98, p99 up to 55 s. All 8 fell 16–38 minutes
+    before the next merge.
+  - Steal, iowait, disk latency, GC, dropped messages and pending compactions were the same as in passing steps.
+  - In those steps the primary claim fields rose; F7-rel did not (day-2 intervals, guard steps against passing steps
+    at the same offered level; `results/confirm/tools/day2_claimfields.py`):
+
+    | Field | Guard median | Passing median | Share of guard intervals above the passing 95th percentile |
+    | --- | --- | --- | --- |
+    | F11 | 0.00160 | 0.00068 (×2.4) | 0.52 |
+    | LINKR | 0.00345 | 0.00147 (×2.3) | 0.41 |
+    | F7-rel | — | — | 0.06 |
+- **Pre-agreed remedies: not triggered.**
+  - Load-generator resize: w1's CPU was at most 0.563 on day 2, against a 0.70 limit (plan Risks row "Load
+    generator saturates"; A10 section 7, w1 row).
+  - Top level to 90%: pending compactions cycle and do not trend up (plan Risks row "Compaction backlog grows
+    near 95%"). Guard steps also fell at 80–85%.
+- **Rule (fixed before it was computed).**
+  - The new 100% is the highest offered level L, as a fraction of day 1's 9,144.59 op/s, such that every day-2 and
+    day-3 load step so far at L and at every lower level met the registered calibration criterion: achieved/offered
+    at least 0.98 and p99 below 100 ms (plan, "Capacity calibration").
+  - Load steps only; the repair step and the idle trough are left out.
+  - New 100% = L × 9,144.59 op/s.
+  - The rule would have stopped for author review if L were below 0.50 or above 0.80.
+- **Result.**
+  - Day-2 and day-3 steps up to 06:02 UTC, 255 load steps in all.
+  - **L = 0.50.** 22 steps at 50%, worst p99 96.4 ms, lowest ratio 0.9994. Every lower level also passed.
+  - First failures at 55% (day-2 seq 140, p99 118.3 ms; seq 152, 100.1 ms) and at 60% (day-2 seq 92, 102.0 ms;
+    day-3 seq 37, 103.6 ms).
+  - **New 100% = 4,572.30 op/s** (`client_ops_100` 4572.295387453874).
+- **What used burn-in data.** The decision used burn-in data only, including the claim fields in the saturated
+  steps. The rule itself uses only the achieved ratio and p99.
+- **Files.**
+  - `results/confirm/capacity-dedicated-day1.json` is a byte copy of the day-1 calibration output (SHA-256
+    `96538a5d…`). The same copy is kept on w1 as `/var/lib/sigphi-kt/capacity-dedicated-day1.json`.
+  - `capacity-dedicated.json` (SHA-256 `d72529f1…`, on the laptop and on w1) has `client_ops_100` = 4572.295387453874
+    and no `x100` block. Every other key is as measured on day 1, including `hotspot_pct` 20. A record of this rule
+    is added under `a10_deviation_2026_10_19`.
+  - `kt-sync` copies both files from w1 to c0.
+- **x100 (the analysis's load bins): the registered fallback.**
+  - With no `x100` in the capacity file, ingest sets each node's 100% from the final training days' 95% blocks: their
+    median request rate divided by 0.95 (`ingest.py:411–415`).
+  - Option a (day-1 `x100` × 0.50) was not used. It would assume day 1's work per op, which day 2 showed cycles.
+  - Shown before this entry on day-2 and day-3 data, with the code unchanged and a scratch configuration in which
+    day 2 played the training day (`results/confirm/tools/x100_fallback_check.py`, ALL PASS):
+    1. The training ingest derives each node's value from its 95% blocks, equal to an independent recomputation.
+    2. Ingesting training and test days together gives the same values. A test day ingested alone would not (every
+       stage ingests the training days with the others: 2–6, 2–10, 2–11).
+    3. The freeze check raises no x100 issue. It does raise one against the test-only control.
+    4. `gate.py` reads the values from `ingest.json`, which goes to c0 with the frozen model for the fault day
+       (README:187). It gets the same values, so nothing has to be written into c0's capacity file.
+    5. Days 2–3 still ingest for the burn-in report. They are binned with the training-derived values once days 4–6
+       are ingested.
+- **Unchanged.**
+  - Levels, segments, seeds, the hotspot fraction (20%), the repair step and the schedule's UTC times.
+  - The analysis code and every threshold, line and rule of this amendment.
+  - The code manifest: no file under `CODE_MANIFEST.sha256` changes, and the capacity file is not in it.
+  - The fio contention sizes stay as measured on day 1 (`probe-dedicated-contention.json`, at day 1's 60% load).
+- **What follows.**
+  - Offered rates from the switch on are level × 4,572.30 op/s.
+  - Day 3's remaining hours run at the new load as burn-in.
+  - Training (days 4–6) and test (days 7–10) run at the new load.
+  - The fault day's 60% and 85% episodes use the new 100%: `kt-faults` starts each hold with w1's
+    `/var/lib/sigphi-kt/capacity-dedicated.json` (`bin/kt-faults:152–159`).
+- **Switch.**
+  - `kt-runner` reads the capacity file once at start (`bin/kt-runner:175–186`), so it is stopped with
+    `systemctl stop` a few seconds after a step boundary. It is then re-armed with the same command line, the same
+    `--capacity` path (now the new file) and the same `--start`/`--days`.
+  - A re-armed runner joins the step in progress for its remaining time, so that one step is logged in two parts.
+  - The times and the split step are recorded in `results/confirm/DAY3.md` and below.
