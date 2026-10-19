@@ -753,3 +753,10 @@ day (4–6) and no test day (7–10) has started.
     `--capacity` path (now the new file) and the same `--start`/`--days`.
   - A re-armed runner joins the step in progress for its remaining time, so that one step is logged in two parts.
   - The times and the split step are recorded in `results/confirm/DAY3.md` and below.
+  - **Done on 19 October, during day 3:**
+    - Seq 70 (trough 5%) ran at the old rate and ended at 07:34:00.
+    - The runner was stopped at 07:34:20, during seq 71 (idle). It was in its idle sleep, so systemd SIGKILLed it
+      after the 90-s stop timeout (07:35:50); no load was running.
+    - It was re-armed at 07:36:09 with the identical command line. Seq 71 is logged once, from 07:36:10.
+    - Seq 72 (diurnal 55%) started on time at 07:44:00 at 2,514.76 op/s and reached a ratio of 1.0001, p99 25.3 ms.
+    - The new file was in place on w1 from 07:13.

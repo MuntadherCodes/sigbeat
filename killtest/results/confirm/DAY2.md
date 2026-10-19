@@ -324,6 +324,26 @@ zips, and the current file up to about 06:17 UTC on 19 Oct. Day 3 is included up
 **No pre-registered remedy is triggered by day 2.** The two remedies with a trigger (c-4 resize, top level to 90%) do
 not meet it, and neither addresses the cause.
 
-## Open for the author (before 21:00 UTC today)
+## Decision (the author, 19 October, during day 3)
 
-Options and their consequences: in the conversation of 19 Oct; the decision goes here when it is made.
+1. **Option 2 dropped.** It was a reported-only sensitivity analysis. The author first asked for a check of the claim
+   fields in the guard steps, with a stop rule: more than a fifth of guard-step intervals above the passing steps'
+   95th percentile at the same offered level. Results on day-2 intervals
+   (`results/confirm/tools/day2_claimfields.py`, `results/confirm/day2-checks/day2_claimfields.json`):
+
+   | Field | Guard median | Passing median | Share above the passing p95 |
+   | --- | --- | --- | --- |
+   | F11 | 0.00160 | 0.00068 | 0.52 |
+   | LINKR | 0.00345 | 0.00147 | 0.41 |
+   | F7 | 0.259 | 0.256 | 0.26 |
+   | F7-rel | −0.393 | −0.320 | 0.06 |
+
+   The stop rule fired, nothing was committed, and the author decided as below.
+2. **100% re-derived from the burn-in** with the registered calibration criterion. Rule, result, x100 choice and
+   reasons: `AMENDMENT_A10.md`, Deviations, 19 October 2026.
+   - L = 0.50, so 100% = 4,572.30 op/s.
+   - x100 comes from the training days' 95% blocks.
+   - The runner was switched at 07:34–07:36 UTC during day 3; see `results/confirm/DAY3.md`.
+3. **Reproducibility.** The scripts behind this note are `results/confirm/tools/day2_{load,metrics,steps,cost,tables}.py`.
+   They were re-run from the repository copies on 19 October and reproduced the tables of A–D, apart from the dash
+   used for an empty cell.
