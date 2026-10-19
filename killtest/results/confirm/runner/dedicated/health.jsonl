@@ -1,2 +1,12 @@
 {"t": 1792234220.331439, "day": 1, "seq": 8000, "warnings": ["cassandra-stress exit code -15"], "notes": []}
 {"t": 1792234276.8978176, "day": 1, "seq": 8100, "warnings": ["cassandra-stress exit code -15"], "notes": []}
+{"t": 1792303924.0390377, "day": 2, "seq": 59, "warnings": ["achieved/offered 0.928 < 0.98"], "notes": []}
+{"t": 1792320364.624867, "day": 2, "seq": 94, "warnings": ["achieved/offered 0.979 < 0.98"], "notes": []}
+{"t": 1792320663.8565714, "day": 2, "seq": 95, "warnings": ["achieved/offered 0.852 < 0.98"], "notes": []}
+{"t": 1792320964.139179, "day": 2, "seq": 96, "warnings": ["achieved/offered 0.812 < 0.98"], "notes": []}
+{"t": 1792321263.549782, "day": 2, "seq": 97, "warnings": ["achieved/offered 0.865 < 0.98"], "notes": []}
+{"t": 1792337944.1631255, "day": 2, "seq": 146, "warnings": ["achieved/offered 0.960 < 0.98"], "notes": []}
+{"t": 1792338243.6341443, "day": 2, "seq": 147, "warnings": ["achieved/offered 0.964 < 0.98"], "notes": []}
+{"t": 1792338543.8897223, "day": 2, "seq": 148, "warnings": ["achieved/offered 0.977 < 0.98"], "notes": []}
+{"t": 1792372924.839315, "day": 3, "seq": 28, "warnings": ["achieved/offered 0.973 < 0.98"], "notes": []}
+{"t": 1792375804.7702897, "day": 3, "seq": 34, "warnings": ["achieved/offered 0.917 < 0.98"], "notes": []}
