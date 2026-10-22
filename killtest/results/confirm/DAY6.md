@@ -1,0 +1,250 @@
+# Confirmatory test (A10), day 6 (training 3 of 3): 2026-10-21 21:00 – 2026-10-22 21:00 UTC
+
+## Daily check and day-5 sync: pending (no SSH access from the laptop, 10:32 UTC)
+
+Not done yet. It runs when the author is back on the usual network (author's choice, about 10:50 UTC).
+
+- **What happened.** At 10:32 UTC the first `ssh -F infra/ssh_config_confirm w1` was refused on port 22. From then on
+  c0, w1 and d01 all timed out.
+- **Cause, from the laptop side.**
+  - The laptop's public IP today is 82.199.216.123 (`curl https://api.ipify.org`).
+  - That address is outside the firewall's SSH range, `ssh_allow_cidrs = ["169.224.0.0/21"]`
+    (`infra/terraform-confirm/confirm.tfvars:6`, used at `main.tf:64`).
+  - Outbound SSH works from this network: `github.com:22` answered (publickey refusal).
+  - Nothing on the droplets or the firewall was changed, and no API call was made: `TF_VAR_do_token` is unset in this
+    shell, and `tools/do-check.sh` was not run.
+- **Why the test does not depend on it.** The runner on w1 and the collectors on d01–d06 run on their own. Laptop
+  access is only needed for the checks and the sync.
+- **Still to do from the usual network:** items A1–A5 at the end of this note (DAY5.md's list). After that, day 5 is
+  synced, committed and backed up. If they are not done before Friday, Friday's sync (`--day-end` 22 Oct 21:00)
+  brings day 5 and day 6 together. The daily-check items are then reported first, before the freeze.
+
+## Freeze preparation (laptop only, 22 October)
+
+Read-only on data, apart from the timing rehearsal (5), which ran in a scratch folder. Nothing on the droplets.
+
+### 1. Which days the freeze ingests: 2–6
+
+**The ingest.** `kt ingest --days 2 3 4 5 6`, as the 19 October entry says: "every stage ingests the training days
+with the others: 2–6, 2–10, 2–11" (`AMENDMENT_A10.md:733–734`), and days 2–3 "still ingest for the burn-in report"
+(`:738–739`). `ingest()` writes `ingest.json` afresh for exactly the days given (`ingest.py:408–409, 430–436`). So the
+frozen model's `days_seen` will be [2, 3, 4, 5, 6] (`stages.py:523`).
+
+**Curves and thresholds use days 4–6 only.**
+
+| Use | Days | Where in the code |
+| --- | --- | --- |
+| Data the freeze loads | curve ∪ reference ∪ final_training = 4, 5, 6 | `stages.py:531–533` (`ArmData(days=…)`, filtered at `checks.py:111–112`) |
+| Threshold models, references, excursion counts | day-6 residuals of the days 4–5 curve | `stages.py:582, 593–599` (`PartSet(F2, …, cd, [rd])`) |
+| Cost-model coefficients | 4–5 (threshold curve), 4–6 (frozen curve) | `stages.py:588–589` |
+| Frozen curves | refit on 4–6 | `stages.py:625–627` |
+| Count floor | 4–6 | `stages.py:598` (`count_floor(F2, fd)`) |
+| Knee variants (F3, F7; reported only) | 4, 5, 6 | `stages.py:556` |
+| `kt power` (reference mode) | days 4–5 curve, day-6 residuals | `stages.py:325, 332` |
+| x100 (load bins) fallback | 95% blocks of days 4–6 | `ingest.py:410–415` (`days_of(cfg)["final_training"]`) |
+| **Days 2–3** | **only** the burn-in report, after the freeze, against the frozen curves | `a10.py:134–142` (`ArmData(days=final_training ∪ burn_in)`) |
+
+No other caller loads days 2–3. Every other `ArmData(…)` call names curve, reference, final-training, test or fault
+days (`grep -rn "ArmData(" ktlib/`: `stages.py:266, 332, 451, 533, 556, 867, 1025`; `a10.py:67, 104, 142, 185`).
+`config.py:200–204` refuses a burn-in day that is also a training day. A10 says the same: "fitted from day 6's
+residuals against the curve of days 4–5" (`AMENDMENT_A10.md:219–220`); "curves refitted on days 4–6" (`:330`).
+
+### 2. Which capacity file the ingest reads: `results/confirm/capacity-dedicated.json`, by exact name
+
+- **What `kt ingest` opens.** It builds the path `os.path.join(args.capacity_dir, f"capacity-{arm}.json")` for each
+  arm (`bin/kt:60–61`). The only arm is `dedicated`. So with `--capacity-dir results/confirm` it opens
+  `results/confirm/capacity-dedicated.json` and nothing else. There is no pattern.
+- **What it uses from that file.** Only `x100` (`ingest.py:410`). The file has none (SHA-256 `d72529f1…`, 19 Oct
+  entry), so ingest takes the registered fallback.
+- **The one pattern in the code.** `capacity-*.json` appears only in `bin/kt-sync:62`. It copies both files from w1 to
+  c0, and the laptop rsync mirrors them. That is a copy, not an analysis read. Other mentions: `bin/kt-faults:152`
+  reads w1's `/var/lib/sigphi-kt/capacity-dedicated.json` on the fault day, by exact name; `ktlib/synth.py:136`
+  writes synthetic files.
+- **So `capacity-dedicated-day1.json` stays where it is.** No moving commit was made. A move would not stick anyway:
+  the next `rsync -a c0:/opt/sigphi/results/confirm/ results/confirm/` would copy c0's copy back to
+  `results/confirm/`.
+
+### 3. Checks on the current code (`bcfedec`)
+
+Same settings as on 17 October: run as `nohup setsid`, `OPENBLAS/OMP/MKL_NUM_THREADS=1`, `ulimit -v 6000000`, with a
+log file. Checked once after the start: harness PID 721 had 1 thread, the three variables set to 1, and an address
+space limit of 6,144,000,000 bytes. The tree was clean at `bcfedec`.
+
+| Check | Result | Source |
+| --- | --- | --- |
+| `kt preflight --token-expires 2026-12-15 --test-end 2026-10-28` (10:37 UTC) | rc 0. PASS P1–P7, P9–P11. P1: 90 values, 0 mismatches. **P2 manifest: 35 files, matches the tree.** P11: dry run on this code, 15 checks. P8 MANUAL (no IP passed, as on 17 Oct; today's IP would fail it, see above) | `repro/day6-prefreeze-preflight.json` |
+| `code_manifest.py --check` | matches; manifest SHA-256 `41f552f4…` (= the 17 Oct reference) | stdout |
+| Harness `day6-prefreeze` (R0–R5, `--ingest`), 10:38:39–11:36:35 UTC | **ALL PASS**. `frozen_paths_dirty` false; `code_sha256` `0c426ce3…` (= DAY1.md's hold-stop commit value) | `repro/day6-prefreeze.json` |
+| R0 config hash | `8210925b…` = frozen | same |
+| R1 pytest | 134 passed, 2 warnings, 1,844 s | same |
+| R2 freeze rebuild | 0 differences, 0 beyond 1e-9, 0 meta differences, 371 s | same |
+| R3 verdict (days 4–7) | 0 differences, 0 beyond 1e-9, 486 s | same |
+| R4 faults (day 8) and final | 0 and 0, 23 s | same |
+| R5 ingest (days 2–8) | 12 files byte-identical, `ingest.json` equal, 751 s | same |
+
+### 4. `results/confirm/work`
+
+- **How the kill test made its folder.** `results/killtest/work` was never made by hand. The first
+  `kt ingest --work results/killtest/work` created it (`bin/kt:44–45`, `ingest.py:371–372`), on 4 October.
+- **Today.** `results/confirm/work` was created empty (`mkdir`, 10:38 UTC). Friday's ingest writes the first files
+  into it: `config.json`, `ingest.json`, `ingest_log.jsonl`, `intervals/`, `links/`. `ingest_log.jsonl` therefore
+  starts with the freeze's own ingest.
+- **Committed or ignored.** As in the kill test (freeze commit `65c5f51`):
+  - `work*/intervals/` and `work*/links/` are git-ignored (`.gitignore`: `results/confirm/work*/intervals/`,
+    `…/links/`). They hold derived tables from raw data.
+  - Everything else is committed at the freeze: `config.json`, `ingest.json`, `ingest_log.jsonl`, `frozen/`,
+    `stages/`. Checked with `git check-ignore` on each path.
+  - An empty folder does not show in git, so `work/` first appears with Friday's freeze commit.
+
+### 5. Timing rehearsal (scratch, no commit; nothing is decided from its numbers)
+
+- **Setup.**
+  - Folder: the laptop scratchpad (`…/scratchpad/rehearsal/`), outside the repository. Nothing in it is committed.
+  - Code: `bcfedec`, unchanged, in the same job as the harness (it ran after the harness, alone).
+  - Scratch copy of `config/confirm.yaml`: only the `days:` block changed, every role shifted down one day, so day 5
+    stands in for day 6. burn_in [2], curve [3, 4], reference 5, final_training [3, 4, 5], first_test 6, test
+    [6–9], fault 10. This keeps the real freeze's shape: two curve days, one reference day, three final-training
+    days.
+- **Inputs.**
+  - Read-only: `results/confirm/raw`, `hosts.json`, `--capacity-dir results/confirm` (the real capacity file).
+  - A scratch copy of the runner logs, cut at the last raw record on the laptop (21 Oct 05:59:59 UTC). It ends at
+    day 5 seq 84 (656 step records); otherwise the 60-s end check (P5) would stop the ingest.
+  - So day 5 is 9 of its 24 hours. Day 5 is synced in full only in part A.
+- **Commands.** `bin/kt --config <scratch>.yaml` with `ingest --days 2 3 4 5`, then `power`, `choose`, `freeze`.
+
+| Stage | Run time | rc | Peak RSS | Note |
+| --- | --- | --- | --- | --- |
+| ingest (days 2–5, 5 to 06:00) | 488 s (11:36:36–11:44:44) | 0 | 3,469 MB | 29,116–29,117 intervals per node; 145,565–145,585 link rows |
+| power (reference mode) | 20 s | 0 | 941 MB | |
+| choose (fixed) | 1 s | 0 | 125 MB | |
+| freeze (with knee variants) | 657 s (11:45:05–11:56:02) | 0 | 1,326 MB | `git` bcfedec, `dirty` false; code `0c426ce3…` |
+| **Total** | **19 min 26 s** | | | |
+
+- **Errors.** None. All four stages exited with rc 0.
+- **Warnings: 17, none fatal.**
+  - 14 × pandas "divide by zero encountered in log";
+  - 2 × `curves.py:49` "An input array is constant" (spearmanr);
+  - 1 × `stages.py:618` "All-NaN slice" (`np.nanmedian` of the bias-equivalent ratios of a field with no finite
+    h0).
+  - None stopped a stage. Whether the real data give the same warnings is seen on Friday.
+- **Friday's estimate.** Scaled by data volume, about 25–35 min in all:
+  - ingest: 5 full days against 3.4 here, so about 12 min;
+  - freeze: 3 full training days against about 2.4, so about 14 min.
+- **Memory.** Ingest peaked at 3.47 GB resident for 3.4 days, under a 6 GB address-space cap. If it grows with the
+  days, 5 days could come near the cap, so for Friday the author is asked to choose the cap (see the report). An
+  ingest stopped by the cap writes no `ingest.json` and no log line. Re-running it is harmless: it is days 2–6 only,
+  with no sealed day.
+
+## Friday's freeze steps (23 October)
+
+Day 6 closes on 22 Oct 21:00 UTC. Days 7–10 stay sealed until `results/confirm/work/frozen/model.json` is committed
+(`CLAUDE_CONFIRM.md` §3). The freeze commit needs the author's explicit go (§2). Run all of this from `killtest/` on
+the laptop, from the usual network.
+
+**Every `kt` call passes `--config config/confirm.yaml`.** Without it, `ktlib/config.py:16` loads
+`DEFAULT_CONFIG`, which is the kill test's `config/killtest.yaml`.
+
+1. **Precondition: part A.** If part A did not run on Thursday, do it first and report it (items A1–A5 below).
+   Anything that looks wrong stops the freeze until the author has seen it.
+2. **Empty work folder.** `bin/kt --config config/confirm.yaml status --work results/confirm/work` must show
+   ingested days `[]`, no ingest, and frozen `no`. If any day is listed, stop.
+3. **Sync day 6, after 21:00 UTC.** Before: `find results/killtest -newermt '2026-10-16 00:00' | wc -l` (expect 0).
+   Then:
+
+   ```bash
+   ssh -F infra/ssh_config_confirm c0 'kt-sync --config /opt/sigphi/killtest/config/confirm.yaml --hosts /opt/sigphi/killtest/hosts.json --dest /opt/sigphi/results/confirm --day-end $(date -u -d "2026-10-22 21:00" +%s) --captures; echo rc=$?; test -e /opt/sigphi/results/killtest && echo "KILL-TEST FOLDER EXISTS ON c0: STOP" || echo "kill-test folder absent on c0: OK"'
+   ```
+
+   - rc 3 means a node's 20:00 hourly file has not closed yet. Wait a few minutes and run it again.
+   - Then the rsync, dry run first:
+     `rsync -a -n -i -e "ssh -F infra/ssh_config_confirm" c0:/opt/sigphi/results/confirm/ results/confirm/`.
+     The laptop's `steps.jsonl` and `df-*.jsonl` must be byte prefixes of c0's.
+   - Then the same command without `-n`. After it, the kill-test count again (expect 0).
+   - Day-7 hourly files and day-7 step lines may arrive. They are copied, never read.
+4. **Day 6 complete.** Count only: 24 hourly files per node from `d0x-20261021T210000` to `d0x-20261022T200000`
+   (names only, by pattern). Count the day-6 records in `steps.jsonl`, filtering on `day == 6` only: expect all 189
+   steps, seq 0–188. The sync must also have brought day 5 in full (24 files per node, 20 Oct 21:00 to 21 Oct 20:00).
+5. **Freeze job, detached.** Single-threaded BLAS, a memory cap (6 GB as today, or the author's choice, see 5), a log file,
+   run as `nohup setsid`:
+
+   ```bash
+   cat > <scratchpad>/freeze.sh <<'EOF'
+   #!/bin/bash
+   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+   ulimit -v 6000000
+   cd /home/kt/sigphi-experiment/killtest
+   K="bin/kt --config config/confirm.yaml"; W=results/confirm/work
+   echo "start $(date -u) head $(git rev-parse --short HEAD)"
+   $K ingest --work $W --raw results/confirm/raw --runner results/confirm/runner --hosts results/confirm/hosts.json \
+       --capacity-dir results/confirm --days 2 3 4 5 6 || exit 1
+   echo "ingest done $(date -u)"; $K power --work $W || exit 2
+   echo "power done $(date -u)";  $K choose --work $W || exit 3
+   echo "choose done $(date -u)"; $K freeze --work $W || exit 4
+   echo "freeze done $(date -u)"
+   EOF
+   chmod +x <scratchpad>/freeze.sh
+   nohup setsid <scratchpad>/freeze.sh > <scratchpad>/freeze.log 2>&1 < /dev/null &
+   ```
+
+   - Check the threads and environment once after the start (`/proc/<pid>/environ`, `Threads`, `limits`).
+   - Wait on the PID, never on a plain `pgrep -f` pattern.
+   - Expected time: see the rehearsal (5) above.
+6. **Checks after the freeze.** All of these are read from the freeze outputs:
+   - `kt status`: ingested days [2, 3, 4, 5, 6]; one ingest logged; `power` and `choose` done; frozen yes.
+   - `ingest.json`: all six nodes, days [2, 3, 4, 5, 6]. Each node's `x100` comes from the fallback.
+     `capacity-dedicated.json` is still `d72529f1…`.
+   - `stages/choose.json`: `choice` is `fixed`. Variants: peer for F2, F3, F7 and D7, primary elsewhere, no knee.
+   - `stages/power.json`: `mode` is `reference`. Report the design pass probabilities, and flag any below
+     `undecided_below` 0.90.
+   - `frozen/model.json` `meta`:
+     - `days_seen` [2, 3, 4, 5, 6], `breach` [], `forced` false;
+     - `ingest_log`: the one ingest, days 2–6;
+     - `git.commit` = HEAD and `git.dirty` false;
+     - `config_sha256` = `config_hash(config/confirm.yaml)`;
+     - `code_sha256` `0c426ce3…`, equal to today's harness run (3), unless the code changed since;
+     - `x100` equal to `ingest.json`;
+     - `knee_model_sha256` = SHA-256 of `frozen/knee_model.json`.
+   - `frozen/model.sha256` = `sha256sum frozen/model.json`.
+   - **To report**, quoted from the files:
+     - the frozen k for every CUSUM (`kt freeze`'s printout);
+     - each field's false-alarm ratio go line (`ref.ratio_go_line`);
+     - every unit without a model, and any field with variant `null`;
+     - the knee variants' s* (F3, F7).
+   - Kill-test count still 0. No day ≥ 7 in any ingest.
+7. **Freeze commit (author's go first).** Show the file list and the report above, then wait for the go. Then:
+
+   ```bash
+   git add results/confirm/work/config.json results/confirm/work/ingest.json results/confirm/work/ingest_log.jsonl \
+       results/confirm/work/stages results/confirm/work/frozen results/confirm/DAY7.md
+   git commit -m "confirm A10: analysis frozen (end of day 6) ..."
+   ```
+
+   - This is the same set as the kill test's freeze commit `65c5f51`. `intervals/` and `links/` are ignored.
+   - **Proposed:** the day-6 sync files (`steps.jsonl` as synced, the new captures) go in a separate commit after
+     the freeze commit. Then the freeze commit holds only the frozen analysis and its note, and day-7 step lines
+     do not enter the record before the model.
+   - Then `bash tools/backup.sh`, and say where the backup went. The report carries the freeze commit's hash.
+8. **Stop.** Day 7 is opened only after the commit, and only by a later stage. Nothing from day 7 is read on Friday.
+
+## Part A, still to do today (from the usual network)
+
+Read-only. No nodetool (`CLAUDE_CONFIRM.md` §3). Don't restart, re-arm or change anything. If something looks wrong,
+stop and report first.
+
+- **A1. w1.**
+  - kt-runner active, `NRestarts=0`, main PID 191046, no STOP file; the capacity file still `d72529f1…`.
+  - Every step since day-5 seq 89: on time, achieved against offered, errors, rc, loadgen CPU.
+  - p99 for the 80–95% steps, with the spikes-95% steps listed separately.
+- **A2. Repairs.** Day 5's repair (seq 121, 21 Oct 10:43) and day 6's (seq 105, 22 Oct 10:46): `repairs.jsonl`, rc on
+  all six nodes.
+- **A3. kt-health on c0.**
+  - Collectors fresh (PIDs as in DAY5.md), Jolokia, disk; each node's CPU model.
+  - Peak CPU busy per node, with any step above 0.90. Include day 5 seq 85–87 from the synced 06:00 file.
+  - d01's `late` (921) and `chrony` (8) counters.
+- **A4. Logs since 21 Oct 06:43.** Cassandra `system.log` (WARN/ERROR, drops, hints, timeouts, DOWN/UP, GCInspector,
+  slow operations); the runner journal and the stress outputs.
+- **A5. Sync day 5.**
+  - kt-sync `--dest /opt/sigphi/results/confirm --day-end $(date -u -d "2026-10-21 21:00" +%s) --captures`, then both
+    kill-test checks.
+  - rsync dry run, then the rsync.
+  - Commit, then `tools/backup.sh`.
