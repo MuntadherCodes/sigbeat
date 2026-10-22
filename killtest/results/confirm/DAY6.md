@@ -141,7 +141,8 @@ space limit of 6,144,000,000 bytes. The tree was clean at `bcfedec`.
 2. The freeze commit holds only the frozen analysis and its note. The day-6 sync files (`steps.jsonl` as synced, the
    new captures) go in a separate commit after it.
 3. Friday's note confirms that the freeze reads only days 2–6 from the synced step log. What the code does at the
-   day-6/day-7 boundary is in 7 below. It is not quite "nothing", and the author is asked about it.
+   day-6/day-7 boundary is in 7 below. It is not quite "nothing"; the author decided to keep the code and report it
+   (7).
 
 ### 6. The rehearsal's 17 warnings, by type
 
@@ -186,8 +187,10 @@ training day, so this read nothing sealed. Friday's ingest of days 2–6 meets t
   labels 4 Oct 21:00:00–21:00:10 as day 3, seq 188, usable. Its dedicated day-4 seq 0 started at 21:00:07.65. On
   the shared arm (n01), seq 0 started at 21:00:04.36, so that interval is day 4 and was dropped.
 - **This is the frozen code's registered behaviour** (`ktlib/**` since the tag). Changing it would be a deviation
-  (`CLAUDE_CONFIRM.md` §4). The author is asked which way to go. Proposed: keep the code, and on Friday report day
-  6's seq 188 actual end and the label of each node's 22 Oct 21:00:00–21:00:10 interval.
+  (`CLAUDE_CONFIRM.md` §4).
+- **Decided (author, 22 Oct, afternoon):** keep the code. At step 6 on Friday, report day 6's last-step (seq 188)
+  actual end and each node's boundary interval (22 Oct 21:00:00–21:00:10: day, seq, `usable`). Say the same in the
+  freeze note (DAY7.md).
 
 ## Friday's freeze steps (23 October)
 
@@ -280,6 +283,8 @@ the laptop, from the usual network.
    ```
 
    - This is the same set as the kill test's freeze commit `65c5f51`. `intervals/` and `links/` are ignored.
+   - DAY7.md's freeze section states what the ingest read at the day-6/day-7 boundary: day 6's seq 188 actual end,
+     and each node's 21:00:00–21:00:10 interval (day, seq, `usable`) from step 6 (author's decision, 22 Oct).
    - **Decided (author, 22 Oct):** the freeze commit holds only the frozen analysis and its note. The day-6 sync
      files (`steps.jsonl` as synced, the new captures) go in a separate commit after it. So day-7 step lines do
      not enter the record before the model.
