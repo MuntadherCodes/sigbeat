@@ -130,10 +130,64 @@ space limit of 6,144,000,000 bytes. The tree was clean at `bcfedec`.
 - **Friday's estimate.** Scaled by data volume, about 25–35 min in all:
   - ingest: 5 full days against 3.4 here, so about 12 min;
   - freeze: 3 full training days against about 2.4, so about 14 min.
-- **Memory.** Ingest peaked at 3.47 GB resident for 3.4 days, under a 6 GB address-space cap. If it grows with the
-  days, 5 days could come near the cap, so for Friday the author is asked to choose the cap (see the report). An
-  ingest stopped by the cap writes no `ingest.json` and no log line. Re-running it is harmless: it is days 2–6 only,
-  with no sealed day.
+- **Memory.** Ingest peaked at 3.47 GB resident for 3.4 days, under a 6 GB address-space cap. With 5 days it could
+  come near that cap, so Friday's cap is 10 GB (author's decision, below). An ingest stopped by the cap writes no
+  `ingest.json` and no log line. Re-running it is harmless: it is days 2–6 only, with no sealed day.
+
+### Author's decisions (22 October, about 12:00 UTC)
+
+1. Friday's freeze job runs with a **10 GB** address-space cap (`ulimit -v 10000000`). The laptop has about 14 GB
+   available.
+2. The freeze commit holds only the frozen analysis and its note. The day-6 sync files (`steps.jsonl` as synced, the
+   new captures) go in a separate commit after it.
+3. Friday's note confirms that the freeze reads only days 2–6 from the synced step log. What the code does at the
+   day-6/day-7 boundary is in 7 below. It is not quite "nothing", and the author is asked about it.
+
+### 6. The rehearsal's 17 warnings, by type
+
+- **How they were found.** `power` and `freeze` were re-run on a copy of the rehearsal's work folder (scratch,
+  12:01–12:13 UTC, same settings), with a hook that prints each warning's `ktlib` call path and the field in scope.
+  The hook shows every repeat, so it printed 23 lines where Python's default filter printed 13 for the freeze. The
+  types and sites are the same.
+- **By stage** (from `rehearsal.log`): ingest 0, power 4, choose 0, freeze 13.
+- **Counts below.** Each warning comes from a calculation over the training days' intervals (rehearsal days 2–5).
+  None is from a test day.
+
+| Type (count in the rehearsal) | Where, and why | With full data on Friday |
+| --- | --- | --- |
+| `RuntimeWarning: divide by zero encountered in log` (14: power 4, freeze 10) | `fields.py:166` (`_disk`), for F7 and D7 (`dm` and `sl`): `z = log(sectors × 512 / I/Os)` is −inf in an interval with I/Os but 0 sectors. Rehearsal days 2–5: 11 such intervals (d01 6, d05 4, d03 1; the same intervals on `dm` and `sl`). Every one has fewer than 10 I/Os, so `min_ios_per_interval` 10 (`fields.py:165`) marks it not ok and it enters no fit | **Expected.** About 3 per day appear (11 in 3.4 days). Harmless as long as every such interval stays under 10 I/Os. Friday check: count intervals with 0 sectors and at least 10 I/Os on days 4–6 (expect 0) |
+| `ConstantInputWarning: An input array is constant` (2) | `curves.py:49` (`_direction`, `spearmanr`), for F10 (count field), in the threshold curve (`stages.py:599`) and the frozen curve (`stages.py:627`) | **Expected, at least the threshold curve's.** F10 had **0 events** on every node and every day 2–5 (drops + errors on eth1), so the days 4–5 curve is certainly constant. The frozen curve's warning appears unless day 6 has an F10 event. A10 lists F10 as descriptive (`AMENDMENT_A10.md:146`). The kill test's verdict had it as "undecided (constant zero)" (`:58`) |
+| `RuntimeWarning: All-NaN slice encountered` (1) | `stages.py:618`, F10: no F10 model has a finite h0, so the bias-equivalent ratio is NaN. The ratio go line then takes the fixed `ratio_ub_max` 1.3 (`stages.py:619–621`) | **Expected unless day 6 has F10 events.** Same cause as the line above |
+
+None of the 17 stopped a stage. None comes from the day handling, the capacity file or the sealing code.
+
+### 7. Day 7 and the freeze's ingest: what the code reads at the boundary
+
+Shown on real training data at the day-4/day-5 boundary. This was a scratch ingest of day 4 alone, with the real
+config, code `bcfedec`, the scratch work folder `…/scratchpad/warn/work-day4`, and a file trace. Day 5 is a
+training day, so this read nothing sealed. Friday's ingest of days 2–6 meets the day-6/day-7 boundary in the same way.
+
+| What | What the code does | Day-4 test |
+| --- | --- | --- |
+| Step log | `load_steps` parses every line of every `steps.jsonl`, including the next day's (`ingest.py:233–246`). It uses only times and labels: start/end, day, seq, segment, level, mix, idle, phase, hotspot (`:244–245, 274–285, 362`). No measured value (p99, achieved, errors) is read | — |
+| Day window | `t_max` = the latest `planned_end` of the requested days' steps (`ingest.py:355–363`), i.e. 21:00:00 of the last day | `t_max` = 20 Oct 21:00:00 |
+| Raw files | Files that start after `t_max` are never opened (`ingest.py:68`). The file starting exactly at `t_max` (the next day's 21:00 file) **is opened**. Reading stops at the first record later than `t_max` + 10 s (`:77–78`) | `d0x-20261020T210000` opened; 13 lines read (to 21:00:11); records kept at 21:00:00 and 21:00:10 |
+| Intervals | Each 10-s interval takes the label of the step whose actual `[start, end)` holds its midpoint (`ingest.py:273–282`). Then only the requested days are kept (`:408–409`) | 8,639 intervals per node, all day 4. One of them, **20 Oct 21:00:00–21:00:10, is labelled day 4** (seq 188, block 5%, `usable` true, `fa_set` true) |
+
+- **Why that interval is day 4.** Day 4's last step (seq 188) actually ended at 21:00:07.06. Day 5's seq 0 started at
+  21:00:07.06 (`steps.jsonl`). So the interval's midpoint, 21:00:05, falls in day 4's step.
+- **What it holds.** About 7 s of day 4's last step and about 3 s of day 5's first step.
+- **On Friday.** If day 6's seq 188 (mix 50%, 30 min) ends after 21:00:05, the interval 22 Oct 21:00:00–21:00:10
+  enters as day 6 on each node. It would hold a few seconds of day 7's seq 0 (buffer 50%). That is at most one
+  10-s interval per node, against about 8,640 per day 6. If seq 188 ends before 21:00:05, the interval is labelled
+  day 7 and dropped.
+- **Nothing else from day 7 enters.** No day-7 interval, no link row (`ingest.py:425–426`), no step measurement.
+- **The kill test had the same case.** At its day-3/day-4 boundary, `results/killtest/work/intervals/d01.csv.gz`
+  labels 4 Oct 21:00:00–21:00:10 as day 3, seq 188, usable. Its dedicated day-4 seq 0 started at 21:00:07.65. On
+  the shared arm (n01), seq 0 started at 21:00:04.36, so that interval is day 4 and was dropped.
+- **This is the frozen code's registered behaviour** (`ktlib/**` since the tag). Changing it would be a deviation
+  (`CLAUDE_CONFIRM.md` §4). The author is asked which way to go. Proposed: keep the code, and on Friday report day
+  6's seq 188 actual end and the label of each node's 22 Oct 21:00:00–21:00:10 interval.
 
 ## Friday's freeze steps (23 October)
 
@@ -164,14 +218,13 @@ the laptop, from the usual network.
 4. **Day 6 complete.** Count only: 24 hourly files per node from `d0x-20261021T210000` to `d0x-20261022T200000`
    (names only, by pattern). Count the day-6 records in `steps.jsonl`, filtering on `day == 6` only: expect all 189
    steps, seq 0–188. The sync must also have brought day 5 in full (24 files per node, 20 Oct 21:00 to 21 Oct 20:00).
-5. **Freeze job, detached.** Single-threaded BLAS, a memory cap (6 GB as today, or the author's choice, see 5), a log file,
-   run as `nohup setsid`:
+5. **Freeze job, detached.** Single-threaded BLAS, a 10 GB cap (author's decision), a log file, run as `nohup setsid`:
 
    ```bash
    cat > <scratchpad>/freeze.sh <<'EOF'
    #!/bin/bash
    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-   ulimit -v 6000000
+   ulimit -v 10000000
    cd /home/kt/sigphi-experiment/killtest
    K="bin/kt --config config/confirm.yaml"; W=results/confirm/work
    echo "start $(date -u) head $(git rev-parse --short HEAD)"
@@ -211,6 +264,13 @@ the laptop, from the usual network.
      - every unit without a model, and any field with variant `null`;
      - the knee variants' s* (F3, F7).
    - Kill-test count still 0. No day ≥ 7 in any ingest.
+   - **Day 7 at the boundary** (7 above). Report day 6's seq 188 actual end and day 7's seq 0 actual start, from
+     the step records' times only. For each node, report the day, seq and `usable` of the interval with
+     `t0` = 22 Oct 21:00:00, from `work/intervals/`. Report the largest `t1` among the day-6 intervals.
+     Expect at most one interval per node after 21:00:00.
+   - **Warnings** (6 above). List each warning type in `freeze.log` with its count. Count the F7/D7 intervals on
+     days 4–6 with 0 sectors and at least 10 I/Os (expect 0). Anything outside the three known types is reported
+     before the commit.
 7. **Freeze commit (author's go first).** Show the file list and the report above, then wait for the go. Then:
 
    ```bash
@@ -220,11 +280,13 @@ the laptop, from the usual network.
    ```
 
    - This is the same set as the kill test's freeze commit `65c5f51`. `intervals/` and `links/` are ignored.
-   - **Proposed:** the day-6 sync files (`steps.jsonl` as synced, the new captures) go in a separate commit after
-     the freeze commit. Then the freeze commit holds only the frozen analysis and its note, and day-7 step lines
-     do not enter the record before the model.
+   - **Decided (author, 22 Oct):** the freeze commit holds only the frozen analysis and its note. The day-6 sync
+     files (`steps.jsonl` as synced, the new captures) go in a separate commit after it. So day-7 step lines do
+     not enter the record before the model.
    - Then `bash tools/backup.sh`, and say where the backup went. The report carries the freeze commit's hash.
-8. **Stop.** Day 7 is opened only after the commit, and only by a later stage. Nothing from day 7 is read on Friday.
+8. **Stop.** Day 7 is ingested only after the commit, by a later stage. On Friday, the only contact with day 7 is
+   in the ingest (7 above): the step lines are parsed for labels, and each node's 21:00 file is read to 21:00:10.
+   Nobody reads, plots or summarises day 7.
 
 ## Part A, still to do today (from the usual network)
 
