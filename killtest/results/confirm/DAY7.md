@@ -208,3 +208,47 @@ read+write, read only and write only.
   `work/links/` are git-ignored.
 - **After it, separately:** `steps.jsonl`, `repairs.jsonl`, `df-*.jsonl` and the six new captures (author's decision
   2), then `tools/backup.sh`.
+
+## After the freeze (23 October)
+
+- **Freeze commit:** `ed2f42f` (the 12 files of section 9).
+- **Synced data files:** committed separately in `3be5022`. Before that, all 14 (`steps.jsonl`, `repairs.jsonl`, the six
+  `df-*.jsonl`, the six `compaction_history-d0x-20261023T161626.csv`) matched `freeze-inputs.sha256` (`sha256sum -c`).
+- **Backup** after both commits: `/out/sigphi-experiment-20261023T172017Z.bundle` (91 commits), and both Terraform
+  states (`/out/terraform*.tfstate.20261023T172017Z`).
+- **Checks:** `stages.model_committed(results/confirm/work)` True; tree clean; kill-test count 0.
+
+## Coming days (author, 23 Oct)
+
+**Daily checks on sealed days (from Sat 24 Oct: days 8, 9, 10, and day 7 as it closes) use only the runner logs on w1
+and kt-health's live status.** That covers kt-runner state and steps (on time, achieved against offered, p99, errors,
+rc, loadgen CPU), repairs, collectors, Jolokia and disk. It excludes collector data, `/recent`, Cassandra logs,
+per-step CPU, and CPU-model reads on the nodes. No nodetool. Days 7–10 are ingested only by the verdict stage, after
+the fault day.
+
+### Monday 26 Oct (day 10): the frozen model and ingest.json to c0, before day 11 starts at 21:00 UTC
+
+The gate on c0 loads `frozen/model.json` from `kt-faults --work` (`bin/kt-faults:186`, `ktlib/analysis/gate.py:57`).
+Without it the gate is "settle time only" (`bin/kt-faults:187–188`). c0 has no `/opt/sigphi/results/confirm/work` yet
+(checked 23 Oct). This is the kill test's README:187 step with the confirm paths. Copying to c0 changes c0, so it waits
+for the author's go on Monday.
+
+1. **Laptop, before:** `git status` clean at or after `ed2f42f`; `sha256sum results/confirm/work/frozen/model.json`
+   = `3235309d…` = `frozen/model.sha256`.
+2. **Copy:**
+   ```bash
+   ssh -F infra/ssh_config_confirm c0 'mkdir -p /opt/sigphi/results/confirm/work'
+   rsync -a -e "ssh -F infra/ssh_config_confirm" results/confirm/work/frozen results/confirm/work/ingest.json \
+       c0:/opt/sigphi/results/confirm/work/
+   ```
+   Only `frozen/` (model.json, model.sha256, knee_model.json) and `ingest.json`. Not `intervals/`, `links/` or
+   `stages/`.
+3. **c0, after:**
+   - `sha256sum` of the four files equals the laptop's: model `3235309d…`, knee `0158c42b…`, and `ingest.json`'s
+     hash from the laptop.
+   - `cd /opt/sigphi/killtest && venv/bin/python bin/kt --config config/confirm.yaml status --work
+     /opt/sigphi/results/confirm/work` shows frozen yes.
+   - c0's code: `venv/bin/python -c "from ktlib.analysis.stages import code_hash; print(code_hash())"` gives
+     `0c426ce3…`, 32 files. The manifest check that `kt-faults run` makes (`bin/kt-faults:72–90`) matches.
+4. **Later laptop rsyncs from c0** (`c0:/opt/sigphi/results/confirm/ → results/confirm/`) now see a `work/` on c0.
+   Add `--exclude work/`, so c0's copy never overwrites the laptop's work folder after the verdict stages start.
