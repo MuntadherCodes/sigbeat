@@ -2,7 +2,7 @@
 
 ## Daily check and day-5 sync: pending (no SSH access from the laptop, 10:32 UTC)
 
-Not done yet. It runs when the author is back on the usual network (author's choice, about 10:50 UTC).
+Done on 23 October: see "Part A, done 23 October" at the end of this note. As of 22 October it was not done yet. It runs when the author is back on the usual network (author's choice, about 10:50 UTC).
 
 - **What happened.** At 10:32 UTC the first `ssh -F infra/ssh_config_confirm w1` was refused on port 22. From then on
   c0, w1 and d01 all timed out.
@@ -315,3 +315,75 @@ stop and report first.
     kill-test checks.
   - rsync dry run, then the rsync.
   - Commit, then `tools/backup.sh`.
+
+## Part A, done 23 October (16:09–16:40 UTC, from the usual network)
+
+Laptop IP 169.224.4.24, inside `ssh_allow_cidrs`. Read-only on the droplets apart from the sync. No nodetool. Nothing
+restarted, re-armed or changed. Day 7 (22 Oct 21:00 – 23 Oct 21:00) is sealed. For day 7 only the runner logs on w1
+(`steps.jsonl`, `repairs.jsonl`, the stress outputs) and kt-health's live status were used. No day-7 collector data
+and no day-7 Cassandra log were read. "Since the last check" means day-5 seq 90 to day-7 seq 156 (ended 23 Oct
+16:09:04). Scripts are in the laptop scratchpad.
+
+| Check | Result | Source |
+| --- | --- | --- |
+| A1 kt-runner on w1 | active since 19 Oct 07:36:09, main PID 191046, `NRestarts=0`, `Result=success`, no STOP file | `systemctl show kt-runner`; `ls runner/dedicated/` |
+| A1 capacity file | `d72529f1…`, unchanged | `sha256sum` on w1 |
+| A1 steps since the last check | 445 (day 5 seq 90–188, day 6 seq 0–188, day 7 seq 0–156), contiguous and in the plan's order; segment, level, duration and offset as planned. The hotspot steps log level 20% against the plan's 60% because `kt-runner plan` without `--capacity` takes the default `hotspot_pct`; this is the same on every day since day 2 | `steps.jsonl`; `kt-runner plan --arm dedicated --day 5/6/7` |
+| A1 timing | start lag: day 5 0.05–7.23 s, day 6 0.07–7.01 s, day 7 3.29–**14.36 s** (seq 36, after seq 35 ran 14.36 s past its end; the earlier maximum was 7.23 s). There is no numeric on-time rule | `start`, `end`, `planned_*` |
+| A1 achieved against offered | all ≥ 0.98: lowest day 5 0.9978 (seq 98), day 6 0.9966 (seq 84), day 7 0.9974 (seq 146). Offered = level × 4,572.30 on all. No new guard step (10 under the guard, `health.jsonl` unchanged) | `achieved_ratio`, `offered_rate`; kt-health |
+| A1 errors, rc, dry run | 0, 0, false on all 445. Every finished stress output says "Total errors: 0" (the one without a total was day 7 seq 160, then running) | `steps.jsonl`; `stress/` on w1 |
+| A1 loadgen CPU | at most 0.445 (day 5 seq 131) | `loadgen_cpu` |
+| A1 p99, 80–95% (not spikes) | day 5: 80% 39.2–58.8 ms (10), 90% 49.0–68.4 (9), 95% 53.6–83.1 (8). Day 6: 80% 37.1–57.4 (13), 81% 55.7–96.4 (4), 84% 51.4–77.7 (4), 85% 57.6–63.2 (2), 90% 48.1–71.0 (12), 95% 52.4–72.2 (11). Day 7: 80% 42.6–56.8 (10), 81% 54.5–64.8 (4), 84% 52.2–63.5 (4), 85% 56.0–61.1 (2), 90% 49.1–65.4 (10), 95% 55.0–**206.4** (9; seq 37) | `p99_ms` |
+| A1 spikes 95% | day 5: none since seq 89. Day 6 seq 13/15/17: 44.2, 49.6, 45.8 ms. Day 7 seq 97/99/101: 64.5, 80.2, 96.3 ms | `p99_ms`, `seg` |
+| A1 steps with p99 ≥ 100 ms | day 6 seq 157 (block 60%): **3,265.3 ms**; day 7 seq 37 (block 95%): **206.4 ms**. See "w1 pauses" below | `p99_ms` |
+| A2 repairs | day 5 seq 121 (21 Oct 10:43:03–11:43:04), day 6 seq 105 (22 Oct 10:46:03–11:46:03), day 7 seq 84 (23 Oct 07:29:03–08:29:04): rc 0 and "Repair completed successfully" on all six nodes each day; 22–48 s per node | `repairs.jsonl` |
+| A3 kt-health on c0 (16:11) | all healthy, rc 0; age ≤ 1 s, `jmx` True and disk 61% (root) on all six; free 14.6–19.8 GB; largest SSTable 2.59–2.71 GB; 1,106 steps logged; `attention` empty | `kt-health`, `--json` |
+| A3 collectors | PIDs unchanged (d01 5231, d02 5263, d03 5313, d04 5315, d05 5315, d06 5313). Every error counter equals the 21 Oct 06:42 copy except the standing `jmx:hints_ok` (+20,695 on each). d01 `late` 921, `chrony` 8 | `kt-health --json` |
+| A3 CPU models | d01 8168; d02, d05 8280; d03, d04, d06 8358. All booted 16 Oct 11:43. Unchanged | `/proc/cpuinfo`, `uptime -s` |
+| A3 collector records, 21 Oct 05:00 – 22 Oct 21:00 | 144,000 per node, no gap over 1.5 s, largest `dt` 0.88 s (d01) | raw `s`, `dt` (synced files) |
+| A3 peak CPU busy (step windows from start + 60 s), day-5 seq 85 – day-6 seq 188 | d01 0.598 (d6 seq 70, block 95%); d02 0.689 (d5 seq 117, block 95%); d03 0.799 (d6 seq 71, block 90%); d04 0.774 (d6 seq 49, block 90%); d05 0.748 (d5 seq 158, block 95%); d06 0.751 (d6 seq 70). **None above 0.90.** Day 5 seq 85/86/87 (uncovered on 21 Oct): at most 0.132 / 0.722 / 0.658. Every step fully covered | raw `cpu` |
+| A4 Cassandra `system.log`, 21 Oct 06:43 – 22 Oct 21:00 | all INFO (7,561–8,391 lines per node); WARN/ERROR 0; exceptions 0; dropped, hints, timeouts, DOWN/UP 0; no restart. "Some operations were slow": d01 3 (21 Oct 09:30, 16:02; 22 Oct 14:12), d03 1 (22 Oct 16:12), 0 elsewhere. **New:** d02 3 GCInspector lines, G1 young GC 278 and 287 ms (22 Oct 00:06:02–03) and 225 ms (20:06:02); no node had any before | copies of the 21 and 22 Oct `system.log` zips |
+| A4 runner journal and w1 kernel | `journalctl -u kt-runner` since 21 Oct 06:43: no entries. w1 kernel: the clocksource line below, and three "workqueue … hogged CPU" notices (22 Oct 16:50, 21:04; 23 Oct 07:13) | `journalctl` on w1 |
+
+### w1 pauses (load generator)
+
+- **Day 6 seq 157 (22 Oct 16:10:04–16:18:04, block 60%).**
+  - p99 3,265.3 ms; worst 1-s interval 6,937.4 ms. The previous worst on days 4–6 was 972.0 ms (day 4 seq 34).
+  - `d6-s157.out`: 11 op/s at t = 125 s, then 1,845–10,265 op/s while the backlog cleared; achieved ratio 1.0085.
+  - w1 kernel at 16:12:10: "Marking clocksource 'tsc' as unstable because the skew is too large … skewed -124944995 ns
+    (-124 ms) over watchdog 'kvm-clock' interval of 604920621 ns". w1 has used kvm-clock since. `chronyc tracking` on
+    w1 at about 16:25 on 23 Oct: 4 µs fast, last offset -16 µs.
+  - All six nodes, 16:12:11–16:12:17: eth1 receive fell from 2,500–4,000 to 3–53 packets/s at once (what remains
+    fits gossip). At 16:12:18–20: a burst, CPU busy 0.85–1.00 and run queue 28–49 on all six. No collector gap.
+  - So the client stopped sending for about 6 s. The Cassandra nodes did not stall. The most likely cause is that the
+    host paused or descheduled the w1 VM. No guard fired.
+- **Day 7 (runner logs only).** Seq 35 (block 10%): one 2,862.6 ms interval at t = 21 s (about 00:57:25), and the step
+  ran 14.36 s past its end. Seq 37 (block 95%): one 1,457.5 ms interval at t = 66 s (about 01:14:10), p99 206.4 ms.
+  Whether these have the same cause is not known from runner data.
+- **Decided (author, 23 Oct):** freeze as registered, with no exclusion. The pause and day 7's runner-log stalls are
+  recorded in DAY7.md. The freeze report states how the 16:12:10–16:12:20 intervals were labelled and whether a
+  day-6 threshold or CUSUM maximum falls in that window, for the record only.
+
+### Sync (A5 and Friday's step 3 together)
+
+- **One sync.** `--day-end` only checks that the hour before the boundary has closed on every node. kt-sync then copies
+  every closed hourly file and the whole `steps.jsonl` (`bin/kt-sync:42–64`). So a separate day-5 sync would have
+  copied exactly what the day-6 sync copies. As this note allowed, one sync with `--day-end` 22 Oct 21:00 brought day 5
+  and day 6.
+- **kt-sync on c0** (16:16): `kt-sync --config /opt/sigphi/killtest/config/confirm.yaml --hosts
+  /opt/sigphi/killtest/hosts.json --dest /opt/sigphi/results/confirm --day-end $(date -u -d "2026-10-22 21:00" +%s)
+  --captures`: rc 0, 1,038 raw files, 1 step log, raw 1.6 GB. `/opt/sigphi/results/killtest` absent on c0.
+- **rsync to the laptop.** Dry run: 366 new files, 58 hourly files per node (21 Oct 06:00 to 23 Oct 15:00) and six
+  `compaction_history-d0x-20261023T161626.csv`. It also showed grown `steps.jsonl`, `repairs.jsonl` and `df-*.jsonl`;
+  the laptop copies of all eight are byte prefixes of c0's (SHA-256 of c0's first n bytes). Then the rsync: rc 0.
+  Kill-test count (`find results/killtest -newermt '2026-10-16 00:00' | wc -l`) 0 before and after.
+- **Days 5 and 6 complete:** 24 hourly files per node each (20 Oct 21:00 – 21 Oct 20:00; 21 Oct 21:00 – 22 Oct 20:00);
+  189 steps each in `steps.jsonl`, seq 0–188.
+- **Day-7 files on the laptop** (hourly files from 22 Oct 21:00, step lines from day 7 seq 0) are copied only.
+- **Not in this commit (author, 23 Oct).** The synced `steps.jsonl`, `repairs.jsonl`, `df-*.jsonl` and the new captures
+  hold day-7 lines and rows. They go in the commit after the freeze. Their SHA-256 are recorded in the freeze note.
+
+### Interpreter
+
+`bin/kt` run directly uses the system python3, which has no numpy (`kt status`: `ModuleNotFoundError: No module named
+'numpy'`). The freeze runs `.venv/bin/python bin/kt`, as the 22 Oct harness and rehearsal did; details in DAY7.md.
