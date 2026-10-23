@@ -1,0 +1,151 @@
+{
+ "stage": "choose",
+ "time": 1792774243.5315285,
+ "reps": 1000,
+ "arms": {
+  "dedicated": {
+   "F2": {
+    "variant": "peer",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "peer",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "F3": {
+    "variant": "peer",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "peer",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "F4": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "primary",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "F5": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "primary",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "F7": {
+    "variant": "peer",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "peer",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "D7": {
+    "variant": "peer",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "peer",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "F10": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "primary",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "F11": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "primary",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "LINKR": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "primary",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   },
+   "LINK": {
+    "variant": "primary",
+    "knee": null,
+    "alternative_used": false,
+    "knee_used": false,
+    "fixed": true,
+    "log": [
+     {
+      "variant": "primary",
+      "fixed": "analysis.choice: fixed; nothing tried on data"
+     }
+    ],
+    "note": null
+   }
+  }
+ },
+ "choice": "fixed",
+ "previous_runs": 0
+}

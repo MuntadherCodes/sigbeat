@@ -1,0 +1,77 @@
+{
+ "arms": {
+  "dedicated": {
+   "F3": {
+    "variant": "peer",
+    "s_star": null,
+    "passed": {
+     "None": false,
+     "5.0": false,
+     "3.0": false,
+     "2.0": false
+    },
+    "diag": {
+     "F3@None": {
+      "status": "kill",
+      "max_abs_pooled_D0": 0.4146385824849068,
+      "coverage": 0.9987549979649005
+     },
+     "F3@5.0": {
+      "status": "kill",
+      "max_abs_pooled_D0": 0.4146385824849068,
+      "coverage": 0.9981564392941796
+     },
+     "F3@3.0": {
+      "status": "kill",
+      "max_abs_pooled_D0": 0.4146385824849068,
+      "coverage": 0.9749084205233797
+     },
+     "F3@2.0": {
+      "status": "kill",
+      "max_abs_pooled_D0": 0.4146385824849068,
+      "coverage": 0.8970957933296622
+     }
+    },
+    "note": "no knee candidate passed on the reference day"
+   },
+   "F7": {
+    "variant": "peer",
+    "s_star": null,
+    "passed": {
+     "None": false,
+     "5.0": false,
+     "3.0": false,
+     "2.0": false
+    },
+    "diag": {
+     "F7@None": {
+      "status": "between",
+      "max_abs_pooled_D0": 0.03532792642385035,
+      "coverage": 0.9962889362415304
+     },
+     "F7@5.0": {
+      "status": "between",
+      "max_abs_pooled_D0": 0.03532792642385035,
+      "coverage": 0.9962889362415304
+     },
+     "F7@3.0": {
+      "status": "between",
+      "max_abs_pooled_D0": 0.03532792642385035,
+      "coverage": 0.9962889362415304
+     },
+     "F7@2.0": {
+      "status": "between",
+      "max_abs_pooled_D0": 0.03532792642385035,
+      "coverage": 0.9962889362415304
+     }
+    },
+    "note": "no knee candidate passed on the reference day"
+   }
+  }
+ },
+ "candidates": [
+  5.0,
+  3.0,
+  2.0
+ ]
+}

@@ -1,0 +1,104 @@
+start Fri Oct 23 16:38:51 UTC 2026 head aa4e585 dirty=8
+OPENBLAS_NUM_THREADS=1
+OMP_NUM_THREADS=1
+MKL_NUM_THREADS=1
+10000000
+== ingest 16:38:51
+d01: 43185 intervals, days [2, 3, 4, 5, 6], x100 1555/s, 215910 link rows
+d02: 43186 intervals, days [2, 3, 4, 5, 6], x100 2420/s, 215930 link rows
+d03: 43186 intervals, days [2, 3, 4, 5, 6], x100 2940/s, 215930 link rows
+d04: 43186 intervals, days [2, 3, 4, 5, 6], x100 2523/s, 215930 link rows
+d05: 43186 intervals, days [2, 3, 4, 5, 6], x100 2562/s, 215930 link rows
+d06: 43186 intervals, days [2, 3, 4, 5, 6], x100 2938/s, 215930 link rows
+ingest done in 670s -> results/confirm/work
+STAGE rc=0 674 s maxrss 4692 MB
+ingest done Fri Oct 23 16:50:05 UTC 2026
+== power 16:50:05
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+{
+ "mode": "reference",
+ "design_pass_prob": {
+  "dedicated/F2": 0.9195,
+  "dedicated/F3": 0.0,
+  "dedicated/F7": 1.0,
+  "dedicated/D7": 0.9995,
+  "dedicated/LINK": 0.062
+ }
+}
+STAGE rc=0 37 s maxrss 1293 MB
+power done Fri Oct 23 16:50:42 UTC 2026
+== choose 16:50:42
+dedicated F2     -> peer
+dedicated F3     -> peer
+dedicated F4     -> primary
+dedicated F5     -> primary
+dedicated F7     -> peer
+dedicated D7     -> peer
+dedicated F10    -> primary
+dedicated F11    -> primary
+dedicated LINKR  -> primary
+dedicated LINK   -> primary
+STAGE rc=0 1 s maxrss 124 MB
+choose done Fri Oct 23 16:50:43 UTC 2026
+== freeze 16:50:43
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/ktlib/analysis/curves.py:49: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r = spearmanr(centers, values).statistic
+/home/kt/sigphi-experiment/killtest/ktlib/analysis/stages.py:618: RuntimeWarning: All-NaN slice encountered
+  r_be = float(np.nanmedian(rgo)) if rgo else float("nan")
+/home/kt/sigphi-experiment/killtest/ktlib/analysis/curves.py:49: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r = spearmanr(centers, values).statistic
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+frozen: code 0c426ce3214a, config c0e220c3d572, git {'commit': 'aa4e585c61de43a4d03e7361f4a133c3c2d9b4da', 'dirty': False}
+dedicated F2     peer        k = 4.19, 5.63, 5.79, 5.84, 5.82, 5.64
+dedicated F3     peer        k = 4.68, 5.03, 4.74, 4.87, 4.92, 4.72
+dedicated F4     primary     k = 6.16, 6.04, 5.75, 6.20, 5.92, 6.04
+dedicated F5     primary     k = 6.12, 6.03, 5.96, 6.07, 5.97, 5.94
+dedicated F7     peer        k = 4.13, 6.60, 6.68, 5.38, 6.57, 6.64
+dedicated D7     peer        k = 4.09, 6.17, 6.46, 5.53, 6.49, 6.33
+dedicated F10    primary     k = 0.42, 0.42, 0.42, 0.42, 0.42, 0.42
+dedicated F11    primary     k = 6.10, 6.16, 6.14, 6.13, 6.11, 6.09
+dedicated LINKR  primary     k = 6.02, 6.15, 6.19, 6.25, 6.19, 5.79, 6.20, 6.19, 6.23, 6.22, 6.02, 6.15, 6.20, 6.20, 6.19, 6.07, 6.16, 6.16, 6.17, 6.17, 6.08, 6.14, 6.22, 6.20, 6.18, 6.06, 6.20, 6.20, 6.19, 6.19
+dedicated LINK   primary     k = 5.06, 4.80, 5.09, 4.83, 4.88, 4.74, 4.48, 4.57, 3.46, 3.91, 5.16, 5.66, 3.62, 4.72, 4.79, 5.09, 3.64, 4.65, 5.39, 3.56, 4.15, 4.31, 3.69, 4.72, 5.33, 4.76, 3.79, 3.93, 3.35, 4.24
+STAGE rc=0 857 s maxrss 1766 MB
+freeze done Fri Oct 23 17:05:00 UTC 2026
+freeze job end Fri Oct 23 17:05:00 UTC 2026
