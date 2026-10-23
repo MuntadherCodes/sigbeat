@@ -122,6 +122,17 @@ The 22 Oct estimate was 25–35 min. Peak RSS was 4.7 GB, under the 10 GB cap.
 Recommendation: `test_days` 4, `fixed` true. Note: "Residuals of day 6 against the days 4-5 curves (out of sample);
 simulated with 3 training and 1-4 test days; design value at k = 4."
 
+**For the report: the sample-size rule and the "undecided" outcome apply to continuous fields only.**
+- **Why.** `kt power` simulates the pass probability of the bias check and skips every field that is not continuous
+  (`stages.py`, `_power_reference`: `if v.kind != "cont": continue`). A10 has the bias check for continuous fields only
+  (A10:212), and its power calculations (runs 27–29) size that check.
+- **Which fields.** F4, F5, F10, F11 and LINKR are count fields (`fields.py:224–241`). So they have no entry in
+  `meta.design_power`.
+- **What it means for the verdict.** The undecided rule (A10:181; `stages.py:788–795`) finds no power for them and does
+  not apply. A between-the-lines result on F11 or LINKR is therefore **conditional**, not undecided.
+- **How count fields are judged.** By the count check (rate-ratio bounds), the false-alarm ratio and implied rate, and
+  the real-fault rate-ratio line (lower bound at least 3).
+
 **x100 (load-bin scale; fallback: median `x_req` of `ok` intervals in 95% block steps on days 4–6, ÷ 0.95,
 `ingest.py:410–415`)**:
 
@@ -222,11 +233,14 @@ read+write, read only and write only.
 
 **Daily checks on sealed days (from Sat 24 Oct: days 8, 9, 10, and day 7 as it closes) use only the runner logs on w1
 and kt-health's live status.** That covers kt-runner state and steps (on time, achieved against offered, p99, errors,
-rc, loadgen CPU), repairs, collectors, Jolokia and disk. It excludes collector data, `/recent`, Cassandra logs,
-per-step CPU, and CPU-model reads on the nodes. No nodetool. Days 7–10 are ingested only by the verdict stage, after
-the fault day.
+rc, loadgen CPU), repairs, collectors, Jolokia and disk. It excludes collector data, `/recent`, Cassandra logs and
+per-step CPU. No nodetool. Days 7–10 are ingested only by the verdict stage, after the fault day.
 
-### Monday 26 Oct (day 10): the frozen model and ingest.json to c0, before day 11 starts at 21:00 UTC
+**The CPU-model read stays** (author, 23 Oct, about 17:25 UTC): `grep -m1 'model name' /proc/cpuinfo` on each node.
+It is live hardware status, not test data. This corrects the first version of this paragraph (`0d3368f`), which had
+left it out.
+
+### The frozen model and ingest.json to c0 (planned for Monday 26 Oct; done 23 Oct, see "Copy to c0" below)
 
 The gate on c0 loads `frozen/model.json` from `kt-faults --work` (`bin/kt-faults:186`, `ktlib/analysis/gate.py:57`).
 Without it the gate is "settle time only" (`bin/kt-faults:187–188`). c0 has no `/opt/sigphi/results/confirm/work` yet
@@ -252,3 +266,31 @@ for the author's go on Monday.
      `0c426ce3…`, 32 files. The manifest check that `kt-faults run` makes (`bin/kt-faults:72–90`) matches.
 4. **Later laptop rsyncs from c0** (`c0:/opt/sigphi/results/confirm/ → results/confirm/`) now see a `work/` on c0.
    Add `--exclude work/`, so c0's copy never overwrites the laptop's work folder after the verdict stages start.
+
+### Copy to c0 (author's go, 23 Oct, 17:25–17:28 UTC, from the home network, laptop IP 169.224.4.24)
+
+Steps 1–4 above, done on Friday instead of Monday.
+
+| Step | Result |
+| --- | --- |
+| 1. Laptop | tree clean at `0d3368f` (after `ed2f42f`); `frozen/` and `ingest.json` unchanged against HEAD. `model.json` `3235309d…` = `frozen/model.sha256` |
+| 2. Folder on c0 | `/opt/sigphi/results/confirm/work` did not exist; created (`mkdir -p`, owner root) |
+| 2. Copy | rsync dry run: exactly `ingest.json`, `frozen/`, `frozen/knee_model.json`, `frozen/model.json`, `frozen/model.sha256`. Then the rsync: rc 0. On c0 the folder holds only those four files |
+| 3. Hashes on c0 = laptop | `model.json` `3235309dd47752b291ff6f2cd298d3c68efc5ba0d9d68b33fcebfa09c56e30f9`; `model.sha256` `2cce96d3…` (it holds `3235309d…`); `knee_model.json` `0158c42b41e0d77eecae5e8624aa55743f310667214d54048ae0adb7065edd97`; `ingest.json` `38e2703bc1da6ee6b8bf931433949850ed99239ad2ccc008caaa4f39d99ea7fb` |
+| 3. `kt status` on c0 | c0's venv, `--config config/confirm.yaml`: ingested days [2, 3, 4, 5, 6]; frozen yes (Fri Oct 23 17:05:00). power and choose show "-" because `stages/` is not copied; the gate does not read them |
+| 3. c0's code | `code_hash()`: `0c426ce3214acb3aa49190b8c15611c0953efdd6ac578eda56711b4b8ac8832b`, 32 files = the frozen model's `code_sha256`. `config_hash(config/confirm.yaml)` on c0: `c0e220c3…` = the model's |
+| 3. Manifest | c0's `results/confirm/CODE_MANIFEST.sha256` is `41f552f4…`. `kt-faults`' own `check_manifest` (loaded from c0's `bin/kt-faults`, run with c0's venv, the path from `faults.code_manifest`): **0 mismatches** |
+| 3. Frozen checks | `stages.check_frozen(model, cfg, work=c0's folder)`: no issue (code, config, `model.sha256`, x100 against `ingest.json`). Run as a read-only call; `model_committed` is None on c0, which is not a git checkout |
+
+**What the gate reads from that folder.** `frozen/model.json` (`gate.py:57`) and each node's x100 from `ingest.json`
+(`gate.py:24–25, 45`). Nothing else.
+
+**Step 4: rsyncs from c0 from now on.** Laptop syncs exclude the work folder:
+
+```bash
+rsync -a -n -i --exclude work/ -e "ssh -F infra/ssh_config_confirm" c0:/opt/sigphi/results/confirm/ results/confirm/
+rsync -a    --exclude work/ -e "ssh -F infra/ssh_config_confirm" c0:/opt/sigphi/results/confirm/ results/confirm/
+```
+
+The rsync from c0 appears only in the day notes (DAY6.md step 3, a past record, is not changed). kt-sync on c0 writes
+`raw/`, `runner/`, `fio/`, `captures/` and the capacity files (`bin/kt-sync:52–79`). It never touches `work/`.
