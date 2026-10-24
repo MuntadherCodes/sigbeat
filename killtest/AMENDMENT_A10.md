@@ -780,3 +780,91 @@ day (4–6) and no test day (7–10) has started.
     "06:02" understated the end: 06:02:04 is when seq 63 ended and seq 64 began. With only the steps ended by 06:02
     (250 steps, day-3 seq 0–62, 21 at 50%), the result is the same: L = 0.50, worst p99 at 50% 96.4 ms, the same
     first failures.
+
+### 24 October 2026 (day 8; test days 7–10 sealed): a reported-only analysis of load-generator stalls
+
+Agreed by the user. It adds a reported-only analysis and changes nothing in the registered analysis. The registered
+verdict (sections 8 and 10, frozen model `3235309d…`) stays the decision. This analysis is labelled "load-generator
+stalls, reported only". No threshold, line, load bin or day count changes, and no result from it can change the
+verdict's word.
+
+**Data open when this was written:**
+- runner and cassandra-stress outputs for days 1–8, to day 8 seq 158 (client data);
+- w1's kernel journal and sysstat CPU history since 16 October;
+- collector data for days 1–6, including the freeze's look at the day-6 16:12:10 window (`results/confirm/DAY7.md` §8).
+
+No collector data from days 7–10 had been read, ingested or summarised.
+
+- **Why.**
+  - On 22 Oct at 16:12:10, w1 stopped sending for about 6 s (day 6 seq 157). At the same second its kernel marked the
+    TSC clocksource unstable and switched to kvm-clock. It is the only clocksource change since boot (16 Oct). From
+    22 Oct on, the kernel journal has no hung task, RCU stall or soft lockup.
+  - w1 is an s-4vcpu-8gb Basic droplet, with shared vCPUs. Its steal time per day, from sysstat 10-minute averages:
+    - 0.4–0.5% on 16–17 Oct;
+    - 4.2–6.0% on 18–22 Oct (largest 10-minute value 21.0%, on 21 Oct);
+    - 1.9% on 23 Oct and 1.2% on 24 Oct.
+
+    10-minute averages cannot resolve pauses of 1–7 s.
+  - A client stall changes the load the nodes see. The detectors may then alarm on load that was never sent, not on a
+    fault in the node.
+- **Descriptive facts** (`results/confirm/stalls/stalls-d4-8.json`, `per_day` and `events_before_after_tsc_switch`).
+  - An event is a cluster of stress intervals that are not in a step's first or last 10 s and have a max latency of at
+    least 800 ms or op/s below 50% of the step's rate. A gap of more than 10 s starts a new cluster.
+  - Events per day: day 4 3, day 5 0, day 6 7, day 7 16, day 8 11 (to seq 158).
+  - Days 4–6 have 4 events before the clocksource switch (day 4 seq 34 twice and seq 174, day 6 seq 40) and 33 after
+    it, to day 8 seq 158.
+- **Stall rule (option D).** It uses client data only: w1's `steps.jsonl` and the cassandra-stress stdout of each step.
+  `results/confirm/tools/stall_rule.py` implements it, and is committed with its output for days 4–8 (`52c2cbc`).
+  - **Steps:** every step that is not idle, is not a dry run and has an `offered_rate` above 0. Each step runs at one
+    fixed rate (`-rate fixed`, `bin/kt-runner:213`, `ktlib/stress.py:43`), so `offered_rate` is the scheduled rate of
+    every interval in it. Spike steps are separate steps, so this holds for them too.
+  - **Rows:** every stdout line that starts with `total,` and has a numeric op/s (field 3), `max` (field 11, ms) and
+    `time` (field 12, s). The run's closing summary line is also a `total,` line and counts as a row. A row covers the
+    interval from the previous row's `time` to its own; the first row starts at 0. T is the last row's `time`.
+  - **Edges:** a row is considered only if its interval starts at 10 s or later and ends at T − 10 s or earlier.
+  - **Slow rows and runs:** a slow row has `max` ≥ 500 ms. A slow run is a maximal sequence of consecutive slow rows,
+    counted over all rows, edges included.
+  - **Flagged row:** a considered row that meets either of two conditions:
+    - op/s below 50% of the step's `offered_rate` (the rate condition);
+    - `max` ≥ 1,000 ms, in a slow run of at most 5 rows (the latency condition).
+  - **Wall clock:** stress `time` 0 lies between the runner's logged `start` and `end` − T, because of JVM start-up and
+    shutdown. On days 4–8 that gap was 5.6–16.0 s. So a flagged row's window opens at `start` + the start of its
+    interval, the earliest it can be, and closes at (`end` − T) + the end of its interval + 60 s, the latest it can be.
+  - **Windows:** a window that opens at or before the previous one closes is merged with it. Windows are merged in time
+    order over all steps.
+- **How option D was chosen.** It was chosen after the first version of the rule missed stalls that show only as
+  latency. All the work used client data only: runner logs, stress outputs, w1's kernel journal and sysstat.
+  - *First version:* the rate condition alone. On days 4–8 it caught 11 steps and missed day 7 seq 7, 35, 37, 58, 84,
+    176 and 186 and day 8 seq 65, 105 and 155. In each of these, every interval kept at least 70% of the scheduled rate.
+    The stall showed as one or a few intervals with a latency of 1.1–3.7 s, followed by a catch-up at 1.02–1.74×.
+  - *Latency without a run limit:* `max` ≥ 1,000 ms alone would flag all 10 guard steps of days 2–3 (3,188 intervals).
+    Those steps are server-side saturation, with achieved/offered below 0.98. It would remove real server slowness.
+  - *Option D on days 4–8:* 24 windows in 24 steps (day 4 2, day 5 0, day 6 2, day 7 12, day 8 8). They include every
+    stall above.
+  - *Option D on days 2–3:* it flags none of the 10 guard steps, because their slow intervals come in long runs. It
+    flags one interval elsewhere: day 2 seq 170, block 95%, op/s at 49.7% of the scheduled rate.
+  - *Steps without a stall:* every step option D flags has an event, so no step without a stall is flagged.
+    - One flagged row is not a stall in itself: day 4 seq 34 at t = 409 s (op/s at 41%, max 41 ms), 30 s before that
+      step's stall.
+    - Not flagged: events whose max latency is 0.8–1.0 s and whose rate stays at or above 50% (day 6 seq 40, 162, 164,
+      169 and 184; day 7 seq 60 and 100; day 8 seq 4, 48 and 110).
+- **Days 9, 10 and the fault day** get their windows from the same script, unchanged, once each day has ended.
+  - For days 9 and 10: w1's `steps.jsonl` and stress outputs.
+  - For the fault day: the load holds' steps on w1 (seq 9000 + episode, `bin/kt-faults:154–164`) and their client
+    output files.
+- **Reported, for every field (LINKR and LINK per link):**
+  - (a) **Alarms in stall windows.** An alarm is the start of a frozen-threshold excursion, as the false-alarm count has
+    it (`excursion_counts`, `stages.py:609, 756`). For each field: how many alarms start inside a stall window, out of
+    all alarms, with the exposure inside windows in intervals. Once for the reference day (day 6), once for the test
+    days (7–10).
+  - (b) **Freeze and verdict without stall intervals.** The freeze and the verdict are re-run with every 10-s interval
+    that overlaps a stall window on days 4–10 set to `usable` and `fa_set` false. The results are shown side by side
+    with the registered result.
+    - The re-run uses the frozen code.
+    - A separate script applies the mask to the ingested tables and writes to `results/confirm/work-stall/`.
+    - `ktlib/`, `bin/` and `results/confirm/work/` are not changed.
+  - (c) **Fault day.** The episodes whose baseline window (`baseline_start`–`fault_start`) or fault window
+    (`fault_start`–`fault_end`, `faults.jsonl`) overlaps a stall window, with the windows. `stall_rule.py --faults`
+    lists them.
+- **Unchanged.** The schedule, the frozen model and code, the code manifest, every analysis setting, threshold, line
+  and rule, and the verdict's procedure and words.
