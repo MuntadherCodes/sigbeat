@@ -58,6 +58,35 @@ no exclusion) nothing is done about them; they are listed here for the verdict r
 - **Commit:** the synced `steps.jsonl`, `repairs.jsonl`, `df-*.jsonl`, the six new captures and this note. Then
   `tools/backup.sh`.
 
+## Load-generator stalls: deviation entry and scripts (24 October, after the daily check)
+
+The author asked for these two additions before the verdict. Client data only: w1's runner logs, stress outputs, kernel
+journal and sysstat. No collector data from days 7–10.
+
+- **w1 kernel journal since boot.**
+  - One clocksource event: TSC marked unstable at 22 Oct 16:12:10, switched to kvm-clock.
+  - Six "workqueue … hogged CPU" notices.
+  - No hung task, RCU stall, soft lockup or OOM.
+- **w1 steal per day** (sysstat 10-minute averages): 16–17 Oct 0.4–0.5%; 18–22 Oct 4.2–6.0% (largest 21.0%); 23 Oct
+  1.9%; 24 Oct 1.2%.
+- **Stall rule (option D, author's choice).**
+  - `results/confirm/tools/stall_rule.py`, with its output for days 4–8 in `results/confirm/stalls/stalls-d4-8.json`
+    and `.txt` (`52c2cbc`).
+  - 24 windows. Events: 4 before the clocksource switch, 33 after.
+- **Deviation entry** in `AMENDMENT_A10.md` (`7796c0a`, author's go, with the author's wording fix). Backup:
+  `/out/sigphi-experiment-20261024T172809Z.bundle`.
+- **(b) masking script** `results/confirm/tools/stall_mask_rerun.py` (`8c2d600`). Not run yet.
+  - Mask tested on a scratch copy of the frozen days 2–6 tables: 19 intervals per node on day 4, 0 on day 5, 17 on
+    day 6.
+  - The frozen loader sees the mask (d01 days 4–6: usable 20,962 → 20,930, fa_set 24,731 → 24,695).
+- **Stress outputs archived.**
+  - Copied from w1 to `results/confirm/runner/dedicated/stress/` (2,588 files, 724 MB, days 1–8). Git-ignored like the
+    raw data (`.gitignore`).
+  - All 910 inputs of `stalls-d4-8.json` match their recorded SHA-256.
+  - kt-sync does not copy them (`bin/kt-sync`, `--exclude='stress/***'`; frozen code, not changed). So the copy is a
+    separate rsync from w1, added to the daily sync below and to the teardown checks.
+  - Kill-test count 0.
+
 ## Tomorrow (Sunday 25 October, day 9 check, sealed)
 
 Same rules as today: only the runner logs on w1, kt-health's live status and the CPU-model read. No collector data
@@ -72,5 +101,16 @@ from days 7–10, no nodetool. Don't restart, re-arm or change anything. If some
 3. **Runner journal** since 24 Oct 17:03, and the stress outputs' error totals.
 4. **Sync day 8.** kt-sync `--dest /opt/sigphi/results/confirm --day-end $(date -u -d "2026-10-24 21:00" +%s)
    --captures`, then both kill-test checks; rsync dry run with `--exclude work/`, prefix check of the grown files, the
-   rsync; day 8 complete (24 files per node, 23 Oct 21:00 – 24 Oct 20:00). Commit, then `tools/backup.sh`.
+   rsync; day 8 complete (24 files per node, 23 Oct 21:00 – 24 Oct 20:00). Then w1's stress outputs (copy only):
+   `rsync -a -e "ssh -F infra/ssh_config_confirm" w1:/var/lib/sigphi-kt/runner/dedicated/stress/
+   results/confirm/runner/dedicated/stress/`. Commit, then `tools/backup.sh`.
 5. **DAY9.md** with Monday's list.
+6. **Stall windows** (the 24 Oct deviation; same script, unchanged, once each day has ended): day 9 on Monday after
+   25 Oct 21:00, day 10 on Tuesday after 26 Oct 21:00, the fault day after its last episode. For example:
+   `python3 -I results/confirm/tools/stall_rule.py --steps results/confirm/runner/dedicated/steps.jsonl --stress
+   results/confirm/runner/dedicated/stress --days 9 --out results/confirm/stalls/stalls-d9.json`, after the sync and
+   the stress rsync; commit the output.
+
+**Before the teardown (day 11):** a last rsync of w1's stress outputs, which includes the fault day's
+`d11-s9xxx.out`, into `results/confirm/runner/dedicated/stress/`. Then check the file count against w1's.
+

@@ -37,3 +37,4 @@ infra/ssh_config_confirm
 results/confirm/raw/
 results/confirm/work*/intervals/
 results/confirm/work*/links/
+results/confirm/runner/*/stress/
