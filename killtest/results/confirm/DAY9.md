@@ -116,7 +116,17 @@ from days 7–10, no nodetool. Don't restart, re-arm or change anything. If some
 
 **For the masked verdict (after the registered verdict):** the windows passed to `stall_mask_rerun.py verdict` should
 include `stalls-d8.json` beside `stalls-d4-8.json` (the docstring's example lists only the latter), or d8-s181's window
-is not masked. Overlapping windows are harmless (the mask is a union). For the author to confirm.
+is not masked. Overlapping windows are harmless (the mask is a union).
+
+**Author's decision (25 Oct, after this check):** the masked verdict gets every complete-day stall file:
+`stalls-d4-8.json`, `stalls-d8.json`, and later `stalls-d9.json` and `stalls-d10.json`:
+
+```
+.venv/bin/python results/confirm/tools/stall_mask_rerun.py verdict --windows results/confirm/stalls/stalls-d4-8.json \
+      results/confirm/stalls/stalls-d8.json results/confirm/stalls/stalls-d9.json results/confirm/stalls/stalls-d10.json
+```
+
+The script is unchanged; only the files passed differ from its docstring's example.
 
 **Before the teardown (day 11):** a last rsync of w1's stress outputs, which includes the fault day's
 `d11-s9xxx.out`, into `results/confirm/runner/dedicated/stress/`. Then check the file count against w1's.
