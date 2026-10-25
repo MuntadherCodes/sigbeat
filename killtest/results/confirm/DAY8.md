@@ -105,8 +105,10 @@ from days 7–10, no nodetool. Don't restart, re-arm or change anything. If some
    `rsync -a -e "ssh -F infra/ssh_config_confirm" w1:/var/lib/sigphi-kt/runner/dedicated/stress/
    results/confirm/runner/dedicated/stress/`. Commit, then `tools/backup.sh`.
 5. **DAY9.md** with Monday's list.
-6. **Stall windows** (the 24 Oct deviation; same script, unchanged, once each day has ended): day 9 on Monday after
-   25 Oct 21:00, day 10 on Tuesday after 26 Oct 21:00, the fault day after its last episode. For example:
+6. **Stall windows** (the 24 Oct deviation; same script, unchanged, once each day has ended): day 9 ends Sun 25 Oct
+   21:00 UTC, so its windows come at Monday's (26 Oct) check; day 10 ends Mon 26 Oct 21:00 UTC, so its windows come on
+   Tuesday morning (27 Oct), before the verdict; the fault day after its last episode. (Dates corrected 25 Oct.) For
+   example:
    `python3 -I results/confirm/tools/stall_rule.py --steps results/confirm/runner/dedicated/steps.jsonl --stress
    results/confirm/runner/dedicated/stress --days 9 --out results/confirm/stalls/stalls-d9.json`, after the sync and
    the stress rsync; commit the output.
