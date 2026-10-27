@@ -1,0 +1,5380 @@
+{
+ "label": "load-generator stalls, reported only",
+ "mode": "reference",
+ "days": [
+  6
+ ],
+ "work": "results/confirm/work",
+ "model_sha256": "3235309dd47752b291ff6f2cd298d3c68efc5ba0d9d68b33fcebfa09c56e30f9",
+ "verdict_sha256": null,
+ "git": {
+  "commit": "b4a6d9d789af7a9b60ec858e5350220d53131c1b",
+  "dirty": false
+ },
+ "config_sha256": "c0e220c3d572233d7785c718e7dd188b1fd81a29854541c8f5a373fded70fb2d",
+ "windows_files": {
+  "/home/kt/sigphi-experiment/killtest/results/confirm/stalls/stalls-d4-8.json": "518423427b047c34d381ac6177c8cbe260740018adae61a099e9fbe4c12d211e"
+ },
+ "windows": 24,
+ "issues": [],
+ "fields": {
+  "dedicated/F2": {
+   "variant": "peer",
+   "knee": null,
+   "parts": {
+    "F2": {
+     "kind": "cont",
+     "totals": {
+      "exposure": 49329,
+      "exposure_in_windows": 102,
+      "alarms": 19,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8214,
+       "k2": 14,
+       "k3": 10,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262644,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:47:20",
+         "in_window": false
+        },
+        {
+         "g": 179263715,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:45:50",
+         "in_window": false
+        },
+        {
+         "g": 179264044,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:40:40",
+         "in_window": false
+        },
+        {
+         "g": 179266690,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:01:40",
+         "in_window": false
+        },
+        {
+         "g": 179267907,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:24:30",
+         "in_window": false
+        },
+        {
+         "g": 179269387,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:31:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d02": {
+       "exposure": 8211,
+       "k2": 12,
+       "k3": 6,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263157,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:12:50",
+         "in_window": false
+        },
+        {
+         "g": 179264226,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:11:00",
+         "in_window": false
+        },
+        {
+         "g": 179267023,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:57:10",
+         "in_window": false
+        },
+        {
+         "g": 179268170,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:08:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8226,
+       "k2": 7,
+       "k3": 2,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179268975,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:22:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d04": {
+       "exposure": 8226,
+       "k2": 12,
+       "k3": 9,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262642,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179264047,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:41:10",
+         "in_window": false
+        },
+        {
+         "g": 179267818,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:09:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d05": {
+       "exposure": 8226,
+       "k2": 13,
+       "k3": 7,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262217,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:36:10",
+         "in_window": false
+        },
+        {
+         "g": 179266404,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:14:00",
+         "in_window": false
+        },
+        {
+         "g": 179268848,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:01:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d06": {
+       "exposure": 8226,
+       "k2": 10,
+       "k3": 6,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262118,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:19:40",
+         "in_window": false
+        },
+        {
+         "g": 179269748,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:31:20",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/F3": {
+   "variant": "peer",
+   "knee": null,
+   "parts": {
+    "F3": {
+     "kind": "cont",
+     "totals": {
+      "exposure": 49329,
+      "exposure_in_windows": 102,
+      "alarms": 20,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8214,
+       "k2": 15,
+       "k3": 9,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262352,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:58:40",
+         "in_window": false
+        },
+        {
+         "g": 179264054,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179266696,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:02:40",
+         "in_window": false
+        },
+        {
+         "g": 179267935,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:29:10",
+         "in_window": false
+        },
+        {
+         "g": 179269396,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:32:40",
+         "in_window": false
+        },
+        {
+         "g": 179269944,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:04:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d02": {
+       "exposure": 8211,
+       "k2": 3,
+       "k3": 3,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264271,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:18:30",
+         "in_window": false
+        },
+        {
+         "g": 179267030,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:58:20",
+         "in_window": false
+        },
+        {
+         "g": 179267170,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:21:40",
+         "in_window": false
+        },
+        {
+         "g": 179268001,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:40:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8226,
+       "k2": 2,
+       "k3": 2,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264784,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:44:00",
+         "in_window": false
+        },
+        {
+         "g": 179268473,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:58:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d04": {
+       "exposure": 8226,
+       "k2": 2,
+       "k3": 2,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262648,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:48:00",
+         "in_window": false
+        },
+        {
+         "g": 179266597,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d05": {
+       "exposure": 8226,
+       "k2": 3,
+       "k3": 4,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262146,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:24:20",
+         "in_window": false
+        },
+        {
+         "g": 179265775,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:29:10",
+         "in_window": false
+        },
+        {
+         "g": 179269786,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:37:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d06": {
+       "exposure": 8226,
+       "k2": 3,
+       "k3": 3,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262121,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:20:10",
+         "in_window": false
+        },
+        {
+         "g": 179265701,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:16:50",
+         "in_window": false
+        },
+        {
+         "g": 179269469,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:44:50",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/F4": {
+   "variant": "primary",
+   "knee": null,
+   "parts": {
+    "F4": {
+     "kind": "count",
+     "totals": {
+      "exposure": 49417,
+      "exposure_in_windows": 102,
+      "alarms": 13,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8230,
+       "k2": 4,
+       "k3": 3,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d02": {
+       "exposure": 8228,
+       "k2": 157,
+       "k3": 93,
+       "frozen_alarms": 12,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 12,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261816,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:29:20",
+         "in_window": false
+        },
+        {
+         "g": 179263596,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179266375,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:09:10",
+         "in_window": false
+        },
+        {
+         "g": 179267131,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179267151,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:18:30",
+         "in_window": false
+        },
+        {
+         "g": 179267312,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:45:20",
+         "in_window": false
+        },
+        {
+         "g": 179267737,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:56:10",
+         "in_window": false
+        },
+        {
+         "g": 179267868,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:18:00",
+         "in_window": false
+        },
+        {
+         "g": 179268882,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179269237,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:06:10",
+         "in_window": false
+        },
+        {
+         "g": 179269302,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:17:00",
+         "in_window": false
+        },
+        {
+         "g": 179270078,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:26:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8240,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d04": {
+       "exposure": 8241,
+       "k2": 2,
+       "k3": 1,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d05": {
+       "exposure": 8238,
+       "k2": 1,
+       "k3": 1,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179267630,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:38:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d06": {
+       "exposure": 8240,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      }
+     }
+    }
+   }
+  },
+  "dedicated/F5": {
+   "variant": "primary",
+   "knee": null,
+   "parts": {
+    "F5": {
+     "kind": "count",
+     "totals": {
+      "exposure": 49417,
+      "exposure_in_windows": 102,
+      "alarms": 23,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8230,
+       "k2": 19,
+       "k3": 16,
+       "frozen_alarms": 13,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 13,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261751,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:18:30",
+         "in_window": false
+        },
+        {
+         "g": 179261834,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:32:20",
+         "in_window": false
+        },
+        {
+         "g": 179262074,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:12:20",
+         "in_window": false
+        },
+        {
+         "g": 179262648,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:48:00",
+         "in_window": false
+        },
+        {
+         "g": 179263428,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179263717,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179263734,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:49:00",
+         "in_window": false
+        },
+        {
+         "g": 179263842,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179264371,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:35:10",
+         "in_window": false
+        },
+        {
+         "g": 179264611,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179268246,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:21:00",
+         "in_window": false
+        },
+        {
+         "g": 179268400,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:46:40",
+         "in_window": false
+        },
+        {
+         "g": 179268638,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:26:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d02": {
+       "exposure": 8228,
+       "k2": 5,
+       "k3": 4,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264014,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:35:40",
+         "in_window": false
+        },
+        {
+         "g": 179265330,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:15:00",
+         "in_window": false
+        },
+        {
+         "g": 179267690,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:48:20",
+         "in_window": false
+        },
+        {
+         "g": 179269860,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:50:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8240,
+       "k2": 2,
+       "k3": 2,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179268929,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:14:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d04": {
+       "exposure": 8241,
+       "k2": 3,
+       "k3": 3,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263829,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:04:50",
+         "in_window": false
+        },
+        {
+         "g": 179263968,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:28:00",
+         "in_window": false
+        },
+        {
+         "g": 179267702,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:50:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d05": {
+       "exposure": 8238,
+       "k2": 2,
+       "k3": 1,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179266373,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:08:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d06": {
+       "exposure": 8240,
+       "k2": 1,
+       "k3": 1,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179268971,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:21:50",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/F7": {
+   "variant": "peer",
+   "knee": null,
+   "parts": {
+    "F7": {
+     "kind": "cont",
+     "totals": {
+      "exposure": 49082,
+      "exposure_in_windows": 87,
+      "alarms": 13,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8223,
+       "k2": 15,
+       "k3": 3,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179266519,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:33:10",
+         "in_window": false
+        },
+        {
+         "g": 179268495,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d02": {
+       "exposure": 8237,
+       "k2": 26,
+       "k3": 7,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264248,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:14:40",
+         "in_window": false
+        },
+        {
+         "g": 179268170,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:08:20",
+         "in_window": false
+        },
+        {
+         "g": 179268174,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:09:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8084,
+       "k2": 5,
+       "k3": 1,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 10,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d04": {
+       "exposure": 8237,
+       "k2": 50,
+       "k3": 21,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262347,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:57:50",
+         "in_window": false
+        },
+        {
+         "g": 179264320,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:26:40",
+         "in_window": false
+        },
+        {
+         "g": 179264337,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:29:30",
+         "in_window": false
+        },
+        {
+         "g": 179264511,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:58:30",
+         "in_window": false
+        },
+        {
+         "g": 179265190,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d05": {
+       "exposure": 8119,
+       "k2": 8,
+       "k3": 2,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 9,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d06": {
+       "exposure": 8182,
+       "k2": 14,
+       "k3": 8,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262155,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:25:50",
+         "in_window": false
+        },
+        {
+         "g": 179265790,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:31:40",
+         "in_window": false
+        },
+        {
+         "g": 179269931,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:01:50",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/D7": {
+   "variant": "peer",
+   "knee": null,
+   "parts": {
+    "D7": {
+     "kind": "cont",
+     "totals": {
+      "exposure": 49076,
+      "exposure_in_windows": 87,
+      "alarms": 18,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8217,
+       "k2": 14,
+       "k3": 5,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262931,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:35:10",
+         "in_window": false
+        },
+        {
+         "g": 179266510,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:31:40",
+         "in_window": false
+        },
+        {
+         "g": 179268495,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d02": {
+       "exposure": 8237,
+       "k2": 15,
+       "k3": 6,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264248,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:14:40",
+         "in_window": false
+        },
+        {
+         "g": 179268168,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:08:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8084,
+       "k2": 7,
+       "k3": 2,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 10,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d04": {
+       "exposure": 8237,
+       "k2": 74,
+       "k3": 43,
+       "frozen_alarms": 12,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 12,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262346,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:57:40",
+         "in_window": false
+        },
+        {
+         "g": 179264318,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:26:20",
+         "in_window": false
+        },
+        {
+         "g": 179264511,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:58:30",
+         "in_window": false
+        },
+        {
+         "g": 179265190,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:40",
+         "in_window": false
+        },
+        {
+         "g": 179265732,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:22:00",
+         "in_window": false
+        },
+        {
+         "g": 179266595,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:45:50",
+         "in_window": false
+        },
+        {
+         "g": 179267421,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:03:30",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179268484,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:00:40",
+         "in_window": false
+        },
+        {
+         "g": 179269252,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:08:40",
+         "in_window": false
+        },
+        {
+         "g": 179269260,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:10:00",
+         "in_window": false
+        },
+        {
+         "g": 179269950,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:05:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d05": {
+       "exposure": 8119,
+       "k2": 12,
+       "k3": 1,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 9,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d06": {
+       "exposure": 8182,
+       "k2": 15,
+       "k3": 4,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262161,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:26:50",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/F10": {
+   "variant": "primary",
+   "knee": null,
+   "parts": {
+    "F10": {
+     "kind": "count",
+     "totals": {
+      "exposure": 49445,
+      "exposure_in_windows": 102,
+      "alarms": 0,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01": {
+       "exposure": 8239,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d02": {
+       "exposure": 8239,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d03": {
+       "exposure": 8241,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d04": {
+       "exposure": 8241,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d05": {
+       "exposure": 8242,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      },
+      "d06": {
+       "exposure": 8243,
+       "k2": 0,
+       "k3": 0,
+       "frozen_alarms": 0,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 0,
+       "alarms_in_windows": 0,
+       "alarm_list": []
+      }
+     }
+    }
+   }
+  },
+  "dedicated/F11": {
+   "variant": "primary",
+   "knee": null,
+   "parts": {
+    "F11": {
+     "kind": "count",
+     "totals": {
+      "exposure": 49445,
+      "exposure_in_windows": 102,
+      "alarms": 145,
+      "alarms_in_windows": 6
+     },
+     "units": {
+      "d01": {
+       "exposure": 8239,
+       "k2": 61,
+       "k3": 44,
+       "frozen_alarms": 19,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 19,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179262024,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:04:00",
+         "in_window": false
+        },
+        {
+         "g": 179263795,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:10",
+         "in_window": false
+        },
+        {
+         "g": 179263891,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179263986,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179265186,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:00",
+         "in_window": false
+        },
+        {
+         "g": 179265588,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179265649,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:08:10",
+         "in_window": false
+        },
+        {
+         "g": 179266597,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179267046,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:01:00",
+         "in_window": false
+        },
+        {
+         "g": 179267196,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179267767,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179268493,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:10",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179268588,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:18:00",
+         "in_window": false
+        },
+        {
+         "g": 179268819,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:30",
+         "in_window": false
+        },
+        {
+         "g": 179269285,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:14:10",
+         "in_window": false
+        },
+        {
+         "g": 179269956,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179270053,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:22:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d02": {
+       "exposure": 8239,
+       "k2": 61,
+       "k3": 45,
+       "frozen_alarms": 14,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 14,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179263795,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:10",
+         "in_window": false
+        },
+        {
+         "g": 179263986,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179264562,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179265588,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179265649,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:08:10",
+         "in_window": false
+        },
+        {
+         "g": 179266601,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179267767,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179268492,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:00",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179268819,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:30",
+         "in_window": false
+        },
+        {
+         "g": 179269285,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:14:10",
+         "in_window": false
+        },
+        {
+         "g": 179269956,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179270053,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:22:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d03": {
+       "exposure": 8241,
+       "k2": 66,
+       "k3": 49,
+       "frozen_alarms": 28,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 28,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179262402,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179263266,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179263362,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179263555,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:19:10",
+         "in_window": false
+        },
+        {
+         "g": 179263651,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:35:10",
+         "in_window": false
+        },
+        {
+         "g": 179263795,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:10",
+         "in_window": false
+        },
+        {
+         "g": 179263891,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179263986,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179264514,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:59:00",
+         "in_window": false
+        },
+        {
+         "g": 179264562,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179265138,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:43:00",
+         "in_window": false
+        },
+        {
+         "g": 179265186,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:00",
+         "in_window": false
+        },
+        {
+         "g": 179265588,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179265649,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:08:10",
+         "in_window": false
+        },
+        {
+         "g": 179266597,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179267196,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179267767,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179268492,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:00",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179268636,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179268819,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:30",
+         "in_window": false
+        },
+        {
+         "g": 179268876,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179269285,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:14:10",
+         "in_window": false
+        },
+        {
+         "g": 179269477,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179269937,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:02:50",
+         "in_window": false
+        },
+        {
+         "g": 179269956,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179270053,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:22:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d04": {
+       "exposure": 8241,
+       "k2": 71,
+       "k3": 52,
+       "frozen_alarms": 24,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 24,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179263266,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179263651,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:35:10",
+         "in_window": false
+        },
+        {
+         "g": 179263795,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:10",
+         "in_window": false
+        },
+        {
+         "g": 179263800,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:00:00",
+         "in_window": false
+        },
+        {
+         "g": 179263846,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:07:40",
+         "in_window": false
+        },
+        {
+         "g": 179263986,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179264562,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179265186,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:00",
+         "in_window": false
+        },
+        {
+         "g": 179265588,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179265649,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:08:10",
+         "in_window": false
+        },
+        {
+         "g": 179266597,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179267196,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179267767,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179268492,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:00",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179268630,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:25:00",
+         "in_window": false
+        },
+        {
+         "g": 179268636,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179268819,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:30",
+         "in_window": false
+        },
+        {
+         "g": 179268876,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179269285,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:14:10",
+         "in_window": false
+        },
+        {
+         "g": 179269621,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:10:10",
+         "in_window": false
+        },
+        {
+         "g": 179269956,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179270053,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:22:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d05": {
+       "exposure": 8242,
+       "k2": 80,
+       "k3": 56,
+       "frozen_alarms": 30,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 30,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179263362,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179263651,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:35:10",
+         "in_window": false
+        },
+        {
+         "g": 179263795,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:10",
+         "in_window": false
+        },
+        {
+         "g": 179263800,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:00:00",
+         "in_window": false
+        },
+        {
+         "g": 179263891,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179263986,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179264562,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179265186,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:00",
+         "in_window": false
+        },
+        {
+         "g": 179265588,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179265619,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:03:10",
+         "in_window": false
+        },
+        {
+         "g": 179265649,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:08:10",
+         "in_window": false
+        },
+        {
+         "g": 179266597,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179267016,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:56:00",
+         "in_window": false
+        },
+        {
+         "g": 179267046,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:01:00",
+         "in_window": false
+        },
+        {
+         "g": 179267196,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179267767,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179267887,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:21:10",
+         "in_window": false
+        },
+        {
+         "g": 179268492,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:00",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179268588,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:18:00",
+         "in_window": false
+        },
+        {
+         "g": 179268630,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:25:00",
+         "in_window": false
+        },
+        {
+         "g": 179268636,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179268819,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:30",
+         "in_window": false
+        },
+        {
+         "g": 179268876,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179269284,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:14:00",
+         "in_window": false
+        },
+        {
+         "g": 179269621,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:10:10",
+         "in_window": false
+        },
+        {
+         "g": 179269937,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:02:50",
+         "in_window": false
+        },
+        {
+         "g": 179269956,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179270052,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:22:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d06": {
+       "exposure": 8243,
+       "k2": 76,
+       "k3": 56,
+       "frozen_alarms": 30,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 30,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179262025,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:04:10",
+         "in_window": false
+        },
+        {
+         "g": 179263080,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:00:00",
+         "in_window": false
+        },
+        {
+         "g": 179263266,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179263362,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179263651,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:35:10",
+         "in_window": false
+        },
+        {
+         "g": 179263795,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:10",
+         "in_window": false
+        },
+        {
+         "g": 179263800,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:00:00",
+         "in_window": false
+        },
+        {
+         "g": 179263891,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179263986,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:31:00",
+         "in_window": false
+        },
+        {
+         "g": 179264562,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179265186,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:00",
+         "in_window": false
+        },
+        {
+         "g": 179265588,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:58:00",
+         "in_window": false
+        },
+        {
+         "g": 179265649,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:08:10",
+         "in_window": false
+        },
+        {
+         "g": 179266598,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:20",
+         "in_window": false
+        },
+        {
+         "g": 179267196,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179267767,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179267827,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:11:10",
+         "in_window": false
+        },
+        {
+         "g": 179268492,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:02:00",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179268588,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:18:00",
+         "in_window": false
+        },
+        {
+         "g": 179268630,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:25:00",
+         "in_window": false
+        },
+        {
+         "g": 179268636,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179268819,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:30",
+         "in_window": false
+        },
+        {
+         "g": 179268876,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179269284,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:14:00",
+         "in_window": false
+        },
+        {
+         "g": 179269477,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179269621,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:10:10",
+         "in_window": false
+        },
+        {
+         "g": 179269937,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:02:50",
+         "in_window": false
+        },
+        {
+         "g": 179269956,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179270052,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:22:00",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/LINKR": {
+   "variant": "primary",
+   "knee": null,
+   "parts": {
+    "LINKR": {
+     "kind": "count",
+     "totals": {
+      "exposure": 247217,
+      "exposure_in_windows": 508,
+      "alarms": 105,
+      "alarms_in_windows": 4
+     },
+     "units": {
+      "d01>d02": {
+       "exposure": 8239,
+       "k2": 13,
+       "k3": 6,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179266603,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d03": {
+       "exposure": 8241,
+       "k2": 23,
+       "k3": 13,
+       "frozen_alarms": 7,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 7,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179265208,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:54:40",
+         "in_window": false
+        },
+        {
+         "g": 179265210,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:55:00",
+         "in_window": false
+        },
+        {
+         "g": 179266609,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:10",
+         "in_window": false
+        },
+        {
+         "g": 179267783,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:03:50",
+         "in_window": false
+        },
+        {
+         "g": 179267789,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:04:50",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179269131,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:48:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d04": {
+       "exposure": 8240,
+       "k2": 14,
+       "k3": 9,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264016,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:36:00",
+         "in_window": false
+        },
+        {
+         "g": 179266601,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179267419,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:03:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d05": {
+       "exposure": 8242,
+       "k2": 29,
+       "k3": 20,
+       "frozen_alarms": 7,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 7,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262532,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:28:40",
+         "in_window": false
+        },
+        {
+         "g": 179263837,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:06:10",
+         "in_window": false
+        },
+        {
+         "g": 179266415,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:15:50",
+         "in_window": false
+        },
+        {
+         "g": 179266606,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:40",
+         "in_window": false
+        },
+        {
+         "g": 179267539,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:23:10",
+         "in_window": false
+        },
+        {
+         "g": 179267841,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:13:30",
+         "in_window": false
+        },
+        {
+         "g": 179268503,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:03:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d06": {
+       "exposure": 8243,
+       "k2": 11,
+       "k3": 4,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263383,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:50:30",
+         "in_window": false
+        },
+        {
+         "g": 179266606,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d01": {
+       "exposure": 8239,
+       "k2": 12,
+       "k3": 6,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264196,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179268030,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:45:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d03": {
+       "exposure": 8241,
+       "k2": 31,
+       "k3": 20,
+       "frozen_alarms": 7,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 7,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179265189,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:30",
+         "in_window": false
+        },
+        {
+         "g": 179265221,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:56:50",
+         "in_window": false
+        },
+        {
+         "g": 179266404,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:14:00",
+         "in_window": false
+        },
+        {
+         "g": 179266608,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:00",
+         "in_window": false
+        },
+        {
+         "g": 179267128,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:14:40",
+         "in_window": false
+        },
+        {
+         "g": 179267793,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:05:30",
+         "in_window": false
+        },
+        {
+         "g": 179269139,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:49:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d04": {
+       "exposure": 8240,
+       "k2": 18,
+       "k3": 10,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263842,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179264008,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:34:40",
+         "in_window": false
+        },
+        {
+         "g": 179265178,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:49:40",
+         "in_window": false
+        },
+        {
+         "g": 179266602,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179267812,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:08:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d05": {
+       "exposure": 8242,
+       "k2": 24,
+       "k3": 15,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264906,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:04:20",
+         "in_window": false
+        },
+        {
+         "g": 179265605,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:00:50",
+         "in_window": false
+        },
+        {
+         "g": 179266609,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:10",
+         "in_window": false
+        },
+        {
+         "g": 179267536,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:22:40",
+         "in_window": false
+        },
+        {
+         "g": 179269756,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:32:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d06": {
+       "exposure": 8243,
+       "k2": 13,
+       "k3": 7,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264917,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:06:10",
+         "in_window": false
+        },
+        {
+         "g": 179266605,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d01": {
+       "exposure": 8239,
+       "k2": 18,
+       "k3": 12,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179265209,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:54:50",
+         "in_window": false
+        },
+        {
+         "g": 179266371,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:08:30",
+         "in_window": false
+        },
+        {
+         "g": 179266607,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d02": {
+       "exposure": 8239,
+       "k2": 16,
+       "k3": 11,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179265226,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:57:40",
+         "in_window": false
+        },
+        {
+         "g": 179266606,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:40",
+         "in_window": false
+        },
+        {
+         "g": 179267157,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:19:30",
+         "in_window": false
+        },
+        {
+         "g": 179268559,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:13:10",
+         "in_window": true
+        }
+       ]
+      },
+      "d03>d04": {
+       "exposure": 8240,
+       "k2": 17,
+       "k3": 10,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264009,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:34:50",
+         "in_window": false
+        },
+        {
+         "g": 179266605,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d05": {
+       "exposure": 8242,
+       "k2": 30,
+       "k3": 13,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262535,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:29:10",
+         "in_window": false
+        },
+        {
+         "g": 179263836,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179264912,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:05:20",
+         "in_window": false
+        },
+        {
+         "g": 179266405,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:14:10",
+         "in_window": false
+        },
+        {
+         "g": 179266612,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d06": {
+       "exposure": 8243,
+       "k2": 6,
+       "k3": 7,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263391,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:51:50",
+         "in_window": false
+        },
+        {
+         "g": 179265166,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:47:40",
+         "in_window": false
+        },
+        {
+         "g": 179266601,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179268355,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:39:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d01": {
+       "exposure": 8238,
+       "k2": 16,
+       "k3": 13,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264802,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179264873,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:58:50",
+         "in_window": false
+        },
+        {
+         "g": 179265193,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:52:10",
+         "in_window": false
+        },
+        {
+         "g": 179265207,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:54:30",
+         "in_window": false
+        },
+        {
+         "g": 179266599,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:30",
+         "in_window": false
+        },
+        {
+         "g": 179269283,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:13:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d02": {
+       "exposure": 8238,
+       "k2": 20,
+       "k3": 9,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264898,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:03:00",
+         "in_window": false
+        },
+        {
+         "g": 179266603,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d03": {
+       "exposure": 8240,
+       "k2": 19,
+       "k3": 10,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179266608,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:00",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        },
+        {
+         "g": 179269152,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:52:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d05": {
+       "exposure": 8242,
+       "k2": 16,
+       "k3": 10,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262872,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:25:20",
+         "in_window": false
+        },
+        {
+         "g": 179263816,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:02:40",
+         "in_window": false
+        },
+        {
+         "g": 179266396,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:12:40",
+         "in_window": false
+        },
+        {
+         "g": 179266606,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d06": {
+       "exposure": 8242,
+       "k2": 11,
+       "k3": 5,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 16,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 1,
+       "alarm_list": [
+        {
+         "g": 179266606,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:40",
+         "in_window": false
+        },
+        {
+         "g": 179268553,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:12:10",
+         "in_window": true
+        }
+       ]
+      },
+      "d05>d01": {
+       "exposure": 8239,
+       "k2": 27,
+       "k3": 16,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262190,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:31:40",
+         "in_window": false
+        },
+        {
+         "g": 179264583,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:10:30",
+         "in_window": false
+        },
+        {
+         "g": 179264774,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179265160,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:46:40",
+         "in_window": false
+        },
+        {
+         "g": 179266601,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179268972,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:22:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d02": {
+       "exposure": 8239,
+       "k2": 28,
+       "k3": 14,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264894,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:02:20",
+         "in_window": false
+        },
+        {
+         "g": 179266604,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d03": {
+       "exposure": 8241,
+       "k2": 22,
+       "k3": 11,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179265212,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:55:20",
+         "in_window": false
+        },
+        {
+         "g": 179266607,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:50",
+         "in_window": false
+        },
+        {
+         "g": 179267782,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:03:40",
+         "in_window": false
+        },
+        {
+         "g": 179267790,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:05:00",
+         "in_window": false
+        },
+        {
+         "g": 179269133,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:48:50",
+         "in_window": false
+        },
+        {
+         "g": 179269965,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:07:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d04": {
+       "exposure": 8241,
+       "k2": 18,
+       "k3": 7,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179266602,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179269252,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:08:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d06": {
+       "exposure": 8243,
+       "k2": 10,
+       "k3": 4,
+       "frozen_alarms": 1,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 1,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179266614,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:49:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d01": {
+       "exposure": 8239,
+       "k2": 17,
+       "k3": 13,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179265177,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:49:30",
+         "in_window": false
+        },
+        {
+         "g": 179266598,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d02": {
+       "exposure": 8239,
+       "k2": 21,
+       "k3": 15,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264894,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:02:20",
+         "in_window": false
+        },
+        {
+         "g": 179266603,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:10",
+         "in_window": false
+        },
+        {
+         "g": 179268226,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:17:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d03": {
+       "exposure": 8241,
+       "k2": 13,
+       "k3": 7,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179267718,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:53:00",
+         "in_window": false
+        },
+        {
+         "g": 179269143,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:50:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d04": {
+       "exposure": 8240,
+       "k2": 12,
+       "k3": 8,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 16,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264055,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:42:30",
+         "in_window": false
+        },
+        {
+         "g": 179266601,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179269552,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:58:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d05": {
+       "exposure": 8242,
+       "k2": 24,
+       "k3": 10,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179265178,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:49:40",
+         "in_window": false
+        },
+        {
+         "g": 179266609,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:10",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "dedicated/LINK": {
+   "variant": "primary",
+   "knee": null,
+   "parts": {
+    "LINK": {
+     "kind": "cont",
+     "totals": {
+      "exposure": 247029,
+      "exposure_in_windows": 506,
+      "alarms": 295,
+      "alarms_in_windows": 0
+     },
+     "units": {
+      "d01>d02": {
+       "exposure": 8231,
+       "k2": 62,
+       "k3": 29,
+       "frozen_alarms": 13,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 13,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263464,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:04:00",
+         "in_window": false
+        },
+        {
+         "g": 179263476,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179263484,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:07:20",
+         "in_window": false
+        },
+        {
+         "g": 179263794,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:59:00",
+         "in_window": false
+        },
+        {
+         "g": 179264034,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:39:00",
+         "in_window": false
+        },
+        {
+         "g": 179264041,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:40:10",
+         "in_window": false
+        },
+        {
+         "g": 179265381,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:23:30",
+         "in_window": false
+        },
+        {
+         "g": 179265618,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:03:00",
+         "in_window": false
+        },
+        {
+         "g": 179265678,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:13:00",
+         "in_window": false
+        },
+        {
+         "g": 179266604,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:20",
+         "in_window": false
+        },
+        {
+         "g": 179267724,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:54:00",
+         "in_window": false
+        },
+        {
+         "g": 179268058,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:49:40",
+         "in_window": false
+        },
+        {
+         "g": 179268181,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:10:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d03": {
+       "exposure": 8235,
+       "k2": 32,
+       "k3": 23,
+       "frozen_alarms": 19,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 19,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264244,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:14:00",
+         "in_window": false
+        },
+        {
+         "g": 179264377,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:36:10",
+         "in_window": false
+        },
+        {
+         "g": 179264381,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:36:50",
+         "in_window": false
+        },
+        {
+         "g": 179264384,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:37:20",
+         "in_window": false
+        },
+        {
+         "g": 179264386,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:37:40",
+         "in_window": false
+        },
+        {
+         "g": 179264395,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:39:10",
+         "in_window": false
+        },
+        {
+         "g": 179264405,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:40:50",
+         "in_window": false
+        },
+        {
+         "g": 179264410,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:41:40",
+         "in_window": false
+        },
+        {
+         "g": 179264414,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179265120,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:40:00",
+         "in_window": false
+        },
+        {
+         "g": 179265123,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:40:30",
+         "in_window": false
+        },
+        {
+         "g": 179265199,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:53:10",
+         "in_window": false
+        },
+        {
+         "g": 179267979,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:36:30",
+         "in_window": false
+        },
+        {
+         "g": 179268800,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:53:20",
+         "in_window": false
+        },
+        {
+         "g": 179268803,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:53:50",
+         "in_window": false
+        },
+        {
+         "g": 179268809,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:54:50",
+         "in_window": false
+        },
+        {
+         "g": 179268812,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:55:20",
+         "in_window": false
+        },
+        {
+         "g": 179269716,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:26:00",
+         "in_window": false
+        },
+        {
+         "g": 179269765,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:34:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d04": {
+       "exposure": 8233,
+       "k2": 70,
+       "k3": 49,
+       "frozen_alarms": 20,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 20,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264013,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:35:30",
+         "in_window": false
+        },
+        {
+         "g": 179264264,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:17:20",
+         "in_window": false
+        },
+        {
+         "g": 179264401,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:40:10",
+         "in_window": false
+        },
+        {
+         "g": 179264416,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:42:40",
+         "in_window": false
+        },
+        {
+         "g": 179264634,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:19:00",
+         "in_window": false
+        },
+        {
+         "g": 179264642,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:20:20",
+         "in_window": false
+        },
+        {
+         "g": 179264651,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:21:50",
+         "in_window": false
+        },
+        {
+         "g": 179264812,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:48:40",
+         "in_window": false
+        },
+        {
+         "g": 179265910,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:51:40",
+         "in_window": false
+        },
+        {
+         "g": 179265996,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179267136,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:16:00",
+         "in_window": false
+        },
+        {
+         "g": 179267815,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:09:10",
+         "in_window": false
+        },
+        {
+         "g": 179268193,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:12:10",
+         "in_window": false
+        },
+        {
+         "g": 179268404,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:47:20",
+         "in_window": false
+        },
+        {
+         "g": 179268414,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:49:00",
+         "in_window": false
+        },
+        {
+         "g": 179268428,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:51:20",
+         "in_window": false
+        },
+        {
+         "g": 179268432,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:52:00",
+         "in_window": false
+        },
+        {
+         "g": 179268438,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:53:00",
+         "in_window": false
+        },
+        {
+         "g": 179268645,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:27:30",
+         "in_window": false
+        },
+        {
+         "g": 179269250,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:08:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d05": {
+       "exposure": 8237,
+       "k2": 48,
+       "k3": 35,
+       "frozen_alarms": 16,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 16,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262956,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:39:20",
+         "in_window": false
+        },
+        {
+         "g": 179264267,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:17:50",
+         "in_window": false
+        },
+        {
+         "g": 179265239,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:59:50",
+         "in_window": false
+        },
+        {
+         "g": 179266414,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:15:40",
+         "in_window": false
+        },
+        {
+         "g": 179268083,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:53:50",
+         "in_window": false
+        },
+        {
+         "g": 179268207,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:14:30",
+         "in_window": false
+        },
+        {
+         "g": 179268237,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:19:30",
+         "in_window": false
+        },
+        {
+         "g": 179268261,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:23:30",
+         "in_window": false
+        },
+        {
+         "g": 179268288,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:28:00",
+         "in_window": false
+        },
+        {
+         "g": 179269442,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:40:20",
+         "in_window": false
+        },
+        {
+         "g": 179269476,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:46:00",
+         "in_window": false
+        },
+        {
+         "g": 179269842,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179269853,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:48:50",
+         "in_window": false
+        },
+        {
+         "g": 179269888,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:54:40",
+         "in_window": false
+        },
+        {
+         "g": 179269895,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:55:50",
+         "in_window": false
+        },
+        {
+         "g": 179269906,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:57:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d01>d06": {
+       "exposure": 8239,
+       "k2": 44,
+       "k3": 26,
+       "frozen_alarms": 16,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 16,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261921,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179261924,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:47:20",
+         "in_window": false
+        },
+        {
+         "g": 179262034,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:05:40",
+         "in_window": false
+        },
+        {
+         "g": 179264274,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:19:00",
+         "in_window": false
+        },
+        {
+         "g": 179264379,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:36:30",
+         "in_window": false
+        },
+        {
+         "g": 179264391,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:38:30",
+         "in_window": false
+        },
+        {
+         "g": 179264394,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:39:00",
+         "in_window": false
+        },
+        {
+         "g": 179264402,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:40:20",
+         "in_window": false
+        },
+        {
+         "g": 179264645,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:20:50",
+         "in_window": false
+        },
+        {
+         "g": 179264656,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:22:40",
+         "in_window": false
+        },
+        {
+         "g": 179264663,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:23:50",
+         "in_window": false
+        },
+        {
+         "g": 179265282,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179265285,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:07:30",
+         "in_window": false
+        },
+        {
+         "g": 179268128,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:01:20",
+         "in_window": false
+        },
+        {
+         "g": 179268156,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:06:00",
+         "in_window": false
+        },
+        {
+         "g": 179269662,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:17:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d01": {
+       "exposure": 8232,
+       "k2": 23,
+       "k3": 17,
+       "frozen_alarms": 10,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 10,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262120,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:20:00",
+         "in_window": false
+        },
+        {
+         "g": 179263649,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:34:50",
+         "in_window": false
+        },
+        {
+         "g": 179264570,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:08:20",
+         "in_window": false
+        },
+        {
+         "g": 179265042,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:27:00",
+         "in_window": false
+        },
+        {
+         "g": 179265247,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179265330,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:15:00",
+         "in_window": false
+        },
+        {
+         "g": 179267442,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:07:00",
+         "in_window": false
+        },
+        {
+         "g": 179268761,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:46:50",
+         "in_window": false
+        },
+        {
+         "g": 179269205,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:00:50",
+         "in_window": false
+        },
+        {
+         "g": 179269610,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:08:20",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d03": {
+       "exposure": 8235,
+       "k2": 16,
+       "k3": 16,
+       "frozen_alarms": 12,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 12,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179264372,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:35:20",
+         "in_window": false
+        },
+        {
+         "g": 179264802,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:47:00",
+         "in_window": false
+        },
+        {
+         "g": 179264996,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:19:20",
+         "in_window": false
+        },
+        {
+         "g": 179267376,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:56:00",
+         "in_window": false
+        },
+        {
+         "g": 179268387,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:44:30",
+         "in_window": false
+        },
+        {
+         "g": 179268408,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:48:00",
+         "in_window": false
+        },
+        {
+         "g": 179268732,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:42:00",
+         "in_window": false
+        },
+        {
+         "g": 179268782,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:50:20",
+         "in_window": false
+        },
+        {
+         "g": 179268806,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:54:20",
+         "in_window": false
+        },
+        {
+         "g": 179268809,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:54:50",
+         "in_window": false
+        },
+        {
+         "g": 179269105,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:44:10",
+         "in_window": false
+        },
+        {
+         "g": 179269185,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:57:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d04": {
+       "exposure": 8233,
+       "k2": 20,
+       "k3": 17,
+       "frozen_alarms": 11,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 11,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262343,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:57:10",
+         "in_window": false
+        },
+        {
+         "g": 179264025,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:37:30",
+         "in_window": false
+        },
+        {
+         "g": 179264528,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:01:20",
+         "in_window": false
+        },
+        {
+         "g": 179264645,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:20:50",
+         "in_window": false
+        },
+        {
+         "g": 179264703,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:30:30",
+         "in_window": false
+        },
+        {
+         "g": 179264727,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:34:30",
+         "in_window": false
+        },
+        {
+         "g": 179264846,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:54:20",
+         "in_window": false
+        },
+        {
+         "g": 179265106,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:37:40",
+         "in_window": false
+        },
+        {
+         "g": 179265325,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:14:10",
+         "in_window": false
+        },
+        {
+         "g": 179265976,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:02:40",
+         "in_window": false
+        },
+        {
+         "g": 179267832,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:12:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d05": {
+       "exposure": 8237,
+       "k2": 8,
+       "k3": 11,
+       "frozen_alarms": 9,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 9,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261838,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:33:00",
+         "in_window": false
+        },
+        {
+         "g": 179264400,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:40:00",
+         "in_window": false
+        },
+        {
+         "g": 179264661,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:23:30",
+         "in_window": false
+        },
+        {
+         "g": 179265062,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:30:20",
+         "in_window": false
+        },
+        {
+         "g": 179268687,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:34:30",
+         "in_window": false
+        },
+        {
+         "g": 179269220,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:03:20",
+         "in_window": false
+        },
+        {
+         "g": 179269469,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:44:50",
+         "in_window": false
+        },
+        {
+         "g": 179269763,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:33:50",
+         "in_window": false
+        },
+        {
+         "g": 179269822,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:43:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d02>d06": {
+       "exposure": 8239,
+       "k2": 24,
+       "k3": 17,
+       "frozen_alarms": 16,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 16,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262019,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:03:10",
+         "in_window": false
+        },
+        {
+         "g": 179264388,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:38:00",
+         "in_window": false
+        },
+        {
+         "g": 179264642,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:20:20",
+         "in_window": false
+        },
+        {
+         "g": 179265085,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:34:10",
+         "in_window": false
+        },
+        {
+         "g": 179265189,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:51:30",
+         "in_window": false
+        },
+        {
+         "g": 179265280,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:06:40",
+         "in_window": false
+        },
+        {
+         "g": 179265394,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:25:40",
+         "in_window": false
+        },
+        {
+         "g": 179265990,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:05:00",
+         "in_window": false
+        },
+        {
+         "g": 179266243,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:47:10",
+         "in_window": false
+        },
+        {
+         "g": 179268236,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:19:20",
+         "in_window": false
+        },
+        {
+         "g": 179268356,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:39:20",
+         "in_window": false
+        },
+        {
+         "g": 179268418,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:49:40",
+         "in_window": false
+        },
+        {
+         "g": 179268563,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:13:50",
+         "in_window": false
+        },
+        {
+         "g": 179269278,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:13:00",
+         "in_window": false
+        },
+        {
+         "g": 179269580,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:03:20",
+         "in_window": false
+        },
+        {
+         "g": 179269780,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:36:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d01": {
+       "exposure": 8232,
+       "k2": 13,
+       "k3": 11,
+       "frozen_alarms": 7,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 7,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261933,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:48:50",
+         "in_window": false
+        },
+        {
+         "g": 179262070,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:11:40",
+         "in_window": false
+        },
+        {
+         "g": 179262436,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:12:40",
+         "in_window": false
+        },
+        {
+         "g": 179265342,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:17:00",
+         "in_window": false
+        },
+        {
+         "g": 179265669,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:11:30",
+         "in_window": false
+        },
+        {
+         "g": 179269260,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:10:00",
+         "in_window": false
+        },
+        {
+         "g": 179269488,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:48:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d02": {
+       "exposure": 8231,
+       "k2": 17,
+       "k3": 16,
+       "frozen_alarms": 9,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 9,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262074,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:12:20",
+         "in_window": false
+        },
+        {
+         "g": 179263094,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:02:20",
+         "in_window": false
+        },
+        {
+         "g": 179264007,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:34:30",
+         "in_window": false
+        },
+        {
+         "g": 179266229,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:44:50",
+         "in_window": false
+        },
+        {
+         "g": 179266771,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179267221,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:30:10",
+         "in_window": false
+        },
+        {
+         "g": 179267630,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:38:20",
+         "in_window": false
+        },
+        {
+         "g": 179269308,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:18:00",
+         "in_window": false
+        },
+        {
+         "g": 179269992,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:12:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d04": {
+       "exposure": 8233,
+       "k2": 10,
+       "k3": 8,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261914,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:45:40",
+         "in_window": false
+        },
+        {
+         "g": 179263117,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:06:10",
+         "in_window": false
+        },
+        {
+         "g": 179265158,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:46:20",
+         "in_window": false
+        },
+        {
+         "g": 179266604,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:47:20",
+         "in_window": false
+        },
+        {
+         "g": 179266778,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:16:20",
+         "in_window": false
+        },
+        {
+         "g": 179267117,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:12:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d05": {
+       "exposure": 8237,
+       "k2": 9,
+       "k3": 6,
+       "frozen_alarms": 8,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 8,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261829,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:31:30",
+         "in_window": false
+        },
+        {
+         "g": 179261961,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:53:30",
+         "in_window": false
+        },
+        {
+         "g": 179261993,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:58:50",
+         "in_window": false
+        },
+        {
+         "g": 179262252,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:42:00",
+         "in_window": false
+        },
+        {
+         "g": 179265453,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:35:30",
+         "in_window": false
+        },
+        {
+         "g": 179268258,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:23:00",
+         "in_window": false
+        },
+        {
+         "g": 179269324,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:20:40",
+         "in_window": false
+        },
+        {
+         "g": 179270005,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:14:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d03>d06": {
+       "exposure": 8239,
+       "k2": 8,
+       "k3": 6,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261832,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:32:00",
+         "in_window": false
+        },
+        {
+         "g": 179265618,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:03:00",
+         "in_window": false
+        },
+        {
+         "g": 179265640,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:06:40",
+         "in_window": false
+        },
+        {
+         "g": 179265759,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:26:30",
+         "in_window": false
+        },
+        {
+         "g": 179269271,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:11:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d01": {
+       "exposure": 8230,
+       "k2": 11,
+       "k3": 5,
+       "frozen_alarms": 3,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 3,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179267942,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:30:20",
+         "in_window": false
+        },
+        {
+         "g": 179269213,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:02:10",
+         "in_window": false
+        },
+        {
+         "g": 179269729,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:28:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d02": {
+       "exposure": 8229,
+       "k2": 16,
+       "k3": 15,
+       "frozen_alarms": 9,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 9,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262545,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:30:50",
+         "in_window": false
+        },
+        {
+         "g": 179262974,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179263631,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:31:50",
+         "in_window": false
+        },
+        {
+         "g": 179263837,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:06:10",
+         "in_window": false
+        },
+        {
+         "g": 179264167,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:01:10",
+         "in_window": false
+        },
+        {
+         "g": 179266086,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:21:00",
+         "in_window": false
+        },
+        {
+         "g": 179266632,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:52:00",
+         "in_window": false
+        },
+        {
+         "g": 179267915,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:25:50",
+         "in_window": false
+        },
+        {
+         "g": 179269403,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:33:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d03": {
+       "exposure": 8233,
+       "k2": 8,
+       "k3": 7,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263324,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:40:40",
+         "in_window": false
+        },
+        {
+         "g": 179264595,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:12:30",
+         "in_window": false
+        },
+        {
+         "g": 179265010,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:21:40",
+         "in_window": false
+        },
+        {
+         "g": 179267939,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:29:50",
+         "in_window": false
+        },
+        {
+         "g": 179268508,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:04:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d05": {
+       "exposure": 8237,
+       "k2": 8,
+       "k3": 8,
+       "frozen_alarms": 8,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 8,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261829,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:31:30",
+         "in_window": false
+        },
+        {
+         "g": 179261975,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:55:50",
+         "in_window": false
+        },
+        {
+         "g": 179264835,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:52:30",
+         "in_window": false
+        },
+        {
+         "g": 179265126,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:41:00",
+         "in_window": false
+        },
+        {
+         "g": 179265788,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:31:20",
+         "in_window": false
+        },
+        {
+         "g": 179266214,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179268515,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:05:50",
+         "in_window": false
+        },
+        {
+         "g": 179269300,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:16:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d04>d06": {
+       "exposure": 8237,
+       "k2": 10,
+       "k3": 9,
+       "frozen_alarms": 8,
+       "exposure_in_windows": 15,
+       "rows_without_time": 0,
+       "alarms": 8,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261843,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:33:50",
+         "in_window": false
+        },
+        {
+         "g": 179261894,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179262097,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:16:10",
+         "in_window": false
+        },
+        {
+         "g": 179265058,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:29:40",
+         "in_window": false
+        },
+        {
+         "g": 179265695,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:15:50",
+         "in_window": false
+        },
+        {
+         "g": 179267619,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:36:30",
+         "in_window": false
+        },
+        {
+         "g": 179268549,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:11:30",
+         "in_window": false
+        },
+        {
+         "g": 179269336,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:22:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d01": {
+       "exposure": 8232,
+       "k2": 39,
+       "k3": 24,
+       "frozen_alarms": 10,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 10,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179261908,
+         "day": 6,
+         "t0_utc": "2026-10-21 21:44:40",
+         "in_window": false
+        },
+        {
+         "g": 179263532,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:15:20",
+         "in_window": false
+        },
+        {
+         "g": 179263672,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:38:40",
+         "in_window": false
+        },
+        {
+         "g": 179264046,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:41:00",
+         "in_window": false
+        },
+        {
+         "g": 179264397,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:39:30",
+         "in_window": false
+        },
+        {
+         "g": 179264844,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:54:00",
+         "in_window": false
+        },
+        {
+         "g": 179265102,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:37:00",
+         "in_window": false
+        },
+        {
+         "g": 179267187,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:24:30",
+         "in_window": false
+        },
+        {
+         "g": 179267948,
+         "day": 6,
+         "t0_utc": "2026-10-22 14:31:20",
+         "in_window": false
+        },
+        {
+         "g": 179269169,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:54:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d02": {
+       "exposure": 8231,
+       "k2": 28,
+       "k3": 26,
+       "frozen_alarms": 16,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 16,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262778,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:09:40",
+         "in_window": false
+        },
+        {
+         "g": 179263022,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:50:20",
+         "in_window": false
+        },
+        {
+         "g": 179263048,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:54:40",
+         "in_window": false
+        },
+        {
+         "g": 179263114,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:05:40",
+         "in_window": false
+        },
+        {
+         "g": 179263529,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:14:50",
+         "in_window": false
+        },
+        {
+         "g": 179263532,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:15:20",
+         "in_window": false
+        },
+        {
+         "g": 179263535,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:15:50",
+         "in_window": false
+        },
+        {
+         "g": 179263649,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:34:50",
+         "in_window": false
+        },
+        {
+         "g": 179263723,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:47:10",
+         "in_window": false
+        },
+        {
+         "g": 179263725,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:47:30",
+         "in_window": false
+        },
+        {
+         "g": 179263727,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:47:50",
+         "in_window": false
+        },
+        {
+         "g": 179264012,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:35:20",
+         "in_window": false
+        },
+        {
+         "g": 179264244,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:14:00",
+         "in_window": false
+        },
+        {
+         "g": 179264410,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:41:40",
+         "in_window": false
+        },
+        {
+         "g": 179266613,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:50",
+         "in_window": false
+        },
+        {
+         "g": 179267016,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:56:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d03": {
+       "exposure": 8235,
+       "k2": 11,
+       "k3": 12,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262712,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:58:40",
+         "in_window": false
+        },
+        {
+         "g": 179264432,
+         "day": 6,
+         "t0_utc": "2026-10-22 04:45:20",
+         "in_window": false
+        },
+        {
+         "g": 179268356,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:39:20",
+         "in_window": false
+        },
+        {
+         "g": 179268571,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:15:10",
+         "in_window": false
+        },
+        {
+         "g": 179268817,
+         "day": 6,
+         "t0_utc": "2026-10-22 16:56:10",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d04": {
+       "exposure": 8235,
+       "k2": 29,
+       "k3": 12,
+       "frozen_alarms": 5,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 5,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262692,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:55:20",
+         "in_window": false
+        },
+        {
+         "g": 179263230,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:25:00",
+         "in_window": false
+        },
+        {
+         "g": 179263265,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:30:50",
+         "in_window": false
+        },
+        {
+         "g": 179266608,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:48:00",
+         "in_window": false
+        },
+        {
+         "g": 179267166,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:21:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d05>d06": {
+       "exposure": 8239,
+       "k2": 17,
+       "k3": 10,
+       "frozen_alarms": 6,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 6,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262081,
+         "day": 6,
+         "t0_utc": "2026-10-21 22:13:30",
+         "in_window": false
+        },
+        {
+         "g": 179262983,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:43:50",
+         "in_window": false
+        },
+        {
+         "g": 179263135,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:09:10",
+         "in_window": false
+        },
+        {
+         "g": 179263334,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:42:20",
+         "in_window": false
+        },
+        {
+         "g": 179264643,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:20:30",
+         "in_window": false
+        },
+        {
+         "g": 179265167,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:47:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d01": {
+       "exposure": 8232,
+       "k2": 17,
+       "k3": 10,
+       "frozen_alarms": 4,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 4,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262564,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:34:00",
+         "in_window": false
+        },
+        {
+         "g": 179263466,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:04:20",
+         "in_window": false
+        },
+        {
+         "g": 179263905,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:17:30",
+         "in_window": false
+        },
+        {
+         "g": 179266145,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:30:50",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d02": {
+       "exposure": 8231,
+       "k2": 13,
+       "k3": 11,
+       "frozen_alarms": 9,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 9,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262776,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:09:20",
+         "in_window": false
+        },
+        {
+         "g": 179263086,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:01:00",
+         "in_window": false
+        },
+        {
+         "g": 179263460,
+         "day": 6,
+         "t0_utc": "2026-10-22 02:03:20",
+         "in_window": false
+        },
+        {
+         "g": 179265964,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:00:40",
+         "in_window": false
+        },
+        {
+         "g": 179265993,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:05:30",
+         "in_window": false
+        },
+        {
+         "g": 179266419,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:16:30",
+         "in_window": false
+        },
+        {
+         "g": 179266624,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:50:40",
+         "in_window": false
+        },
+        {
+         "g": 179268121,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:00:10",
+         "in_window": false
+        },
+        {
+         "g": 179270082,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:27:00",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d03": {
+       "exposure": 8235,
+       "k2": 19,
+       "k3": 12,
+       "frozen_alarms": 11,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 11,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262667,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:51:10",
+         "in_window": false
+        },
+        {
+         "g": 179262704,
+         "day": 6,
+         "t0_utc": "2026-10-21 23:57:20",
+         "in_window": false
+        },
+        {
+         "g": 179265221,
+         "day": 6,
+         "t0_utc": "2026-10-22 06:56:50",
+         "in_window": false
+        },
+        {
+         "g": 179265315,
+         "day": 6,
+         "t0_utc": "2026-10-22 07:12:30",
+         "in_window": false
+        },
+        {
+         "g": 179265912,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:52:00",
+         "in_window": false
+        },
+        {
+         "g": 179265974,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:02:20",
+         "in_window": false
+        },
+        {
+         "g": 179267376,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:56:00",
+         "in_window": false
+        },
+        {
+         "g": 179268351,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:38:30",
+         "in_window": false
+        },
+        {
+         "g": 179268410,
+         "day": 6,
+         "t0_utc": "2026-10-22 15:48:20",
+         "in_window": false
+        },
+        {
+         "g": 179269123,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:47:10",
+         "in_window": false
+        },
+        {
+         "g": 179270085,
+         "day": 6,
+         "t0_utc": "2026-10-22 20:27:30",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d04": {
+       "exposure": 8233,
+       "k2": 7,
+       "k3": 3,
+       "frozen_alarms": 2,
+       "exposure_in_windows": 15,
+       "rows_without_time": 0,
+       "alarms": 2,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179263094,
+         "day": 6,
+         "t0_utc": "2026-10-22 01:02:20",
+         "in_window": false
+        },
+        {
+         "g": 179266822,
+         "day": 6,
+         "t0_utc": "2026-10-22 11:23:40",
+         "in_window": false
+        }
+       ]
+      },
+      "d06>d05": {
+       "exposure": 8237,
+       "k2": 40,
+       "k3": 29,
+       "frozen_alarms": 17,
+       "exposure_in_windows": 17,
+       "rows_without_time": 0,
+       "alarms": 17,
+       "alarms_in_windows": 0,
+       "alarm_list": [
+        {
+         "g": 179262962,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:40:20",
+         "in_window": false
+        },
+        {
+         "g": 179262970,
+         "day": 6,
+         "t0_utc": "2026-10-22 00:41:40",
+         "in_window": false
+        },
+        {
+         "g": 179264077,
+         "day": 6,
+         "t0_utc": "2026-10-22 03:46:10",
+         "in_window": false
+        },
+        {
+         "g": 179264830,
+         "day": 6,
+         "t0_utc": "2026-10-22 05:51:40",
+         "in_window": false
+        },
+        {
+         "g": 179265784,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:30:40",
+         "in_window": false
+        },
+        {
+         "g": 179265815,
+         "day": 6,
+         "t0_utc": "2026-10-22 08:35:50",
+         "in_window": false
+        },
+        {
+         "g": 179266096,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:22:40",
+         "in_window": false
+        },
+        {
+         "g": 179266235,
+         "day": 6,
+         "t0_utc": "2026-10-22 09:45:50",
+         "in_window": false
+        },
+        {
+         "g": 179266392,
+         "day": 6,
+         "t0_utc": "2026-10-22 10:12:00",
+         "in_window": false
+        },
+        {
+         "g": 179267354,
+         "day": 6,
+         "t0_utc": "2026-10-22 12:52:20",
+         "in_window": false
+        },
+        {
+         "g": 179267513,
+         "day": 6,
+         "t0_utc": "2026-10-22 13:18:50",
+         "in_window": false
+        },
+        {
+         "g": 179269167,
+         "day": 6,
+         "t0_utc": "2026-10-22 17:54:30",
+         "in_window": false
+        },
+        {
+         "g": 179269349,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:24:50",
+         "in_window": false
+        },
+        {
+         "g": 179269384,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:30:40",
+         "in_window": false
+        },
+        {
+         "g": 179269399,
+         "day": 6,
+         "t0_utc": "2026-10-22 18:33:10",
+         "in_window": false
+        },
+        {
+         "g": 179269767,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:34:30",
+         "in_window": false
+        },
+        {
+         "g": 179269820,
+         "day": 6,
+         "t0_utc": "2026-10-22 19:43:20",
+         "in_window": false
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

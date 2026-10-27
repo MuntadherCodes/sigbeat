@@ -1,0 +1,103 @@
+start Tue Oct 27 06:59:02 UTC 2026 head b4a6d9d dirty=0
+OPENBLAS_NUM_THREADS=1
+OMP_NUM_THREADS=1
+MKL_NUM_THREADS=1
+10000000
+[06:59:30] dedicated/F2 done
+[06:59:31] dedicated/F3 done
+[06:59:31] dedicated/F4 done
+[06:59:31] dedicated/F5 done
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+[06:59:31] dedicated/F7 done
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+[06:59:32] dedicated/D7 done
+/home/kt/sigphi-experiment/killtest/ktlib/analysis/curves.py:49: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r = spearmanr(centers, values).statistic
+[06:59:32] dedicated/F10 done
+[06:59:32] dedicated/F11 done
+[06:59:33] dedicated/LINKR done
+[06:59:36] dedicated/LINK done
+load-generator stalls, reported only: frozen-threshold alarms in stall windows, reference (days [6])
+windows 24 from stalls-d4-8.json; issues 0
+field               alarms in windows      exposure in windows
+dedicated/F2              0 of 19             102 of 49329     
+dedicated/F3              0 of 20             102 of 49329     
+dedicated/F4              0 of 13             102 of 49417     
+dedicated/F5              0 of 23             102 of 49417     
+dedicated/F7              0 of 13              87 of 49082     
+dedicated/D7              0 of 18              87 of 49076     
+dedicated/F10             0 of 0              102 of 49445     
+dedicated/F11             6 of 145            102 of 49445     
+dedicated/LINKR           4 of 105            508 of 247217    
+  d01>d02                      0 of 1         17 of 8239      
+  d01>d03                      1 of 7         17 of 8241      
+  d01>d04                      0 of 3         17 of 8240      
+  d01>d05                      0 of 7         17 of 8242      
+  d01>d06                      0 of 2         17 of 8243      
+  d02>d01                      0 of 2         17 of 8239      
+  d02>d03                      0 of 7         17 of 8241      
+  d02>d04                      0 of 5         17 of 8240      
+  d02>d05                      0 of 5         17 of 8242      
+  d02>d06                      0 of 2         17 of 8243      
+  d03>d01                      0 of 3         17 of 8239      
+  d03>d02                      1 of 4         17 of 8239      
+  d03>d04                      0 of 2         17 of 8240      
+  d03>d05                      0 of 5         17 of 8242      
+  d03>d06                      0 of 4         17 of 8243      
+  d04>d01                      0 of 6         17 of 8238      
+  d04>d02                      0 of 2         17 of 8238      
+  d04>d03                      1 of 3         17 of 8240      
+  d04>d05                      0 of 4         17 of 8242      
+  d04>d06                      1 of 2         16 of 8242      
+  d05>d01                      0 of 6         17 of 8239      
+  d05>d02                      0 of 2         17 of 8239      
+  d05>d03                      0 of 6         17 of 8241      
+  d05>d04                      0 of 2         17 of 8241      
+  d05>d06                      0 of 1         17 of 8243      
+  d06>d01                      0 of 2         17 of 8239      
+  d06>d02                      0 of 3         17 of 8239      
+  d06>d03                      0 of 2         17 of 8241      
+  d06>d04                      0 of 3         16 of 8240      
+  d06>d05                      0 of 2         17 of 8242      
+dedicated/LINK            0 of 295            506 of 247029    
+  d01>d02                     0 of 13         17 of 8231      
+  d01>d03                     0 of 19         17 of 8235      
+  d01>d04                     0 of 20         17 of 8233      
+  d01>d05                     0 of 16         17 of 8237      
+  d01>d06                     0 of 16         17 of 8239      
+  d02>d01                     0 of 10         17 of 8232      
+  d02>d03                     0 of 12         17 of 8235      
+  d02>d04                     0 of 11         17 of 8233      
+  d02>d05                      0 of 9         17 of 8237      
+  d02>d06                     0 of 16         17 of 8239      
+  d03>d01                      0 of 7         17 of 8232      
+  d03>d02                      0 of 9         17 of 8231      
+  d03>d04                      0 of 6         17 of 8233      
+  d03>d05                      0 of 8         17 of 8237      
+  d03>d06                      0 of 5         17 of 8239      
+  d04>d01                      0 of 3         17 of 8230      
+  d04>d02                      0 of 9         17 of 8229      
+  d04>d03                      0 of 5         17 of 8233      
+  d04>d05                      0 of 8         17 of 8237      
+  d04>d06                      0 of 8         15 of 8237      
+  d05>d01                     0 of 10         17 of 8232      
+  d05>d02                     0 of 16         17 of 8231      
+  d05>d03                      0 of 5         17 of 8235      
+  d05>d04                      0 of 5         17 of 8235      
+  d05>d06                      0 of 6         17 of 8239      
+  d06>d01                      0 of 4         17 of 8232      
+  d06>d02                      0 of 9         17 of 8231      
+  d06>d03                     0 of 11         17 of 8235      
+  d06>d04                      0 of 2         15 of 8233      
+  d06>d05                     0 of 17         17 of 8237      
+rc=0 end Tue Oct 27 06:59:37 UTC 2026
