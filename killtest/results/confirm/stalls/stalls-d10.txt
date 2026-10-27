@@ -1,0 +1,3 @@
+steps 188 (last (10, 188)), missing outputs 0, windows 0
+day 10: {'steps': 188, 'flagged_steps': 0, 'windows': 0, 'events': 1}
+events before/after the TSC switch: [0, 1]
