@@ -178,3 +178,56 @@ Stall analyses (a) days 7–10 and (b) not run (author's instruction).
   exploratory analysis with expectations written down first; it decides nothing.
 - Step 9 keeps the 10 GB cap and checks free memory first. If the ingest hits the cap, it is re-run with a higher cap
   after free memory is checked.
+
+## Step 4: verdict commit
+
+Commit `6032600`. Backup: `/out/sigphi-experiment-20261027T080633Z.bundle` (107 commits) and both Terraform states.
+
+## Step 5: before the fault run (08:06–08:07 UTC, read only)
+
+| Check | Result |
+| --- | --- |
+| Frozen model on c0 | `3235309dd477…` |
+| `kt-faults*` units on c0 | none; no `faults/` folder yet |
+| kt-health | all healthy, rc 0; age 0 on all six, jmx True; disk 61–62%, free 16.9–19.6 GB |
+| w1 | kt-runner inactive/dead, no kt-runner process, no cassandra-stress; `capacity-dedicated.json` `d72529f1…` |
+| `kt-fault.sh status`, d01–d06 | cpu, mem, disk inactive; qdisc fq_codel; dm-delay 0 ms; fio file absent; no revert timers |
+| `KT_DISK_IOPS` d04, d05 | 33172, 36960 = the day-1 baselines (`fio/d04-fio-baseline.json` 33,172.91, `d05-…` 36,960.98; DAY1.md:302–303 33,172 and 36,960). `kt-fio-baseline.sh` writes the integer part. DAY10.md's "33,173 and 36,961" are a rounding error in the plan, not a mismatch: the values on the nodes match the day-1 record exactly. Author (27 Oct): going ahead was right; for the rest of the day, stop on anything unexpected that is not clearly a mistake in our own notes |
+| nodetool | none used |
+
+## Step 6: fault run started
+
+- **Started:** 08:07:20 UTC, from c0:
+  `systemd-run --unit=kt-faults -p KillMode=mixed -p TimeoutStopSec=600 -p StandardOutput=append:…/faults/kt-faults.out
+  -p StandardError=append:…/faults/kt-faults.out /usr/local/bin/kt-faults --config /opt/sigphi/killtest/config/confirm.yaml
+  run --hosts /opt/sigphi/killtest/hosts.json --work /opt/sigphi/results/confirm/work --day 11`
+- **Unit:** active/running, MainPID 59869, `NRestarts=0`, `Restart=no`, `KillMode=mixed`, `TimeoutStopUSec=10min`.
+- **`kt-faults.out`:** "code matches results/confirm/CODE_MANIFEST.sha256"; the clean start gave revert-all rc=0 on all
+  six (08:07:20–08:07:23); stop-hold matched nothing (its three lines).
+- **On w1:** the episode-1 hold, `… hold --arm dedicated … --level 60 --seconds 2940 --tag ep1 --day 11 --seq 9001`.
+- **Episode 1 (d01, net, 60%):** load start 08:07:24; settle 08:07:24–08:09:25 (seq 5001, 120.4 s); gate 08:09:25–08:24:49
+  (seq 5002, 924.2 s): timed out, so the episode is flagged `gate_flagged`. No gate crash (no `faults.jsonl` until the
+  episode's record). Expected fault 08:29:49–08:44:49 and episode end about 08:54:49. At 08:25 on w1 the hold was
+  running, and `d11-s9001.out` had 1,066 `total,` rows at 2,743 op/s (= 60% × 4,572.30). kt-health: all healthy.
+
+## Step 7: after episode 2 started (09:11–09:13 UTC, read only)
+
+- **kt-faults.out:** "[dedicated] episode 1 net 60% on d01: done (gate timed out, flagged)", then "[dedicated] episode
+  1's client output is still there: /var/lib/sigphi-kt/runner/dedicated/stress/d11-s9001.out". The episode's hold stop
+  sent SIGTERM to group 1073751; nothing was left running and no SIGKILL was needed.
+- **faults.jsonl, episode 1** (complete):
+  - `fault` net, `params` ["1", "0.5"], node d01, 60%, client output `…/d11-s9001.out`;
+  - `gate_flagged` true, `gate_wait_s` 924.2;
+  - `baseline_start` 08:24:49.3, `fault_start` 08:29:51.8, `fault_end` 08:44:54.1 (902.3 s), `recovery_end`
+    08:54:54.1 (600.0 s). The 2.5 s between the end of the baseline and `fault_start` is the ssh call.
+- **c0 step log** (`runner/dedicated-faults/steps.jsonl`), seq 5001–5005: settle 120.4 s, gate 924.2 s, baseline 300.0 s,
+  fault 904.8 s, recovery 600.0 s.
+- **w1:**
+  - `d11-s9001.out` is 1,812,988 bytes (08:54) and has 2,846 `total,` rows, time 1.0–2,846.0 s. Every row has
+    errors 0. The largest max latency is 536.3 ms, in the first row (JVM start). There is no closing summary
+    (killed), as on 17 Oct.
+  - seq 9001 in `steps.jsonl`: rc −15 (the hold stop, as on 17 Oct), 08:07:25–08:54:57, achieved/offered 0.99986
+    (2,743.0 of 2,743.4 op/s), loadgen CPU 0.209, worst interval 141.6 ms, `p99_ms` and `errors` null (no summary).
+  - `d11-s9002.out` exists (654,832 bytes at 09:12).
+- **Episode 2 (d03, ddelay, 60%):** settle 08:54:58–08:56:59; gate 08:56:59–09:12:27 (927.9 s): timed out, flagged.
+  No `gate_crash` in `faults.jsonl`.
