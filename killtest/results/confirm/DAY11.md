@@ -118,3 +118,63 @@ results/confirm/stalls/alarms-d7-10.json`) run only after the registered verdict
 - **Exit status.** After an abort, kt-faults returns 0 when no error was raised, so `Result=success` /
   `ExecMainStatus=0` does not by itself mean the run finished. Step 8 also checks 22 episode lines in `faults.jsonl`,
   each with `recovery_end`. The aborted episode's record is appended without `recovery_end`.
+
+## Author's approvals for steps 6 and 8 (27 Oct, with the go for step 3)
+
+- Step 6: `systemd-run` gets `-p KillMode=mixed -p TimeoutStopSec=600` in addition to DAY10.md's command.
+- Step 8: besides `Result`/`ExecMainStatus`, check 22 `"event": "episode"` lines in `faults.jsonl`, each with
+  `recovery_end`.
+
+## Step 3: registered verdict, days 7–10
+
+- **Before:** `git status` clean (`798b031`). `kt status`: ingested [2–6], frozen yes, verdict "-". `model.json`
+  `3235309dd477…` = `model.sha256`.
+- **Job:** `results/confirm/tools/verdict.sh` (DAY10.md's template plus the env and limit echo and the peak-RSS wrapper
+  of `stall_freeze.sh`), run with `nohup setsid` and logged to `results/confirm/logs/verdict-2026-10-27.log`. Checked
+  once on the ingest process: the three BLAS variables are 1, `Max address space` is 10,240,000,000 and it has 1
+  thread.
+
+| Stage | rc | Time | Peak RSS |
+| --- | --- | --- | --- |
+| ingest days 2–10 | 0 | 1,321 s (07:15:42–07:37:43) | 7,742 MB |
+| verdict days 7–10 | 0 | 1,273 s (to 07:58:56) | 2,324 MB |
+
+- **Checks after the job:**
+  - `verdict.json`: `issues` [], `model_sha256` `3235309d…`, `test_days` [7, 8, 9, 10], git `798b031` clean, ci 0.9,
+    reps 1,000, deviation null.
+  - `ingest.json`: the diff changes only `intervals`, `days` and `links`; x100 is unchanged on all six. Each node has
+    77,743–77,744 intervals.
+  - `ingest_log.jsonl`: one line, days 2–10, `unsealed` false.
+  - `refit_differs` [] on every field.
+- **Warnings** (the freeze's types, DAY7.md §7):
+  - `RuntimeWarning: divide by zero encountered in log` ×8;
+  - `ConstantInputWarning` (`curves.py:49`) ×1.
+
+**Words, from `verdict.json`** (`arms.dedicated.fields.<f>`):
+
+| Field | Word | Check results |
+| --- | --- | --- |
+| F2 | conditional | bias between (node max 0.273 Δ₀); noise go 0.985; FA between (implied 10.1 > 2.0; k2 ub 1.334 ≤ 1.972); detection go (25%: 380 s) |
+| F3 | kill | bias between (node max 0.836 Δ₀); noise go 0.992; FA **kill** (implied at +70% h 16.3 > 1); detection **kill** (50%: 730 s > 600 s) |
+| F4 | go | counts go (cost at ub 0.006 ≤ 11.4); FA go |
+| F5 | go | counts go (cost at ub 2.29); FA go (k2 ub 2.317 ≤ 3.695; implied 0.147) |
+| F7 | kill | bias between (node max 0.360 Δ₀); noise go 1.082; FA **kill** (implied 35.8, at +70% h 10.8 > 1; d01 211); detection go (25%: 90 s) |
+| D7 | kill | bias between (node max 0.299 Δ₀); noise between 1.105; FA **kill** (implied at +70% h 8.1; d01 237); detection go (25%: 100 s) |
+| F10 | go | counts go (R 0 [0, 0]: no counts on days 6–10); FA go (ratio n/a: 0 excursions on day 6) |
+| F11 | go | counts go (R 1.030 [1.016, 1.043], cost at ub 2.39); FA go (k2 ub 1.111 ≤ 3.188; implied 0.151) |
+| LINKR | go | counts go (R 1.035 [1.022, 1.048], cost at ub 2.26); FA go (k2 ub 1.424 ≤ 2.751; implied 0.141) |
+| LINK (reported only) | kill | bias between (node max 0.517 Δ₀); FA **kill** (implied 614, at +70% h 244) |
+
+The roll-up printed: cpu kept (F2, F4), memory kept (F5), disk dropped, network kept (F10, F11, LINKR). Under A10
+section 4, a resource is confirmed only after its real-fault check.
+
+Stall analyses (a) days 7–10 and (b) not run (author's instruction).
+
+## Author's notes for the record (27 Oct, with the go for steps 4–6)
+
+- `CONFIRM_REPORT.md` uses A10's words: nothing is "kept" or confirmed until the fault checks are in. H-DISK is not
+  confirmed (F7-rel kill); H-NET's healthy part is met by F11 and LINKR.
+- d01's F7-rel and D7-rel alarms are not examined now. They are examined after the fault-day report, as a labelled
+  exploratory analysis with expectations written down first; it decides nothing.
+- Step 9 keeps the 10 GB cap and checks free memory first. If the ingest hits the cap, it is re-run with a higher cap
+  after free memory is checked.
