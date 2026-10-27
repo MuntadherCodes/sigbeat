@@ -1,0 +1,73 @@
+load-generator stalls, reported only: frozen-threshold alarms in stall windows, test (days [7, 8, 9, 10])
+windows 42 from stalls-d4-8.json, stalls-d8.json, stalls-d9.json, stalls-d10.json; issues 0
+field               alarms in windows      exposure in windows
+dedicated/F2              0 of 87            1380 of 197714    
+dedicated/F3              0 of 70            1380 of 197714    
+dedicated/F4              0 of 30            1386 of 197831    
+dedicated/F5              4 of 133           1386 of 197831    
+dedicated/F7              2 of 95            1377 of 197359    
+dedicated/D7              0 of 104           1379 of 197327    
+dedicated/F10             0 of 0             1386 of 197815    
+dedicated/F11            53 of 518           1386 of 197815    
+dedicated/LINKR          10 of 579           6928 of 989029    
+  d01>d02                      1 of 8        231 of 32969     
+  d01>d03                     0 of 12        231 of 32976     
+  d01>d04                     0 of 19        231 of 32976     
+  d01>d05                     0 of 31        231 of 32976     
+  d01>d06                     1 of 25        231 of 32969     
+  d02>d01                      1 of 7        231 of 32946     
+  d02>d03                     0 of 32        231 of 32976     
+  d02>d04                     0 of 26        231 of 32973     
+  d02>d05                     0 of 17        230 of 32973     
+  d02>d06                     0 of 22        231 of 32970     
+  d03>d01                     0 of 19        231 of 32947     
+  d03>d02                     2 of 48        231 of 32970     
+  d03>d04                     0 of 16        231 of 32974     
+  d03>d05                     0 of 21        231 of 32969     
+  d03>d06                     0 of 15        231 of 32968     
+  d04>d01                     0 of 25        231 of 32947     
+  d04>d02                     1 of 21        231 of 32967     
+  d04>d03                     1 of 10        231 of 32974     
+  d04>d05                     0 of 19        231 of 32976     
+  d04>d06                     0 of 21        231 of 32966     
+  d05>d01                     0 of 24        231 of 32947     
+  d05>d02                     2 of 22        230 of 32967     
+  d05>d03                     0 of 16        231 of 32969     
+  d05>d04                     0 of 12        231 of 32976     
+  d05>d06                     0 of 14        231 of 32970     
+  d06>d01                     0 of 21        231 of 32946     
+  d06>d02                     1 of 21        231 of 32970     
+  d06>d03                     0 of 10        231 of 32974     
+  d06>d04                     0 of 13        231 of 32972     
+  d06>d05                     0 of 12        231 of 32976     
+dedicated/LINK            8 of 887           6896 of 988433    
+  d01>d02                     1 of 20        230 of 32946     
+  d01>d03                     0 of 49        230 of 32960     
+  d01>d04                     0 of 68        230 of 32960     
+  d01>d05                     0 of 46        230 of 32960     
+  d01>d06                     0 of 65        230 of 32947     
+  d02>d01                     0 of 24        230 of 32926     
+  d02>d03                     0 of 15        230 of 32960     
+  d02>d04                     0 of 15        230 of 32954     
+  d02>d05                     0 of 10        228 of 32954     
+  d02>d06                     1 of 28        230 of 32949     
+  d03>d01                     0 of 13        230 of 32928     
+  d03>d02                     0 of 21        230 of 32948     
+  d03>d04                     0 of 17        230 of 32956     
+  d03>d05                     0 of 17        230 of 32946     
+  d03>d06                     0 of 13        230 of 32945     
+  d04>d01                     0 of 16        230 of 32928     
+  d04>d02                     1 of 21        230 of 32942     
+  d04>d03                     0 of 15        230 of 32956     
+  d04>d05                     0 of 17        230 of 32960     
+  d04>d06                     1 of 21        230 of 32941     
+  d05>d01                     1 of 82        230 of 32928     
+  d05>d02                     1 of 59        228 of 32942     
+  d05>d03                     0 of 25        230 of 32946     
+  d05>d04                     0 of 42        230 of 32960     
+  d05>d06                     1 of 25        230 of 32949     
+  d06>d01                     0 of 15        230 of 32926     
+  d06>d02                     1 of 28        230 of 32948     
+  d06>d03                     0 of 48        230 of 32956     
+  d06>d04                     0 of 15        230 of 32952     
+  d06>d05                     0 of 37        230 of 32960     

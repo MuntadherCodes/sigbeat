@@ -231,3 +231,61 @@ Commit `6032600`. Backup: `/out/sigphi-experiment-20261027T080633Z.bundle` (107 
   - `d11-s9002.out` exists (654,832 bytes at 09:12).
 - **Episode 2 (d03, ddelay, 60%):** settle 08:54:58–08:56:59; gate 08:56:59–09:12:27 (927.9 s): timed out, flagged.
   No `gate_crash` in `faults.jsonl`.
+
+## Stall analyses (b) and (a), test days (load-generator stalls, reported only)
+
+Run on the laptop during the fault run, after the registered verdict (`6032600`). The fault run was only read from c0.
+Free memory before each job: 14.5 GB available. These results decide nothing; the registered verdict stands.
+
+### (b) Masked verdict
+
+- **Job:** `results/confirm/tools/stall_verdict.sh` (as `stall_freeze.sh`: single-threaded BLAS, 10 GB cap), log
+  `logs/stall-verdict-2026-10-27.log`. It ran 09:13:28–10:00:04: rc 0, 2,795 s, peak RSS 7,737 MB. Checked on the ingest
+  process: BLAS variables 1, address space 10,240,000,000, 1 thread.
+  `stall_mask_rerun.py verdict --windows stalls-d4-8.json stalls-d8.json stalls-d9.json stalls-d10.json` (unchanged),
+  then `compare --out results/confirm/stalls/compare.json`.
+- **Mask:** 42 windows. Each node: day 4 19 intervals, day 5 0, day 6 17 (as in the masked freeze), day 7 102, day 8
+  72, day 9 72, day 10 0. For d01, usable −84/−65/−52 and fa_set −94/−72/−65 on days 7/8/9 (`stall_mask.json`).
+- **`work-stall/stages/verdict.json`:** `issues` [], model `ddb2b899…` (the committed masked freeze), test days
+  [7–10], git `2fccfea` clean. x100 equal to the registered `ingest.json` on all six. Warnings: the same types and
+  counts as the registered verdict (divide by zero in log ×8, ConstantInputWarning ×1).
+- **Result:** every field has the same word as the registered verdict, and the resource roll-up is the same.
+
+| Field | Registered | Masked | Key numbers, registered → masked |
+| --- | --- | --- | --- |
+| F2 | conditional | conditional | node bias 0.273 → 0.268 Δ₀; implied 10.12 → 10.50 |
+| F3 | kill | kill | implied at +70% h 16.33 → 16.84; T_D 50% 730 → 750 s |
+| F4 | go | go | R ub 0.7226 → 0.7229 |
+| F5 | go | go | cost at ub 2.29 → 2.28 |
+| F7 | kill | kill | implied 35.78 → 33.03; at +70% h 10.78 → 9.82; noise 1.082 → 1.066 |
+| D7 | kill | kill | node bias 0.299 → 0.190 Δ₀; noise 1.105 → 1.033; implied 41.14 → 22.50; at +70% h 8.15 → 1.77 |
+| F10 | go | go | no counts |
+| F11 | go | go | R ub 1.0434 → 1.0428; k2 ub 1.111 → 1.082 |
+| LINKR | go | go | R ub 1.0478 → 1.0477; k2 ub 1.424 → 1.430 |
+| LINK (reported only) | kill | kill | implied 614.3 → 615.2 |
+
+### (a) Alarms in stall windows, days 7–10
+
+- **Run:** `stall_alarms.py test --windows stalls-d4-8.json stalls-d8.json stalls-d9.json stalls-d10.json --out
+  results/confirm/stalls/alarms-d7-10.json`, detached with the same caps, log `logs/stall-alarms-d7-10.log`. It ran
+  10:01–10:02: rc 0, 62 s, peak RSS 2,310 MB.
+- **Check:** `issues` [], so every unit's exposure, k2, k3 and frozen_alarms equal `verdict.json`'s `fa.per_unit_test`.
+  Model `3235309d…`; `verdict.json` `9edeabba…`; git `2fccfea` clean. Same warning types.
+
+| Field | Alarms in windows | Exposure in windows (intervals) |
+| --- | --- | --- |
+| F2 | 0 of 87 | 1,380 of 197,714 |
+| F3 | 0 of 70 | 1,380 of 197,714 |
+| F4 | 0 of 30 | 1,386 of 197,831 |
+| F5 | 4 of 133 | 1,386 of 197,831 |
+| F7 | 2 of 95 | 1,377 of 197,359 |
+| D7 | 0 of 104 | 1,379 of 197,327 |
+| F10 | 0 of 0 | 1,386 of 197,815 |
+| F11 | 53 of 518 | 1,386 of 197,815 |
+| LINKR | 10 of 579 | 6,928 of 989,029 |
+| LINK (reported only) | 8 of 887 | 6,896 of 988,433 |
+
+- F11's 53 alarms in windows fall in 11 windows, 1–6 nodes each, on days 7–9. None fall on day 10, which has no
+  windows.
+- LINKR's 10 fall in 6 windows; 5 of them in one, 25 Oct 03:32.
+- Per-link rows are in `alarms-d7-10.txt`, and every alarm with its time is in `alarms-d7-10.json`.
