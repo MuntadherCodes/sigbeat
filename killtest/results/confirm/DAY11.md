@@ -509,8 +509,9 @@ file.
     and in the pre-destroy state copies `/out/terraform-confirm.tfstate.20261028T103207Z` and `…105840Z`.
 
 **Cost (an estimate until the DigitalOcean invoice).**
-- lon1: from 16 Oct 11:42:51 to 28 Oct 11:11:13 UTC, 287.47 h. The finish time is the state's last write; the
-  droplets were removed about a minute before it, so this slightly overstates the cost.
+- lon1: from 16 Oct 11:42:51 to 28 Oct 11:11:13 UTC, 287.47 h. The finish time is the state's last write. The apply
+  log shows the whole destroy took about 26 s and the droplets were gone a second or two before that write, so it
+  overstates the cost by at most a few seconds.
 - Rates are DigitalOcean's `price_hourly` from the state.
 
 | Size | Count | $/h each | $/h | Cost |
