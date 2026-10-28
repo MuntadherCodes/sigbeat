@@ -414,3 +414,34 @@ and gave rc 0:
 
 The output is `results/confirm/stalls/stalls-d11.json` and `.txt`. A second run to the scratchpad gave an identical
 file.
+
+## Step 11: data archive (28 Oct, 10:19–10:29 UTC)
+
+- **Before the tar:**
+  - Final `kt-sync --captures` at 10:19 UTC (compaction history through cqlsh, no nodetool): rc 0, 1,722 raw files.
+    `/opt/sigphi/results/killtest` absent on c0.
+  - rsync after a prefix check of the six grown `df-*.jsonl`: rc 0. It added six
+    `compaction_history-d0x-20261028T101913.csv` and the 28 Oct 09:00 raw file per node.
+  - Stress outputs: 3,434 = w1's. Laptop kill-test count 0.
+- **Copies outside the repository, `~/confirm-archive/` (1.7 GB):**
+  - `nodes/d0x/cassandra-logs/`: each node's `/opt/cassandra/logs` (27 files each, equal to the node's count);
+  - `w1/sigphi-kt/`: w1's `/var/lib/sigphi-kt` (3,467 files = w1's);
+  - `w1/sysstat/`: 18 files = w1's. It starts at `sar19`/`sa20`; earlier days had been rotated away on w1;
+  - `w1/journal-kernel.txt`: `journalctl -k -b 0`, from boot (16 Oct 11:43:14), 617 lines;
+  - `c0/journal-kt-faults.txt`, `c0/faults/` (`faults.jsonl`, `kt-faults.out`), and `c0/work/` (frozen model,
+    `config.json`, `ingest.json`).
+- **Archive:** `/out/confirm-data-20261028T102458Z.tar`
+  - 6,027,786,240 bytes;
+  - SHA-256 `0cb2b9c469b86ba800ea9db37f6cd3a51590e9255170005aed0f679a3122fadb`;
+  - 9,015 files plus `MANIFEST.sha256` (SHA-256 of every file), 9,016 entries.
+- **Contents:**
+  - From `results/confirm/`: `raw/`, `runner/` (stress outputs and `dedicated-faults/` included), `faults/`,
+    `captures/`, `fio/`, `work/`, `work-stall/`, `stalls/`, `logs/`, `figs/`;
+  - from `results/confirm/` also `CONFIRM_REPORT.md`, `CONFIRM_REPORT_ERRATA.md`, `CODE_MANIFEST.sha256`,
+    `freeze-inputs.sha256`, `hosts.json`, both capacity files and the five probe files;
+  - all of `~/confirm-archive/`.
+- **Check:**
+  - Extracted to the scratchpad: `sha256sum -c` OK on all 9,015 files, then the extraction was deleted.
+  - The copy in `/out` has the same SHA-256 as the original, `/home/kt/confirm-data-20261028T102458Z.tar`.
+- **Committed with this section:** the 12 data files of the final capture (six compaction-history CSVs and six
+  `df-*.jsonl`).
