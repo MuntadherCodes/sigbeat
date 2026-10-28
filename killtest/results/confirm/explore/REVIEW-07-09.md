@@ -178,6 +178,51 @@ It did not re-run the sensitivity version A of EXPLORE-07, the healthy checks of
 part of EXPLORE-08 §3, or the compaction and gap shares. It did not change any file but this one, and it proposes
 no change: the correction of EXPLORE-08 §3 is the author's call.
 
+## 7. Addendum, 2026-10-28 (later): the refault candidate's healthy checks, recomputed
+
+Asked for by the author after the review, and written after the corrections of commit `3605e37` (the EXPLORE-08
+erratum and the parser fix, made by the review's own session at the author's request). The refault candidate MREF's
+healthy checks on days 7–10 were recomputed with the review's own script `rv_m_mref.py` (appendix): the field (file
+refaults per request, x = `x_req`), the segment keys, the count curve (binned rates of width 0.1 in ln x, at least 6
+intervals a bin, weighted PAVA towards the Spearman direction, 10 % range margin, negative-binomial size by moments),
+the expected counts, the count-CUSUM increments (the NB log-likelihood ratio at r₀ = 3 with μ floored at 0.1), the
+paths and excursions, the bootstrap of the observed/expected ratio (1,000 replicates over training and test segments
+with the exploration's seed), the conditional-binomial ratio bound and the judges' rules are all re-implemented. The
+one borrowed frozen routine is the Brook–Evans chain ARL (`ktlib.analysis.cusum.arl_count`), used for the thresholds,
+the cost multipliers, the ratio go line and the implied rate; it is cross-checked by Monte Carlo of the fitted
+negative-binomial CUSUM.
+
+**Result: go, as `EXPLORE-09.md` reports,** and every compared number equals `tables/x09_MREF.json` to at least 1e-6
+relative:
+
+| Quantity | EXPLORE-09 (`x09_MREF.json`) | Recomputed |
+| --- | --- | --- |
+| Frozen thresholds h₀ / h | d01 11.1313 / 14.1368, d02 10.9811 / 13.9460, d03 10.8873 / 13.8268, d04 11.0562 / 14.0414, d05 10.9061 / 13.8507, d06 10.8497 / 13.7792 | identical |
+| Day-6 reference excursions (exposure, k = 2, k = 3, frozen) | d01 8230 / 19 / 14 / 10, d02 8228 / 8 / 6 / 5, d03 8240 / 2 / 2 / 1, d04 8241 / 4 / 4 / 4, d05 8238 / 5 / 3 / 1, d06 8240 / 2 / 2 / 1 | identical |
+| Floor rate, ratio go line | 1.15635e-8, 3.5615 | identical |
+| Counts check | obs/exp 1.01694, 90 % interval [0.99838, 1.03335]; cost 2.4193× the budget at the upper bound (go line 11.4×), 0.9466× at the lower (kill line 118×); per node 0.8236, 1.0591, 1.0788, 1.0061, 0.9599, 1.0187; by bin 0.934–1.098; **go** | identical |
+| False alarms | k = 2: 226 in 197,831 intervals against 40 in 49,417 on day 6, ratio 1.4113, upper bound 1.78995 ≤ 3.5615; k = 3: 195 against 31; implied 0.15464× (kill half 3.1e-6×); per node k = 2 / k = 3 / frozen 115 / 103 / 68, 51 / 42 / 34, 21 / 17 / 12, 13 / 12 / 9, 8 / 6 / 3, 18 / 15 / 9; **go** | identical |
+| Coverage | 0.99986 | identical |
+| Verdict | go | go |
+
+**Monte Carlo cross-check of the chain** (30 million simulated intervals per node at h₀ and 50 million at h; the
+bin drawn with the frozen weights, counts negative-binomial at the frozen μ₀ and size; NB sizes 4.9–9.6): the
+false-alarm rate at h₀ times the target is 0.87, 1.02, 0.83, 0.98, 1.11, 0.89 for d01–d06 (chain 0.98–0.99; 46–61
+alarms each, so about ±14 %); the cost at h₀ under the interval's upper ratio 2.34, 2.79, 2.23, 2.21, 1.96, 2.43
+(chain 2.37–2.45); the implied rate at h 0.21, 0.13, 0.19, 0.11, 0.15, 0.17 (chain 0.146–0.162; 10–19 alarms each).
+The chain's thresholds and rates hold within the sampling error, and every quantity is far from its line.
+
+Notes. The by-bin ratios print identically in both outputs; the script's equality flag for that one entry reads
+False only because its keys are integers and the json's are strings. A first run of the script stopped at the 10 GB
+cap inside the library's default count-table cache (4,096 tables of up to 30 MB) during the go-ratio bisection, the
+trap the kill test's EXPLORE-05 log records; the bounded 64-table cache the explorations use fixed it. Run: 439 s,
+peak 2,057 MB, single-threaded BLAS, 10 GB cap. What this shows: EXPLORE-09's go for MREF follows from the plan's
+definition and the frozen procedure, re-derived independently apart from the chain, which the Monte Carlo confirms.
+It does not re-examine the plan's choice of candidate or the procedure itself. The parser-fix check of commit
+`3605e37` (`rv_j_fixcheck.py`, appendix) is kept here too: with the fixed `parse_sar`, CPU and device records share
+their stamps on all 1,287 samples and dm-0 await correlates 0.9995 (d01) and 0.9857 (d05) with the collector's ms per
+I/O at the stamped time, 0.03 and 0.20 one day off.
+
 ## Appendix: the review's scripts, as run
 
 Run from `killtest/` as `.venv/bin/python -I <script> <output folder>` with single-threaded BLAS and `ulimit -v
@@ -1122,4 +1167,475 @@ for n in ("d01", "d05"):
     out[n] = res
     print(n, json.dumps(res, indent=1), flush=True)
 json.dump(out, open(sys.argv[1] + "/rv_i_devclock.json", "w"), indent=1)
+```
+
+### rv_j_fixcheck.py
+
+```python
+"""Check of the parser fix: x08_d01disk.parse_sar (fixed) on d01 and d05; dm-0 await against the collector's own
+dm-0 ms per I/O over the same 10 minutes, at the stamped time and one day either side; CPU vs DEV block stamps."""
+import glob, json, sys
+import numpy as np, pandas as pd
+sys.path.insert(0, "/home/kt/sigphi-experiment/killtest/results/confirm/explore")
+import x08_d01disk as X8   # the fixed parser (x_common chdir's to killtest/)
+SAR = "/home/kt/confirm-explore/hostdata/confirm-archive/final-hostdata"
+IV = "/home/kt/sigphi-experiment/killtest/results/confirm/work/intervals"
+out = {}
+for n in ("d01", "d05"):
+    cp, dv = [], []
+    for f in sorted(glob.glob(f"{SAR}/{n}/sysstat/sar*")):
+        a, b = X8.parse_sar(f); cp.append(a); dv.append(b)
+    cpu = pd.concat(cp, ignore_index=True).drop_duplicates("t"); dev = pd.concat(dv, ignore_index=True).drop_duplicates(["t", "dev"])
+    dm = dev[dev["dev"] == "dm-0"]
+    d = pd.read_csv(f"{IV}/{n}.csv.gz", usecols=["t0", "t1", "day", "d_dm_reads", "d_dm_writes", "d_dm_rms", "d_dm_wms"])
+    d = d[d["day"].between(6, 11)]
+    t = d["t1"].to_numpy(float); ios = (d["d_dm_reads"] + d["d_dm_writes"]).to_numpy(float); ms = (d["d_dm_rms"] + d["d_dm_wms"]).to_numpy(float)
+    lo, hi = d["t0"].min(), d["t1"].max()
+    dm = dm[(dm["t"] > lo + 86400) & (dm["t"] <= hi - 86400)]
+    T = dm["t"].to_numpy(float); aw = dm["await"].to_numpy(float)
+    res = {"cpu_stamps_with_dm0_at_same_second": int(np.isin(cpu["t"].to_numpy(), dev[dev["dev"] == "dm-0"]["t"].to_numpy()).sum()), "cpu_samples": int(len(cpu))}
+    for lab, shift in (("as stamped", 0.0), ("+1 day", 86400.0), ("-1 day", -86400.0)):
+        v = np.array([ms[(t > TT - shift - 600) & (t <= TT - shift)].sum() / max(ios[(t > TT - shift - 600) & (t <= TT - shift)].sum(), 1e-9) for TT in T])
+        ok = np.isfinite(v) & (v > 0)
+        res[lab] = {"n": int(ok.sum()), "corr": round(float(np.corrcoef(v[ok], aw[ok])[0, 1]), 4), "median_ratio": round(float(np.median(aw[ok] / v[ok])), 3)}
+    out[n] = res
+    print(n, json.dumps(res), flush=True)
+json.dump(out, open(sys.argv[1] + "/rv_j_fixcheck.json", "w"), indent=1)
+```
+
+### rv_m_mref.py
+
+```python
+"""Review addendum (EXPLORE-09): the refault candidate MREF's healthy checks on days 7-10, recomputed from the interval
+tables with the review's own code: the field (file refaults per request, x = x_req), the segment keys, the count curve
+(binned rates of width 0.1 in ln x, at least 6 intervals a bin, weighted PAVA towards the Spearman direction, 10 %
+range margin, NB size by moments), the expected counts, the count-CUSUM increments (NB log-likelihood ratio at r0 = 3,
+mu floored at 0.1), paths and excursions, the bootstrap of the observed/expected ratio (1,000 reps over training and
+test segments, the same seed as the exploration), the conditional-binomial ratio bound and the judges' rules. The one
+borrowed frozen routine is the Brook-Evans chain ARL (ktlib.analysis.cusum.arl_count), used for the threshold, the cost
+multipliers, the ratio go line and the implied rate; the threshold is cross-checked by Monte Carlo. Every number is
+compared with tables/x09_MREF.json."""
+import hashlib, json, math, os, resource, sys, time
+import numpy as np, pandas as pd, yaml
+from scipy import stats
+from scipy.stats import spearmanr
+sys.path.insert(0, "/home/kt/sigphi-experiment/killtest")
+from ktlib.analysis.cusum import arl_count  # noqa: E402   the borrowed chain
+import functools  # noqa: E402
+from ktlib.analysis import cusum as _K  # noqa: E402
+_K._count_table_cached = functools.lru_cache(maxsize=64)(_K._count_table)   # the bounded count-table cache (EXPLORE-05's rule):
+# the library's default keeps 4,096 tables of up to 30 MB each and runs into the 10 GB cap during the go-ratio bisection
+
+KT = "/home/kt/sigphi-experiment/killtest"
+OUT = sys.argv[1]
+T0 = time.time()
+cfg = yaml.safe_load(open(f"{KT}/config/confirm.yaml"))
+A = cfg["analysis"]
+NODES = list(cfg["arms"]["dedicated"]["nodes"])
+CD, RD, FD, TEST = list(cfg["days"]["curve"]), int(cfg["days"]["reference"]), list(cfg["days"]["final_training"]), list(cfg["days"]["test"])
+PCT = list(A["load_bins_pct"]); NBIN = len(PCT)
+WIDTH, MIN_N, MARGIN = float(A["bin_width_lnx"]), int(A["min_intervals_per_curve_bin"]), math.log(1.0 + float(A["range_margin_frac"]))
+SEG, SKIP = int(A["segment_intervals"]), int(round(float(cfg["schedule"]["transient_s"]) / 10.0))
+R0, MU_MIN = float(A["count_design_ratio"]), float(A["count_llr_min_mu"])
+TARGET = (7 * 24 * 3600 // int(cfg["interval_s"])) * float(A["n_cusums_per_pair"]) / float(A["target_fa_per_pair_week"])
+ALLOW, CI, REPS, MIN_REQ = float(A["threshold_allowance"]), float(A["bias"]["ci"]), int(A["bootstrap_reps"]), int(A["min_req_per_interval"])
+LN10 = math.log(10.0)
+X09 = json.load(open(f"{KT}/results/confirm/explore/tables/x09_MREF.json"))
+print(f"target ARL {TARGET:.0f} intervals; days curve {CD} ref {RD} final {FD} test {TEST}", flush=True)
+
+# ------------------------------------------------------------------ the frame
+COLS = ["node", "g", "day", "seq", "step_start", "bin", "usable", "fa_set", "ok", "hot", "req", "x_req", "d_vm_workingset_refault_file"]
+F = {}
+for n in NODES:
+    d = pd.read_csv(f"{KT}/results/confirm/work/intervals/{n}.csv.gz", usecols=COLS, low_memory=False)
+    d = d[d["day"].between(min(CD + FD), max(TEST))].copy()
+    for c in ("usable", "fa_set", "ok", "hot"):
+        d[c] = d[c].astype(str).str.lower().isin(["true", "1", "1.0"])
+    d["usable"] = d["usable"] & ~d["hot"]                      # A7: hotspot coordinator intervals out
+    d["bin"] = pd.to_numeric(d["bin"], errors="coerce").fillna(-1).astype(int)
+    n_ = d["d_vm_workingset_refault_file"].astype(float); w = d["req"].astype(float); x = d["x_req"].astype(float)
+    ok = d["ok"] & (d["req"] >= MIN_REQ)
+    valid = ok & np.isfinite(n_) & (n_ >= 0) & np.isfinite(w) & (w > 0) & (x > 0) & np.isfinite(x)
+    d["n"] = n_.where(valid); d["w"] = w.where(valid); d["lnx"] = np.log(x.where(valid)); d["valid"] = valid
+    g0 = np.round(pd.to_numeric(d["step_start"], errors="coerce") / 10.0) + SKIP
+    chunk = np.floor((d["g"] - g0) / float(SEG))
+    day, seq = pd.to_numeric(d["day"], errors="coerce"), pd.to_numeric(d["seq"], errors="coerce")
+    okk = (day >= 0) & (seq >= 0) & np.isfinite(chunk) & (chunk >= 0)
+    d["segkey"] = (day.fillna(-1) * 1_000_000 + seq.fillna(-1) * 1_000 + chunk.fillna(-1)).where(okk, -1).astype("int64")
+    F[n] = d.sort_values("g").reset_index(drop=True)
+print("frames loaded", {n: len(F[n]) for n in NODES}, f"{time.time()-T0:.0f}s", flush=True)
+
+
+# ------------------------------------------------------------------ count curve (own implementation)
+def pava(y, w, increasing=True):
+    y = np.asarray(y, float); w = np.asarray(w, float)
+    if not increasing:
+        return -pava(-y, w, True)
+    vals, wts, cnt = [], [], []
+    for yi, wi in zip(y, w):
+        vals.append(yi); wts.append(wi); cnt.append(1)
+        while len(vals) > 1 and vals[-2] > vals[-1]:
+            v2, w2, c2 = vals.pop(), wts.pop(), cnt.pop(); v1, w1, c1 = vals.pop(), wts.pop(), cnt.pop()
+            ww = w1 + w2
+            vals.append((v1 * w1 + v2 * w2) / ww if ww > 0 else 0.5 * (v1 + v2)); wts.append(ww); cnt.append(c1 + c2)
+    return np.repeat(vals, cnt)
+
+
+class Curve:
+    def __init__(self, centers, values, lo, hi, floor, size):
+        self.c, self.v, self.lo, self.hi, self.floor, self.size = np.asarray(centers, float), np.asarray(values, float), lo, hi, floor, size
+    ok = property(lambda s: len(s.c) >= 1)
+
+    def predict(self, lnx):
+        lnx = np.asarray(lnx, float)
+        base = np.interp(lnx, self.c, self.v) if len(self.c) > 1 else np.full(lnx.shape, self.v[0])
+        out = np.maximum(base, self.floor)
+        return np.where(np.isfinite(lnx) & (lnx >= self.lo) & (lnx <= self.hi), out, np.nan)
+
+
+class CountFit:
+    def __init__(self, lnx, n, w, floor):
+        lnx, n, w = (np.asarray(a, float) for a in (lnx, n, w))
+        m = np.isfinite(lnx) & np.isfinite(n) & np.isfinite(w) & (w > 0) & (n >= 0)
+        self.mask, self.lnx, self.n, self.w, self.floor = m, lnx[m], n[m], w[m], floor
+        self.N = len(self.n); self.size = float("inf"); self.increasing = True; self.point = None
+        if self.N < MIN_N:
+            return
+        self.fb = np.floor(self.lnx / WIDTH).astype(np.int64)
+        self.ub, self.inv = np.unique(self.fb, return_inverse=True)
+        c, r, se, sw = self._rates(np.ones(self.N))
+        if len(c) == 0:
+            return
+        self.increasing = True if len(c) < 2 else (bool(r[-1] >= r[0]) if len(c) < 3 else
+                                                   (bool(spearmanr(c, r).statistic >= 0) if np.isfinite(spearmanr(c, r).statistic) else True))
+        cur = self.fit(None)
+        mu = np.maximum(np.interp(self.lnx, cur.c, cur.v) if len(cur.c) > 1 else np.full(self.N, cur.v[0]), self.floor) * self.w
+        den = float(np.sum(mu * mu))
+        inv = float(np.sum((self.n - mu) ** 2 - self.n) / den) if den > 0 else 0.0
+        self.size = 1.0 / inv if inv > 1e-9 else float("inf")
+        cur.size = self.size
+        self.point = cur
+
+    def _rates(self, wt):
+        nb = len(self.ub)
+        sw = np.bincount(self.inv, weights=wt, minlength=nb); sn = np.bincount(self.inv, weights=wt * self.n, minlength=nb)
+        se = np.bincount(self.inv, weights=wt * self.w, minlength=nb); sx = np.bincount(self.inv, weights=wt * self.lnx, minlength=nb)
+        keep = (sw >= MIN_N) & (se > 0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return (sx / sw)[keep], (sn / se)[keep], se[keep], sw[keep]
+
+    def fit(self, wt):
+        if self.N < MIN_N:
+            return None
+        wt = np.ones(self.N) if wt is None else (np.asarray(wt, float)[self.mask] if len(wt) != self.N else np.asarray(wt, float))
+        c, r, se, sw = self._rates(wt)
+        if len(c) == 0:
+            return None
+        r = np.maximum(pava(r, se, self.increasing), self.floor)
+        return Curve(c, r, float(c.min() - MARGIN), float(c.max() + MARGIN), self.floor, self.size)
+
+
+# ------------------------------------------------------------------ PartSet-like bookkeeping (own)
+class Part:
+    def __init__(self, train_days, test_days, floor):
+        allF = pd.concat(F.values(), ignore_index=True)
+        tr_all = allF["day"].isin(train_days) & allF["usable"] & allF["valid"]
+        te_all = allF["day"].isin(test_days) & allF["fa_set"]
+        self.tr_segs = np.unique(allF.loc[tr_all & (allF["segkey"] >= 0), "segkey"].to_numpy())
+        self.te_segs = np.unique(allF.loc[te_all & allF["usable"] & (allF["segkey"] >= 0), "segkey"].to_numpy())
+        self.units = {}
+        for n in NODES:
+            d = F[n]
+            tr = d[d["day"].isin(train_days) & d["usable"] & d["valid"]]
+            te = d[d["day"].isin(test_days) & d["fa_set"]].sort_values("g")
+            fit = CountFit(tr["lnx"], tr["n"], tr["w"], floor)
+            trs = np.searchsorted(self.tr_segs, tr["segkey"].to_numpy())
+            trs = np.where((tr["segkey"].to_numpy() >= 0) & (trs < len(self.tr_segs)), trs, -1)
+            tes = np.searchsorted(self.te_segs, te["segkey"].to_numpy())
+            okte = (te["segkey"].to_numpy() >= 0) & (tes < len(self.te_segs)) & te["usable"].to_numpy()
+            if len(self.te_segs):
+                okte &= self.te_segs[np.clip(tes, 0, len(self.te_segs) - 1)] == te["segkey"].to_numpy()
+            self.units[n] = dict(fit=fit, tr_seg=trs, g=te["g"].to_numpy(float), day=te["day"].to_numpy(int), bin=te["bin"].to_numpy(int),
+                                 usable=te["usable"].to_numpy(bool), valid=te["valid"].to_numpy(bool), lnx=te["lnx"].to_numpy(float),
+                                 n=te["n"].to_numpy(float), w=te["w"].to_numpy(float), te_seg=np.where(okte, tes, -1))
+        self.point = {n: self.units[n]["fit"].point for n in NODES}
+
+    def curves(self, wseg):
+        if wseg is None:
+            return self.point
+        out = {}
+        for n, U in self.units.items():
+            w = np.where(U["tr_seg"] >= 0, wseg[np.clip(U["tr_seg"], 0, len(wseg) - 1)], 0.0)
+            out[n] = U["fit"].fit(w)
+        return out
+
+    def mu(self, curves):
+        return {n: (np.where(U["valid"], curves[n].predict(U["lnx"]) * U["w"], np.nan) if curves[n] is not None else np.full(len(U["g"]), np.nan))
+                for n, U in self.units.items()}
+
+
+# ------------------------------------------------------------------ count CUSUM (own)
+def llr_coef(mu, size):
+    """A, B of the NB (or Poisson) log-likelihood ratio for rate ratio R0: ell = A n + B."""
+    mu = np.asarray(mu, float); mu1 = R0 * mu
+    if not np.isfinite(size):
+        return np.full_like(mu, math.log(R0)), -mu * (R0 - 1.0)
+    return np.log(mu1 * (size + mu) / (mu * (size + mu1))), size * np.log((size + mu) / (size + mu1))
+
+
+def increments(n, mu, ok, size):
+    mu0 = np.maximum(np.asarray(mu, float), max(1e-9, MU_MIN))
+    ok = np.asarray(ok, bool) & np.isfinite(n) & np.isfinite(mu0)
+    Acoef, Bcoef = llr_coef(mu0, size)
+    ell = Acoef * np.asarray(n, float) + Bcoef
+    return np.where(ok & np.isfinite(ell), ell, np.nan)
+
+
+def cusum_path(ell):
+    out = np.empty(len(ell)); g = 0.0
+    for i, x in enumerate(ell.tolist()):
+        if x == x:
+            g = max(0.0, g + x)
+        out[i] = g
+    return out
+
+
+def excursions(phi, k):
+    hits, armed = [], True
+    for i, p in enumerate(phi.tolist()):
+        if armed and p >= k:
+            hits.append(i); armed = False
+        elif not armed and p < k - 1.0:
+            armed = True
+    return len(hits)
+
+
+class Model:
+    """mu0 per bin (median expected count), bin weights, NB size; rate(h, ratio) = sum_b w_b / ARL_b (the chain)."""
+    def __init__(self, mu, bins, ok, size):
+        ok = ok & np.isfinite(mu) & (bins >= 0)
+        self.mu0 = {int(b): float(np.median(mu[ok & (bins == b)])) for b in np.unique(bins[ok])}
+        bb = bins[ok]; u, c = np.unique(bb, return_counts=True)
+        self.weights = {int(x): float(k) / float(len(bb)) for x, k in zip(u, c)}
+        self.size = size; self.h0 = float("nan"); self.h = float("nan")
+
+    def rate(self, h, ratio=1.0):
+        tot, acc, memo = 0.0, 0.0, {}
+        for b, w in self.weights.items():
+            if w <= 0 or b not in self.mu0:
+                continue
+            key = f"{self.mu0[b]:.3g}"
+            if key not in memo:
+                a = arl_count(h, float(key), R0, self.size, ratio, 400, MU_MIN)
+                memo[key] = 0.0 if not np.isfinite(a) else 1.0 / a
+            acc += w * memo[key]; tot += w
+        return acc / tot if tot > 0 else 0.0
+
+
+def solve_threshold(rate_fn, target, lo=0.25, h_max=200.0, tol=2e-3):
+    goal = -math.log(target)
+    f = lambda h: (-math.inf if rate_fn(h) <= 0 else math.log(rate_fn(h)) - goal)
+    a = lo
+    if f(a) <= 0:
+        return lo
+    b = a * 1.5
+    while f(b) > 0:
+        a = b; b *= 1.5
+        if b > h_max:
+            return float("inf")
+    while b - a > tol * max(1.0, a):
+        m = 0.5 * (a + b)
+        if f(m) > 0:
+            a = m
+        else:
+            b = m
+    return float(b)
+
+
+def count_go_ratio(m):
+    """The misfit ratio whose cost at h0 reaches the go line (bisection as the frozen code does)."""
+    line = float(A["counts"]["go_mult_max"])
+    if not np.isfinite(m.h0):
+        return float("nan")
+    cost = lambda r: m.rate(m.h0, r) * TARGET
+    if not np.isfinite(cost(1.0)):
+        return float("nan")
+    lo, hi = 1.0, 1.5
+    while cost(hi) < line and hi < 64:
+        lo, hi = hi, hi * 1.5
+    for _ in range(30):
+        mid = 0.5 * (lo + hi)
+        if cost(mid) < line:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def ratio_upper(x_test, t_test, x_ref, t_ref, conf):
+    n = x_test + x_ref
+    pu = 1.0 if x_test >= n else stats.beta.ppf(conf, x_test + 1, max(n - x_test, 1e-12))
+    return float("inf") if pu >= 1.0 else pu / (1.0 - pu) * (t_ref / t_test)
+
+
+# ================================================================== freeze (curve days -> day-6 thresholds -> refit)
+allF = pd.concat(F.values(), ignore_index=True)
+k = allF["day"].isin(FD) & allF["valid"] & allF["usable"]
+per = allF[k].groupby(["node", "day"])["w"].sum()
+floor = (1.0 / float(per.median()) if per.median() > 0 else 0.0) * float(A["count_floor_per_node_day"])
+ps23 = Part(CD, [RD], floor)
+E3 = ps23.mu(ps23.point)
+models, ref_exc = {}, {}
+for n, U in ps23.units.items():
+    if ps23.point[n] is None:
+        continue
+    ok = np.isfinite(E3[n]) & (U["bin"] >= 0)
+    m = Model(E3[n], U["bin"], ok, ps23.point[n].size)
+    m.h0 = solve_threshold(lambda h: m.rate(h), TARGET)
+    m.h = m.h0 * (1.0 + ALLOW)
+    models[n] = m
+    ell = increments(U["n"], E3[n], ok, m.size)
+    phi = cusum_path(ell) / LN10
+    ref_exc[n] = {"exposure": int(np.isfinite(ell).sum()), "k2": excursions(phi, 2.0), "k3": excursions(phi, 3.0), "frozen_alarms": excursions(phi, m.h / LN10)}
+    print(f"freeze {n}: size {m.size:.4g} h0 {m.h0:.6f} h {m.h:.6f} | x09 h0 {X09['frozen']['units'][n]['h0']:.6f} h {X09['frozen']['units'][n]['h']:.6f} "
+          f"| ref {ref_exc[n]} | x09 {X09['frozen']['ref']['excursions'][n]}", flush=True)
+be = []
+for n, m in models.items():
+    r1 = m.rate(2.0 * LN10, 1.0); rg = count_go_ratio(m)
+    rr = m.rate(2.0 * LN10, rg) if np.isfinite(rg) else float("nan")
+    be.append(rr / r1 if r1 > 0 else float("nan"))
+r_be = float(np.nanmedian(be)) if be else float("nan")
+ratio_go_line = max(float(A["fa_check"]["ratio_ub_max"]), r_be) if np.isfinite(r_be) else float(A["fa_check"]["ratio_ub_max"])
+psF = Part(FD, [], floor)
+frozen = {n: psF.point[n] for n in NODES}
+print(f"floor {floor:.6g} (x09 {X09['frozen']['floor_rate']:.6g}); ratio go line {ratio_go_line:.6f} (x09 {X09['frozen']['ref']['ratio_go_line']:.6f}); {time.time()-T0:.0f}s", flush=True)
+
+# ================================================================== judge on days 7-10
+ps = Part(FD, TEST, floor)
+ps.point = frozen
+E0 = ps.mu(frozen)
+
+
+def ratio(E, wte):
+    num = den = 0.0; per = {}
+    for n, U in ps.units.items():
+        mu = E[n]
+        m = U["usable"] & np.isfinite(mu) & np.isfinite(U["n"]) & (U["te_seg"] >= 0)
+        wt = np.ones(len(mu)) if wte is None else wte[np.clip(U["te_seg"], 0, max(len(wte) - 1, 0))]
+        a_, b_ = float(np.sum(wt[m] * U["n"][m])), float(np.sum(wt[m] * mu[m]))
+        num += a_; den += b_; per[n] = (a_, b_)
+    return (num / den if den > 0 else float("nan")), per
+
+
+r0_, per = ratio(E0, None)
+seed = int(A["detection"]["seed"]) + int(hashlib.md5("explore09/dedicated/MREF".encode()).hexdigest()[:6], 16)
+rng = np.random.default_rng(seed)
+ntr, nte = len(ps.tr_segs), len(ps.te_segs)
+reps = np.full(REPS, np.nan)
+for r in range(REPS):
+    wtr = rng.multinomial(ntr, np.full(ntr, 1.0 / ntr)).astype(float)
+    wte = rng.multinomial(nte, np.full(nte, 1.0 / nte)).astype(float)
+    reps[r] = ratio(ps.mu(ps.curves(wtr)), wte)[0]
+    if r % 250 == 0:
+        print(f"  bootstrap rep {r} {time.time()-T0:.0f}s", flush=True)
+num = den = 0.0
+by_bin = {}
+for n, U in ps.units.items():
+    base = U["usable"] & (U["bin"] >= 0); ev = base & np.isfinite(E0[n])
+    num += ev.sum(); den += base.sum()
+    mm = base & np.isfinite(E0[n]) & np.isfinite(U["n"])
+    for b in np.unique(U["bin"][mm]):
+        kk = mm & (U["bin"] == b); o, e = by_bin.get(int(b), (0.0, 0.0))
+        by_bin[int(b)] = (o + float(U["n"][kk].sum()), e + float(E0[n][kk].sum()))
+coverage = float(num / den)
+fin = reps[np.isfinite(reps)]
+hi, lo = float(np.quantile(fin, CI)), float(np.quantile(fin, 1 - CI))
+mult_hi = float(np.median([m.rate(m.h0, hi) * TARGET for m in models.values()]))
+mult_lo = float(np.median([m.rate(m.h0, lo) * TARGET for m in models.values()]))
+counts_status = "kill" if mult_lo >= float(A["counts"]["kill_mult_min"]) else ("go" if mult_hi <= float(A["counts"]["go_mult_max"]) else "between")
+# excursions on the test path, implied rates
+exc, impl, impl_k, wts, rates, rates_k = {}, {}, {}, [], [], []
+for n, U in ps.units.items():
+    m = models[n]
+    ok = np.isfinite(E0[n]) & (U["bin"] >= 0)
+    ell = increments(U["n"], E0[n], ok, m.size)
+    phi = cusum_path(ell) / LN10
+    exc[n] = {"exposure": int(np.isfinite(ell).sum()), "k2": excursions(phi, 2.0), "k3": excursions(phi, 3.0), "frozen_alarms": excursions(phi, m.h / LN10)}
+    r_go = m.rate(m.h, hi); r_kill = m.rate(m.h * float(A["fa_check"]["kill_threshold_factor"]), lo)
+    impl[n] = r_go * TARGET; impl_k[n] = r_kill * TARGET
+    rates.append(r_go); rates_k.append(r_kill); wts.append(max(int(np.isfinite(E0[n]).sum()), 1))
+implied = float(np.average(rates, weights=wts)) * TARGET
+implied_kill = float(np.average(rates_k, weights=wts)) * TARGET
+x4, t4 = sum(v["k2"] for v in exc.values()), sum(v["exposure"] for v in exc.values())
+x3, t3 = sum(v["k2"] for v in ref_exc.values()), sum(v["exposure"] for v in ref_exc.values())
+ub = ratio_upper(x4, t4, x3, t3, CI)
+pt = (x4 / t4) / (x3 / t3)
+sparse = x3 < int(A["fa_check"]["min_ref_excursions"])
+go_ratio = True if sparse else ub <= ratio_go_line
+go_impl = implied <= float(A["fa_check"]["implied_max_factor"])
+fa_status = "kill" if implied_kill > 1.0 else ("go" if (go_ratio and go_impl) else "between")
+st = [counts_status, fa_status]
+status = "kill" if "kill" in st else ("go" if all(s == "go" for s in st) else "between")
+verdict = "kill" if status == "kill" else ("go" if status == "go" and coverage >= float(A["coverage"]["conditional_below"]) else "conditional")
+
+# ================================================================== Monte Carlo cross-check of the chain (thresholds)
+mc = {}
+rng2 = np.random.default_rng(20261028)
+for n, m in models.items():
+    bins = np.array(sorted(m.weights)); w = np.array([m.weights[b] for b in bins]); mu = np.array([m.mu0[b] for b in bins])
+    Ac, Bc = llr_coef(np.maximum(mu, MU_MIN), m.size)
+    res = {}
+    for lab, ratio_, h, L, N in (("rate_at_h0_x_target", 1.0, m.h0, 1500, 20000), ("cost_at_h0_ratio_hi_x_target", hi, m.h0, 1500, 20000),
+                                 ("implied_at_h_ratio_hi_x_target", hi, m.h, 2500, 20000)):
+        bidx = rng2.choice(len(bins), size=N, p=w)
+        mean = ratio_ * mu[bidx]
+        g = np.zeros(N); alarms = 0
+        for _ in range(L):
+            if np.isfinite(m.size):
+                nn = rng2.negative_binomial(m.size, m.size / (m.size + mean))
+            else:
+                nn = rng2.poisson(mean)
+            g = np.maximum(0.0, g + Ac[bidx] * nn + Bc[bidx])
+            hit = g >= h
+            alarms += int(hit.sum()); g[hit] = 0.0
+        res[lab] = {"alarms": alarms, "steps": N * L, "estimate": alarms / (N * L) * TARGET}
+    mc[n] = res
+    print(f"MC {n}: {json.dumps({k: round(v['estimate'], 3) for k, v in res.items()})} (chain: rate(h0)xT {m.rate(m.h0)*TARGET:.3f}, cost(hi) {m.rate(m.h0, hi)*TARGET:.3f}, implied {impl[n]:.3f}) {time.time()-T0:.0f}s", flush=True)
+
+# ================================================================== compare with x09_MREF.json
+H = X09["healthy"]
+cmp = {
+    "verdict": (verdict, H["verdict"]), "coverage": (coverage, H["coverage"]), "floor_rate": (floor, X09["frozen"]["floor_rate"]),
+    "ratio_go_line": (ratio_go_line, X09["frozen"]["ref"]["ratio_go_line"]),
+    "h0": ({n: models[n].h0 for n in NODES}, {n: X09["frozen"]["units"][n]["h0"] for n in NODES}),
+    "h": ({n: models[n].h for n in NODES}, {n: X09["frozen"]["units"][n]["h"] for n in NODES}),
+    "ref_excursions": (ref_exc, X09["frozen"]["ref"]["excursions"]),
+    "counts": ({"status": counts_status, "ratio": r0_, "lo": lo, "hi": hi, "mult_hi": mult_hi, "mult_lo": mult_lo,
+                "per_unit": {n: (a_ / b_ if b_ > 0 else None) for n, (a_, b_) in per.items()}},
+               {k: H["counts"][k] for k in ("status", "ratio", "lo", "hi", "mult_hi", "mult_lo", "per_unit")}),
+    "by_bin_obs_exp": ({PCT[b]: (o / e if e else None) for b, (o, e) in sorted(by_bin.items())}, H["counts"]["by_bin_obs_exp"]),
+    "fa": ({"status": fa_status, "k2_test": x4, "k2_ref": x3, "exposure_test": t4, "exposure_ref": t3, "ratio_k2": pt, "ratio_k2_ub": ub,
+            "k3_test": sum(v["k3"] for v in exc.values()), "k3_ref": sum(v["k3"] for v in ref_exc.values()), "implied_factor": implied,
+            "implied_factor_at_kill_threshold": implied_kill},
+           {k: H["fa"][k] for k in ("status", "k2_test", "k2_ref", "exposure_test", "exposure_ref", "ratio_k2", "ratio_k2_ub", "k3_test", "k3_ref",
+                                     "implied_factor", "implied_factor_at_kill_threshold")}),
+    "per_unit_test": (exc, H["fa"]["per_unit_test"]), "implied_per_unit": (impl, H["fa"]["implied_per_unit"]),
+}
+
+
+def close(a, b, rtol=1e-6):
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(close(a[k], b[k], rtol) for k in a)
+    if isinstance(a, (int, float, np.floating, np.integer)) and isinstance(b, (int, float, np.floating, np.integer)):
+        return bool(np.isclose(float(a), float(b), rtol=rtol, atol=1e-12))
+    return a == b
+
+
+summary = {k: close(v[0], v[1]) for k, v in cmp.items()}
+out = {"compare_own_vs_x09": {k: {"own": v[0], "x09": v[1], "equal_rtol_1e-6": summary[k]} for k, v in cmp.items()}, "monte_carlo": mc,
+       "seconds": time.time() - T0, "peak_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0}
+json.dump(out, open(f"{OUT}/rv_m_mref.json", "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+print("EQUAL:", json.dumps(summary), flush=True)
+print("own:", json.dumps({k: v[0] for k, v in cmp.items() if k not in ("per_unit_test", "implied_per_unit", "ref_excursions", "by_bin_obs_exp")}, default=str), flush=True)
+print(f"done in {time.time()-T0:.0f} s, peak {out['peak_mb']:.0f} MB")
 ```
