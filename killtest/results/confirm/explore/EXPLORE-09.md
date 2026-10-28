@@ -91,7 +91,7 @@ At each load only one of the two nodes moved clearly; MPSI's pooled go rests on 
 crossing within the 15-minute censor; no episode started with an alarm already on.
 
 **Other faults, per episode, worth noting** (seen after the results): MPSI moved strongly in one disk-delay episode
-(ep 7, d04 at 60%: 2.97 Δ₀, lb 2.16) and one contention episode (ep 17, d05 at 85%: lb 1.00), but the pooled
+(ep 7, d04 at 60%: 2.97 Δ₀, lb 2.16) and one contention episode (ep 17, d05 at 85%: lb 0.9992, just under the 1.0 go line), but the pooled
 statuses are kill. MREF's rate falls in every disk-delay episode (ratios 0.38–0.95): refaults drop when the disk is
 delayed. A rule built on either candidate could therefore still point at memory in a disk-delay episode (MPSI) or
 see the opposite sign (MREF).

@@ -45,16 +45,21 @@ def per_node(ad, model, verdict, issues):
         rows = {}
         for u, U in ps.units.items():
             m = U.usable & np.isfinite(Ew[u]) & (U.bin >= 0)
+            # mean_resid_D0 averages the winsorised residuals (the bias check's input, Ew); mean_resid_raw_D0 the
+            # unwinsorised ones (the CUSUM's input, E), added 2026-10-28 after REVIEW-07-09.md section 2.2
             r = {"k2": exc[u]["k2"], "frozen_alarms": exc[u]["frozen_alarms"], "exposure": exc[u]["exposure"],
-                 "mean_resid_D0": X._r(np.mean(Ew[u][m]) / X.D0), "by_day": {}, "by_bin_pct": {}}
+                 "mean_resid_D0": X._r(np.mean(Ew[u][m]) / X.D0), "mean_resid_raw_D0": X._r(np.mean(E[u][m]) / X.D0),
+                 "by_day": {}, "by_bin_pct": {}, "by_bin_pct_raw": {}}
             for d in X.TEST_DAYS:
                 k = m & (U.day == d)
                 ix = starts[u]
                 r["by_day"][d] = {"mean_resid_D0": X._r(np.mean(Ew[u][k]) / X.D0) if k.any() else None,
+                                  "mean_resid_raw_D0": X._r(np.mean(E[u][k]) / X.D0) if k.any() else None,
                                   "alarms": int((U.day[ix] == d).sum()) if len(ix) else 0}
             for b in np.unique(U.bin[m]):
                 k = m & (U.bin == b)
                 r["by_bin_pct"][X.PCT[int(b)]] = X._r(np.mean(Ew[u][k]) / X.D0)
+                r["by_bin_pct_raw"][X.PCT[int(b)]] = X._r(np.mean(E[u][k]) / X.D0)
             rows[u] = r
             alarms[(fid, u)] = (U.g[starts[u]] * 10.0) if len(starts[u]) else np.array([])
         out[fid] = rows
@@ -108,7 +113,13 @@ def raw_relative(ad):
 
 # ------------------------------------------------------------------ 3 sysstat, compaction, gaps
 def parse_sar(path):
-    """Text sar report -> (CPU 'all' rows, DEV rows) with UTC timestamps of sample ends."""
+    """Text sar report -> (CPU 'all' rows, DEV rows) with UTC timestamps of sample ends.
+
+    Every record of a daily report carries the header's date. The report lists each block (CPU, then DEV, ...) for the
+    whole day in turn, so a block that starts again at 00:10 after the previous block's 23:50 is not a day change.
+    Until 2026-10-28 a midnight rule here (t < previous t - 1 h: add a day) fired on exactly that and stamped the whole
+    DEV block one day late; found by the independent review (REVIEW-07-09.md, commit 4f34f3b). A time that goes
+    backwards inside one block now stops the run instead of being re-dated."""
     cpu, dev = [], []
     lines = open(path, errors="replace").read().splitlines()
     m = re.search(r"\s(\d{4}-\d{2}-\d{2})\s", lines[0])
@@ -120,13 +131,13 @@ def parse_sar(path):
             hdr = None if not p else hdr
             continue
         if not re.match(r"[\d.]+$", p[-1].replace(",", "")):
-            hdr = p[1:]
+            hdr, prev_t = p[1:], -1      # a new block (or a repeated header): its records run from its own first time
             continue
         hh, mm, ss = map(int, p[0].split(":"))
         t = (day0 + dt.timedelta(hours=hh, minutes=mm, seconds=ss)).timestamp()
-        if t < prev_t - 3600:            # a record after midnight at the end of the daily file
-            t += 86400.0
-        prev_t = max(prev_t, t)
+        if t < prev_t:
+            raise SystemExit(f"{path}: time goes backwards inside a block at {p[0]}; not a one-day report")
+        prev_t = t
         if hdr and hdr[0] == "CPU" and p[1] == "all" and len(hdr) >= 10 and hdr[1] == "%usr":
             cpu.append({"t": t, **{hdr[i]: float(p[i + 1]) for i in range(1, len(hdr))}})
         elif hdr and hdr[0] == "DEV" and "await" in hdr:
