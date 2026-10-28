@@ -403,3 +403,14 @@ The stage gives one word per fault and field, not one per load.
 - cpu_large 0/2 (network 2);
 - cpu 2/4 (cpu 2, unattributed 1, network 1);
 - mem 1/4 (2 undetected, memory 1, network 1).
+
+## Step 10 (c): fault day, load-generator stalls, reported only (28 Oct)
+
+`stall_rule.py` has not changed since `52c2cbc`. It ran with `--days 11 --faults results/confirm/faults/faults.jsonl`
+and gave rc 0:
+- 22 steps (the holds, day 11 seq 9001–9022), 0 missing outputs;
+- 0 flagged steps, 0 windows and 0 events (0 before and 0 after the TSC switch);
+- **episodes overlapping a window: none.**
+
+The output is `results/confirm/stalls/stalls-d11.json` and `.txt`. A second run to the scratchpad gave an identical
+file.

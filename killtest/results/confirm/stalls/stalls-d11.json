@@ -1,0 +1,61 @@
+{
+ "rule": {
+  "rate_frac": 0.5,
+  "edge_s": 10.0,
+  "tail_s": 60.0,
+  "slow_ms": 500.0,
+  "latency_ms": 1000.0,
+  "run_max": 5,
+  "event_ms": 800.0,
+  "event_gap_s": 10.0
+ },
+ "days": [
+  11
+ ],
+ "steps_file_sha256": "878f2bf918563ae4f24233a079a6534d816544335cd85c2151a5781b576f6186",
+ "last_step": [
+  11,
+  9022
+ ],
+ "missing_outputs": [],
+ "per_day": {
+  "11": {
+   "steps": 22,
+   "flagged_steps": 0,
+   "windows": 0,
+   "events": 0
+  }
+ },
+ "events_before_after_tsc_switch": [
+  0,
+  0
+ ],
+ "windows": [],
+ "flagged_steps": [],
+ "events": [],
+ "inputs_sha256": {
+  "d11-s9001.out": "03e374beb841eb3a31adba07f75fd0103b1102b18133caf09e72d948095ebe25",
+  "d11-s9002.out": "7dfacfc8ebc58f934f52a16000bf21697a99ce13ae20d5e79ead01bca8712020",
+  "d11-s9003.out": "ee794bfdbaf40252e221e483a366633ef72d08955f4d0d270b55858bbba88bf7",
+  "d11-s9004.out": "5edd28fb92c0868aefe392371472b5383200cda8784f49d3d99eb89f7ff00af7",
+  "d11-s9005.out": "5faa40c720fca21c83d754e7fb710de91081af1ca36c117388dfb0817a91cce4",
+  "d11-s9006.out": "83f5fd856284033b673c5e181b935fa280b0166a17eb8d3d93c98d0c64145830",
+  "d11-s9007.out": "a7b21f9a41f7186b2ef8b206889f58c15875171fd81aea2e3fafe807f2358ce5",
+  "d11-s9008.out": "6fd653aa94ebb3b0c4e2a1f9aa09bd4db139ae52c4945be4261b61e5acefc08e",
+  "d11-s9009.out": "a958386c55aa92b677e11b9d1cf08daaabee4c1899229828dd75551f7b8f34a0",
+  "d11-s9010.out": "f417cc4d18ca9835d8cf9d29b6e6ea15b31edf23c387a29d5453174b11d4b957",
+  "d11-s9011.out": "e6fc1349068d507a451a34a2637607392c00c3fe6e82cfbc5c160764f4a5e0e0",
+  "d11-s9012.out": "9082ebd6af0fd42095714dd215e431630b01703e4e30f6fba673b519b5778849",
+  "d11-s9013.out": "ed01d094f29f47d8aa5a862f53c9299889f88ef394c863e9a6c94e2ca901304d",
+  "d11-s9014.out": "9f79caa73b9cc563169c11a5ddf99843382639be3b711cf7b496e3bd87a40a11",
+  "d11-s9015.out": "2ea19acf132bebfbe5223111e558a7036f24fd9537f7df56bfcc0d7a43f18c20",
+  "d11-s9016.out": "868b60267aa83eca70f8b51b591160b1ef866896fb95fb39b688ca7c8e2e03a0",
+  "d11-s9017.out": "969be274d1da408820e4e9055723c48acfb5efcdd112d15331c9fe1d9d2d2339",
+  "d11-s9018.out": "7cb824c6ccf5947ec0a11f0e14bc5bbbedfc259e644c61f53291104a19d4d813",
+  "d11-s9019.out": "f24f80963ac35cd2b877032c231c3d10caafc033c09cf9cd77c61e94a8f9cde9",
+  "d11-s9020.out": "34f08fddc26cfc2820e2a876ab0b9f5125782101a525d6cb81d1ec1928e69df3",
+  "d11-s9021.out": "93ec60900925f9ffe90c4b68d9aa93999dd1e6da82726e7dc9bdd0962f3e445c",
+  "d11-s9022.out": "105475b8db5d802bc1568470251e89a08f0ee2c68a87d3d696faec3e77960c17"
+ },
+ "episodes_overlapping": []
+}
