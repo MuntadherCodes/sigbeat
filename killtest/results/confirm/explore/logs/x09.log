@@ -1,0 +1,16 @@
+env {'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'} RLIMIT_AS 10240000000 python /home/kt/sigphi-experiment/killtest/.venv/bin/python
+[20:57:18] x09 data loaded (peak 3341 MB)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/kt/sigphi-experiment/killtest/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:402: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+[20:57:19] x09 window check: issues [] (peak 3341 MB)
+[20:58:14] x09 MPSI frozen: 6 units (peak 3341 MB)
+[20:59:46] x09 MPSI healthy: kill {'bias': 'kill', 'counts': None, 'noise': 'go', 'fa': 'kill', 'detection': 'go'} (peak 3341 MB)
+[20:59:46] x09 MPSI done: healthy kill, gated {'net:MPSI': 'kill', 'ddelay:MPSI': 'kill', 'disk:MPSI': 'kill', 'cpu:MPSI': 'kill', 'cpu_large:MPSI': 'kill', 'mem:MPSI': 'go'} (peak 3341 MB)
+[21:05:54] x09 MREF frozen: 6 units (peak 3578 MB)
+[21:12:06] x09 MREF healthy: go {'bias': None, 'counts': 'go', 'noise': None, 'fa': 'go', 'detection': 'n/a'} (peak 3719 MB)
+[21:12:06] x09 MREF done: healthy go, gated {'net:MREF': 'kill', 'ddelay:MREF': 'kill', 'disk:MREF': 'kill', 'cpu:MREF': 'kill', 'cpu_large:MREF': 'kill', 'mem:MREF': 'between'} (peak 3719 MB)
+[21:12:06] x09 done in 1021 s; issues [] (peak 3719 MB)

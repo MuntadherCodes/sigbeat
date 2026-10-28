@@ -1,0 +1,48 @@
+{
+ "label": "EXPLORATORY, labelled; decides nothing",
+ "issues": [],
+ "candidates": {
+  "MPSI": {
+   "healthy": "kill",
+   "faults_gated": {
+    "net:MPSI": "kill",
+    "ddelay:MPSI": "kill",
+    "disk:MPSI": "kill",
+    "cpu:MPSI": "kill",
+    "cpu_large:MPSI": "kill",
+    "mem:MPSI": "go"
+   },
+   "faults_ungated": {
+    "net:MPSI": "kill",
+    "ddelay:MPSI": "kill",
+    "disk:MPSI": "kill",
+    "cpu:MPSI": "kill",
+    "cpu_large:MPSI": "kill",
+    "mem:MPSI": "go"
+   },
+   "seconds": 147.08045744895935
+  },
+  "MREF": {
+   "healthy": "go",
+   "faults_gated": {
+    "net:MREF": "kill",
+    "ddelay:MREF": "kill",
+    "disk:MREF": "kill",
+    "cpu:MREF": "kill",
+    "cpu_large:MREF": "kill",
+    "mem:MREF": "between"
+   },
+   "faults_ungated": {
+    "net:MREF": "kill",
+    "ddelay:MREF": "kill",
+    "disk:MREF": "kill",
+    "cpu:MREF": "kill",
+    "cpu_large:MREF": "kill",
+    "mem:MREF": "between"
+   },
+   "seconds": 739.9129130840302
+  }
+ },
+ "seconds": 1020.6161203384399,
+ "peak_mb": 3719.109375
+}

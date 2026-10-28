@@ -826,3 +826,6 @@ to `EXPLORE-09.md`.
   latency per I/O drifts against its peers (held), but its alarms neither bunch (VMR 1.64) nor coincide with higher
   dm-0 await (p = 0.79); without d01, F7-rel's false alarms are go but its bias is between. Expectation not held.
   Not planned: d01's latency per I/O sits 5-10 times its peers' throughout.
+- **EXPLORE-09 done** (`explore/EXPLORE-09.md`): rc 0, 1,021 s, peak 3,719 MB, window check passed. MPSI: memory go,
+  healthy kill; MREF: healthy go, memory between; neither moves (pooled) in CPU or disk-delay episodes. The
+  expectation held as changed on 28 Oct; the refault part as first written did not.
