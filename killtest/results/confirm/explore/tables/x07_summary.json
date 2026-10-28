@@ -1,0 +1,223 @@
+{
+ "label": "EXPLORATORY, labelled; decides nothing",
+ "runs": {
+  "registered/F3": {
+   "issues": [],
+   "R": {
+    "5": {
+     "verdict": "kill",
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     },
+     "power": 0.0
+    },
+    "2": {
+     "verdict": "kill",
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     },
+     "power": 0.0
+    }
+   },
+   "A": {
+    "5": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     }
+    },
+    "2": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     }
+    }
+   },
+   "alarm_split": {
+    "alarms": 70,
+    "above_50": 24,
+    "at_or_below_50": 46,
+    "no_step": 0,
+    "share_above_50": 0.34285714285714286
+   }
+  },
+  "registered/F2": {
+   "issues": [],
+   "R": {
+    "5": {
+     "verdict": "conditional",
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     },
+     "power": 0.9955
+    },
+    "2": {
+     "verdict": "conditional",
+     "support": {
+      "met": false,
+      "bias": true,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     },
+     "power": 0.997
+    }
+   },
+   "A": {
+    "5": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     }
+    },
+    "2": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     }
+    }
+   },
+   "alarm_split": {
+    "alarms": 87,
+    "above_50": 21,
+    "at_or_below_50": 66,
+    "no_step": 0,
+    "share_above_50": 0.2413793103448276
+   }
+  },
+  "stall_masked/F3": {
+   "issues": [],
+   "R": {
+    "5": {
+     "verdict": "kill",
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     },
+     "power": 0.0
+    },
+    "2": {
+     "verdict": "kill",
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     },
+     "power": 0.0
+    }
+   },
+   "A": {
+    "5": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     }
+    },
+    "2": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": false
+     }
+    }
+   },
+   "alarm_split": {
+    "alarms": 71,
+    "above_50": 27,
+    "at_or_below_50": 44,
+    "no_step": 0,
+    "share_above_50": 0.38028169014084506
+   }
+  },
+  "stall_masked/F2": {
+   "issues": [],
+   "R": {
+    "5": {
+     "verdict": "conditional",
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     },
+     "power": 0.9955
+    },
+    "2": {
+     "verdict": "conditional",
+     "support": {
+      "met": false,
+      "bias": true,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     },
+     "power": 0.997
+    }
+   },
+   "A": {
+    "5": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     }
+    },
+    "2": {
+     "support": {
+      "met": false,
+      "bias": false,
+      "noise": true,
+      "fa": false,
+      "detection_25_le_600": true
+     }
+    }
+   },
+   "alarm_split": {
+    "alarms": 89,
+    "above_50": 21,
+    "at_or_below_50": 68,
+    "no_step": 0,
+    "share_above_50": 0.23595505617977527
+   }
+  }
+ },
+ "seconds": 999.8072891235352,
+ "peak_mb": 3630.08203125
+}

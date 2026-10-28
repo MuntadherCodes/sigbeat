@@ -819,3 +819,6 @@ EXPLORE-09's refault expectation and the disclosures of what was read first) are
 output `explore/tables/inv_07_09.txt`. EXPLORE-07's decision is A10 §8's registered low-load result (kill): no CPU
 hypothesis is pre-registered in the campaign protocol (author, 28 Oct). Reports follow as `explore/EXPLORE-07.md`
 to `EXPLORE-09.md`.
+- **EXPLORE-07 done** (`explore/EXPLORE-07.md`): rc 0, 1,000 s, peak 3,630 MB, every reproduction check passed. Support
+  rule: not met in the registered version (bias between, false alarms kill, detection kill) nor in method A or on
+  the stall-masked data. None of the five expectations held (alarm split 24 of 70 in steps above 50%).
