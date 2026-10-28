@@ -809,3 +809,13 @@ count." The gate rule is unchanged (the crash counter still resets on "φ not be
   10.131.0.0/20` with the token set; after `terraform apply`, the syntax check again with `-i confirm-inventory.ini`.
 
 The tag `confirm-prereg` is on the commit that adds this entry and the manifest. Provisioning is a separate go.
+
+## 2026-10-28 — EXPLORE-07 to -09 (exploratory, labelled; decide nothing): plan
+
+Exploratory analyses on the archived confirmatory data, continuing the kill test's EXPLORE series. The plan, the
+candidate definitions, EXPLORE-07's support rule and the author's verbatim expectations (with the dated change to
+EXPLORE-09's refault expectation and the disclosures of what was read first) are in
+`results/confirm/explore/PLAN-07-09.md`, committed before any computation. Inventory: `explore/inv_07_09.py`,
+output `explore/tables/inv_07_09.txt`. EXPLORE-07's decision is A10 §8's registered low-load result (kill): no CPU
+hypothesis is pre-registered in the campaign protocol (author, 28 Oct). Reports follow as `explore/EXPLORE-07.md`
+to `EXPLORE-09.md`.

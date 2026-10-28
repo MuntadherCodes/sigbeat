@@ -1,0 +1,68 @@
+days present per node: {'d01': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'd02': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'd03': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'd04': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'd05': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'd06': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+
+== test days 7-10: usable intervals per node and load bin (bin centre %) ==
+        5%   10%   20%   30%   40%   50%   60%   70%   80%   90%   95%
+node                                                                  
+d01   2212  1824  2982  3095  4120  2952  2665  2477  2054   987  2541
+d02   2262  1806  2743  3334  3344  3991  2091  2329  2636  1528  1845
+d03   2168  1658  2212  2722  1861  3546  3458  2567  2928  1781  3008
+d04   2168  1984  2154  3169  3787  3594  2416  2595  2747  2174  1121
+d05   2204  1724  2738  3225  2898  3615  2553  2576  2133  1356  2887
+d06   2171  1948  2249  3169  3558  3895  2794  2537  2212  1399  1977
+
+bins <= 50% (load < ~54.8%): usable share per node: {'d01': 0.616, 'd02': 0.626, 'd03': 0.508, 'd04': 0.604, 'd05': 0.588, 'd06': 0.609}
+strict load_pct < 50: usable share per node: {'d01': 0.576, 'd02': 0.56, 'd03': 0.468, 'd04': 0.557, 'd05': 0.507, 'd06': 0.561}
+
+bins <= 20% (load < ~24.5%): usable share per node: {'d01': 0.251, 'd02': 0.244, 'd03': 0.216, 'd04': 0.226, 'd05': 0.239, 'd06': 0.228}
+strict load_pct < 20: usable share per node: {'d01': 0.195, 'd02': 0.189, 'd03': 0.152, 'd04': 0.203, 'd05': 0.177, 'd06': 0.198}
+
+== step levels (level_pct) on days 7-10: steps and intervals ==
+level_pct
+0.0      4
+5.0     44
+10.0    40
+20.0    52
+25.0     8
+26.0    16
+29.0    16
+30.0    48
+34.0    16
+40.0    80
+47.0    16
+50.0    60
+55.0    16
+60.0    48
+63.0    16
+70.0    64
+76.0    16
+80.0    52
+81.0    16
+84.0    16
+85.0     8
+90.0    48
+95.0    56
+
+== contiguous low-load stretches on days 7-10 (fa_set rows, consecutive g) ==
+max_bin 5 d01: stretches 534, >=120 long 55, longest 601, onset positions with 120 contiguous after 5757
+max_bin 5 d02: stretches 457, >=120 long 57, longest 601, onset positions with 120 contiguous after 6087
+max_bin 5 d03: stretches 511, >=120 long 44, longest 448, onset positions with 120 contiguous after 3394
+max_bin 5 d04: stretches 422, >=120 long 56, longest 601, onset positions with 120 contiguous after 5589
+max_bin 5 d05: stretches 678, >=120 long 55, longest 487, onset positions with 120 contiguous after 4619
+max_bin 5 d06: stretches 440, >=120 long 58, longest 495, onset positions with 120 contiguous after 5609
+max_bin 2 d01: stretches 612, >=120 long 13, longest 151, onset positions with 120 contiguous after 117
+max_bin 2 d02: stretches 639, >=120 long 12, longest 193, onset positions with 120 contiguous after 211
+max_bin 2 d03: stretches 566, >=120 long 9, longest 145, onset positions with 120 contiguous after 48
+max_bin 2 d04: stretches 622, >=120 long 10, longest 145, onset positions with 120 contiguous after 50
+max_bin 2 d05: stretches 573, >=120 long 11, longest 145, onset positions with 120 contiguous after 54
+max_bin 2 d06: stretches 606, >=120 long 9, longest 145, onset positions with 120 contiguous after 48
+
+== memory counters, days 4-10: share of finite, share > 0 ==
+d_psi_mem_some                   finite 1.0000  >0 0.9888  median 3.522e+05  p99 1.472e+06
+d_psi_mem_full                   finite 1.0000  >0 0.9888  median 2.647e+05  p99 8.417e+05
+d_vm_workingset_refault_file     finite 1.0000  >0 0.9964  median 1.986e+05  p99 9.076e+05
+d_vm_workingset_refault_anon     finite 1.0000  >0 0.0000  median 0  p99 0
+d_cg_ws_ref_file                 finite 1.0000  >0 0.9911  median 1.983e+05  p99 9.065e+05
+d_cg_mem_some_us                 finite 1.0000  >0 0.9877  median 1.477e+05  p99 6.741e+05
+d_vm_pgmajfault                  finite 1.0000  >0 0.9943  median 7711  p99 3.4e+04
+
+day 11 rows per node: {'d01': 5244, 'd02': 5244, 'd03': 5244, 'd04': 5244, 'd05': 5244, 'd06': 5244}
