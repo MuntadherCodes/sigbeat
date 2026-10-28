@@ -445,3 +445,27 @@ file.
   - The copy in `/out` has the same SHA-256 as the original, `/home/kt/confirm-data-20261028T102458Z.tar`.
 - **Committed with this section:** the 12 data files of the final capture (six compaction-history CSVs and six
   `df-*.jsonl`).
+
+## Final checks before the teardown (28 Oct, 10:35–10:45 UTC)
+
+- **Repository:**
+  - working tree clean; `git fsck` rc 0 (one dangling blob, no errors);
+  - HEAD `cecefc3`; `cd4f39f`, `7897008`, `cecefc3`, `6032600` and `ed2f42f` present;
+  - tags `killtest-prereg` `f7cdc0e…`, `killtest-final` `e14ef35…` (→ `8891204`), `confirm-prereg` `d32e399…`
+    (→ `9082566`).
+- **Bundle** `/out/sigphi-experiment-20261028T103207Z.bundle`:
+  - `git bundle verify`: complete history;
+  - a clone in the scratchpad has HEAD `cecefc3` and the three tags equal to the repository's;
+  - SHA-256 `0e629fe0f1794d8ba95209047cd128701769c978397cd10ed9ef2b9fba8d3f39`.
+- **Data archive** `/out/confirm-data-20261028T102458Z.tar`: SHA-256 `0cb2b9c4…3122fadb` (equal to step 11's), 9,016
+  file entries.
+- **Pre-destroy state** `/out/terraform-confirm.tfstate.20261028T103207Z`: serial 4, the 14 resources (8 droplets, the
+  VPC, the firewall, the project and three local files), byte-identical to `infra/terraform-confirm/terraform.tfstate`.
+- **Last host capture, for the planned d01 exploration** (read only; `~/confirm-archive/final-hostinfo/<host>/`):
+  - From d01–d06, w1 and c0: `lscpu`, `uname -a`, `lsblk`, `free -m`, and `journalctl -k -b 0` (each from the
+    16 Oct 11:43 boot). Every command gave rc 0.
+  - CPU models, as recorded: d01 8168; d02, d05 8280; d03, d04, d06 8358; w1 and c0 "DO-Regular".
+  - Archive `/out/confirm-hostinfo-20261028T104332Z.tar`: 604,160 bytes; SHA-256
+    `8f600104f0418f31d0e4193e3f63febc5ee3fa111ed63e6f1a8fcf90256a7088`; 40 files plus `MANIFEST.sha256`.
+  - Test extraction: `sha256sum -c` OK. The `/out` copy's hash equals the original's,
+    `/home/kt/confirm-hostinfo-20261028T104332Z.tar`.
