@@ -829,3 +829,32 @@ to `EXPLORE-09.md`.
 - **EXPLORE-09 done** (`explore/EXPLORE-09.md`): rc 0, 1,021 s, peak 3,719 MB, window check passed. MPSI: memory go,
   healthy kill; MREF: healthy go, memory between; neither moves (pooled) in CPU or disk-delay episodes. The
   expectation held as changed on 28 Oct; the refault part as first written did not.
+
+## 2026-10-28 — Independent review of EXPLORE-07 to -09, the EXPLORE-08 erratum, the refault recheck
+
+- **Review** (`explore/REVIEW-07-09.md`, `4f34f3b`): a second session, read-only, recomputed the three explorations'
+  numbers with its own scripts (appended to the review). Reproduced: the registered low-load result
+  (`a10.exploratory_cpu` called again), EXPLORE-07's alarm split (24 of 70 above 50 %, 50 of 70 in bins up to 50 %)
+  and the boundary-bin coverage behind R's missing top bin (0.780, 0.799); d01's latency per I/O 4–12× its peers,
+  the hourly drift 0.509 / 1.01 Δ₀ and the VMR 1.64; d01 kept in the peer means in the "without d01" check; the
+  refault ratios (raw 1.73 / 1.96 against the curve-adjusted 1.72 / 1.93, between either way). One bug found:
+  `x08_d01disk.py`'s sar parser stamped every device record one day late (its midnight rule fired when the DEV block
+  restarted at 00:10 after the CPU block's 23:50), so EXPLORE-08's expectation 2b and its sysstat device rows were
+  wrong. Smaller points: the §1 means are winsorised; a few text figures.
+- **EXPLORE-08 erratum and re-run** (`3605e37`, author's go): parser fixed (records keep their report's date; a
+  backwards time inside a block stops the run), checked by the correlation of sar dm-0 await with the collector's
+  dm-0 ms per I/O over the same 10 minutes (0.9995 on d01, 0.9857 on d05; 0.03 and 0.20 with the old stamps);
+  EXPLORE-08 re-run in full (rc 0, 238 s, peak 2,942 MB, `issues` empty), everything without sar data unchanged to
+  the last digit. Erratum at the top of `explore/EXPLORE-08.md` with every value old → new: 2b not held → held (d01's
+  F7-rel alarm samples, dm-0 await 1.99 against 1.44 ms, p 1.4e-5; was 1.235 against 1.300, p 0.79); d02, d04 and
+  d05 meet the await rule (was "only d05"); d01's dm-0 await 1.46 ms on days 7–10 (was "about 1.3"); the sysstat
+  table's device rows; D7-rel's await row added (1.51 against 1.45 ms, p 0.030). The overall verdict stays "did not
+  hold" (2a and 3). Also: the §1 table labelled winsorised with the unwinsorised means beside it; the clock-check
+  figures for every node; `EXPLORE-09.md`'s episode-17 lower bound printed as 0.9992. The first run's parsed sysstat
+  tables are kept at `/home/kt/confirm-explore/x08_sar.day-shifted-b2452ef/`.
+- **Refault recheck** (`b476ba1`, `REVIEW-07-09.md` §7, author's request): MREF's healthy checks on days 7–10
+  recomputed with the review's own code (field, segment keys, count curve, expected counts, NB count-CUSUM, bootstrap,
+  ratio bound, judges), borrowing only the Brook–Evans chain ARL and cross-checking it by Monte Carlo: go, as
+  EXPLORE-09 reports; every compared number equals `tables/x09_MREF.json` to 1e-6.
+- Nothing registered changed; none of this decides anything. Backups after each commit: `/out/sigphi-experiment-
+  20261028T220118Z.bundle`, `…T222017Z.bundle`, `…T222958Z.bundle`.
