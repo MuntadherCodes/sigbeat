@@ -469,3 +469,16 @@ file.
     `8f600104f0418f31d0e4193e3f63febc5ee3fa111ed63e6f1a8fcf90256a7088`; 40 files plus `MANIFEST.sha256`.
   - Test extraction: `sha256sum -c` OK. The `/out` copy's hash equals the original's,
     `/home/kt/confirm-hostinfo-20261028T104332Z.tar`.
+- **Host data the laptop did not have** (author's go, 28 Oct; read only; `~/confirm-archive/final-hostdata/<host>/`):
+  - **`sysstat/`, d01–d06:** each node's `/var/log/sysstat`. 18 files each, but d06 has 17: it lacks `sar19`,
+    already rotated away on d06. Binary `sa20`–`sa28` are on all six. Each count equals the node's.
+  - **`etc-sigphi-kt/`, d01–d06:** `collector.json` and `fault.env`.
+  - **`journal-full.txt`, d01–d06, w1 and c0:** `journalctl -b 0 -o short-iso-precise`, one boot per host, from the
+    16 Oct 11:43 boot to 28 Oct 10:57–10:58 UTC. 29,114 lines on w1 to 75,283 on d02.
+  - Every copy gave rc 0.
+  - Archive `/out/confirm-hostdata-20261028T105821Z.tar`: 157,542,400 bytes; SHA-256
+    `ee677fac94f53cd66b99d0ac47f73aeab4a0634ee20562ebc97e4bff03ed0887`; 127 files plus `MANIFEST.sha256`.
+  - Test extraction: `sha256sum -c` OK. The `/out` copy's hash equals the original's,
+    `/home/kt/confirm-hostdata-20261028T105821Z.tar`.
+  - Nothing else that the report or a later analysis could need is left only on the droplets. The open 28 Oct 10:00
+    `.part` raw files are after the test.
