@@ -482,3 +482,44 @@ file.
     `/home/kt/confirm-hostdata-20261028T105821Z.tar`.
   - Nothing else that the report or a later analysis could need is left only on the droplets. The open 28 Oct 10:00
     `.part` raw files are after the test.
+
+## Teardown (28 Oct, author's token window)
+
+- **What the author did:**
+  - `terraform -chdir=infra/terraform-confirm plan -destroy -var-file=confirm.tfvars -out=confirm-destroy.plan`:
+    "0 to add, 0 to change, 14 to destroy".
+  - `apply confirm-destroy.plan`: "Apply complete! Resources: 0 added, 0 changed, 14 destroyed."
+  - Order: the three local files, then the firewall and the project, then all 8 droplets (about 22 s), then the VPC.
+  - The plan file is deleted, no other `.plan` files are left, and the token is unset.
+  - On the DigitalOcean website: no sigphi-confirm droplets, VPC, firewall or project, and no volumes or snapshots.
+- **Destroyed (14):**
+  - droplets c0, d01–d06 and w1 (lon1);
+  - VPC `sigphi-confirm-lon1` (10.131.0.0/20);
+  - firewall `sigphi-confirm`;
+  - project `sigphi-confirm`;
+  - `local_file` `config/hosts-confirm.json`, `infra/ansible/confirm-inventory.ini` and `infra/ssh_config_confirm`.
+- **Finish:** `infra/terraform-confirm/terraform.tfstate` last written at **2026-10-28 11:11:13 UTC** (14:11 UTC+3).
+  Checked here:
+  - the state has serial 6 and 0 resources; `state list` prints nothing;
+  - no `.plan` file is in `infra/terraform-confirm/`.
+- **Generated files:**
+  - The three files were untracked (git-ignored, `.gitignore:32–34`), so `git status` stayed clean and nothing was
+    restored.
+  - Their content survives in `results/confirm/hosts.json` (committed, byte-identical to `config/hosts-confirm.json`)
+    and in the pre-destroy state copies `/out/terraform-confirm.tfstate.20261028T103207Z` and `…105840Z`.
+
+**Cost (an estimate until the DigitalOcean invoice).**
+- lon1: from 16 Oct 11:42:51 to 28 Oct 11:11:13 UTC, 287.47 h. The finish time is the state's last write; the
+  droplets were removed about a minute before it, so this slightly overstates the cost.
+- Rates are DigitalOcean's `price_hourly` from the state.
+
+| Size | Count | $/h each | $/h | Cost |
+| --- | --- | --- | --- | --- |
+| c2-2vcpu-4gb (d01–d06) | 6 | 0.06994 | 0.41964 | $120.64 |
+| s-4vcpu-8gb (w1) | 1 | 0.07143 | 0.07143 | $20.53 |
+| s-1vcpu-2gb (c0) | 1 | 0.01786 | 0.01786 | $5.13 |
+| **lon1 total** | **8** | | **0.50893** | **$146.30** |
+| fra1 detour (w1, c0; 16 Oct 11:20:46 to about 11:42:30, 0.36 h; DAY1.md) | 2 | | 0.08929 | $0.03 |
+| **Total** | | | | **about $146.34** |
+
+The morning estimate was about $145 (decision (c)). The VPC, firewall and project are free.
