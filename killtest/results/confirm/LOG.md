@@ -822,3 +822,7 @@ to `EXPLORE-09.md`.
 - **EXPLORE-07 done** (`explore/EXPLORE-07.md`): rc 0, 1,000 s, peak 3,630 MB, every reproduction check passed. Support
   rule: not met in the registered version (bias between, false alarms kill, detection kill) nor in method A or on
   the stall-masked data. None of the five expectations held (alarm split 24 of 70 in steps above 50%).
+- **EXPLORE-08 done** (`explore/EXPLORE-08.md`): rc 0, 310 s, peak 2,939 MB, reproduction checks passed. d01's
+  latency per I/O drifts against its peers (held), but its alarms neither bunch (VMR 1.64) nor coincide with higher
+  dm-0 await (p = 0.79); without d01, F7-rel's false alarms are go but its bias is between. Expectation not held.
+  Not planned: d01's latency per I/O sits 5-10 times its peers' throughout.
