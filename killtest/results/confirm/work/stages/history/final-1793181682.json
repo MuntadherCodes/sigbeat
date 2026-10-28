@@ -1,0 +1,128 @@
+{
+ "stage": "final",
+ "time": 1793181682.036674,
+ "arms": {
+  "dedicated": {
+   "fields": {
+    "F2": {
+     "healthy": "conditional",
+     "real_faults": {},
+     "final": "conditional"
+    },
+    "F3": {
+     "healthy": "kill",
+     "real_faults": {
+      "cpu:F3": "between",
+      "cpu_large:F3": "go"
+     },
+     "final": "kill"
+    },
+    "F4": {
+     "healthy": "go",
+     "real_faults": {},
+     "final": "go"
+    },
+    "F5": {
+     "healthy": "go",
+     "real_faults": {},
+     "final": "go"
+    },
+    "F7": {
+     "healthy": "kill",
+     "real_faults": {
+      "ddelay:F7": "go"
+     },
+     "final": "kill"
+    },
+    "D7": {
+     "healthy": "kill",
+     "real_faults": {},
+     "final": "kill"
+    },
+    "F10": {
+     "healthy": "go",
+     "real_faults": {},
+     "final": "go"
+    },
+    "F11": {
+     "healthy": "go",
+     "real_faults": {
+      "net:F11": "go"
+     },
+     "final": "go"
+    },
+    "LINKR": {
+     "healthy": "go",
+     "real_faults": {
+      "net:LINKR": "kill"
+     },
+     "final": "kill (real faults: net:LINKR)"
+    },
+    "LINK": {
+     "healthy": "kill",
+     "real_faults": {},
+     "final": "kill"
+    }
+   },
+   "resources": {
+    "cpu": {
+     "passing": [
+      "F2",
+      "F4"
+     ],
+     "status": "kept"
+    },
+    "memory": {
+     "passing": [
+      "F5"
+     ],
+     "status": "kept"
+    },
+    "disk": {
+     "passing": [],
+     "status": "dropped"
+    },
+    "network": {
+     "passing": [
+      "F10",
+      "F11"
+     ],
+     "status": "kept"
+    }
+   },
+   "hypotheses": {
+    "H-NET": {
+     "status": "confirmed",
+     "confirmed_by": [
+      "F11"
+     ],
+     "finals": {
+      "F11": "go",
+      "LINKR": "kill (real faults: net:LINKR)"
+     },
+     "real_faults": {
+      "F11": {
+       "net:F11": "go"
+      },
+      "LINKR": {
+       "net:LINKR": "kill"
+      }
+     }
+    },
+    "H-DISK": {
+     "status": "not confirmed",
+     "confirmed_by": [],
+     "finals": {
+      "F7": "kill"
+     },
+     "real_faults": {
+      "F7": {
+       "ddelay:F7": "go"
+      }
+     }
+    }
+   }
+  }
+ },
+ "previous_runs": 0
+}

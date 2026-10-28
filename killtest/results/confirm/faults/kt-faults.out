@@ -1,0 +1,111 @@
+code matches results/confirm/CODE_MANIFEST.sha256
+clean start: reverting any fault and stopping any load left by an earlier run
+d01: revert-all rc=0 [08:07:20] all faults reverted
+d02: revert-all rc=0 [08:07:21] all faults reverted
+d03: revert-all rc=0 [08:07:22] all faults reverted
+d04: revert-all rc=0 [08:07:22] all faults reverted
+d05: revert-all rc=0 [08:07:23] all faults reverted
+d06: revert-all rc=0 [08:07:23] all faults reverted
+10.131.0.3: stop-hold dedicated: matched pids [ ] groups [ ] own group 1073699
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+10.131.0.3: stop-hold dedicated: matched pids [ 1073752 ] groups [ 1073751 ] own group 1074646
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1073751 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 1 net 60% on d01: done (gate timed out, flagged)
+[dedicated] episode 1's client output is still there: /var/lib/sigphi-kt/runner/dedicated/stress/d11-s9001.out
+10.131.0.3: stop-hold dedicated: matched pids [ 1074707 ] groups [ 1074706 ] own group 1075791
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1074706 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 2 ddelay 60% on d03: done (gate timed out, flagged)
+[dedicated] preparing the fio file on d04
+10.131.0.3: stop-hold dedicated: matched pids [ 1075853 ] groups [ 1075852 ] own group 1076735
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1075852 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 3 disk 60% on d04: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1076797 ] groups [ 1076796 ] own group 1077481
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1076796 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 4 cpu_large 60% on d05: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1077544 ] groups [ 1077543 ] own group 1078327
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1077543 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 5 net 60% on d02: done (gate timed out, flagged)
+10.131.0.3: stop-hold dedicated: matched pids [ 1078388 ] groups [ 1078387 ] own group 1079119
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1078387 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 6 cpu 60% on d01: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1079181 ] groups [ 1079180 ] own group 1079916
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1079180 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 7 ddelay 60% on d04: done (gate timed out, flagged)
+[dedicated] preparing the fio file on d05
+10.131.0.3: stop-hold dedicated: matched pids [ 1079983 ] groups [ 1079982 ] own group 1080710
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1079982 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 8 disk 60% on d05: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1080771 ] groups [ 1080770 ] own group 1081550
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1080770 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 9 cpu 60% on d03: done (gate timed out, flagged)
+10.131.0.3: stop-hold dedicated: matched pids [ 1081613 ] groups [ 1081612 ] own group 1082287
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1081612 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 10 cpu_large 60% on d06: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1082350 ] groups [ 1082349 ] own group 1083119
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1082349 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 11 net 85% on d01: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1083181 ] groups [ 1083180 ] own group 1083929
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1083180 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 12 ddelay 85% on d03: done (gate timed out, flagged)
+10.131.0.3: stop-hold dedicated: matched pids [ 1083990 ] groups [ 1083989 ] own group 1084705
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1083989 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 13 disk 85% on d04: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1084799 ] groups [ 1084798 ] own group 1085520
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1084798 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 14 net 85% on d02: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1085581 ] groups [ 1085580 ] own group 1086296
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1085580 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 15 cpu 85% on d01: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1086357 ] groups [ 1086356 ] own group 1087086
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1086356 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 16 ddelay 85% on d04: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1087148 ] groups [ 1087147 ] own group 1087867
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1087147 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 17 disk 85% on d05: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1087930 ] groups [ 1087929 ] own group 1088669
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1087929 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 18 cpu 85% on d03: done (gate timed out, flagged)
+10.131.0.3: stop-hold dedicated: matched pids [ 1088730 ] groups [ 1088729 ] own group 1089510
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1088729 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 19 mem 60% on d02: done (gate timed out, flagged)
+10.131.0.3: stop-hold dedicated: matched pids [ 1089573 ] groups [ 1089572 ] own group 1090302
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1089572 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 20 mem 60% on d06: done
+10.131.0.3: stop-hold dedicated: matched pids [ 1090364 ] groups [ 1090363 ] own group 1091110
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1090363 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 21 mem 85% on d02: done (gate timed out, flagged)
+10.131.0.3: stop-hold dedicated: matched pids [ 1091173 ] groups [ 1091172 ] own group 1091900
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ 1091172 ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]
+[dedicated] episode 22 mem 85% on d06: done
+d01: revert-all rc=0 [22:43:17] all faults reverted
+d02: revert-all rc=0 [22:43:17] all faults reverted
+d03: revert-all rc=0 [22:43:18] all faults reverted
+d04: revert-all rc=0 [22:43:19] all faults reverted
+d05: revert-all rc=0 [22:43:20] all faults reverted
+d06: revert-all rc=0 [22:43:20] all faults reverted
+10.131.0.3: stop-hold dedicated: matched pids [ ] groups [ ] own group 1091962
+10.131.0.3: stop-hold dedicated: SIGTERM to groups [ ]
+10.131.0.3: stop-hold dedicated: still running after SIGTERM [ ]

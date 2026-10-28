@@ -1,0 +1,449 @@
+{
+ "stage": "attribution",
+ "time": 1793181684.1071258,
+ "margin": 1.0,
+ "resources": {
+  "cpu": [
+   "F2",
+   "F3",
+   "F4"
+  ],
+  "memory": [
+   "F5"
+  ],
+  "disk": [
+   "F7",
+   "D7"
+  ],
+  "network": [
+   "F10",
+   "F11",
+   "LINKR"
+  ]
+ },
+ "episodes": [
+  {
+   "arm": "dedicated",
+   "n": 1,
+   "fault": "net",
+   "level_pct": 60,
+   "node": "d01",
+   "injected": "network",
+   "detected": true,
+   "components": {
+    "cpu": -3.452056659592801,
+    "memory": -1.0369647946402887,
+    "disk": 0.6366224202114004,
+    "network": 1609.8494290756366
+   },
+   "named": "network",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 2,
+   "fault": "ddelay",
+   "level_pct": 60,
+   "node": "d03",
+   "injected": "disk",
+   "detected": true,
+   "components": {
+    "cpu": 3.143941723184678,
+    "memory": -5.9635092177648,
+    "disk": 164.14807463129634,
+    "network": 0.2930658414779035
+   },
+   "named": "disk",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 3,
+   "fault": "disk",
+   "level_pct": 60,
+   "node": "d04",
+   "injected": "disk",
+   "detected": false,
+   "components": {
+    "cpu": -2.3035795694559984,
+    "memory": -6.06704236390655,
+    "disk": -3.8419982878663537,
+    "network": -0.4217448981927857
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 4,
+   "fault": "cpu_large",
+   "level_pct": 60,
+   "node": "d05",
+   "injected": "cpu",
+   "detected": true,
+   "components": {
+    "cpu": 1.1250388220605043,
+    "memory": -5.973862532378975,
+    "disk": -5.705532490723558,
+    "network": 35.739050556349525
+   },
+   "named": "network",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 5,
+   "fault": "net",
+   "level_pct": 60,
+   "node": "d02",
+   "injected": "network",
+   "detected": true,
+   "components": {
+    "cpu": -4.75288559858717,
+    "memory": -6.025629105449851,
+    "disk": -5.753153995236771,
+    "network": 1392.532757035637
+   },
+   "named": "network",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 6,
+   "fault": "cpu",
+   "level_pct": 60,
+   "node": "d01",
+   "injected": "cpu",
+   "detected": true,
+   "components": {
+    "cpu": 2.4727861051060804,
+    "memory": -5.903844022820635,
+    "disk": -2.2633522557981185,
+    "network": -0.4217448981927857
+   },
+   "named": "cpu",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 7,
+   "fault": "ddelay",
+   "level_pct": 60,
+   "node": "d04",
+   "injected": "disk",
+   "detected": true,
+   "components": {
+    "cpu": -4.448717422404528,
+    "memory": -6.06704236390655,
+    "disk": 143.52662949877043,
+    "network": -0.4217448981927857
+   },
+   "named": "disk",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 8,
+   "fault": "disk",
+   "level_pct": 60,
+   "node": "d05",
+   "injected": "disk",
+   "detected": true,
+   "components": {
+    "cpu": 0.8979086719765187,
+    "memory": -5.182049474616567,
+    "disk": -5.414528914505473,
+    "network": 3.4680463066786587
+   },
+   "named": "network",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 9,
+   "fault": "cpu",
+   "level_pct": 60,
+   "node": "d03",
+   "injected": "cpu",
+   "detected": true,
+   "components": {
+    "cpu": 12.01594749353528,
+    "memory": -5.9635092177648,
+    "disk": -4.041785944892828,
+    "network": -0.4217448981927857
+   },
+   "named": "cpu",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 10,
+   "fault": "cpu_large",
+   "level_pct": 60,
+   "node": "d06",
+   "injected": "cpu",
+   "detected": true,
+   "components": {
+    "cpu": -0.3455912841771334,
+    "memory": -5.94280258853645,
+    "disk": -5.997028259450704,
+    "network": 3.1041412106631863
+   },
+   "named": "network",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 11,
+   "fault": "net",
+   "level_pct": 85,
+   "node": "d01",
+   "injected": "network",
+   "detected": true,
+   "components": {
+    "cpu": -3.0545608155966626,
+    "memory": -6.118808936977426,
+    "disk": -2.387669691383026,
+    "network": 1611.6437962742873
+   },
+   "named": "network",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 12,
+   "fault": "ddelay",
+   "level_pct": 85,
+   "node": "d03",
+   "injected": "disk",
+   "detected": true,
+   "components": {
+    "cpu": -1.134975015669637,
+    "memory": -5.9635092177648,
+    "disk": 164.32118617773952,
+    "network": -0.4217448981927857
+   },
+   "named": "disk",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 13,
+   "fault": "disk",
+   "level_pct": 85,
+   "node": "d04",
+   "injected": "disk",
+   "detected": false,
+   "components": {
+    "cpu": -1.6173906528772766,
+    "memory": -6.06704236390655,
+    "disk": -3.40574920857125,
+    "network": -0.4217448981927857
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 14,
+   "fault": "net",
+   "level_pct": 85,
+   "node": "d02",
+   "injected": "network",
+   "detected": true,
+   "components": {
+    "cpu": -4.490224828478775,
+    "memory": -6.025629105449851,
+    "disk": -4.520344748575634,
+    "network": 1337.8918148323053
+   },
+   "named": "network",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 15,
+   "fault": "cpu",
+   "level_pct": 85,
+   "node": "d01",
+   "injected": "cpu",
+   "detected": true,
+   "components": {
+    "cpu": 0.43533111225602067,
+    "memory": -6.118808936977426,
+    "disk": -2.8787948339054372,
+    "network": -0.4217448981927857
+   },
+   "named": "unattributed",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 16,
+   "fault": "ddelay",
+   "level_pct": 85,
+   "node": "d04",
+   "injected": "disk",
+   "detected": true,
+   "components": {
+    "cpu": -2.166514550036501,
+    "memory": -6.06704236390655,
+    "disk": 139.4246085075108,
+    "network": -0.4217448981927857
+   },
+   "named": "disk",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 17,
+   "fault": "disk",
+   "level_pct": 85,
+   "node": "d05",
+   "injected": "disk",
+   "detected": true,
+   "components": {
+    "cpu": -0.3609692966716712,
+    "memory": -5.973862532378975,
+    "disk": -6.45709061219517,
+    "network": 14.10400334275027
+   },
+   "named": "network",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 18,
+   "fault": "cpu",
+   "level_pct": 85,
+   "node": "d03",
+   "injected": "cpu",
+   "detected": true,
+   "components": {
+    "cpu": -2.554925036440756,
+    "memory": -5.9635092177648,
+    "disk": -4.669269199080035,
+    "network": 11.243847173862708
+   },
+   "named": "network",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 19,
+   "fault": "mem",
+   "level_pct": 60,
+   "node": "d02",
+   "injected": "memory",
+   "detected": true,
+   "components": {
+    "cpu": -3.4283914004061256,
+    "memory": 53.303470899471485,
+    "disk": -5.322429930922025,
+    "network": -0.4217448981927857
+   },
+   "named": "memory",
+   "correct": true
+  },
+  {
+   "arm": "dedicated",
+   "n": 20,
+   "fault": "mem",
+   "level_pct": 60,
+   "node": "d06",
+   "injected": "memory",
+   "detected": true,
+   "components": {
+    "cpu": -4.435384499636185,
+    "memory": -5.94280258853645,
+    "disk": -5.561863083305532,
+    "network": 0.9936604063653178
+   },
+   "named": "network",
+   "correct": false
+  },
+  {
+   "arm": "dedicated",
+   "n": 21,
+   "fault": "mem",
+   "level_pct": 85,
+   "node": "d02",
+   "injected": "memory",
+   "detected": false,
+   "components": {
+    "cpu": -4.225444695026623,
+    "memory": -6.025629105449851,
+    "disk": -6.1705755100483,
+    "network": -0.4217448981927857
+   }
+  },
+  {
+   "arm": "dedicated",
+   "n": 22,
+   "fault": "mem",
+   "level_pct": 85,
+   "node": "d06",
+   "injected": "memory",
+   "detected": false,
+   "components": {
+    "cpu": -3.913751830657091,
+    "memory": -5.94280258853645,
+    "disk": -5.790696824160229,
+    "network": -0.4217448981927857
+   }
+  }
+ ],
+ "confusion": {
+  "dedicated": {
+   "net": {
+    "episodes": 4,
+    "undetected": 0,
+    "named": {
+     "network": 4
+    },
+    "correct": 4
+   },
+   "ddelay": {
+    "episodes": 4,
+    "undetected": 0,
+    "named": {
+     "disk": 4
+    },
+    "correct": 4
+   },
+   "disk": {
+    "episodes": 4,
+    "undetected": 2,
+    "named": {
+     "network": 2
+    },
+    "correct": 0
+   },
+   "cpu_large": {
+    "episodes": 2,
+    "undetected": 0,
+    "named": {
+     "network": 2
+    },
+    "correct": 0
+   },
+   "cpu": {
+    "episodes": 4,
+    "undetected": 0,
+    "named": {
+     "cpu": 2,
+     "unattributed": 1,
+     "network": 1
+    },
+    "correct": 2
+   },
+   "mem": {
+    "episodes": 4,
+    "undetected": 2,
+    "named": {
+     "memory": 1,
+     "network": 1
+    },
+    "correct": 1
+   }
+  }
+ },
+ "note": "Descriptive only (A10 section 6): no go or kill line. Memory episodes: only naming memory is correct. Contention episodes are scored as disk episodes. CPU, memory and contention carry no claim.",
+ "previous_runs": 0
+}

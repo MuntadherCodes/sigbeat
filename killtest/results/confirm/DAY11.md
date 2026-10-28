@@ -289,3 +289,117 @@ Free memory before each job: 14.5 GB available. These results decide nothing; th
   windows.
 - LINKR's 10 fall in 6 windows; 5 of them in one, 25 Oct 03:32.
 - Per-link rows are in `alarms-d7-10.txt`, and every alarm with its time is in `alarms-d7-10.json`.
+
+## Step 8: end of the fault run and fault-day sync (28 Oct, 09:37–09:39 UTC)
+
+- **End of the run** (c0, read only):
+  - `kt-faults`: inactive/dead, `Result=success`, `ExecMainStatus=0`, `NRestarts=0`.
+  - `faults.jsonl`: 22 `"event": "episode"` lines, each with `recovery_end`; the last one 27 Oct 22:43:11 UTC.
+  - `kt-faults.out`: no ERRORS line; final revert-all rc=0 on d01–d06 (22:43:17–22:43:20); the final stop-hold matched
+    nothing.
+  - 0 gate crashes. 9 of 22 gates timed out and were flagged (ep 1, 2, 5, 7, 9, 12, 18, 19, 21; 902–936 s). The other
+    13 passed in 4.8–328.5 s.
+- `kt-fault.sh status` on d01–d06: cpu, mem and disk inactive; qdisc fq_codel; dm-delay 0 ms; fio file absent.
+- **w1:** no cassandra-stress, no kt-runner.
+- **kt-sync** `--day-end 2026-10-27 23:00 --dest /opt/sigphi/results/confirm --captures`: rc 0, 1,716 raw files, 2 step
+  logs, raw 2.7 GB. `/opt/sigphi/results/killtest` absent on c0. Laptop kill-test count 0 before and after.
+- **rsync dry run** (`--exclude work/`):
+  - new: 27 raw files per node (27 Oct 06:00 – 28 Oct 08:00; kt-sync copies every closed hour), `faults/`,
+    `runner/dedicated-faults/`, six `compaction_history-d0x-20261028T093748.csv`;
+  - grown: `df-d01…d06.jsonl`, `runner/dedicated/steps.jsonl` and `runner/dedicated/health.jsonl`. Each laptop copy
+    is a byte prefix of c0's.
+  - Then the rsync: rc 0. Each node has 24 hourly files for 27 Oct.
+- **Stress outputs:** 3,434 on the laptop = w1's, including `d11-s9001…9022` (`.out` and `.log` each).
+
+## Step 9: kt faults and the report (28 Oct, 09:39–10:09 UTC)
+
+- **Job:** `results/confirm/tools/faults.sh` (verdict.sh's caps and peak-RSS wrapper; DAY10.md step 9's stage
+  order), `nohup setsid`, log `results/confirm/logs/faults-2026-10-28.log`. Before it: 14.8 GB available. Checked once
+  on the ingest: BLAS variables 1, 1 thread, `Max address space` 10,240,000,000.
+
+| Stage | rc | Time | Peak RSS |
+| --- | --- | --- | --- |
+| ingest days 2–11 | 0 | 1,208 s | 8,454 MB |
+| faults | 0 | 78 s | 2,161 MB |
+| attribution | 0 | 2 s | 125 MB |
+| reports | 0 | 434 s | 2,548 MB |
+| report | 0 | 34 s | 1,828 MB |
+
+- **Uncommitted data files at the start.** The job's start line reads `dirty=8`. These were the eight files the
+  step-8 sync had grown, all data and no code. Their SHA-256 now equals c0's, and their mtimes are before the
+  start (09:39:55), so they did not change after the run began:
+
+  | File | mtime (UTC) | SHA-256 (first 16) |
+  | --- | --- | --- |
+  | `captures/df-d01.jsonl` | 28 Oct 09:37:50 | `5f2a945671be64cd` |
+  | `captures/df-d02.jsonl` | 28 Oct 09:37:52 | `fd12e4eea20c5be8` |
+  | `captures/df-d03.jsonl` | 28 Oct 09:37:54 | `4685bb3c9046f577` |
+  | `captures/df-d04.jsonl` | 28 Oct 09:37:56 | `eaf1379d0f433fa4` |
+  | `captures/df-d05.jsonl` | 28 Oct 09:37:57 | `67448639f9d8d659` |
+  | `captures/df-d06.jsonl` | 28 Oct 09:37:59 | `ed30de0358ce3ee5` |
+  | `runner/dedicated/health.jsonl` | 27 Oct 22:43:14 | `4691153c18451ff4` |
+  | `runner/dedicated/steps.jsonl` | 27 Oct 22:43:14 | `878f2bf918563ae4` |
+
+  The stage files record no git state.
+- **Checks:**
+  - `faults.json`: `issues` [] and deviation null.
+  - Every episode's windows are in the data: 29–30 baseline and 23 fault samples per unit, and no empty unit.
+  - `ingest.json`: the diff adds day 11 to the day lists only.
+  - `ingest_log.jsonl`: one new line, days 2–11, `unsealed` false.
+  - `final.json` was written twice, by attribution and by reports. `stages/history/final-1793181682.json` equals it
+    apart from `time` and `previous_runs`.
+- **Warnings** (the same types as in step 3):
+  - `RuntimeWarning: divide by zero encountered in log` ×14 (pandas `arraylike.py:402`);
+  - `ConstantInputWarning` (`curves.py:49`) ×1.
+- **Report:** `CONFIRM_REPORT.md`, kept exactly as the frozen code wrote it. It contains four labels left over from
+  the kill test, and it does not list the CPU models. Both are corrected in
+  [`CONFIRM_REPORT_ERRATA.md`](CONFIRM_REPORT_ERRATA.md).
+
+**Real faults** (`faults.json` `summary.dedicated`). Lines (`analysis.real_faults`):
+- continuous fields: go at lower bound ≥ 1.0 Δ₀, kill below 0.75 Δ₀;
+- count fields: go at ≥ ×3.0, kill below ×1.82.
+
+The stage gives one word per fault and field, not one per load.
+
+| Fault : field | 60%: shift (lb), T_D | 85%: shift (lb), T_D | Word |
+| --- | --- | --- | --- |
+| net : F11 | ×9.18 (×8.68), 6 s | ×12.35 (×11.69), 7 s | go |
+| net : LINKR | ×1.29 (×1.18), – | ×0.96 (×0.87), – | kill |
+| ddelay : F7 (reported only; H-DISK not confirmed) | 6.00 Δ₀ (5.86), 31 s | 6.13 Δ₀ (6.05), 32 s | go |
+| cpu : F3 | 1.08 Δ₀ (0.62), 760 s | 2.95 Δ₀ (2.37), 794 s | between |
+| cpu_large : F3 (60% only) | 4.42 Δ₀ (3.68), 646 s | – | go |
+
+- **`final.json`:**
+  - H-NET confirmed, by F11. LINKR's final word is "kill (real faults: net:LINKR)", so H-NET's healthy part, met by
+    F11 and LINKR, is confirmed through F11 only.
+  - H-DISK not confirmed.
+  - Finals: F2 conditional; F3, F7, D7, LINKR, LINK kill; F4, F5, F10, F11 go.
+  - Network kept (F10, F11).
+- **LINKR's first real-fault test.** The kill test had no LINKR real-fault check (`AMENDMENT_A10.md:63`), so this run was its first.
+  - A likely reason it barely moved: the net fault is netem on the target's VPC interface (`kt-fault.sh:118`,
+    `tc qdisc replace dev $KT_IFACE root netem`, `iface: eth1`).
+  - A root qdisc on eth1 delays and drops only the target's outgoing packets. Retransmits are counted by the
+    sending side, so they rise on the target's own connections, which F11 counts (×9.2 and ×12.3).
+  - The peers' links to the target lose ACKs only, so their retransmits change little.
+  - This is an explanation, not a tested result.
+- **Memory-episode side check on F3** (field 3 should not move): 0.75 Δ₀ (ep 19, d02, 60%), 2.01 Δ₀ (ep 20, d06,
+  60%), 1.54 Δ₀ (ep 21, d02, 85%), 0.97 Δ₀ (ep 22, d06, 85%). The stage gives no word for this check.
+
+**T_D** (`td_summary`; Kaplan–Meier medians; line 600 s):
+
+| Fault | Judged field: median, censored, within line | Any field: median, censored, within line |
+| --- | --- | --- |
+| net | 7 s, 0/4, 4/4 | 7 s, 0/4, 4/4 |
+| ddelay | 32 s, 0/4, 4/4 | 32 s, 0/4, 4/4 |
+| cpu | 794 s, 2/4, 0/4 | 128 s, 0/4, 2/4 |
+| cpu_large | 646 s, 1/2, 0/2 | 56 s, 0/2, 2/2 |
+| disk | –, 4/4, 0/4 | 661 s, 2/4, 1/4 |
+| mem | –, 4/4, 0/4 | 734 s, 2/4, 1/4 |
+
+**Attribution** (descriptive, `attribution.json`):
+- net 4/4 correct (network 4);
+- ddelay 4/4 (disk 4);
+- disk contention 0/4 (2 undetected, network 2);
+- cpu_large 0/2 (network 2);
+- cpu 2/4 (cpu 2, unattributed 1, network 1);
+- mem 1/4 (2 undetected, memory 1, network 1).
