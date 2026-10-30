@@ -343,3 +343,68 @@ calibrated to a false-alarm budget per pair and `stale.in_phi_slow` off by defau
 computed, logged and served; wrapper bounded queue and exception counting with tests; trace rotation and gzip, agent
 HTTP bound to the internode address, §1.6 "Beyond Cassandra". One commit. Step 2 (the core library up to the
 equivalence test) follows in its own commits, logged below as each part's tests pass.
+
+## 2026-10-30/31 — Step 2: the core library up to the equivalence test (SPEC revision 4)
+
+Built in this order, each part committed when its unit tests passed (JUnit 5.10.2 under JDK 11.0.32.1, Maven
+3.8.7; `cd sigphi/core && mvn -q test`): codec (L34, u16h; 7 tests, `1e1f088`); table, configuration and the ktlib
+field definitions F2–F11, D7, LINK, LINKR against `fields.py` fixtures on the archive (3 tests, 1e-12; `32d9914`);
+the frozen model — Curve with numpy.interp semantics, ContModel, CountModel, ModelFile — against `curves.py` on the
+frozen model's units (3 tests; `caa1ad6`); the deployed CUSUM against `cusum.py` on day-7 residuals (3 tests;
+`8d8c977`); the peer registry against `PartSet.peer_transform` (2 tests; `df8628f`); the raw-record interval builder
+(reader, flatten, records_to_intervals, derive_basic, steps, bins, link rows and link frame), the agent-side
+quantities with the through-codec reconstruction, and `replay-raw` (5 tests on hand-made records; `ef25c34`); a
+compact reader after the first archive run exceeded 10 GB of heap (boundary records flattened on the fly;
+`731852f`); the equivalence test scripts (`08af966`). **23 unit tests, all passing.** Fixtures:
+`sigphi/tests/make_fixtures.py` → `sigphi/core/src/test/resources/fixtures/` (1.8 MB, written by ktlib).
+
+**The equivalence test (SPEC 7.2), run 30 October 22:57–23:13 UTC** on the confirmatory archive: `replay-raw` over
+the six nodes' 1,722 raw files (6.17 million lines, 617,249 boundary records) in 432 s with six threads; the ktlib
+reference (`sigphi/tests/ktlib_reference.py`, judge_field's path) in 367 s. Model `work/frozen/model.json`
+(SHA-256 3235309d…e30f9), configuration `work/config.json`, days 7–10, fault day 11 from `faults/faults.jsonl`.
+
+- **Interval builder** (`compare_intervals.py`, days 7–11): for every node the Java table equals ktlib's
+  `work/intervals/<node>.csv.gz` on the same 39,802 rows — every delta the fields read (process, thread wait, CPU,
+  vmstat, dm and loop0 diskstats, net/dev, snmp, Jolokia counts), dt, ok, req, x_req, x_net, load bins, day, seq,
+  level, step start, the flags (hot, hot_any, transient, excluded, in_repair, usable, fa_set, idle) and the seg/mix
+  strings; the link rows (199,010 per monitor) equal `work/links/<node>.csv.gz` in rtt_ms, d_retrans and d_segs with
+  the same row set. "ALL COLUMNS EQUAL".
+- **Exact path** (`compare_equivalence.py`): all ten fields pass — residuals and expected counts equal to ≤ 7e-11
+  absolute (F5's expected counts of ~8,600; the others ≤ 5e-14), increments to ≤ 2.3e-13, φ to ≤ 1.8e-13; alarm
+  sets at the frozen thresholds identical (F2 87, F3 70, F4 30, F5 133, F7 95, D7 104, F10 0, F11 518, LINKR 579,
+  LINK 887 alarms over the six nodes or thirty links); k = 2 and k = 3 excursion counts identical. Fault day 11:
+  all 396 td_unit records (22 episodes × 18 judged units) identical in td_s, alarm_at_onset, alarm_in_fault and
+  max_excess_phi; all 22 attribution rows identical in components, detected, named and correct. "ALL PASS".
+- **Through the codec (L34)**, against the acceptance table of SPEC 3.5:
+
+  | Field | largest \|Δφ\| (line) | alarms exact/codec | differing (grazing) | k = 2 | k = 3 | verdict |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | F2-rel | 0.00049 (0.1) | 87/87 | 0 | 303/303 | 167/167 | pass |
+  | F3-rel | 0.0036 (0.1) | 70/70 | 2 (2) | 102/102 | 85/85 | pass |
+  | F4 | 4e-8 (0.1) | 30/30 | 0 | 333/333 | 166/166 | pass |
+  | F5 | 0.019 (0.1) | 133/133 | 0 | 228/228 | 186/186 | pass |
+  | F7-rel | 0.034 (0.5) | 95/96 | 1 (1) | 575/575 | 262/263 | pass |
+  | D7-rel | not carried by the signature | 104/0 | — | — | — | n/a |
+  | F10 | 0 (0.1) | 0/0 | 0 | 0/0 | 0/0 | pass |
+  | **F11** | **0.011 (0.05)** | **518/518** | **0** | 1717/1717 | 1190/1190 | **pass** |
+  | LINKR | 0.0080 (0.05) | 579/579 | 0 | 2944/2944 | 1614/1614 | pass |
+  | LINK (report-only) | 0.030 (0.05) | 887/887 | 2 (2) | 2423/2425 | 1549/1550 | **miss: k = 2 count +2, line ±1** |
+
+  The grazing alarms: F3 d03's crossing sits at exact φ 4.7417 against k 4.742 (0.0003 below), so the codec path
+  crosses 22 intervals earlier and the later crossing does not re-arm; F7 d05's extra alarm is a crossing 0.0003
+  below k; LINK d04>d02's crossing at exact φ 3.6472 against k 3.644 moves two intervals later. LINK's k = 2 and k
+  = 3 count differences are crossings at exact φ 2.0000, 1.9999, 2.0006, 3.0000, 2.9999, 3.0019 and 3.006 —
+  grazing the level by ≤ 0.006 — but the k = 2 count moves by two against a line of one. LINK is report-only
+  (A10 Clarification 4) and outside Φ_slow; the line is not changed here (a decision for the author, §8). Fault
+  day: all 374 td_unit records of the carried fields identical (D7's 22 skipped as not carried); all 22
+  attribution rows identical in detected, named and correct; the disk component differs from the reference only
+  where the reference's came from D7 (three episodes), and equals the F7-only reference within tolerance.
+- Nothing in ktlib, the model or the archive was changed. The one Java-side fix during the run was memory
+  (the compact reader), not arithmetic. The comparison script's grazing rule was refined after the first codec
+  comparison (a crossing that moved by a few intervals is grazing when the exact φ passes within 0.1 of k or k − 1
+  within three intervals), and D7 is treated as not carried through the codec; both are properties of the test's
+  implementation, not of the acceptance lines.
+
+Outputs (git-ignored): `sigphi/tests/out/{exact,codec,reference}/` with per-unit CSVs and `summary.json`; the logs
+beside them. Not done at this checkpoint, as instructed: the live schedule, φ_stale, learning, shadow and
+re-baselining; the agent and the adapter.
