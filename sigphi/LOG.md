@@ -311,3 +311,21 @@ for name, (Q, Qreq, dts) in LAYOUTS.items():
                          k2=f"{k2a}/{k2b}", k3=f"{k3a}/{k3b}"))
     print(pd.DataFrame(rows).to_string(index=False))
 ```
+
+## 2026-10-30, 22:06 UTC (the author's 31 October) — decisions recorded in SPEC.md (revision 3)
+
+Decisions from Fahad (31 October), recorded without code: **D3** the 34-byte format (16-bit fields, 1 ms `dt`,
+gossip key `X1`, version nibble 2, base64 padded to 48 characters) is the only format implemented and deployed; the
+26-byte layout stays in SPEC §3.3 as the measured and rejected alternative with the replay table as the reason;
+every statement of the size updated. **D8** as recommended: campaign nodes and the convict-mode validation run live
+with the frozen model; primary analysis frozen; secondary analysis a replay with online learning and S-A3 on.
+**D15** Φ_stop keeps Cassandra's `MAX_INTERVAL` rule unchanged with no extra gate (stock φ-accrual, identical QoS by
+construction); S-A2b applies only to the windows SIG-φ learns itself (φ_stale). **Provenance** of the codec
+measurement added to SPEC §3.5: the frozen model file `killtest/results/confirm/work/frozen/model.json` has SHA-256
+`3235309dd47752b291ff6f2cd298d3c68efc5ba0d9d68b33fcebfa09c56e30f9` (= `work/frozen/model.sha256`, = the blob
+committed at `ed2f42f`, = the file at the repository head); `kt freeze` ran with the working tree at `aa4e585`
+(23 Oct 16:38 UTC commit; the model's `meta.git` and the report header name it), and the registered freeze is
+`ed2f42f` (23 Oct 17:19 UTC), its direct successor, which committed the model, `DAY7.md`, `freeze-inputs.sha256`
+and `work/config.json`. Checked with `sha256sum`, `git show ed2f42f:…/model.json | sha256sum`, `git merge-base
+--is-ancestor` and `git rev-list --count aa4e585..ed2f42f` (= 1). One commit; spec copied to `/out/sigphi-SPEC-<commit>.md`;
+bundle with `tools/backup.sh` (paths in the day's report).

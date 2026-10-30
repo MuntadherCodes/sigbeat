@@ -1,8 +1,10 @@
 # SIG-φ as three standalone parts — design specification
 
 Status: design only, written 30 October 2026 from the decision Fahad took the same day; revision 2 of the same day
-after the author's review (the review points and what they changed are listed under "Changes" at the end). No
-detector code exists under `sigphi/` yet. This file is the contract the three parts are built to; once
+after the author's review; revision 3 of 31 October records the author's decisions on the signature layout (D3),
+the analyses (D8), S-A2b for Φ_stop (D15) and the freeze provenance of the codec measurement (the review points,
+the decisions and what they changed are listed under "Changes" at the end). No detector code exists under `sigphi/`
+yet. This file is the contract the three parts are built to; once
 implementation starts, changes go into dated entries under "Changes", as the protocol documents do.
 
 **The decision (Fahad, 30 October 2026).** SIG-φ becomes three parts:
@@ -51,7 +53,7 @@ and S of a component after its evaluation.
 
 1. The three parts and the interfaces between them
 2. Field definitions (copied from ktlib)
-3. The wire format: the 34-byte layout, the 26-byte layout, and what the codec does to the frozen CUSUMs
+3. The wire format: the 34-byte format, the rejected 26-byte layout, and what the codec does to the frozen CUSUMs
 4. Learning: frozen model, S-A2 and S-A3, trust-gated learning, bounded drift, shadow baselines, re-baselining,
    hysteresis
 5. Verdicts and attribution
@@ -168,7 +170,7 @@ replay.
 **Replayers.**
 
 - `replay-raw --raw DIR --runner DIR --hosts hosts.json --model model.json --config confirm.yaml --days 7,8,9,10
-  --nodes d01..d06 --out DIR [--record-intervals] [--through-codec L34|L26]` consumes the collector's raw records
+  --nodes d01..d06 --out DIR [--record-intervals] [--through-codec]` consumes the collector's raw records
   (`*.jsonl.gz`, kt_collector v2 format) with the **same interval builder the agent uses** (§2.6), the same `ss`
   parser for links, the runner's `steps.jsonl` for load bins and flags, and the model; it writes per-unit CSVs
   `(g, day, bin, valid, y, lnx, e, e_rel, ell, G, phi, armed, alarm)` and `events.jsonl`. `--through-codec`
@@ -207,7 +209,7 @@ never trusts the host for anything but its counters.
 | --- | --- | --- | --- |
 | host → agent | `{"k":"hello","host":"cassandra","pid":1234,"version":"…","keyspace":"keyspace1","table":"standard1"}` | on connect | Names the host and its PID. |
 | host → agent | `{"k":"work","s":1761861600,"t":1761861600.012,"tbl_read_count":…,"tbl_write_count":…,"cr_read_count":…,"cr_write_count":…,"cp_bytes":…,"cp_completed":…,"tp_read_completed":…,"tp_mutation_completed":…}` | within 500 ms after every 10-s boundary `s` | **Cumulative** counters read at the boundary: exactly the MBean attributes `kt_collector.jolokia_requests` reads through Jolokia (same ObjectNames, same attributes), read from the platform MBeanServer inside the JVM. `tbl_*` are `Table` `ReadLatency.Count` / `WriteLatency.Count` of the configured keyspace and table; `cr_*` are `ClientRequest` Read/Write `Latency.Count`. Background work (A7): `cp_bytes` = `Compaction.BytesCompacted`, `cp_completed`, and the stage completed-task counts; they are carried for the record and the cost-model variant, not used by the deployed fields. |
-| agent → host | `{"k":"sig","s":1761861600,"g":176186160,"b64":"<48 chars>","dt_ms":10003,"fields":{…decoded…},"valid":true}` | every boundary, after the hook's deadline | The signature to publish, plus its decoded content for the adapter's trace. |
+| agent → host | `{"k":"sig","s":1761861600,"g":176186160,"b64":"<48 characters, padded>","dt_ms":10003,"fields":{…decoded…},"valid":true}` | every boundary, after the hook's deadline | The 34-byte signature (§3.2) to publish, plus its decoded content for the adapter's trace. |
 | agent → host | `{"k":"links","s":…,"g":…,"links":[{"peer":"10.114.0.5","rtt_ms":0.41,"d_retrans":0,"d_segs":1832}, …]}` | every boundary | The monitor-side link observations of §2.5 (peers by IP; the adapter maps IPs to nodes). |
 | agent → host | `{"k":"status",…}` | on request | Collector health (records, errors, PID, devices), the same object `/status` serves. |
 
@@ -410,19 +412,20 @@ from the model; a node without `x100` has no bins and no capacity fields. How a 
 
 ## 3. The wire format
 
-One signature per node per 10-s interval, published as the base64 (RFC 4648, padded) string value of gossip
-`ApplicationState.X1`. Two layouts are specified. **L34** (34 bytes, 16-bit fields) is the one this document
-recommends, because the measurement of §3.5 shows it leaves the frozen CUSUMs' alarms unchanged on the
-confirmatory archive. **L26** is the proposal's 26-byte bound (§5.1 of the proposal: eleven two-byte fields, a
-two-byte stamp, two bytes of ages) spent on ktlib's fourteen quantities at 12 bits each; the same measurement shows
-it changes the alarms of every alarming field. The choice is §8 D3; the version nibble tells a monitor which layout
-it is reading. Both are bit-packed, big-endian; bit 0 is the most significant bit of byte 0.
+One signature per node per 10-s interval: **34 bytes raw**, base64 with padding (RFC 4648 §4) → **48 characters**,
+published as the string value of gossip **`ApplicationState.X1`**, **version nibble 2**. This format, **L34**
+(§3.2), is the only one implemented and deployed (decision of 31 October 2026, D3): the measurement of §3.5 shows
+it leaves the frozen CUSUMs' alarms unchanged on the confirmatory archive. **L26** (§3.3) is the proposal's 26-byte
+bound (§5.1 of the proposal: eleven two-byte fields, a two-byte stamp, two bytes of ages) spent on ktlib's
+fourteen quantities at 12 bits each; it is kept here as the measured and rejected alternative, because the same
+measurement shows it changes the alarms of every alarming field (F11: 4 of 518). It is not implemented and never
+emitted. Both layouts are described bit-packed, big-endian; bit 0 is the most significant bit of byte 0.
 
 ### 3.1 Common parts
 
 | Part | Width | Encoding |
 | --- | --- | --- |
-| **version** | 4 bits | `2` = L34, `1` = L26. A monitor ignores any other value (the signature counts as undecodable). |
+| **version** | 4 bits | `2` = L34, the format. A monitor accepts only `2`; any other value — including `1`, which revision 2 had reserved for the rejected L26 — makes the signature undecodable (the heartbeat counts as signature-less). |
 | **stamp** | 12 bits | `(B / 10) mod 4096` where `B` is the interval's **end** boundary in Unix seconds (a multiple of 10); wraps every 40,960 s (11.4 h). |
 | **ages** | 4 × 4 bits | per resource **cpu, mem, disk, net**: seconds between the resource's counter read and the signature's assembly, 0–14; 15 = the resource's counters were not read (its fields are absent). Groups: cpu = `cpu_cs`, `rq_wait_us`, `steal_cs`, `busy_cs`; mem = `majflt_swapin`; disk = `dm_ios`, `dm_ms`, `dm_sect`; net = `tx_pkts`, `rx_pkts`, `net_errs_drops`, `tcp_retrans`, `tcp_outsegs`. Field 1 (`req`) comes from the hook and carries its own absence. |
 | **fourteen quantities**, in this order | per layout | 1 `req`, 2 `cpu_cs`, 3 `rq_wait_us`, 4 `steal_cs`, 5 `busy_cs`, 6 `majflt_swapin`, 7 `dm_ios`, 8 `dm_ms`, 9 `dm_sect` (512-byte sectors), 10 `tx_pkts`, 11 `rx_pkts`, 12 `net_errs_drops`, 13 `tcp_retrans`, 14 `tcp_outsegs`. All are non-negative integers (counter deltas; `cpu_cs`, `steal_cs`, `busy_cs` rounded to integer centiseconds; `rq_wait_us` to integer microseconds). |
@@ -447,7 +450,11 @@ On the confirmatory archive every count field's `n` (`steal`, `majflt_swapin` �
 32,768, so under u16h they decode **exactly**; only `rq_wait_us`, `dm_sect`, `tx_pkts`, `rx_pkts` and `tcp_outsegs`
 are rounded. Under u12h everything above 1,023 is rounded, including `req`, which moves the load bin.
 
-### 3.2 L34 — 34 bytes, 48 base64 characters (recommended)
+### 3.2 L34 — 34 bytes raw, 48 base64 characters (the format)
+
+Gossip key `ApplicationState.X1`; version nibble `2`; base64 with padding: 34 bytes make 12 groups of three, so the
+value is always **48 characters** and ends in `==` (the unpadded form would be 46). The monitor requires exactly 48
+characters; any other length is undecodable. The X1 value therefore has a fixed length.
 
 | Bits | Bytes | Width | Content | Encoding |
 | --- | --- | --- | --- | --- |
@@ -472,7 +479,7 @@ are rounded. Under u12h everything above 1,023 is rounded, including `req`, whic
 
 Byte by byte: `b0 = 2 << 4 | stamp >> 8`; `b1 = stamp & 0xFF`; `b2 b3 = dt_ms` (big-endian); `b4 = age_cpu << 4 |
 age_mem`; `b5 = age_disk << 4 | age_net`; `b(6+2i) b(7+2i)` = field `i+1`'s u16h code, big-endian, `i = 0..13`.
-34 bytes → 48 base64 characters (two `=` pads). Gossip cost: about 57 bytes added to the node's endpoint state;
+34 bytes → 48 base64 characters (padded, two `=`). Gossip cost: about 57 bytes added to the node's endpoint state;
 under epidemic gossip each node receives every other node's signature once per interval, `N × 57 B / 10 s` (68 B/s
 at N = 12).
 
@@ -480,7 +487,12 @@ Worked example: `req = 2,345` → `c = 2345` (exact). `tcp_outsegs = 184,000` �
 round(1200 × 2.4894) = 32768 + 2987 = 35755`, decode `2^(15 + 2987/1200) = 2^17.4892 = 183,977` (−0.013 %).
 `dt = 10.003 s` → `b2 b3 = 0x271B`.
 
-### 3.3 L26 — 26 bytes, 36 base64 characters (the proposal's bound)
+### 3.3 L26 — 26 bytes, 36 base64 characters: the proposal's bound, measured and rejected (not implemented)
+
+Kept for the record. On the measurement of §3.5 the author rejected this layout on 31 October 2026 (D3): it moves
+0.85 % of load bins and changes the alarms of every alarming field (F11 4 of 518, F7 21 of 95, F3 28 of 70, F5 18
+of 133, F2 4 of 87, F4 1 of 30), with errors up to 2.07 φ. No agent emits it and no monitor decodes it; its version
+value `1` is just another undecodable value (§3.1).
 
 | Bits | Bytes | Width | Content | Encoding |
 | --- | --- | --- | --- | --- |
@@ -555,8 +567,16 @@ with the query-time age at every tick, so a healthy target's stale component sat
 
 ### 3.5 What the codec does to the frozen CUSUMs — measured on the confirmatory archive (30 October 2026)
 
-**Method.** With ktlib (commit `51da14c`), the frozen model (`work/frozen/model.json`, commit `aa4e585`) and the
-interval tables of the six dedicated nodes, every node field's deployed CUSUM was replayed over days 7–10 twice:
+**Method.** With ktlib (commit `51da14c`), the frozen model and the interval tables of the six dedicated nodes,
+every node field's deployed CUSUM was replayed over days 7–10 twice. The model is
+`killtest/results/confirm/work/frozen/model.json`, SHA-256
+`3235309dd47752b291ff6f2cd298d3c68efc5ba0d9d68b33fcebfa09c56e30f9` (the value in `work/frozen/model.sha256`).
+Its provenance: `kt freeze` ran on 23 October 2026 at 16:50 UTC with the working tree at commit `aa4e585` (the
+"git" entry of the model's `meta`, and the commit named in `CONFIRM_REPORT.md`'s header); the **registered freeze**
+is commit `ed2f42f` (23 October 17:19 UTC), the direct successor of `aa4e585`, which committed `frozen/model.json`
+with that SHA-256 together with the freeze note `DAY7.md`, `freeze-inputs.sha256` and the frozen `work/config.json`.
+The file used here is byte-identical to the one committed at `ed2f42f` and unchanged at the repository head. The
+replay ran twice:
 on the exact interval quantities, and on the same quantities after encode-then-decode through a layout (bins
 re-assigned from the decoded `req` and `dt`). The exact path reproduces the verdict stage's own records for all
 seven fields — frozen-threshold alarms, k = 2 and k = 3 excursion counts summed over the six units: F2 (87, 303,
@@ -584,8 +604,8 @@ values with a 50-ms `dt` still move 13 bins and F2's k = 2 count. Only 16-bit va
 reproduce the exact alarms. The archive's `dt` is 10.000 s ± 3 ms for 99.9 % of intervals (min 8.766 s, max
 11.234 s).
 
-**Acceptance check (used by §7.2, per field, largest error).** Through the chosen layout on the confirmatory archive
-(days 7–10 for the healthy checks, day 11 for attribution):
+**Acceptance check (used by §7.2, per field, largest error).** Through L34 on the confirmatory archive (days 7–10
+for the healthy checks, day 11 for attribution):
 
 | Field | Largest \|Δφ\| allowed | Alarms | Other |
 | --- | --- | --- | --- |
@@ -595,10 +615,10 @@ reproduce the exact alarms. The archive's `dt` is 10.000 s ± 3 ms for 99.9 % of
 | LINK, LINKR | 0.05 | identical | — |
 
 L34 meets every line on the 30 October measurement (F11: alarms identical, largest error 0.011 φ; F2, F4, F5
-exactly identical; F3 and F7 only grazing alarms); L26 fails every alarming field's line. Day 11 and the links
-remain to be run by §7.2. The spec therefore states: **with L34 the codec does not change F11's alarms on the
-confirmatory data and changes its levels by at most 0.011 φ; with L26 it changes 4 of F11's 518 alarms and its
-levels by up to 0.31 φ.**
+exactly identical; F3 and F7 only grazing alarms); L26 fails every alarming field's line, and on this evidence the
+author rejected it on 31 October (D3). Day 11 and the links remain to be run by §7.2. The spec therefore states:
+**with L34 the codec does not change F11's alarms on the confirmatory data and changes its levels by at most
+0.011 φ; with L26 it changes 4 of F11's 518 alarms and its levels by up to 0.31 φ.**
 
 ---
 
@@ -641,12 +661,12 @@ Authoritative text (22 September package, kept in the claude.ai project), follow
 - **S-A2b.** *A heartbeat interval is learned only if the state before the arrival and the state after the
   evaluation are both trusted (Akka's rule plus the post-state gate), so the gap of a crash and restart is never
   learned.*
-  Translation: the pre-and-post gate applies to every window the core learns online from arrivals: φ_stale's
-  window (§3.4) and the `phi-normal` baseline (which already has Akka's pre-state rule, ALGORITHM.md §3; the
-  post-state half is added for the SIG-φ-side copy only, never for the baseline itself). For **Φ_stop**, which the
-  decision fixes as the *unchanged* φ-accrual of the host, the crash-and-restart gap is excluded by Cassandra's own
-  rule — an interval above `MAX_INTERVAL` (2,000 ms) is never learned, and a generation change after a dead period
-  clears the window (`Gossiper.java:1360–1365`) — so Φ_stop's window is left exactly as Cassandra's (§8 D15).
+  Translation (decided 31 October 2026, D15): the pre-and-post gate applies **only to the windows SIG-φ learns
+  itself** from arrivals, which in the curve design is φ_stale's window (§3.4). **Φ_stop keeps Cassandra's own
+  interval rule unchanged, with no extra gate** — an interval above `MAX_INTERVAL` (2,000 ms) is never learned, and
+  a generation change after a dead period clears the window (`Gossiper.java:1360–1365`) — so Φ_stop is exactly the
+  stock φ-accrual and its QoS is identical by construction; the stock rule already never learns a crash-and-restart
+  gap. The baselines keep their production rules (`phi-normal`: Akka's pre-state rule, ALGORITHM.md §3).
 - **S-A2c.** *Two-phase tick: every target's base components are published to the peer registry first, and only
   then is every target evaluated, so all peer medians come from the same tick.*
   Translation: §1.5 phases 2 and 3. "Base components" are the raw residuals of every node for the interval; "peer
@@ -784,10 +804,10 @@ while `φ_time > phi_convict_threshold`, T otherwise (no hysteresis, as `Failure
 
 ### 4.8 Settings and the parameters the campaign protocol must decide
 
-| Setting | Live baseline | Shadow and re-baselining | Use |
+| Setting | Live baseline | Shadow and re-baselining | Use (decided 31 October 2026, D8) |
 | --- | --- | --- | --- |
-| **frozen** | frozen model only (`learn.enabled: false`) | off | the primary analysis (§8 D8); the live setting of the convict-mode validation run |
-| **learning + S-A3** | `learn.enabled: true` with `drift_rate`, `tau_s` | on, with `t_rebase_s`, `n_min`, `n_bin` | the secondary analysis, by exact replay of the same traces (§8 D8) |
+| **frozen** | frozen model only (`learn.enabled: false`) | off | **the live setting of the campaign nodes and of the convict-mode validation run; the pre-registered primary analysis** |
+| **learning + S-A3** | `learn.enabled: true` with `drift_rate`, `tau_s` | on, with `t_rebase_s`, `n_min`, `n_bin` | **the pre-registered secondary analysis**, by exact replay of the same traces (§1.1, §7.6); never live in campaign 1 |
 
 | Parameter | Default here | Decision owner |
 | --- | --- | --- |
@@ -809,9 +829,10 @@ Gossiper.intervalInMillis = 2,000 ms`; an interval is learned only if `≤ MAX_I
 `-Dcassandra.fd_max_interval_ms`); `φ_time(t) = (t − t_last) / mean(window) / ln 10` (`PHI_FACTOR`); S iff
 `φ_time > phi_convict_threshold` (default 8); the local-pause guard skips interpretation when the monitor itself
 paused more than 5 s (`-Dcassandra.max_local_pause_in_ms`). This is the September `Baselines.PhiCassandra` with the
-pause guard added. The window is the synchronised object of §1.1: `report()` adds the arrival instant and
-`interpret()` computes φ at its own instant, on the same threads and at the same moments as the stock detector.
-**Φ_stop = φ_time, nothing else feeds it** (proposal T5).
+pause guard added, and **nothing else**: no trust gate of any kind is added to the window (D15, decided 31 October),
+so Φ_stop is the stock φ-accrual and its QoS is identical by construction. The window is the synchronised object of
+§1.1: `report()` adds the arrival instant and `interpret()` computes φ at its own instant, on the same threads and
+at the same moments as the stock detector. **Φ_stop = φ_time, nothing else feeds it** (proposal T5).
 
 ### 5.2 Φ_slow
 
@@ -898,7 +919,7 @@ threshold call `listener.convict(ep, φ)` on every registered listener. The inne
 cannot convict. Φ_slow is logged and served; it is never consulted here. `forceConviction` is forwarded to the
 listeners as the stock code does. Because the core's Φ_stop is the stock formula on the stock instants, the
 validation run's convictions are expected to coincide with what the stock detector would have done; the run
-measures that. Its one live setting is the **frozen** setting (§4.8).
+measures that. Its one live setting is the **frozen** setting (§4.8, decided 31 October, D8).
 
 In both modes the adapter publishes `X1`, consumes peers' `X1`, drives the core, and writes `trace.jsonl`,
 `events.jsonl`, `oob.jsonl`, `echo.jsonl`, `overhead.jsonl` in the September formats (DATA_FORMATS.md), extended
@@ -928,9 +949,10 @@ the Python equivalence test, §7.5). SIG-φ's own capacity path uses the signatu
 
 ### 7.1 Unit tests (per part)
 
-- **core/codec:** u16h and u12h encode/decode round trip on every code, the worked examples of §3, absent and
-  age-15 rules, version dispatch (2 → L34, 1 → L26, other → undecodable), `dt` coding, stamp reconstruction across
-  the wrap, both byte layouts against hand-packed vectors.
+- **core/codec:** u16h encode/decode round trip on every code, the worked examples of §3.2, absent and age-15
+  rules, version dispatch (2 → L34; any other value, including 1, → undecodable), length check (exactly 48
+  characters), `dt` coding, stamp reconstruction across the wrap, the L34 byte layout against hand-packed vectors.
+  The u12h code and the L26 layout exist only in the measurement harness of §3.5 and are tested there.
 - **core/fields:** every field of §2 against fixtures exported from `fields.py` on the archive (100 intervals per
   node: `y`, `lnx`, `z`, `n`, `w`, `valid`), to 1e-12.
 - **core/curves:** `predict`, `offset`, `in_range`, `winsorise` against `curves.py` on the frozen model's units
@@ -985,12 +1007,12 @@ sets identical (same `g`); excursion counts identical to `work/stages/verdict.js
 `T_D` (`td_unit`) identical for all 22 episodes; the named resource per episode identical to
 `work/stages/attribution.json`; the same for the link fields LINK and LINKR. Any difference fails the test.
 
-**Pass criteria through the codec (`--through-codec L34`, and L26 for the record):** the same comparison after
-encoding each interval into the signature and decoding it, judged against the acceptance table of §3.5: F11's
-alarms and all 22 attributions identical and its largest |Δφ| ≤ 0.05; every other field's largest |Δφ| within its
-line, alarms identical except grazing ones, k = 2, 3 counts within 1. The test prints the largest error per field,
-the differing alarms with the exact path's φ at each, and the moved bins. L34 is expected to pass (§3.5 measured
-it on days 7–10); L26 is expected to fail and is run to document the proposal's bound.
+**Pass criteria through the codec (`--through-codec`, L34):** the same comparison after encoding each interval into
+the signature and decoding it, judged against the acceptance table of §3.5: F11's alarms and all 22 attributions
+identical and its largest |Δφ| ≤ 0.05; every other field's largest |Δφ| within its line, alarms identical except
+grazing ones, k = 2, 3 counts within 1. The test prints the largest error per field, the differing alarms with the
+exact path's φ at each, and the moved bins. L34 is expected to pass (§3.5 measured it on days 7–10). The rejected
+L26 is not re-run; its numbers are the 30 October measurement in §3.5.
 
 ### 7.3 Agent against kt_collector on the same machine
 
@@ -1014,7 +1036,7 @@ adapter jar in `lib/`, one agent per node on distinct hook and HTTP ports and wi
 host's `hello`. Because the three share one kernel, their system-level fields are the same numbers; the test
 checks plumbing, not statistics, with a tiny synthetic model (one bin, generous `h`). Checks:
 
-1. `nodetool gossipinfo | grep -c X1` → 3; the values are 48 characters (L34) and change every 10 s;
+1. `nodetool gossipinfo | grep -c X1` → 3; the values are 48 characters ending in `==` and change every 10 s;
    `events.jsonl` has `sig` arrivals from both peers on every node within 3 s of the boundary.
 2. Hook: `work` messages every boundary; the agent's `sig` carries `req` equal to the MBean counts the test reads
    itself; one dropped `work` → `req` absent (not zero), no evidence, no transition.
@@ -1052,21 +1074,25 @@ recording. A single differing line fails the test and names the first divergent 
 
 Decided by the author on 30 October and no longer open: the hook binds to `127.0.0.1` only (§1.2); `req` is kept
 exactly as kt_collector counted it (§1.2, §2.1); φ_stale's threshold is calibrated on each campaign's own training
-days (§3.4); Java 11.
+days (§3.4); Java 11. **Decided on 31 October:** D3 (the 34-byte format is the only one implemented and deployed;
+L26 kept as the measured and rejected alternative), D8 (campaign nodes and the convict-mode validation run live with
+the frozen model; primary analysis frozen, secondary analysis a replay with online learning and S-A3 on), D15
+(Φ_stop keeps Cassandra's `MAX_INTERVAL` rule unchanged with no extra gate; S-A2b applies only to the windows SIG-φ
+learns itself, φ_stale). Their rows stay below with the reasoning.
 
 | # | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
 | D1 | How the adapter runs in **shadow** mode | (a) the `failure_detector` wrapper forwarding to the stock detector; (b) September `-javaagent` + 25 ms poll, stock detector untouched | **(a)**: exact `report()`/`interpret()` instants (the agreement check needs them), one deployment for both modes, no patch. If the protocol's reviewers read "no effect on Cassandra" as "stock class named in the yaml", (b) is a drop-in; keep both behind `-Dsigphi.hook=fd\|agent`. |
 | D2 | Hook transport | (a) TCP on `127.0.0.1:9116`, JSON lines; (b) Unix socket via `junixsocket` (native library); (c) named pipe | **(a)**: Java 11 has no Unix-domain sockets (they arrived in Java 16); one dependency fewer; the loopback-only bind is decided. |
-| D3 | **Signature layout** | (a) **L34**: 14 × 16-bit u16h + millisecond `dt`, 34 bytes, 48 characters; (b) **L26**: the proposal's 26 bytes with 12-bit u12h fields and 50-ms `dt` | **(a)**. Measured on the archive (§3.5): L26 changes the alarms of every alarming field (F11: 4 of 518; F7: 21 of 95; F3: 28 of 70) and moves 0.85 % of load bins; L34 leaves every field's alarms unchanged except three threshold-grazing ones and keeps F11 within 0.011 φ. The cost is 12 more bytes per node per 10 s. It changes the proposal's stated bound (B = 26) to 34 bytes — a paper-level statement the author owns. |
+| D3 | **Signature layout** | (a) **L34**: 14 × 16-bit u16h + millisecond `dt`, 34 bytes raw, 48 base64 characters padded, gossip key `X1`, version 2; (b) **L26**: the proposal's 26 bytes with 12-bit u12h fields and 50-ms `dt` | **Decided 31 October: (a) is the only format implemented and deployed; (b) is kept in §3.3 as the measured and rejected alternative.** Reason (§3.5): L26 moves 0.85 % of load bins and changes the alarms of every alarming field (F11 4 of 518 with errors up to 0.31 φ; F7 21 of 95; F3 28 of 70; F5 18 of 133; F2 4 of 87; F4 1 of 30); L34 leaves every field's alarms unchanged except three threshold-grazing ones and keeps F11 within 0.011 φ. The cost is 12 more bytes per node per 10 s; the proposal's stated bound (B = 26) becomes 34 bytes. |
 | D5 | Peer wait | `peer_wait_intervals` = 1 vs 0 | **1**: gossip delivers a stamp to every node within a few rounds; one interval of latency costs nothing against a 10-minute detection line and keeps peer coverage near 100 %. |
 | D6 | Load bin when the host is silent | (a) no bin, no evidence for the node (ktlib); (b) fall back to a bin from `busy_cs` | **(a)**: anything else changes what the frozen model means; report `hook_silent` loudly instead. |
 | D7 | `x100` for a campaign | (a) `kt-calibrate` on day 1 as in the tests; (b) the training days' 95 % blocks / 0.95 (ktlib's fallback) | **(a)**: it is what the frozen bins meant; (b) is the documented fallback and must be logged as such. |
-| D8 | **Learning in campaign 1** | which setting of §4.8 runs live and which analyses are pre-registered | Shadow mode does not change Cassandra's behaviour, so the live setting only decides what is logged, and every setting can be replayed exactly from the trace (§1.1, §7.6). **Recommend: pre-register two analyses — primary: the frozen model; secondary: a replay of the same traces with online learning and S-A3 on (`drift_rate`, `tau_s`, `t_rebase_s`, `n_min` declared in the protocol) — and run the campaign nodes in the frozen setting.** Only the convict-mode validation run needs one live setting; the frozen setting, since Φ_stop is unaffected by learning either way. |
+| D8 | **Learning in campaign 1** | which setting of §4.8 runs live and which analyses are pre-registered | **Decided 31 October, as recommended: campaign nodes run live with the frozen model, and so does the convict-mode validation run; the pre-registered primary analysis is frozen; the secondary analysis is a replay of the same traces with online learning and S-A3 on (`drift_rate`, `tau_s`, `t_rebase_s`, `n_min` declared in the protocol).** Shadow mode does not change Cassandra's behaviour, so the live setting only decides what is logged, and every setting can be replayed exactly from the trace (§1.1, §7.6); Φ_stop is unaffected by learning either way. |
 | D9 | φ_proc | include as a reported component (threshold 3) or leave out | **include, reported only**: it costs nothing, and the proposal lists it as an output; it never convicts. |
 | D12 | "Replace with the shadow" for bins without `n_bin` samples | (a) leave their offsets unchanged (§4.6, the author's example); (b) give them the nearest estimated bin's shift (ktlib's rule for missing σ bins) | **(a)** as specified: it adopts only what was observed; the cost is a possible second alarm, 600 s later, when load moves into a bin the suspicion never visited while the fault persists — which the record then shows. (b) assumes a load-independent shift, which T2 denies for latency and waiting fields. |
 | D14 | Where the model's `clk_tck` and `stale_k` come from | add `meta.clk_tck` and `meta.stale_k` at the freeze vs assume 100 and a fixed `k` | **add at the freeze** (two lines in `stage_freeze`, recorded as a change to ktlib after the confirmatory test; the archive's `clk_tck` is 100). |
-| D15 | S-A2b for Φ_stop | (a) keep Cassandra's window exactly (`MAX_INTERVAL` excludes the crash-and-restart gap; a generation change clears the window); (b) add the pre-and-post trust gate to Φ_stop's window as well | **(a)**: the decision fixes Φ_stop as the *unchanged* φ-accrual of the host, and the stock rule already never learns a crash gap; the gate applies to φ_stale and to the SIG-φ-side copies of the timing baselines (§4.2). |
+| D15 | S-A2b for Φ_stop | (a) keep Cassandra's window exactly (`MAX_INTERVAL` excludes the crash-and-restart gap; a generation change clears the window); (b) add the pre-and-post trust gate to Φ_stop's window as well | **Decided 31 October: (a).** Φ_stop keeps Cassandra's own interval rule unchanged, with no extra gate, so Φ_stop is exactly the stock φ-accrual and its QoS is identical by construction; the stock rule already never learns a crash gap. S-A2b applies only to the windows SIG-φ learns itself — φ_stale (§3.4, §4.2). |
 | D16 | `n_min` and `n_bin` of S-A3c/d | 30 and 6 (defaults) vs other values | **30 and 6**: half of a 600-s window with evidence, and ktlib's own minimum per curve bin; both are campaign-protocol parameters. |
 
 ---
@@ -1080,7 +1106,7 @@ days (§3.4); Java 11.
 | `Detector.java` state machine, `Detectors` factory | partly | the baselines keep it; the capacity path has its own per-field state (§4) |
 | `PeerRegistry.java` | adapted | from per-resource φ medians to per-interval residual means (§2.3), published before evaluation (S-A2c) |
 | `SelfTest.java` style (dependency-free hand values) | yes | the core's self-test mirrors ktlib fixtures |
-| `Signature.java` (28-byte codec) | no | replaced by the L34/L26 codecs; the base64 and absent conventions are kept |
+| `Signature.java` (28-byte codec) | no | replaced by the L34 codec; the base64 and absent conventions are kept |
 | `SigPhi.java`, `SigPhiRel.java` (window design) | no | ALGORITHM.md §4 is not implemented |
 | `SignatureCollector.java` (1-s nine signals) | partly | the nine signals move to the agent's `/metrics` for `phi-oob` |
 | `CassandraGossip`, `GossipView`, `NodeNames`, `ProcReader`, `OobScraper`, `EchoProber`, `OverheadRecorder`, `HttpEndpoints`, `SigPhiRuntime` bootstrap | yes | copied into the adapter; `publishX1` takes the base64 string; `ShadowMonitor` kept behind D1 (b) |
@@ -1096,7 +1122,7 @@ sigphi/
   SPEC.md                 this document
   LOG.md                  what was done, with dates, versions and results
   core/                   Maven module sigphi-core (Java 11, no dependencies): io.sigphi.core
-                            codec/   Signature (L34, L26), U16h, U12h
+                            codec/   Signature (L34), U16h
                             fields/  Interval, Fields (F2..F11), Links
                             model/   Curve, ContModel, CountModel, ModelFile
                             accrual/ Cusum, StopWindow (Φ_stop), StaleWindow (φ_stale), PeerRegistry
@@ -1105,8 +1131,8 @@ sigphi/
                             baselines/ (September)
   agent/                  sigphi_agent.py (+ sigphi-agent.service, config example), tests/
   cassandra/              Maven module sigphi-cassandra (cassandra-all 4.1.9 provided): io.sigphi.cassandra
-  tests/                  equivalence harness (Python, imports ktlib; the §3.5 scripts become ktlib_reference.py),
-                          fixtures, synthetic /proc tree
+  tests/                  equivalence harness (Python, imports ktlib; the §3.5 scripts become ktlib_reference.py and
+                          keep the u12h/L26 model of the rejected layout for the record), fixtures, synthetic /proc tree
   local3/                 scripts for the three-node loopback cluster (§7.4)
 ```
 
@@ -1132,3 +1158,14 @@ replayed verdicts). (5) Codec: the equivalence test runs through the codec with 
 (D3), the 26-byte layout kept as L26 with version 1. (6) Hook bound to `127.0.0.1` only; absent, never zero, when
 the host stops reporting; agent tests added. (7) `req` kept exactly as kt_collector counted it (D4 closed); D10,
 D11, D13 closed; D8 restated as primary/secondary analyses; D12, D15, D16 added for the S-A3 translation choices.
+
+**31 October 2026, revision 3 (before any code): the author's decisions recorded.** (1) D3: the 34-byte format
+L34 (16-bit u16h fields, millisecond `dt`, gossip key `X1`, version nibble 2, base64 padded to 48 characters) is the
+only format implemented and deployed; L26 stays in §3.3 as the measured and rejected alternative with the §3.5
+table as the reason; every statement of the size updated (§1.2, §3, §7.1, §7.2, §7.4, §9); version 1 is no longer
+reserved. (2) D8: as recommended — campaign nodes and the convict-mode validation run live with the frozen model,
+primary analysis frozen, secondary analysis a replay with online learning and S-A3 on (§4.8, §6.2). (3) D15: Φ_stop
+keeps Cassandra's own `MAX_INTERVAL` rule unchanged with no extra gate, so it is exactly the stock φ-accrual with
+identical QoS by construction; S-A2b applies only to the windows SIG-φ learns itself, φ_stale (§4.2, §5.1). (4) The
+codec measurement (§3.5) now names the frozen model file's SHA-256 and relates `aa4e585` (the commit the freeze ran
+on) to the registered freeze commit `ed2f42f` that committed the model.
