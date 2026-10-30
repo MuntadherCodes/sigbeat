@@ -40,8 +40,11 @@ class RecordsTest {
         recs.add(rec(1010, 1010.003, 42, 131, 4, 71, 3_100_000_000L, 26, 1, 161, null));   // duplicate s: keep the last
         recs.add(rec(1020, 1020.0, 43, 90, 5, 10, 3_500_000_000L, 40, 0, 200, null));      // pid changed, cpu reset, retrans reset
         recs.add(rec(1040, 1040.0, 43, 190, 6, 20, 4_000_000_000L, 45, 3, 250, null));     // dt 20 s: not ok
-        Map<String, Object> hdr = Json.parseObject("{\"clk_tck\": 100, \"devices\": {\"data\": \"dm-0\", \"slaves\": [\"loop0\"]}}");
-        Table iv = Intervals.build(recs, hdr, "eth1");
+        RawReader.Loaded ld = new RawReader.Loaded("eth1");
+        ld.hdr = Json.parseObject("{\"clk_tck\": 100, \"devices\": {\"data\": \"dm-0\", \"slaves\": [\"loop0\"]}}");
+        for (Map<String, Object> r : recs) ld.add(r);
+        ld.sortByT();
+        Table iv = Intervals.build(ld);
         assertEquals(3, iv.n(), "4 unique boundaries -> 3 intervals");
         assertArrayEquals(new double[]{100, 101, 102}, iv.col("g"), 0.0);
         assertEquals(10.003, iv.col("dt")[0], 1e-9);
@@ -104,7 +107,9 @@ class RecordsTest {
         List<Map<String, Object>> recs = new ArrayList<>();
         recs.add(rec(1000, 1000.0, 1, 1, 0, 1, 1, 1, 0, 1, ssA));
         recs.add(rec(1010, 1010.0, 1, 1, 0, 1, 1, 1, 0, 1, ssB));
-        List<Links.Row> rows = Links.linkIntervals(recs, "d01", Map.of("10.0.0.2", "d02", "10.0.0.1", "d01"), 7000);
+        List<Links.Snapshot> snaps = new ArrayList<>();
+        for (Map<String, Object> r : recs) snaps.add(Links.snapshot(r));
+        List<Links.Row> rows = Links.linkIntervals(snaps, "d01", Map.of("10.0.0.2", "d02", "10.0.0.1", "d01"), 7000);
         assertEquals(1, rows.size(), "one peer (10.0.0.9 is unknown), one interval");
         Links.Row r = rows.get(0);
         assertEquals("d02", r.target);

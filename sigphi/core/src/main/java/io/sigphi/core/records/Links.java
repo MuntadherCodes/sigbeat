@@ -21,55 +21,81 @@ public final class Links {
         public double g, t0, t1, rttMs, dRetrans, dSegs;
     }
 
-    private static final class Sock {
-        final double retrans, segsOut;
-        final Double rtt;
-        Sock(double retrans, double segsOut, Double rtt) { this.retrans = retrans; this.segsOut = segsOut; this.rtt = rtt; }
+    /** One socket of an ss snapshot, compact. */
+    public static final class Sock {
+        public final String peerIp, dir;
+        public final long lport, rport;
+        public final double retrans, segsOut;
+        public final Double rtt;
+        Sock(String peerIp, String dir, long lport, long rport, double retrans, double segsOut, Double rtt) {
+            this.peerIp = peerIp; this.dir = dir; this.lport = lport; this.rport = rport; this.retrans = retrans; this.segsOut = segsOut; this.rtt = rtt;
+        }
     }
 
-    private static final class Snap {
-        final double s, t;
-        final Map<String, Map<String, Sock>> per = new LinkedHashMap<>();
-        Snap(double s, double t) { this.s = s; this.t = t; }
+    /** The ss table of one boundary record. */
+    public static final class Snapshot {
+        public final double s, t;
+        public final List<Sock> socks = new ArrayList<>();
+        Snapshot(double s, double t) { this.s = s; this.t = t; }
     }
 
     static double num(Object o, double dflt) { return o instanceof Number ? ((Number) o).doubleValue() : dflt; }
 
-    /** link_intervals: per interval and peer from the monitor's outbound internode sockets (remote port 7000). */
+    /** The compact snapshot of a parsed record, or null when it carries no "ss". */
     @SuppressWarnings("unchecked")
-    public static List<Row> linkIntervals(List<Map<String, Object>> records, String monitor, Map<String, String> ipToNode, int port) {
-        List<Snap> snaps = new ArrayList<>();
-        for (Map<String, Object> r : records) {
-            Object ss = r.get("ss");
-            if (!(ss instanceof List)) continue;
-            Snap snap = new Snap(num(r.get("s"), Double.NaN), num(r.get("t"), Double.NaN));
-            for (Object so : (List<Object>) ss) {
-                if (!(so instanceof Map)) continue;
-                Map<String, Object> sock = (Map<String, Object>) so;
-                Object peerIp = sock.get("peer");
-                String peer = peerIp == null ? null : ipToNode.get(peerIp.toString());
+    public static Snapshot snapshot(Map<String, Object> rec) {
+        Object ss = rec.get("ss");
+        if (!(ss instanceof List)) return null;
+        Snapshot snap = new Snapshot(num(rec.get("s"), Double.NaN), num(rec.get("t"), Double.NaN));
+        for (Object so : (List<Object>) ss) {
+            if (!(so instanceof Map)) continue;
+            Map<String, Object> sock = (Map<String, Object>) so;
+            Object peer = sock.get("peer");
+            Object rt = sock.get("rtt");
+            snap.socks.add(new Sock(peer == null ? null : peer.toString(), sock.get("dir") == null ? null : sock.get("dir").toString(),
+                (long) num(sock.get("lport"), -1), (long) num(sock.get("rport"), -1), num(sock.get("retrans"), 0),
+                num(sock.get("segs_out"), 0), rt instanceof Number ? ((Number) rt).doubleValue() : null));
+        }
+        return snap;
+    }
+
+    private static final class Entry {
+        final double retrans, segsOut;
+        final Double rtt;
+        Entry(double retrans, double segsOut, Double rtt) { this.retrans = retrans; this.segsOut = segsOut; this.rtt = rtt; }
+    }
+
+    /** link_intervals: per interval and peer from the monitor's outbound internode sockets (remote port 7000). */
+    public static List<Row> linkIntervals(List<Snapshot> snapshots, String monitor, Map<String, String> ipToNode, int port) {
+        List<Map<String, Map<String, Entry>>> pers = new ArrayList<>();
+        List<Snapshot> snaps = new ArrayList<>();
+        for (Snapshot snap : snapshots) {
+            if (snap == null) continue;
+            Map<String, Map<String, Entry>> per = new LinkedHashMap<>();
+            for (Sock sock : snap.socks) {
+                String peer = sock.peerIp == null ? null : ipToNode.get(sock.peerIp);
                 if (peer == null || peer.equals(monitor)) continue;
-                boolean outbound = "out".equals(sock.get("dir")) || num(sock.get("rport"), -1) == port;
+                boolean outbound = "out".equals(sock.dir) || sock.rport == port;
                 if (!outbound) continue;
-                String key = (long) num(sock.get("lport"), -1) + "," + (long) num(sock.get("rport"), -1);
-                Object rt = sock.get("rtt");
-                Sock sk = new Sock(num(sock.get("retrans"), 0), num(sock.get("segs_out"), 0), rt instanceof Number ? ((Number) rt).doubleValue() : null);
-                snap.per.computeIfAbsent(peer, k -> new LinkedHashMap<>()).put(key, sk);
+                String key = sock.lport + "," + sock.rport;
+                per.computeIfAbsent(peer, k -> new LinkedHashMap<>()).put(key, new Entry(sock.retrans, sock.segsOut, sock.rtt));
             }
+            pers.add(per);
             snaps.add(snap);
         }
         List<Row> rows = new ArrayList<>();
         for (int i = 1; i < snaps.size(); i++) {
-            Snap a = snaps.get(i - 1), b = snaps.get(i);
-            for (Map.Entry<String, Map<String, Sock>> e : b.per.entrySet()) {
+            Snapshot a = snaps.get(i - 1), b = snaps.get(i);
+            Map<String, Map<String, Entry>> pa = pers.get(i - 1), pb = pers.get(i);
+            for (Map.Entry<String, Map<String, Entry>> e : pb.entrySet()) {
                 String peer = e.getKey();
-                Map<String, Sock> d1 = e.getValue();
-                Map<String, Sock> d0 = a.per.getOrDefault(peer, new HashMap<>());
+                Map<String, Entry> d1 = e.getValue();
+                Map<String, Entry> d0 = pa.getOrDefault(peer, new HashMap<>());
                 double dr = 0, ds = 0;
                 int common = 0;
                 List<Double> rtts = new ArrayList<>();
-                for (Map.Entry<String, Sock> se : d1.entrySet()) {
-                    Sock s1 = se.getValue(), s0 = d0.get(se.getKey());
+                for (Map.Entry<String, Entry> se : d1.entrySet()) {
+                    Entry s1 = se.getValue(), s0 = d0.get(se.getKey());
                     if (s0 == null) continue;
                     if (s1.retrans >= s0.retrans && s1.segsOut >= s0.segsOut) {
                         dr += s1.retrans - s0.retrans;

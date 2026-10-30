@@ -103,14 +103,14 @@ public final class ReplayRaw {
         for (String node : nodes) {
             futures.put(node, pool.submit(() -> {
                 List<Path> files = RawReader.nodeFiles(a.raw, node);
-                RawReader.Loaded ld = RawReader.loadNodeRecords(files, Double.NaN);
-                Table iv = Intervals.build(ld.records, ld.hdr, cfg.iface());
+                RawReader.Loaded ld = RawReader.loadNodeRecords(files, Double.NaN, cfg.iface());
+                Table iv = Intervals.build(ld);
                 Intervals.deriveBasic(iv);
                 Steps.attach(iv, steps, repairs, arm, node, cfg.transientS());
                 Double x = x100.get(node);
                 Bins.assign(iv, x == null ? Double.NaN : x, cfg.loadBinsPct());
                 Bins.flags(iv);
-                List<Links.Row> links = Links.linkIntervals(ld.records, node, ipToNode, cfg.internodePort());
+                List<Links.Row> links = Links.linkIntervals(ld.snaps, node, ipToNode, cfg.internodePort());
                 links = Links.keepKnownG(links, iv);
                 log(node + ": files=" + files.size() + " lines=" + ld.lines + " boundary=" + ld.boundary + " intervals=" + iv.n() + " links=" + links.size());
                 return new Object[]{iv, links};

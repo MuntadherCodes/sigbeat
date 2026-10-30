@@ -22,16 +22,52 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * Reads kt-collector raw files (ingest.py: node_files, file_start, iter_records, load_node_records). Only boundary
- * records (those carrying "thr" or "jmx") and the per-file header are kept; each boundary record remembers its
- * file's header devices ("_devices"). A truncated tail (collector crash, file in progress) ends that file quietly.
+ * records (those carrying "thr" or "jmx") and the per-file header are kept; each boundary record is flattened on the
+ * fly into a compact row (Flatten) and its socket table into a compact snapshot (Links), so a node's day of records
+ * costs a few hundred MB, not the parsed JSON. A truncated tail (collector crash, file in progress) ends that file
+ * quietly.
  */
 public final class RawReader {
     private RawReader() {}
 
+    /** One node's boundary records: header, column index, rows (sorted by t), dev per row, socket snapshots. */
     public static final class Loaded {
         public Map<String, Object> hdr;                  // the first file's header
-        public final List<Map<String, Object>> records = new ArrayList<>();
+        public final ColumnIndex cols = new ColumnIndex();
+        public final List<double[]> rows = new ArrayList<>();
+        public final List<String> dev = new ArrayList<>();
+        public final List<Links.Snapshot> snaps = new ArrayList<>();   // null entries where the record had no "ss"
         public int lines, boundary;
+        private final String iface;
+        private Map<String, Object> devicesDefault;
+
+        public Loaded(String iface) { this.iface = iface; }
+
+        /** Flatten one parsed boundary record (also used by tests). */
+        @SuppressWarnings("unchecked")
+        public void add(Map<String, Object> rec) {
+            if (hdr != null && devicesDefault == null && hdr.get("devices") instanceof Map) devicesDefault = (Map<String, Object>) hdr.get("devices");
+            Flatten.Row r = Flatten.flatten(rec, devicesDefault, iface, cols);
+            rows.add(r.v);
+            dev.add(r.dev);
+            snaps.add(Links.snapshot(rec));
+            boundary++;
+        }
+
+        /** Sort rows, dev and snapshots by t (stable, as list.sort(key=t)). */
+        public void sortByT() {
+            int tc = cols.indexOf("t");
+            Integer[] order = new Integer[rows.size()];
+            for (int i = 0; i < order.length; i++) order[i] = i;
+            java.util.Arrays.sort(order, Comparator.comparingDouble(i -> ColumnIndex.get(rows.get(i), tc)));
+            List<double[]> r2 = new ArrayList<>(rows.size());
+            List<String> d2 = new ArrayList<>(rows.size());
+            List<Links.Snapshot> s2 = new ArrayList<>(rows.size());
+            for (int i : order) { r2.add(rows.get(i)); d2.add(dev.get(i)); s2.add(snaps.get(i)); }
+            rows.clear(); rows.addAll(r2); dev.clear(); dev.addAll(d2); snaps.clear(); snaps.addAll(s2);
+        }
+
+        public double t(int i) { return ColumnIndex.get(rows.get(i), cols.indexOf("t")); }
     }
 
     private static final Pattern START = Pattern.compile("-(\\d{8}T\\d{6})\\.jsonl\\.gz");
@@ -65,10 +101,10 @@ public final class RawReader {
         return LocalDateTime.parse(m.group(1), FMT).toEpochSecond(ZoneOffset.UTC);
     }
 
-    /** load_node_records: boundary records of one node, sorted by t; with tMax, later files and records are skipped. */
+    /** load_node_records: boundary records of one node, flattened, sorted by t; with tMax, later files and records are skipped. */
     @SuppressWarnings("unchecked")
-    public static Loaded loadNodeRecords(List<Path> files, double tMax) throws IOException {
-        Loaded out = new Loaded();
+    public static Loaded loadNodeRecords(List<Path> files, double tMax, String iface) throws IOException {
+        Loaded out = new Loaded(iface);
         for (Path p : files) {
             double fs = fileStart(p);
             if (!Double.isNaN(tMax) && !Double.isNaN(fs) && fs > tMax) continue;
@@ -108,12 +144,11 @@ public final class RawReader {
                         if (t instanceof Number && ((Number) t).doubleValue() > tMax + 10) break;
                     }
                     if (hdrFileDevices != null) rec.put("_devices", hdrFileDevices);
-                    out.records.add(rec);
-                    out.boundary++;
+                    out.add(rec);
                 }
             }
         }
-        out.records.sort(Comparator.comparingDouble(r -> ((Number) r.get("t")).doubleValue()));   // stable, as list.sort
+        out.sortByT();
         return out;
     }
 }

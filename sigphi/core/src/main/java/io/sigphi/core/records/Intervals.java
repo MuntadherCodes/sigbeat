@@ -3,7 +3,6 @@ package io.sigphi.core.records;
 import io.sigphi.core.data.Table;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -15,78 +14,64 @@ import java.util.TreeSet;
 public final class Intervals {
     private Intervals() {}
 
-    @SuppressWarnings("unchecked")
-    public static Table build(List<Map<String, Object>> records, Map<String, Object> hdr, String iface) {
-        if (records.size() < 2) return new Table(0);
-        Map<String, Object> devices = hdr != null && hdr.get("devices") instanceof Map ? (Map<String, Object>) hdr.get("devices") : null;
-        List<Flatten.Row> rows = new ArrayList<>(records.size());
-        for (Map<String, Object> r : records) rows.add(Flatten.flatten(r, devices, iface));
+    public static Table build(RawReader.Loaded ld) {
+        List<double[]> rows = ld.rows;
+        if (rows.size() < 2) return new Table(0);
+        ColumnIndex ci = ld.cols;
+        int sc = ci.indexOf("s"), tc = ci.indexOf("t"), pc = ci.indexOf("pid");
         // drop_duplicates(subset="s", keep="last") on the t-sorted rows
         Map<Double, Integer> lastBy = new LinkedHashMap<>();
-        for (int i = 0; i < rows.size(); i++) lastBy.put(rows.get(i).num.get("s"), i);
-        List<Flatten.Row> B = new ArrayList<>(lastBy.size());
-        for (int i = 0; i < rows.size(); i++) if (lastBy.get(rows.get(i).num.get("s")) == i) B.add(rows.get(i));
-        int nB = B.size();
+        for (int i = 0; i < rows.size(); i++) lastBy.put(ColumnIndex.get(rows.get(i), sc), i);
+        List<Integer> keep = new ArrayList<>(lastBy.size());
+        for (int i = 0; i < rows.size(); i++) if (lastBy.get(ColumnIndex.get(rows.get(i), sc)) == i) keep.add(i);
+        int nB = keep.size();
         if (nB < 2) return new Table(0);
-        // the union of columns, in first-seen order (pandas DataFrame(rows))
-        LinkedHashSet<String> cols = new LinkedHashSet<>();
-        for (Flatten.Row r : B) cols.addAll(r.num.keySet());
-        int n = nB - 1;                               // out = out.iloc[1:]
+        int n = nB - 1;                                   // out = out.iloc[1:]
         Table out = new Table(n);
-        double[] t = colOf(B, "t"), s = colOf(B, "s"), pid = colOf(B, "pid");
-        double[] t0 = new double[n], t1 = new double[n], s0 = new double[n], dt = new double[n], g = new double[n];
+        double[] t0 = new double[n], t1 = new double[n], s0 = new double[n], dt = new double[n], g = new double[n], pidEnd = new double[n];
         boolean[] ok = new boolean[n];
+        String[] devs = new String[n];
         for (int i = 0; i < n; i++) {
-            t0[i] = t[i]; t1[i] = t[i + 1]; s0[i] = s[i];
+            double[] a = rows.get(keep.get(i)), b = rows.get(keep.get(i + 1));
+            t0[i] = ColumnIndex.get(a, tc); t1[i] = ColumnIndex.get(b, tc); s0[i] = ColumnIndex.get(a, sc);
             dt[i] = t1[i] - t0[i];
             g[i] = Math.rint(s0[i] / 10.0);
-            boolean samePid = !Double.isNaN(pid[i + 1]) && pid[i + 1] == pid[i];
-            String d1 = B.get(i + 1).dev, d0 = B.get(i).dev;
+            double pa = ColumnIndex.get(a, pc), pb = ColumnIndex.get(b, pc);
+            boolean samePid = !Double.isNaN(pb) && pb == pa;
+            String d1 = ld.dev.get(keep.get(i + 1)), d0 = ld.dev.get(keep.get(i));
             boolean sameDev = d1 == null || d1.equals(d0);
             ok[i] = samePid && sameDev && dt[i] >= 5 && dt[i] <= 15;
+            pidEnd[i] = pb;
+            devs[i] = d1;
         }
-        out.set("t0", t0); out.set("t1", t1); out.set("s0", s0); out.set("dt", dt); out.set("g", g);
+        out.set("t0", t0); out.set("t1", t1); out.set("s0", s0); out.set("dt", dt); out.set("g", g); out.set("pid", pidEnd);
         out.setFlag("ok", ok);
-        for (String c : cols) {
-            if (c.equals("s") || c.equals("t")) continue;
-            double[] v = colOf(B, c);
+        out.setStr("dev", devs);
+        for (String c : ci.names()) {
+            if (c.equals("s") || c.equals("t") || c.equals("pid")) continue;
+            int col = ci.indexOf(c);
             if (Flatten.GAUGES.contains(c)) continue;
             double[] d = new double[n];
             for (int i = 0; i < n; i++) {
-                double x = v[i + 1] - v[i];
-                d[i] = (x >= 0) ? x : Double.NaN;      // D.where(D >= 0): negative or NaN -> NaN
+                double x = ColumnIndex.get(rows.get(keep.get(i + 1)), col) - ColumnIndex.get(rows.get(keep.get(i)), col);
+                d[i] = (x >= 0) ? x : Double.NaN;        // D.where(D >= 0): negative or NaN -> NaN
             }
             out.set("d_" + c, d);
         }
         for (String c : new TreeSet<>(Flatten.GAUGES)) {
             if (c.equals("s") || c.equals("t") || c.equals("pid") || c.equals("dev")) continue;
-            if (!cols.contains(c)) continue;
-            double[] v = colOf(B, c);
+            Integer col = ci.lookup(c);
+            if (col == null) continue;
             double[] end = new double[n];
-            for (int i = 0; i < n; i++) end[i] = v[i + 1];
+            for (int i = 0; i < n; i++) end[i] = ColumnIndex.get(rows.get(keep.get(i + 1)), col);
             out.set(c, end);
         }
         double clk = 100.0;
-        if (hdr != null && hdr.get("clk_tck") instanceof Number) clk = ((Number) hdr.get("clk_tck")).doubleValue();
+        if (ld.hdr != null && ld.hdr.get("clk_tck") instanceof Number) clk = ((Number) ld.hdr.get("clk_tck")).doubleValue();
         double[] ct = new double[n];
         java.util.Arrays.fill(ct, clk);
         out.set("clk_tck", ct);
-        String[] devs = new String[n];
-        for (int i = 0; i < n; i++) devs[i] = B.get(i + 1).dev;
-        out.setStr("dev", devs);
-        double[] pidEnd = new double[n];
-        for (int i = 0; i < n; i++) pidEnd[i] = pid[i + 1];
-        out.set("pid", pidEnd);
         return out;
-    }
-
-    private static double[] colOf(List<Flatten.Row> rows, String c) {
-        double[] v = new double[rows.size()];
-        for (int i = 0; i < v.length; i++) {
-            Double d = rows.get(i).num.get(c);
-            v[i] = d == null ? Double.NaN : d;
-        }
-        return v;
     }
 
     /** ingest.derive_basic: req, client, local_reads, x_req, x_disk, x_net (the columns the fields and bins use). */
