@@ -133,3 +133,181 @@ equivalence test on the confirmatory archive; fourteen open decisions with recom
 layout). Sources and their precedence are stated at its top. Committed together with this log entry and a
 pointer line in `killtest/results/confirm/LOG.md`; a git bundle was made with `killtest/tools/backup.sh` right after
 the commit (the bundle's path is in the day's report).
+
+## 2026-10-30 — SPEC.md revision 2 after the author's review, and the codec measurement
+
+**Review points incorporated** (the author's list of 30 October; approved from the step-0 report: the install
+record here, and documenting rather than fixing the September JUnit failure, which is S-A2a's case): the 22
+September detector amendments are named S-A2/S-A3 and quoted in SPEC §4.2 with their translation to the curve
+design; φ_stale evaluated at arrival and held (§3.4); two-phase tick (§1.5); trust gate, shadow baseline and
+re-baselining with the per-bin median rule (§4.4–4.6); exact replay from a trace of every core input and the
+live-equals-replay test (§1.1, §7.6); the codec acceptance check per field (§3.5, §7.2); the hook bound to
+`127.0.0.1` with absent-never-zero (§1.2); `req` as kt_collector counted it; φ_stale calibrated on each campaign's
+training days; D8 restated as primary (frozen) and secondary (replay with learning + S-A3) analyses.
+
+**Codec measurement** (ktlib at `51da14c`, frozen model of `aa4e585`, dedicated arm, days 7–10; scripts appended
+below, run from the session's scratchpad in about 40 s each):
+
+- The exact-path replay with ktlib's own functions (`PartSet`, `residuals(point, winsorise=False)`,
+  `unit_series`, `cusum_path`, `excursions`) reproduces `work/stages/verdict.json`'s `fa.per_unit_test` sums for
+  every node field — frozen alarms / k = 2 / k = 3: F2 87/303/167, F3 70/102/85, F7 95/575/262, F4 30/333/166,
+  F5 133/228/186, F10 0/0/0, F11 518/1717/1190. The equivalence harness of SPEC §7.2 is this method.
+- Layout A = the revision-1 26-byte layout (14 × 12-bit hybrid, 50-ms `dt`): 3,090 of 362,856 intervals (days
+  4–10) change load bin; largest |Δφ| F2 1.227, F3 0.457, F7 2.072, F4 0.067, F5 0.936, F11 0.314; alarms
+  differing F2 4/87, F3 28/70, F7 21/95, F4 1/30, F5 18/133, F11 4/518.
+- Layout B (12-bit values, exact `req` and `dt`): no bin moves, but F3 18, F7 14, F5 20, F11 4 alarms still differ.
+  Layout C (16-bit `req`, 12-bit others): as B. Layout D (all 16-bit, 50-ms `dt`): 13 bin moves; F3 2, F7 1 alarms
+  differ; F2's k = 2 count 303 → 302. Layout F (all 16-bit, 10-ms `dt`): 12 bin moves, same alarm picture.
+- **Layout E = L34 (all 16-bit hybrid, exact 1-ms `dt`)**: 0 bin moves; largest |Δφ| F2 0.000, F3 0.004, F7 0.034,
+  F4 0.000, F5 0.019, F10 0.000, **F11 0.011**; alarms identical for F2, F4, F5, F10, **F11**; F3 2 and F7 1
+  differing alarms, all three at intervals where the exact path's φ is within 0.1 of `k`; k = 2 counts identical
+  everywhere, k = 3 identical except F7 262 → 263.
+- The archive's `dt`: 10.000 s, SD 2.9 ms, 0.1 %–99.9 % within 9.998–10.002 s, min 8.766, max 11.234.
+- Conclusion written into SPEC §3: the 26-byte layout cannot carry ktlib's fourteen quantities without changing the
+  deployed alarms; L34 (34 bytes, 48 base64 characters, 16-bit u16h codes exact below 32,768) is recommended (D3);
+  the author owns the change to the proposal's stated bound. Day 11 (attribution) and the link fields were not run;
+  SPEC §7.2 covers them.
+
+**Files:** `sigphi/SPEC.md` (revision 2), this log. Committed as one commit; the spec copied to
+`/out/sigphi-SPEC-<commit>.md` and a git bundle made with `killtest/tools/backup.sh` (paths in the day's report).
+
+### Appendix: the codec measurement scripts (as run; paths are this machine's)
+
+`codec_effect2.py`:
+
+```python
+"""Codec effect on the frozen CUSUMs (confirmatory archive, dedicated arm, days 7-10): four layouts, plus the check
+that the exact path reproduces the verdict stage's own excursion counts."""
+import sys, json, math, copy
+import numpy as np, pandas as pd
+sys.path.insert(0, '/home/kt/sigphi-experiment/killtest')
+from ktlib import config as KC
+from ktlib.analysis import checks as C, cusum as K, fields as FD
+from ktlib.analysis.curves import Curve
+from ktlib.analysis.ingest import assign_bins
+WORK = '/home/kt/sigphi-experiment/killtest/results/confirm/work'
+cfg = KC.load('/home/kt/sigphi-experiment/killtest/config/confirm.yaml')
+model = json.load(open(WORK + '/frozen/model.json'))
+verdict = json.load(open(WORK + '/stages/verdict.json'))
+TRAIN, TEST = [4, 5, 6], [7, 8, 9, 10]
+LN10 = math.log(10.0)
+
+def hybrid(v, exact_below, codes_per_octave, max_code):
+    v = np.asarray(v, float); out = np.full(v.shape, np.nan)
+    ok = np.isfinite(v) & (v >= 0)
+    small = ok & (v < exact_below); out[small] = np.round(v[small])
+    big = ok & (v >= exact_below)
+    lo = math.log2(exact_below)
+    code = np.minimum(max_code, exact_below + np.round(codes_per_octave * (np.log2(v[big]) - lo)))
+    out[big] = 2.0 ** (lo + (code - exact_below) / codes_per_octave)
+    return out
+def u12h(v): return hybrid(v, 1024, 96, 4094)
+def u16h(v): return hybrid(v, 32768, 1200, 65534)
+def ident(v): return np.asarray(v, float)
+
+def quantise(df, x100, Q, Qreq, dt_step_ms):
+    q = df.copy(); z = np.zeros(len(q))
+    cpu = Q(q['d_proc_ut'] + q['d_proc_st']); q['d_proc_ut'], q['d_proc_st'] = cpu, z
+    q['d_thr_all_wait'] = Q(np.round(q['d_thr_all_wait'] / 1000.0)) * 1000.0
+    steal = Q(q['d_cpu_steal']); busy = Q(q['d_cpu_user'] + q['d_cpu_nice'] + q['d_cpu_sys'] + q['d_cpu_steal'])
+    q['d_cpu_steal'], q['d_cpu_user'], q['d_cpu_nice'], q['d_cpu_sys'] = steal, busy - steal, z, z
+    mf = Q(q['d_vm_pgmajfault'] + q['d_vm_pswpin']); q['d_vm_pgmajfault'], q['d_vm_pswpin'] = mf, z
+    ios = Q(q['d_dm_reads'] + q['d_dm_writes']); ms = Q(q['d_dm_rms'] + q['d_dm_wms']); sect = Q(q['d_dm_rsect'] + q['d_dm_wsect'])
+    q['d_dm_reads'], q['d_dm_writes'], q['d_dm_rms'], q['d_dm_wms'], q['d_dm_rsect'], q['d_dm_wsect'] = ios, z, ms, z, sect, z
+    tx = Q(q['d_net_tx_pkts']); rx = Q(q['d_net_rx_pkts'])
+    ed = Q(q['d_net_rx_errs'] + q['d_net_tx_errs'] + q['d_net_rx_drop'] + q['d_net_tx_drop'])
+    q['d_net_tx_pkts'], q['d_net_rx_pkts'], q['d_net_rx_errs'], q['d_net_tx_errs'], q['d_net_rx_drop'], q['d_net_tx_drop'] = tx, rx, ed, z, z, z
+    q['d_tcp_retrans'] = Q(q['d_tcp_retrans']); q['d_tcp_outsegs'] = Q(q['d_tcp_outsegs'])
+    req = Qreq(q['req']); q['req'] = req
+    if dt_step_ms:
+        code = np.clip(np.round((q['dt'] * 1000.0 - 10000.0) / dt_step_ms) + 128, 0, 254)
+        q['dt'] = (10000.0 + (code - 128) * dt_step_ms) / 1000.0
+    q['x_req'] = req / q['dt']; q['x_net'] = tx / q['dt']
+    return assign_bins(q, x100, cfg['analysis']['load_bins_pct'])
+
+ad = C.ArmData(WORK, cfg, 'dedicated', days=sorted(set(TRAIN) | set(TEST)))
+FIELDS = [('F2', 'peer'), ('F3', 'peer'), ('F7', 'peer'), ('F4', 'primary'), ('F5', 'primary'), ('F10', 'primary'), ('F11', 'primary')]
+
+def run(ad_, fid, vname):
+    v = next(x for x in FD.registry()[fid] if x.name == vname); part = v.parts[0]
+    pm = model['arms']['dedicated'][fid]['parts'][part.name]
+    F = C.part_frame(ad_, v, part)
+    ps = C.PartSet(F, v.kind, cfg, TRAIN, TEST, peer=v.peer, scope=v.scope, floor_rate=pm['floor_rate'])
+    for u in ps.units: ps.point[u] = Curve.from_dict(pm['units'][u]['curve'])
+    E = ps.residuals(ps.point, winsorise=False); out = {}
+    for u in ps.units:
+        m = K.model_from_dict(pm['units'][u]['model']); ell = C.unit_series(ps, E, u, None, m)
+        phi = K.cusum_path(ell) / LN10; k = m.h / LN10; g = ps.units[u].g
+        out[u] = dict(g=g, e=E[u], phi=phi, k=k, alarms=set(g[K.excursions(phi, k)].tolist()),
+                      k2=len(K.excursions(phi, 2.0)), k3=len(K.excursions(phi, 3.0)))
+    return out
+
+exact = {f: run(ad, *f) for f in FIELDS}
+print('== exact path vs verdict.json (frozen alarms / k2 / k3 summed over units, test days)')
+for (fid, vn), a in exact.items():
+    pu = verdict['arms']['dedicated']['fields'][fid]['parts'][fid]['fa']['per_unit_test']
+    vj = (sum(x['frozen_alarms'] or 0 for x in pu.values()), sum(x['k2'] for x in pu.values()), sum(x['k3'] for x in pu.values()))
+    mine = (sum(len(a[u]['alarms']) for u in a), sum(a[u]['k2'] for u in a), sum(a[u]['k3'] for u in a))
+    print(f"  {fid}: mine={mine} verdict={vj} {'OK' if mine == vj else 'DIFFERENT'}")
+
+LAYOUTS = {'A: 14x12-bit, dt 50ms (SPEC v1)': (u12h, u12h, 50), 'B: 12-bit values, req+dt exact': (u12h, ident, 0),
+           'C: req 16-bit, others 12-bit, dt 50ms': (u12h, u16h, 50), 'D: all 16-bit, dt 50ms': (u16h, u16h, 50)}
+for name, (Q, Qreq, dts) in LAYOUTS.items():
+    adq = copy.copy(ad); adq.iv = {n: quantise(df, model['meta']['x100'][n], Q, Qreq, dts) for n, df in ad.iv.items()}; adq.lk = ad.lk
+    flips = sum(int((adq.iv[n]['bin'] != ad.iv[n]['bin']).sum()) for n in ad.iv)
+    print(f"\n== layout {name}: bin flips {flips} of {sum(len(ad.iv[n]) for n in ad.iv)} intervals (days 4-10)")
+    rows = []
+    for f in FIELDS:
+        a, b = exact[f], run(adq, *f); fid = f[0]
+        maxde = maxdphi = relmu = 0.0; mism = 0; diff = shifted = 0; nal = 0; k2a = k2b = k3a = k3b = 0
+        for u in a:
+            A, B = a[u], b[u]; fa, fb = np.isfinite(A['e']), np.isfinite(B['e']); both = fa & fb; mism += int((fa != fb).sum())
+            if fid in ('F4', 'F5', 'F10', 'F11'):
+                if both.any(): relmu = max(relmu, float(np.nanmax(np.abs(B['e'][both] / A['e'][both] - 1.0))))
+            elif both.any(): maxde = max(maxde, float(np.nanmax(np.abs(B['e'][both] - A['e'][both]))))
+            maxdphi = max(maxdphi, float(np.nanmax(np.abs(B['phi'] - A['phi']))))
+            sd = A['alarms'] ^ B['alarms']; diff += len(sd); nal += len(A['alarms'])
+            shifted += sum(1 for x in sd if (x + 1 in sd or x - 1 in sd))
+            k2a += A['k2']; k2b += B['k2']; k3a += A['k3']; k3b += B['k3']
+        rows.append(dict(field=fid, max_abs_de=round(maxde, 4), max_rel_dmu0=round(relmu, 4), evid_mismatch=mism,
+                         max_abs_dphi=round(maxdphi, 3), alarms=nal, alarms_differing=diff, of_which_shifted_1=shifted,
+                         k2=f"{k2a}/{k2b}", k3=f"{k3a}/{k3b}"))
+    print(pd.DataFrame(rows).to_string(index=False))
+```
+
+`codec_effect3.py` (reuses the definitions above):
+
+```python
+import sys, json, math, copy
+import numpy as np, pandas as pd
+exec(open('codec_effect2.py').read().split("exact = {f: run(ad, *f) for f in FIELDS}")[0])   # reuse definitions and data loading
+exact = {f: run(ad, *f) for f in FIELDS}
+print('== dt distribution over days 4-10 (seconds):')
+alldt = pd.concat([ad.iv[n]['dt'] for n in ad.iv])
+print(alldt.describe(percentiles=[0.001, 0.01, 0.5, 0.99, 0.999]).to_string())
+print('share of |dt-10| > 0.05 s:', float((np.abs(alldt - 10.0) > 0.05).mean()), ' > 0.5 s:', float((np.abs(alldt - 10.0) > 0.5).mean()))
+LAYOUTS = {'E: all 16-bit hybrid, dt exact (ms)': (u16h, u16h, 0), 'F: all 16-bit hybrid, dt 10ms steps': (u16h, u16h, 10)}
+for name, (Q, Qreq, dts) in LAYOUTS.items():
+    adq = copy.copy(ad); adq.iv = {n: quantise(df, model['meta']['x100'][n], Q, Qreq, dts) for n, df in ad.iv.items()}; adq.lk = ad.lk
+    flips = sum(int((adq.iv[n]['bin'] != ad.iv[n]['bin']).sum()) for n in ad.iv)
+    print(f"\n== layout {name}: bin flips {flips} of {sum(len(ad.iv[n]) for n in ad.iv)} intervals (days 4-10)")
+    rows = []
+    for f in FIELDS:
+        a, b = exact[f], run(adq, *f); fid = f[0]
+        maxde = maxdphi = relmu = 0.0; mism = 0; diff = shifted = 0; nal = 0; k2a = k2b = k3a = k3b = 0; graze = 0
+        for u in a:
+            A, B = a[u], b[u]; fa, fb = np.isfinite(A['e']), np.isfinite(B['e']); both = fa & fb; mism += int((fa != fb).sum())
+            if fid in ('F4', 'F5', 'F10', 'F11'):
+                if both.any(): relmu = max(relmu, float(np.nanmax(np.abs(B['e'][both] / A['e'][both] - 1.0))))
+            elif both.any(): maxde = max(maxde, float(np.nanmax(np.abs(B['e'][both] - A['e'][both]))))
+            maxdphi = max(maxdphi, float(np.nanmax(np.abs(B['phi'] - A['phi']))))
+            sd = A['alarms'] ^ B['alarms']; diff += len(sd); nal += len(A['alarms'])
+            shifted += sum(1 for x in sd if (x + 1 in sd or x - 1 in sd))
+            gi = {int(np.flatnonzero(A['g'] == x)[0]) for x in sd}
+            graze += sum(1 for i in gi if abs(A['phi'][i] - A['k']) < 0.1)
+            k2a += A['k2']; k2b += B['k2']; k3a += A['k3']; k3b += B['k3']
+        rows.append(dict(field=fid, max_abs_de=round(maxde, 4), max_rel_dmu0=round(relmu, 4), evid_mismatch=mism,
+                         max_abs_dphi=round(maxdphi, 3), alarms=nal, alarms_differing=diff, shifted_1=shifted, grazing_k=graze,
+                         k2=f"{k2a}/{k2b}", k3=f"{k3a}/{k3b}"))
+    print(pd.DataFrame(rows).to_string(index=False))
+```
