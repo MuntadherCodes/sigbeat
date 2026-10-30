@@ -1,0 +1,6 @@
+# build outputs and local test results of the SIG-φ three-part build
+core/target/
+cassandra/target/
+tests/out/
+__pycache__/
+*.pyc
