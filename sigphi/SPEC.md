@@ -1294,3 +1294,16 @@ default 1/9), not to zero excursions; its membership in Φ_slow is the switch `s
 robustness (§1.4, §6.2, §7.1): a bounded queue that drops and counts when full, every exception caught and counted,
 tests for both. (8) `trace.jsonl` and `events.jsonl` rotated hourly and gzipped (§1.1); the agent's HTTP port bound
 to the internode address only (§1.2); §1.6 "Beyond Cassandra" added.
+
+**31 October 2026, after the step-2 checkpoint (the core library up to the equivalence test, commits `1e1f088` …
+`6f232c7`): two records, no rule changed.** (a) Through the L34 codec on the confirmatory archive, LINK
+(report-only, outside Φ_slow) misses the k = 2 excursion-count line of §3.5 by one — 2,423 exact → 2,425 codec,
+the line allowing ±1 — with the two extra excursions at exact φ 2.0000 and 2.0006. The line stays as written; the
+miss is on record (LOG.md). Every other carried field met its line; F11's alarms, levels (0.011 φ) and all 22
+attributions were unchanged; D7 is not carried. (b) The comparison script's grazing rule was refined after the
+first codec run: as first written, a differing alarm was grazing when the exact path's φ was within 0.1 of k at the
+same interval; as refined, within 0.1 of k or k − 1 at any interval within three of it (a crossing that moved by a
+few intervals), and D7 is reported as not carried rather than failed. Under the first rule LINK failed the alarm
+line as well as the k = 2 line (2 differing alarms, 1 grazing); under the refined rule only the k = 2 line. No other
+field's verdict changed; F11 and LINKR had no differing alarms and are unaffected either way. The exact path is
+unaffected by both.
