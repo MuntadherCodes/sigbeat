@@ -3,8 +3,10 @@
 Status: design only, written 30 October 2026 from the decision Fahad took the same day; revision 2 of the same day
 after the author's review; revision 3 of 31 October records the author's decisions on the signature layout (D3),
 the analyses (D8), S-A2b for Φ_stop (D15) and the freeze provenance of the codec measurement (the review points,
-the decisions and what they changed are listed under "Changes" at the end). No detector code exists under `sigphi/`
-yet. This file is the contract the three parts are built to; once
+the decisions and what they changed are listed under "Changes" at the end); revision 4 of 31 October applies the
+author's review of revision 3 (eight fixes, §8's remaining recommendations approved) and is the version the core
+library is built to. No detector code exists under `sigphi/` at revision 4; step 2 (the core library up to the
+equivalence test) follows it. This file is the contract the three parts are built to; once
 implementation starts, changes go into dated entries under "Changes", as the protocol documents do.
 
 **The decision (Fahad, 30 October 2026).** SIG-φ becomes three parts:
@@ -128,7 +130,9 @@ actually used), `scrape`, `probe`, and `work` (the host's own work reports to th
 signature). `replay-trace` feeds these lines to a fresh core **in recorded order**, not re-sorted, so the replayed
 verdicts are the online verdicts (§7.6 tests it). Verdicts are written as `events.jsonl` (`sample`, `transition`,
 `rebaseline`) with the September `Events`/`JsonlWriter` conventions (Python `json.dumps` separators, so lines are
-byte-comparable across languages).
+byte-comparable across languages). Both files are rotated hourly and gzipped like the collector's raw files
+(`<name>-<UTC start>.jsonl.gz.part`, renamed to `.jsonl.gz` when closed), so a day of trace is a set of hourly files
+and the replayer reads them in order.
 
 **Configuration** (`CoreConfig`, read from a properties/JSON file, every value has a default):
 
@@ -141,8 +145,11 @@ byte-comparable across languages).
 | `attr_margin` | 1.0 | Attribution margin in φ units (A10 §6). |
 | `hysteresis` | 1.0 | Re-arm at `k − hysteresis` (ktlib `excursions`). |
 | `stop.*` | Cassandra's | φ-accrual constants of Φ_stop (§5.1). |
-| `stale.k` | from the model | Threshold of φ_stale, calibrated on the campaign's own training days (§3.4). |
+| `stale.k` | from the model | Threshold of φ_stale, calibrated on the campaign's own training days to a target false-alarm rate per monitor–target pair (§3.4). |
+| `stale.in_phi_slow` | **false** | Whether φ_stale is a component of Φ_slow. Off by default: never tested, and a tenth component changes the per-signal budget. φ_stale is computed, logged and served regardless. |
+| `stale.target_fa_per_pair_week` | 1/9 | The false-alarm budget `stale.k` is calibrated to (the per-CUSUM share of one alarm per pair per week, `target_fa_per_pair_week / n_cusums_per_pair`). |
 | `stale.window`, `stale.sigma_min`, `stale.n_min` | 200, 0.1, 20 | φ_stale's window (September `NormalAccrual` conventions). |
+| `proc.k` | 3 | Threshold of φ_proc, reported only (§5.5). |
 | `learn.enabled` | false | Trust-gated online learning of the live baseline (§4.4). **Campaign-protocol decision.** |
 | `learn.drift_rate` | none | Maximum movement of a curve offset, log units per hour. **Campaign-protocol decision.** |
 | `learn.tau_s` | none | Time constant of the offset estimate. **Campaign-protocol decision.** |
@@ -150,7 +157,8 @@ byte-comparable across languages).
 | `rebase.t_rebase_s` | 600 | Continuous suspicion that allows re-baselining (S-A3c). **Campaign-protocol decision.** |
 | `rebase.n_min` | 30 | Shadow samples a field needs before it can be adopted (S-A3c). **Campaign-protocol decision.** |
 | `rebase.n_bin` | 6 | Shadow samples a load bin needs for its own shift (S-A3d; ktlib's `min_intervals_per_curve_bin`). |
-| `peer_wait_intervals` | 1 | How long interval `g` waits for peers' signatures before it is evaluated (§1.5). |
+| `peer_wait_intervals` | 1 | The deadline: interval `g` is evaluated at the latest `peer_wait_intervals` intervals after its boundary (§1.5). |
+| `peer_expect_intervals` | 3 | A node is *expected* for interval `g` when the monitor received a signature from it with a stamp in `[g − peer_expect_intervals, g − 1]` (§1.5). |
 
 **Model file.** The core reads ktlib's frozen model (`<work>/frozen/model.json`, written by `kt freeze`,
 `stages.py:508`) **as is**: `meta.x100` (requests per second at 100 % per node, the load-bin scale), `meta.delta0`,
@@ -217,26 +225,35 @@ never trusts the host for anything but its counters.
 cr_write_count)` for the configured keyspace and table (`derive_basic`, `ingest.py`). No other count is
 substituted.
 
-**Timing.** The agent waits up to 1,000 ms after the boundary for the host's `work` message for that `s` (ktlib's
-Jolokia read happened a few milliseconds after the boundary, inside the collector's loop), then assembles. The
-host's counters are paired by `s`, never by arrival order.
+**Timing and the hook deadline.** The agent waits for the host's `work` message for boundary `s` up to
+`hook.deadline_ms` after the boundary (a parameter, **default 3,000 ms**; ktlib's Jolokia read happened a few
+milliseconds after the boundary, inside the collector's loop), then assembles. The host's counters are paired by
+`s`, never by arrival order. The host's report can come late exactly when the node is slow (CPU starved, memory
+pressure, GC), and a missed deadline removes all of the node's evidence for that interval — F11 included, because
+the load bin needs `req` — so the agent **logs each report's lateness** (`work` lines carry `late_ms = t_received −
+s`), counts `hook_late` (a report that arrived after the deadline; the interval was already sent with `req` absent)
+and `hook_absent` (no report for the boundary at all), and serves both counts in `status`; the adapter forwards
+them into `overhead.jsonl`, so they are campaign metrics. §7.4 measures the lateness distribution under a CPU
+throttle.
 
-**If the host stops reporting** (hook disconnected, or no `work` whose `s` matches the boundary): field 1 (`req`)
-is **absent** in that interval's signature — the absent code, **never zero**, and never a stale value from an earlier
-boundary. Per ktlib, every node field's **load bin** is `x_req / x100`, so without `req` the interval has no bin and
-*every* field of that node gives no evidence for that interval (`bin = −1`), including the monitors' LINK/LINKR to
-it (`link_frame` joins the target's bin); only Φ_stop and φ_stale remain. The agent flags it in `status` and the
-adapter raises a `hook_silent` transition after two consecutive misses. §8 D6 discusses a fallback bin; the default
-is ktlib's behaviour. The same rule applies to every quantity the agent cannot read: absent, not zero (a genuine
-zero delta is sent as zero).
+**If the host stops reporting** (hook disconnected, or no `work` whose `s` matches the boundary by the deadline):
+field 1 (`req`) is **absent** in that interval's signature — the absent code, **never zero**, and never a stale value
+from an earlier boundary. Per ktlib, every node field's **load bin** is `x_req / x100`, so without `req` the interval
+has no bin and *every* field of that node gives no evidence for that interval (`bin = −1`), including the monitors'
+LINK/LINKR to it (`link_frame` joins the target's bin); only Φ_stop and φ_stale remain. The agent flags it in
+`status` and the adapter raises a `hook_silent` transition after two consecutive misses. §8 D6 discusses a fallback
+bin; the default is ktlib's behaviour (decided, D6). The same rule applies to every quantity the agent cannot read:
+absent, not zero (a genuine zero delta is sent as zero).
 
 **If the agent stops:** the adapter publishes no new `X1` (the last value stays in gossip with its old version);
 peers' φ_stale rise at their heartbeat arrivals (§3.4) and their capacity CUSUMs hold; the adapter logs
 `agent_down`, reconnects with a 1-s backoff, and systemd restarts the agent. Nothing touches Φ_stop.
 
 **HTTP.** The agent serves `:9114/metrics` (the September nine signals, un-aged, for `phi-oob`), `/health`
-(collector health, `"ok"`, writer `dropped` counts) and `/status` (the adapter's last status, forwarded over the
-hook), so the campaign's node checks (`CLAUDE.md`, canonical checks) keep their URLs.
+(collector health, `"ok"`, writer `dropped` counts, `hook_late`, `hook_absent`) and `/status` (the adapter's last
+status, forwarded over the hook), so the campaign's node checks (`CLAUDE.md`, canonical checks) keep their URLs. The
+port is **bound to the internode interface's address only** (the VPC address the peers scrape from), never to
+`0.0.0.0`; the hook stays on `127.0.0.1`.
 
 ### 1.3 Handoff from agent to adapter
 
@@ -279,6 +296,15 @@ window calls):
 stage and the `GossipTasks` executor; the wrapper does the synchronised window call, an O(1) enqueue and the
 delegation call, nothing else.
 
+**The wrapper never blocks or throws into Cassandra's threads.** The queue to the core thread is bounded
+(`queue.capacity`, default 65,536 events); when it is full the input is **dropped and counted** (`dropped_inputs`,
+by kind), never waited for. Every call from a Cassandra thread into wrapper code is wrapped in a catch of
+`Throwable` that counts the failure (`wrapper_errors`, by call) and returns what the stock detector would have
+returned (shadow: the inner detector's result; convict: no conviction unless the window call succeeded); the
+synchronised Φ_stop window does a few arithmetic operations and never allocates on the hot path. Both counters are
+served over HTTP and written to `overhead.jsonl`; a non-zero count is a campaign finding. §7.1 tests both
+behaviours.
+
 ### 1.5 Evaluation schedule (deterministic; the two-phase tick of S-A2c)
 
 Inputs are processed in the order the core consumed them (online) or in the §0 order of ALGORITHM.md for
@@ -293,15 +319,23 @@ At each tick `t`:
 
 1. **Liveness phase.** For every target in sorted order, the current Φ_stop and φ_stale states are read (not
    recomputed) and the `sample` line is written. Transitions of Φ_stop were already emitted at `onInterpret`.
-2. **Publish phase (S-A2c).** Intervals become *evaluable* in stamp order. Interval `g` of target `p` is evaluable
-   at the first tick at which `p`'s signature for `g` and at least `peer_min` other nodes' signatures for `g` are
-   present, or at the first tick after `p`'s signature for `g + peer_wait_intervals` has arrived, whichever comes
-   first (gossip delivers a stamp to every node within a few rounds, so the usual latency is 1–3 s after the
-   boundary). For every evaluable `g`, the **raw residuals of every node that has stamp `g` are computed first and
-   published to the peer registry**, for all fields.
+2. **Publish phase (S-A2c).** Intervals become *evaluable* in stamp order. The nodes **expected** for interval `g`
+   are those the monitor received a signature from with a stamp in `[g − peer_expect_intervals, g − 1]` (heard
+   from in the last few intervals; a node that went silent drops out of the set after `peer_expect_intervals`
+   intervals, a new one joins as soon as it is heard). Interval `g` is evaluable at the first tick at which
+   **every expected node has sent stamp `g`**, or at the **deadline** — the first tick at or after
+   `B_g + peer_wait_intervals × interval_s` on the monitor clock (`B_g` the end boundary of `g`), whichever comes
+   first; never merely because `peer_min` peers are in. ktlib's peer mean uses all valid peers, and a mean over
+   fewer peers is noisier than the `σ_u` the model was fitted with, so an early evaluation would alarm more than the
+   frozen detector. At the deadline the peer mean uses whatever expected peers have reported, with `peer_min` = 3
+   as the minimum below which the peer-relative fields give no evidence. For every evaluable `g`, the **raw
+   residuals of every node that has stamp `g` are computed first and published to the peer registry**, for all
+   fields.
 3. **Evaluate phase (S-A2c).** Only then is every target with an evaluable `g` evaluated: peer-relative residuals
    from the registry (one consistent snapshot, so all peer means come from the same tick), the link residuals of
    `m>p` for `g`, the CUSUM updates, the per-field states with hysteresis, Φ_slow, attribution, `SlowVerdict`.
+   Every evaluation **logs how many peers it used** (`peers_used`, with the expected count, in the interval record
+   and the `sample` line), and the core counts evaluations made at the deadline with fewer peers than expected.
    Fields whose definition needs no peers (F4, F5, F10, F11, LINK, LINKR) are evaluated as soon as `p`'s stamp `g`
    is present.
 4. **Learning phase (S-A3a, S-A3b).** With the post-state gate of §4.4, the admitted residuals update the live
@@ -310,6 +344,16 @@ At each tick `t`:
    three conditions of §4.6 are tested; if they hold, the adoption is executed and recorded.
 
 Nothing in phases 2–5 reads or writes Φ_stop's window. Phase 1 reads only states produced between ticks.
+
+### 1.6 Beyond Cassandra
+
+Every node field, F11 included, takes its **load bin** from the host's request count (`x_req / x100`, §2.1), so a
+host without the work hook gives **no capacity evidence at all** — the detector degrades to Φ_stop and φ_stale, as
+A6/§3.3 of the proposal require ("a detector must be well defined on the sequence of arrival times alone"). A
+host-independent bin (for example from packets sent, which the agent reads itself) would make the Linux-only fields
+(F4, F7, F10, F11) usable on any host, but it needs a model **trained that way**: the frozen curves and `σ_u` per bin
+were fitted on request-count bins and are not transferable. That is a later step, after the campaigns, not a
+switch in this build.
 
 ---
 
@@ -405,8 +449,10 @@ against each other on the archive (§7.2) and on a synthetic `/proc` tree (§7.3
 
 ### 2.7 Load bins and `x100`
 
-`x100` per node is the frozen model's `meta.x100` (from `kt-calibrate`, pinned at the freeze). The core takes it
-from the model; a node without `x100` has no bins and no capacity fields. How a campaign obtains `x100` is §8 D7.
+`x100` per node is the frozen model's `meta.x100`, pinned at the freeze. The core takes it from the model; a node
+without `x100` has no bins and no capacity fields. How a campaign obtains it is §8 D7: `kt-calibrate` **after the
+burn-in**, with the registered criterion — the confirmatory test's lesson, where day 1's value (9,145 op/s)
+saturated the cluster at 80–95 % and was re-derived to 4,572.30 (deviation `dbf6f47`).
 
 ---
 
@@ -555,10 +601,19 @@ late, while heartbeats keep arriving. Following **S-A2a**:
 - A collector that has stopped shows as arrival-time ages growing by one second per heartbeat (10, 11, 12 … s
   against a healthy sawtooth of about 1–11 s), so φ_stale rises over the following minutes at its own pace; a
   collector that is late shows as a jump. Both are arrival evaluations.
-- Threshold `stale.k`: **calibrated on each campaign's own training days** — the smallest `k ≥ 3` at which the
-  training days' replay shows no excursion at `k − 1` on any monitor–target pair, rounded up to 0.5, recorded in
-  the model's meta at the freeze. It enters Φ_slow as a component with that threshold and the hysteresis of §4.7,
-  scope `unknown`.
+- Threshold `stale.k`: **calibrated on each campaign's own training days to a target false-alarm rate per
+  monitor–target pair**, like the CUSUM thresholds, never to "zero excursions" (one collector hiccup on one pair
+  would push `k` very high). Budget: `stale.target_fa_per_pair_week` (default the per-CUSUM share, 1/9 of one alarm
+  per pair per week). Procedure: replay φ_stale over the training days for every pair; count the excursions at `k`
+  with the hysteresis of §4.7; `stale.k` is the smallest `k ≥ 3`, in steps of 0.1, whose excursion count over all
+  pairs does not exceed `budget × (pair-weeks observed)`, floored to an integer count; the count, the pair-weeks and
+  the chosen `k` are recorded in the model's meta at the freeze (D14), with the note that a few training days
+  resolve this rate coarsely (three days on 30 pairs are 12.9 pair-weeks, so the budget allows one excursion).
+- **Membership in Φ_slow is a configuration switch, `stale.in_phi_slow`, off by default**: φ_stale was never tested
+  in the kill or confirmatory test, and a tenth component changes the per-signal budget. It is computed, logged and
+  served in every setting, as is φ_proc (§5.5): together they are the staleness-aware corroboration the paper must
+  evaluate, so the campaigns record both. When the switch is on, φ_stale enters Φ_slow with `stale.k`, the hysteresis
+  of §4.7 and scope `unknown`.
 
 Why this and not the September φ_stale: the September detector learned `ln(1 + age)` at arrivals and compared it
 with the query-time age at every tick, so a healthy target's stale component sat at its σ-floor and crossed the
@@ -693,7 +748,13 @@ Authoritative text (22 September package, kept in the claude.ai project), follow
   of every adopted field. The node then returns to trusted at its new level.*
   Translation: §4.6. "Replace with the shadow" is defined there as a per-load-bin level shift by the shadow
   residuals' median, only in bins with at least `n_bin` samples; "levels" are the per-bin offsets before and after
-  and the φ before and after.
+  and the φ before and after. **Translation choice (31 October, review of revision 3):** only the fields whose
+  state is **S at that tick** are adopted; every other field's shadow is cleared without adopting. The September
+  text adopted every field whose shadow held `n_min` samples; in the curve design a healthy field's shadow median is
+  an estimate with a standard error of about `σ/√n`, and by T4 an offset of 0.05 Δ₀ multiplies false alarms about
+  seven times, so adopting it would buy nothing and cost accuracy. Count fields skip any bin whose shadow has
+  `Σ n = 0`. The link fields of `m>p` (LINK, LINKR) have shadows of their own and are adopted under the same rules
+  (§4.5).
 - **S-A3e.** *The timing and stale baselines are never re-baselined.*
   Translation: Φ_stop's arrival window and φ_stale's window are never touched by §4.6; neither are `σ_u`, `ρ`,
   `h`, the winsorisation bounds or `x100`.
@@ -752,12 +813,15 @@ learn a log-rate offset the same way. Every change is recorded (`learn` lines, h
 
 ### 4.5 The shadow baseline (S-A3b)
 
-Per node, field and load bin, the **shadow** holds what the live baseline would have learned while the node was
-suspected: for continuous fields the list of deployed residuals `e_g` (peer-relative for peer fields) observed at
-evaluations that left the node's Φ_slow state S; for count fields the pairs `(n_g, μ₀_g)`. Only intervals with
-evidence enter it. The shadow is **cleared** — every bin of every field of the node — on any evaluation of the node
-that leaves Φ_slow's state T, so a suspicion that ends by itself (φ falls below `k − 1`) leaves no trace. The shadow
-is kept whether or not `learn.enabled`; it exists only when `rebase.enabled` (§8 D8).
+Per **unit** (the node `p`, and each link `m>p` the monitor holds to it), field and load bin, the **shadow** holds
+what the live baseline would have learned while `p` was suspected: for continuous fields the list of deployed
+residuals `e_g` (peer-relative for peer fields) observed at evaluations that left `p`'s Φ_slow state S; for count
+fields the pairs `(n_g, μ₀_g)`. Only intervals with evidence enter it. LINK and LINKR of `m>p` keep shadows like
+the node fields: they are resource components of the same suspicion, and a suspicion carried only by LINKR could
+otherwise never be re-baselined, leaving `p` suspected for as long as the link is bad. The shadow is **cleared** —
+every bin of every field of every unit of `p` — on any evaluation of `p` that leaves Φ_slow's state T, so a
+suspicion that ends by itself (φ falls below `k − 1`) leaves no trace. The shadow is kept whether or not
+`learn.enabled`; it exists only when `rebase.enabled` (§8 D8).
 
 ### 4.6 Re-baselining (S-A3c, S-A3d, S-A3e, S-A3f)
 
@@ -766,14 +830,18 @@ At each tick, after the evaluate phase, for every node `p` whose Φ_slow state i
 
 1. the suspicion has been continuous for at least `t_rebase_s` (default **600 s**; a campaign-protocol decision);
 2. **Φ_stop and φ_stale are both below their thresholds** at this tick (heartbeats on time, report fresh);
-3. at least one field's shadow holds at least `n_min` samples (default 30) in total.
+3. at least one field's shadow (node fields of `p`, or LINK/LINKR of `m>p`) holds at least `n_min` samples
+   (default 30) in total.
 
-Then, for **each field whose shadow holds at least `n_min` samples** ("each such field"):
+Then, for **each field whose shadow holds at least `n_min` samples and whose state is S at this tick** ("each such
+field"; §4.2's translation choice — a field that is T at this tick is not adopted, its shadow is cleared):
 
 - **Replace the live baseline with the shadow** — defined for a load-conditioned curve as: for every load bin `b`
   with at least `n_bin` (default 6, `min_intervals_per_curve_bin`) shadow samples, `o_b ← o_b + median(shadow_b)`
-  for a continuous field, and `o_b ← o_b + ln(Σ n / Σ μ₀)` over the bin's pairs for a count field; bins with fewer
-  samples keep their current offset (§8 D12 records the alternative). The curve keeps its shape and learned range.
+  for a continuous field, and `o_b ← o_b + ln(Σ n / Σ μ₀)` over the bin's pairs for a count field, **skipping any
+  bin with `Σ n = 0`** (its log ratio is undefined and a zero count is no evidence of a new level); bins with fewer
+  samples keep their current offset (§8 D12, decided). The curve keeps its shape and learned range. The same
+  applies to LINK and LINKR of `m>p`, with the link's own curve and offsets.
 - Reset the field's CUSUM: `G ← 0`, armed, state T; drop the stored `e_{g−1}` so the next innovation starts fresh.
 - **Re-evaluate the current signature**: recompute the newest evaluated interval's residual and increment of that
   field against the new offsets and apply them (`G` is then that single increment, floored at 0).
@@ -781,10 +849,11 @@ Then, for **each field whose shadow holds at least `n_min` samples** ("each such
 Write one `rebaseline` record for the node: `t`, the adopted fields, **the attribution at that moment** (§5.3, as it
 stood before adoption), and for every adopted field **the old and new levels**: the per-bin offsets before and after,
 the φ before (at the alarm's peak and at this tick) and after, the shadow's sample counts per bin, the mean load,
-and the capacity estimate `exp(−shift)` for per-unit fields. Clear the node's shadow. The node's Φ_slow state is
-re-evaluated from the fields' new states; with every suspected field adopted it **returns to trusted at its new
-level**. A field whose shadow held fewer than `n_min` samples is not adopted and keeps its state; if it stays S the
-node stays suspected and the three conditions are tested again at later ticks.
+and the capacity estimate `exp(−shift)` for per-unit fields. Clear the shadows of every unit of `p` — adopted or
+not. The node's Φ_slow state is re-evaluated from the fields' new states; with every suspected field adopted it
+**returns to trusted at its new level**. A suspected field whose shadow held fewer than `n_min` samples is not
+adopted and keeps its state; if it stays S the node stays suspected and the three conditions are tested again at
+later ticks (its shadow starts filling again from this tick).
 
 **Never re-baselined (S-A3e):** Φ_stop's arrival window, φ_stale's window, `σ_u`, `ρ`, `h`, the winsorisation
 bounds, `x100`.
@@ -814,7 +883,8 @@ while `φ_time > phi_convict_threshold`, T otherwise (no hysteresis, as `Failure
 | `rebase.t_rebase_s` | 600 s | campaign protocol |
 | `rebase.n_min`, `rebase.n_bin` | 30, 6 | campaign protocol (§8 D16) |
 | `learn.enabled`, `learn.drift_rate`, `learn.tau_s` | off, none, none | campaign protocol |
-| `stale.k` | from the campaign's own training days (§3.4) | set at the freeze |
+| `stale.k`, `stale.target_fa_per_pair_week` | from the campaign's own training days (§3.4); 1/9 | set at the freeze |
+| `stale.in_phi_slow` | off | campaign protocol (φ_stale and φ_proc are computed, logged and served either way) |
 | Φ_slow field set | A10's nine (`F2 F3 F4 F5 F7 D7 F10 F11 LINKR`) minus D7 (not carried), LINK report-only | campaign protocol (confirmed resources only, A10 §10) |
 
 ---
@@ -837,11 +907,13 @@ at the same moments as the stock detector. **Φ_stop = φ_time, nothing else fee
 ### 5.2 Φ_slow
 
 `Φ_slow(p, t) = max` over the components: the φ of every field of the Φ_slow set for node `p` (its own CUSUMs),
-the monitor's LINK and LINKR φ for `m>p` (as configured), and φ_stale. Its state is the OR of the components'
-states (§4.7). It carries: the named resource (§5.3), the scope — `node` if a node field is S, `link` if only
-LINK/LINKR of `m>p` are S, `unknown` if only φ_stale is S — and the capacity estimate `exp(−e)` of the per-unit
-fields (F2, F3) at the last evaluation. A monitor sees only its own link, so the A5 node-versus-link rule (K
-monitors agreeing) is left to a consumer that collects verdicts; the verdict carries what it needs.
+the monitor's LINK and LINKR φ for `m>p` (as configured), and φ_stale **when `stale.in_phi_slow` is on** (off by
+default, §3.4). Its state is the OR of the components' states (§4.7). It carries: the named resource (§5.3), the
+scope — `node` if a node field is S, `link` if only LINK/LINKR of `m>p` are S, `unknown` if only φ_stale is S —
+and the capacity estimate `exp(−e)` of the per-unit fields (F2, F3) at the last evaluation. φ_stale and φ_proc are
+carried in every verdict whether or not they are components. A monitor sees only its own link, so the A5
+node-versus-link rule (K monitors agreeing) is left to a consumer that collects verdicts; the verdict carries what
+it needs.
 
 ### 5.3 Attribution (A10 §6, `stages.py::stage_attribution`)
 
@@ -869,11 +941,24 @@ the threshold and the pause guard allows; Φ_slow, φ_stale, attribution and re-
 HTTP and never reach `convict()`. The reason is Cassandra's own behaviour (§6.2): a convicted node that keeps
 heartbeating is marked alive again within a gossip round, so a capacity verdict could only flap it.
 
-### 5.5 φ_proc (optional, reported only)
+### 5.5 φ_proc (computed, logged and served; reported only)
 
 The proposal's early process-slowness verdict (`φ_time` rising while every capacity component is nominal and fresh)
-is the September contradiction rule in new clothes. It is **not** part of this build's outputs unless §8 D9 says
-so; if adopted, it is a reported component with its own threshold `k_proc = 3`, never a convict input.
+is the September contradiction rule in new clothes. Decided (D9, 31 October): it is computed at every Φ_stop
+evaluation as `φ_proc = φ_time` when Φ_stop's state is T, every node field of the target is T with evidence in the
+last two intervals, and φ_stale is below `stale.k`; otherwise 0. It is a reported component with threshold `proc.k`
+= 3 — it appears in every verdict and `sample` line and raises its own `transition`, it never enters Φ_slow and never
+convicts. The campaigns record φ_stale and φ_proc on every pair: they are the staleness-aware corroboration the
+paper evaluates.
+
+### 5.6 Live detection time
+
+The live detector sees an interval later than the offline replay does: the agent waits up to `hook.deadline_ms`
+(3 s) for the host's work report, gossip delivers the signature in 1–3 rounds, and the capacity phase runs at the
+next tick, so a live `T_D` adds about **2–4 s** on top of the offline value (the confirmatory test's F11 `T_D` of
+6–7 s was measured offline on the interval grid). The peer-relative fields add up to one more interval at the
+deadline of §1.5. The campaign analysis reports both the offline `T_D` (from the recorded intervals) and the live
+`T_D` (from the verdict transitions), and the difference is a measured quantity, not a correction.
 
 ---
 
@@ -923,7 +1008,9 @@ measures that. Its one live setting is the **frozen** setting (§4.8, decided 31
 
 In both modes the adapter publishes `X1`, consumes peers' `X1`, drives the core, and writes `trace.jsonl`,
 `events.jsonl`, `oob.jsonl`, `echo.jsonl`, `overhead.jsonl` in the September formats (DATA_FORMATS.md), extended
-with the new line kinds (`interp`, `sig`, `link`, `tick`, `work`, `rebaseline`, interval records).
+with the new line kinds (`interp`, `sig`, `link`, `tick`, `work`, `rebaseline`, interval records), rotated hourly
+and gzipped (§1.1). `overhead.jsonl` also carries the wrapper's `dropped_inputs` and `wrapper_errors` counters
+(§1.4) and the agent's `hook_late` and `hook_absent` counts (§1.2).
 
 **Deployment.** `lib/sigphi-cassandra-<ver>-all.jar` (shaded with the core), `cassandra.yaml:
 failure_detector: io.sigphi.cassandra.SigPhiFailureDetector`, `jvm-server.options`: `-Dsigphi.mode=…
@@ -963,7 +1050,10 @@ the Python equivalence test, §7.5). SIG-φ's own capacity path uses the signatu
   order on a scripted tick (a late signature must not change an already-published mean within the tick).
 - **core/attribution:** A10 §6 cases: margin met, tie, alarm-at-onset exclusion, memory scoring.
 - **core/schedule:** the phases of §1.5 on scripted input (heartbeats late, signature early; signature missing;
-  peers late beyond `peer_wait_intervals`); Φ_stop's window never changes in phases 2–5.
+  peers late beyond `peer_wait_intervals`); the expected-node set (a node drops out after `peer_expect_intervals`
+  silent intervals, a new node joins when heard); interval `g` is not evaluated when three of five expected peers
+  are in, is evaluated when the fifth arrives, and is evaluated at the deadline with the peers present;
+  `peers_used` is logged on every evaluation; Φ_stop's window never changes in phases 2–5.
 - **core/stop:** `PhiCassandra` hand values (September) plus the pause guard; `interpret`-time evaluation equals
   the stock formula on recorded instants.
 - **core/stale (S-A2a, S-A2b):** evaluation only at arrivals and held between them; a tick never changes it; the
@@ -973,18 +1063,26 @@ the Python equivalence test, §7.5). SIG-φ's own capacity path uses the signatu
 - **core/learn and shadow (S-A3a, S-A3b):** the tripping sample is not learned; samples during a suspicion go to
   the shadow and not to the live baseline; a trusted evaluation clears the shadow; the drift cap binds.
 - **core/rebaseline (S-A3c–f):** scripted 600-s suspicions: no adoption when Φ_stop or φ_stale is S, or when no
-  field has `n_min` samples; adoption shifts only bins with `n_bin` samples by the median; `G` reset and the current
-  interval re-evaluated; the record holds attribution and old/new levels; Φ_stop's and φ_stale's windows unchanged;
-  after adoption a further worsening alarms again and a return to health does not.
+  field has `n_min` samples; adoption shifts only bins with `n_bin` samples by the median; **only fields in state S
+  at the tick are adopted and every other field's shadow is cleared without adopting** (a healthy field with a
+  full shadow keeps its offsets); **a count bin with `Σ n = 0` is skipped**; **a suspicion carried only by LINKR of
+  `m>p` is re-baselined on the link's own shadow**; `G` reset and the current interval re-evaluated; the record
+  holds attribution and old/new levels; Φ_stop's and φ_stale's windows unchanged; after adoption a further
+  worsening alarms again and a return to health does not.
 - **agent:** `records_to_intervals` port against `ingest.py` on the archive; `parse_ss` fixtures; hook protocol
-  (missing `work`, late `work`, second connection refused, reconnect, refusal to bind to anything but `127.0.0.1`);
-  **absent, never zero**: a missing or unmatched `work` yields the absent code for `req` and absent F2/F3/F5 inputs,
-  a counter the agent cannot read yields absent, a true zero delta yields zero; invalid interval when the PID
-  changes; signature assembly deadline.
+  (missing `work`, late `work`, second connection refused, reconnect, refusal to bind the hook to anything but
+  `127.0.0.1` and the HTTP port to anything but the internode address); **absent, never zero**: a missing or
+  unmatched `work` yields the absent code for `req` and absent F2/F3/F5 inputs, a counter the agent cannot read
+  yields absent, a true zero delta yields zero; invalid interval when the PID changes; the `hook.deadline_ms`
+  parameter, `late_ms` logged on every `work` line, `hook_late` and `hook_absent` counted and served; trace
+  rotation and gzip.
 - **cassandra:** compile against `cassandra-all:4.1.9`; a fake `GossipView` run as in September (3 peers, one
   degrading); the wrapper forwards every `IFailureDetector`/MBean method in shadow mode (mock inner detector); in
   convict mode `SlowVerdict` cannot reach `convict()` (compile-time: the method takes `StopVerdict`); every core
-  input is written to the trace in consumption order.
+  input is written to the trace in consumption order; **robustness**: with the core thread stopped, 10× the queue
+  capacity of inputs are offered from a gossip-like thread and every call returns within the test's time bound,
+  the excess is dropped and `dropped_inputs` equals the excess; with a core that throws on every call, every
+  wrapper method returns the stock result and `wrapper_errors` counts each call; nothing propagates.
 
 ### 7.2 Equivalence test: Java core replays the confirmatory archive with the frozen model
 
@@ -1044,7 +1142,10 @@ checks plumbing, not statistics, with a tiny synthetic model (one bin, generous 
    `kill -STOP`/`-CONT` sequence; the core's Φ_stop transitions coincide with Cassandra's within one gossip round.
 4. Convict mode: `kill -STOP` of one node → Φ_stop S and `… is now DOWN` within the stock detection time; `-CONT`
    → UP; a capacity fault (the node's process CPU-throttled with `cpu.max`, or `req` inflated by the stub) → Φ_slow
-   S with the expected resource, **no** DOWN in `system.log`, `nodetool status` stays UN.
+   S with the expected resource, **no** DOWN in `system.log`, `nodetool status` stays UN. **Under the `cpu.max`
+   throttle the hook's lateness is measured**: the distribution of `late_ms` over at least 30 minutes (median, 99th
+   percentile, maximum, share above 3,000 ms) is recorded in `sigphi/LOG.md`, together with the resulting
+   `hook_late` count; it is the first datum for the deadline's value.
 5. Agent stop/start: φ_stale rises on the peers at heartbeat arrivals, no other transition; reconnect within 2 s.
 6. With `rebase.enabled` and a 60-s `t_rebase_s` for the test: a sustained synthetic shift is adopted once, the
    `rebaseline` record is written, and the node returns to trusted.
@@ -1078,22 +1179,27 @@ days (§3.4); Java 11. **Decided on 31 October:** D3 (the 34-byte format is the 
 L26 kept as the measured and rejected alternative), D8 (campaign nodes and the convict-mode validation run live with
 the frozen model; primary analysis frozen, secondary analysis a replay with online learning and S-A3 on), D15
 (Φ_stop keeps Cassandra's `MAX_INTERVAL` rule unchanged with no extra gate; S-A2b applies only to the windows SIG-φ
-learns itself, φ_stale). Their rows stay below with the reasoning.
+learns itself, φ_stale). **Approved as recommended on 31 October (review of revision 3):** D1 (a) the wrapper; D5
+`peer_wait_intervals` = 1, with the expected-node rule of §1.5; D6 (a); D9 φ_proc reported only (computed, logged
+and served); D12 (a), with the adopt-only-suspected rule of §4.6; D14 add `clk_tck` and `stale_k` at the freeze,
+but only once the campaign protocol is written — until then the core defaults `clk_tck` to 100 when the model lacks
+it; D16 30 and 6 as the defaults the protocol starts from. Still open: D7 (recommendation changed below). Their
+rows stay below with the reasoning.
 
 | # | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
 | D1 | How the adapter runs in **shadow** mode | (a) the `failure_detector` wrapper forwarding to the stock detector; (b) September `-javaagent` + 25 ms poll, stock detector untouched | **(a)**: exact `report()`/`interpret()` instants (the agreement check needs them), one deployment for both modes, no patch. If the protocol's reviewers read "no effect on Cassandra" as "stock class named in the yaml", (b) is a drop-in; keep both behind `-Dsigphi.hook=fd\|agent`. |
 | D2 | Hook transport | (a) TCP on `127.0.0.1:9116`, JSON lines; (b) Unix socket via `junixsocket` (native library); (c) named pipe | **(a)**: Java 11 has no Unix-domain sockets (they arrived in Java 16); one dependency fewer; the loopback-only bind is decided. |
 | D3 | **Signature layout** | (a) **L34**: 14 × 16-bit u16h + millisecond `dt`, 34 bytes raw, 48 base64 characters padded, gossip key `X1`, version 2; (b) **L26**: the proposal's 26 bytes with 12-bit u12h fields and 50-ms `dt` | **Decided 31 October: (a) is the only format implemented and deployed; (b) is kept in §3.3 as the measured and rejected alternative.** Reason (§3.5): L26 moves 0.85 % of load bins and changes the alarms of every alarming field (F11 4 of 518 with errors up to 0.31 φ; F7 21 of 95; F3 28 of 70; F5 18 of 133; F2 4 of 87; F4 1 of 30); L34 leaves every field's alarms unchanged except three threshold-grazing ones and keeps F11 within 0.011 φ. The cost is 12 more bytes per node per 10 s; the proposal's stated bound (B = 26) becomes 34 bytes. |
-| D5 | Peer wait | `peer_wait_intervals` = 1 vs 0 | **1**: gossip delivers a stamp to every node within a few rounds; one interval of latency costs nothing against a 10-minute detection line and keeps peer coverage near 100 %. |
-| D6 | Load bin when the host is silent | (a) no bin, no evidence for the node (ktlib); (b) fall back to a bin from `busy_cs` | **(a)**: anything else changes what the frozen model means; report `hook_silent` loudly instead. |
-| D7 | `x100` for a campaign | (a) `kt-calibrate` on day 1 as in the tests; (b) the training days' 95 % blocks / 0.95 (ktlib's fallback) | **(a)**: it is what the frozen bins meant; (b) is the documented fallback and must be logged as such. |
+| D5 | Peer wait | `peer_wait_intervals` = 1 vs 0 | **Decided 31 October: 1**, with the rule of §1.5: evaluate when every expected node has sent the stamp or at the deadline, never merely when `peer_min` peers are in (ktlib's peer mean uses all valid peers; fewer peers means a noisier mean than the fitted `σ_u`); `peer_min` = 3 stays the minimum at the deadline; `peers_used` is logged. |
+| D6 | Load bin when the host is silent | (a) no bin, no evidence for the node (ktlib); (b) fall back to a bin from `busy_cs` | **Decided 31 October: (a)**: anything else changes what the frozen model means; report `hook_silent` loudly instead. |
+| D7 | `x100` for a campaign | (a) `kt-calibrate` on day 1 as in the tests; (b) the training days' 95 % blocks / 0.95 (ktlib's fallback); (c) `kt-calibrate` **after the burn-in**, with the registered criterion | **(c)**: the confirmatory test's lesson — day 1's value (9,145 op/s) saturated the cluster at 80–95 % and was re-derived to 4,572.30 (deviation `dbf6f47`); calibrating after the burn-in measures the cluster the training days will see. (b) stays the documented fallback and must be logged as such. |
 | D8 | **Learning in campaign 1** | which setting of §4.8 runs live and which analyses are pre-registered | **Decided 31 October, as recommended: campaign nodes run live with the frozen model, and so does the convict-mode validation run; the pre-registered primary analysis is frozen; the secondary analysis is a replay of the same traces with online learning and S-A3 on (`drift_rate`, `tau_s`, `t_rebase_s`, `n_min` declared in the protocol).** Shadow mode does not change Cassandra's behaviour, so the live setting only decides what is logged, and every setting can be replayed exactly from the trace (§1.1, §7.6); Φ_stop is unaffected by learning either way. |
-| D9 | φ_proc | include as a reported component (threshold 3) or leave out | **include, reported only**: it costs nothing, and the proposal lists it as an output; it never convicts. |
-| D12 | "Replace with the shadow" for bins without `n_bin` samples | (a) leave their offsets unchanged (§4.6, the author's example); (b) give them the nearest estimated bin's shift (ktlib's rule for missing σ bins) | **(a)** as specified: it adopts only what was observed; the cost is a possible second alarm, 600 s later, when load moves into a bin the suspicion never visited while the fault persists — which the record then shows. (b) assumes a load-independent shift, which T2 denies for latency and waiting fields. |
-| D14 | Where the model's `clk_tck` and `stale_k` come from | add `meta.clk_tck` and `meta.stale_k` at the freeze vs assume 100 and a fixed `k` | **add at the freeze** (two lines in `stage_freeze`, recorded as a change to ktlib after the confirmatory test; the archive's `clk_tck` is 100). |
+| D9 | φ_proc | include as a reported component (threshold 3) or leave out | **Decided 31 October: include, reported only** — computed, logged and served on every pair, never in Φ_slow, never a convict input (§5.5). |
+| D12 | "Replace with the shadow" for bins without `n_bin` samples | (a) leave their offsets unchanged (§4.6, the author's example); (b) give them the nearest estimated bin's shift (ktlib's rule for missing σ bins) | **Decided 31 October: (a)**, with the rule that only fields in state S at the tick are adopted (§4.2, §4.6): it adopts only what was observed; the cost is a possible second alarm, 600 s later, when load moves into a bin the suspicion never visited while the fault persists — which the record then shows. (b) assumes a load-independent shift, which T2 denies for latency and waiting fields. |
+| D14 | Where the model's `clk_tck` and `stale_k` come from | add `meta.clk_tck` and `meta.stale_k` at the freeze vs assume 100 and a fixed `k` | **Decided 31 October: add at the freeze, but only once the campaign protocol is written** (two lines in `stage_freeze`, recorded then as a change to ktlib). Until then the core defaults `clk_tck` to 100 when the model lacks it (the archive's value) and takes `stale.k` from its configuration. |
 | D15 | S-A2b for Φ_stop | (a) keep Cassandra's window exactly (`MAX_INTERVAL` excludes the crash-and-restart gap; a generation change clears the window); (b) add the pre-and-post trust gate to Φ_stop's window as well | **Decided 31 October: (a).** Φ_stop keeps Cassandra's own interval rule unchanged, with no extra gate, so Φ_stop is exactly the stock φ-accrual and its QoS is identical by construction; the stock rule already never learns a crash gap. S-A2b applies only to the windows SIG-φ learns itself — φ_stale (§3.4, §4.2). |
-| D16 | `n_min` and `n_bin` of S-A3c/d | 30 and 6 (defaults) vs other values | **30 and 6**: half of a 600-s window with evidence, and ktlib's own minimum per curve bin; both are campaign-protocol parameters. |
+| D16 | `n_min` and `n_bin` of S-A3c/d | 30 and 6 (defaults) vs other values | **Decided 31 October: 30 and 6 as the defaults the campaign protocol starts from**: half of a 600-s window with evidence, and ktlib's own minimum per curve bin. |
 
 ---
 
@@ -1169,3 +1275,22 @@ keeps Cassandra's own `MAX_INTERVAL` rule unchanged with no extra gate, so it is
 identical QoS by construction; S-A2b applies only to the windows SIG-φ learns itself, φ_stale (§4.2, §5.1). (4) The
 codec measurement (§3.5) now names the frozen model file's SHA-256 and relates `aa4e585` (the commit the freeze ran
 on) to the registered freeze commit `ed2f42f` that committed the model.
+
+**31 October 2026, revision 4 (before any code): the author's review of revision 3 applied.** Approved as
+recommended: D1 (a), D5 = 1, D6 (a), D9, D12 (a), D14 (deferred to the campaign protocol; `clk_tck` defaults to
+100), D16; the rest of the spec approved as written; D7's recommendation changed. Fixes: (1) peer means (§1.5, D5):
+interval `g` is evaluated when every node expected for `g` has sent the stamp or at the `peer_wait` deadline, not
+when `peer_min` peers are in; `peer_expect_intervals` added; `peers_used` logged. (2) Late work reports (§1.2, §5.6,
+§7.4): the hook deadline is a parameter (`hook.deadline_ms`, default 3,000); each report's lateness logged;
+`hook_late` and `hook_absent` counted, served and written to the campaign metrics; the live `T_D` adds the wait plus
+gossip delivery (about 2–4 s on top of the offline 7 s); the local test measures the lateness under the `cpu.max`
+throttle. (3) Re-baselining adopts only the fields in state S at the tick and clears every other shadow; count bins
+with `Σ n = 0` are skipped; recorded as a translation choice of S-A3d (§4.2, §4.6, tests). (4) LINK and LINKR of
+`m>p` get shadows per link and are adopted under the same rules (§4.5, §4.6). (5) D7: `kt-calibrate` after the
+burn-in with the registered criterion (the confirmatory test's 9,145 → 4,572.30 lesson, deviation `dbf6f47`),
+§2.7. (6) φ_stale: `stale.k` calibrated to a target false-alarm rate per pair (budget `stale.target_fa_per_pair_week`,
+default 1/9), not to zero excursions; its membership in Φ_slow is the switch `stale.in_phi_slow`, off by default;
+φ_stale and φ_proc are computed, logged and served in every setting (§3.4, §4.8, §5.2, §5.5). (7) Wrapper
+robustness (§1.4, §6.2, §7.1): a bounded queue that drops and counts when full, every exception caught and counted,
+tests for both. (8) `trace.jsonl` and `events.jsonl` rotated hourly and gzipped (§1.1); the agent's HTTP port bound
+to the internode address only (§1.2); §1.6 "Beyond Cassandra" added.

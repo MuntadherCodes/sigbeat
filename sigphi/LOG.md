@@ -329,3 +329,17 @@ committed at `ed2f42f`, = the file at the repository head); `kt freeze` ran with
 and `work/config.json`. Checked with `sha256sum`, `git show ed2f42f:…/model.json | sha256sum`, `git merge-base
 --is-ancestor` and `git rev-list --count aa4e585..ed2f42f` (= 1). One commit; spec copied to `/out/sigphi-SPEC-<commit>.md`;
 bundle with `tools/backup.sh` (paths in the day's report).
+
+## 2026-10-31 — SPEC.md revision 4 (the author's review of revision 3), then step 2 begins
+
+Approved as recommended: D1 (a), D5 = 1 (with the expected-node rule), D6 (a), D9 φ_proc reported only, D12 (a)
+(with adopt-only-suspected), D14 deferred to the campaign protocol (`clk_tck` defaults to 100 until then), D16 30
+and 6; the rest of the spec approved as written. Eight fixes applied (SPEC "Changes", revision 4): expected-node
+peer evaluation with `peers_used` logged; hook deadline `hook.deadline_ms` = 3,000 with lateness logged and
+`hook_late`/`hook_absent` counted and served, live-`T_D` note (§5.6), lateness measured under `cpu.max` in §7.4;
+re-baselining adopts only fields in state S and skips count bins with Σn = 0 (S-A3d translation choice); LINK and
+LINKR shadows per link; D7 → `kt-calibrate` after the burn-in (9,145 → 4,572.30, deviation `dbf6f47`); `stale.k`
+calibrated to a false-alarm budget per pair and `stale.in_phi_slow` off by default, φ_stale and φ_proc always
+computed, logged and served; wrapper bounded queue and exception counting with tests; trace rotation and gzip, agent
+HTTP bound to the internode address, §1.6 "Beyond Cassandra". One commit. Step 2 (the core library up to the
+equivalence test) follows in its own commits, logged below as each part's tests pass.
