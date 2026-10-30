@@ -858,3 +858,10 @@ to `EXPLORE-09.md`.
   EXPLORE-09 reports; every compared number equals `tables/x09_MREF.json` to 1e-6.
 - Nothing registered changed; none of this decides anything. Backups after each commit: `/out/sigphi-experiment-
   20261028T220118Z.bundle`, `…T222017Z.bundle`, `…T222958Z.bundle`.
+
+## 2026-10-30 — SIG-φ implementation work starts outside the confirmatory test
+
+- Decision (author, 30 Oct): SIG-φ is built as three standalone parts (core library, node agent, Cassandra adapter)
+  under `sigphi/`. Its design is `sigphi/SPEC.md`; its own log, with the tool installs and test runs of 30 October,
+  is `sigphi/LOG.md`. Nothing under `results/confirm/` changes; the archive here (raw data, frozen model, stages)
+  is the reference of the equivalence test in `sigphi/SPEC.md` §7.2.
