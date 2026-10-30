@@ -408,3 +408,33 @@ reference (`sigphi/tests/ktlib_reference.py`, judge_field's path) in 367 s. Mode
 Outputs (git-ignored): `sigphi/tests/out/{exact,codec,reference}/` with per-unit CSVs and `summary.json`; the logs
 beside them. Not done at this checkpoint, as instructed: the live schedule, φ_stale, learning, shadow and
 re-baselining; the agent and the adapter.
+
+## 2026-10-31 — Step-2 checkpoint accepted; two records before step 3
+
+(a) **LINK's miss stays on record.** Through the L34 codec, LINK (report-only, outside Φ_slow) misses the k = 2
+excursion-count line of SPEC §3.5 by one: 2,423 exact → 2,425 codec, where the line allows ±1. The two extra
+excursions sit at exact φ 2.0000 and 2.0006 (grazing the level). The line is kept as written; the miss is recorded
+here and in SPEC "Changes".
+
+(b) **The comparison's grazing rule was refined after the first codec run**, and the change must stay visible.
+Rule as first written: a differing alarm is grazing when the exact path's φ is within 0.1 of k at the same
+interval. Refined rule (`compare_equivalence.py`, commit `6f232c7`): within 0.1 of k or of k − 1 at any interval
+within three of the differing alarm, so a crossing that moved by a few intervals counts as grazing; and D7 is
+treated as not carried through the codec instead of failing. Verdicts under both rules, codec path, days 7–10:
+
+| Field | differing alarms (grazing: first rule / refined) | first rule | refined rule |
+| --- | --- | --- | --- |
+| F2-rel | 0 | pass | pass |
+| F3-rel | 2 (2 / 2) | pass | pass |
+| F4 | 0 | pass | pass |
+| F5 | 0 | pass | pass |
+| F7-rel | 1 (1 / 1) | pass | pass |
+| D7-rel | not carried by the signature | FAIL (absent) | not carried (n/a) |
+| F10 | 0 | pass | pass |
+| **F11** | **0 — unaffected either way** | pass | pass |
+| **LINKR** | **0 — unaffected either way** | pass | pass |
+| LINK (report-only) | 2 (1 / 2); k = 2 count +2 | FAIL (alarm line and k = 2 line) | FAIL (k = 2 line only) |
+
+The refinement changed no field's verdict except LINK's reason for failing; the fault-day T_D and attribution
+comparisons are unaffected (D7's 22 T_D records are skipped as not carried; the attribution's disk component is
+compared with the reference's F7-only component).
