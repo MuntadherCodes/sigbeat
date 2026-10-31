@@ -1,0 +1,22 @@
+[Unit]
+Description=SIG-phi node agent (sigphi-agent): raw counters, the L34 signature, link table and the host hook
+After=network-online.target
+Before=cassandra.service
+Wants=network-online.target
+# the data directory's file system must be mounted before the data device is looked up (the campaign's mount point)
+RequiresMountsFor=/var/lib/cassandra
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/sigphi/agent/sigphi_agent.py --config /etc/sigphi/agent.json
+Restart=always
+RestartSec=2
+# Low priority: the measurement must not shift what it measures. Reads need root for other processes' schedstat.
+Nice=5
+IOSchedulingClass=idle
+CPUAccounting=yes
+MemoryMax=256M
+User=root
+
+[Install]
+WantedBy=multi-user.target

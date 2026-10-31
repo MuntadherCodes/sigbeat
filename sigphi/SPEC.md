@@ -542,7 +542,7 @@ at N = 12).
 
 Worked example: `req = 2,345` → `c = 2345` (exact). `tcp_outsegs = 184,000` → `log2 = 17.4894`, `c = 32768 +
 round(1200 × 2.4894) = 32768 + 2987 = 35755`, decode `2^(15 + 2987/1200) = 2^17.4892 = 183,977` (−0.013 %).
-`dt = 10.003 s` → `b2 b3 = 0x271B`.
+`dt = 10.003 s` → `b2 b3 = 0x2713` (erratum of 31 October: revisions 2–4 printed 0x271B).
 
 ### 3.3 L26 — 26 bytes, 36 base64 characters: the proposal's bound, measured and rejected (not implemented)
 
