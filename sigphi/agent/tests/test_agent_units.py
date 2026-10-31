@@ -269,6 +269,9 @@ def test_hook_protocol_signatures_links_absent_late_second_connection_reconnect(
         # the late report for boundary 2: counted, never applied
         host.send({"k": "work", "s": S0 + 20, "t": S0 + 20.4, **counters(2)})
         time.sleep(0.2)
+        assert agent.hook_late == 1 and agent.hook_absent == 0, "a late report: counted late, no longer absent"
+        host.send({"k": "work", "s": S0 + 20, "t": S0 + 20.5, **counters(2)})       # a repeated late report counts once
+        time.sleep(0.2)
         assert agent.hook_late == 1
         # boundary 3: the previous boundary lacked the counters, so req is absent again (as ktlib differences it); present after
         boundary(agent, clock, tmp_path, 3, host)

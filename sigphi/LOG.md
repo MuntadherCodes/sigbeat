@@ -769,7 +769,14 @@ floor and allowed counts on hand-made series; `calibrate-stale` on a recorded tr
 model carrying that `meta.stale` suspects a stopped agent (heartbeats continue, signatures stop) in the frozen setting
 with Φ_stop untouched, and in the learning setting learns the sawtooth (≥ 200 samples) and nothing above the cap.
 `mvn -q test`: **59 tests, 0 failures** (51 + 8 new or rewritten). Recorded in SPEC "Changes" as a correction of §3.4
-found by simulation; §1.1, §4.1, §4.2, §7.1 and D14 updated.
+found by simulation; §1.1, §4.1, §4.2, §7.1 and D14 updated. **Archive regression after the change** (31 October
+01:43–01:51 UTC, jar rebuilt from `aca6140`; `replay-raw --core`, frozen setting, days 7–10 with fault day 11, 6
+threads, 398 s; `compare_core_path.py` against the batch path `out/exact2`): 108 units, 3,561,624 rows, every bin,
+validity, residual, increment, path, φ, alarm and `peers_used` identical (largest difference 0), 2,503 alarms on both
+sides — **IDENTICAL**; every monitor's counters equal the step-3 run's, plus the new `stale_no_baseline` = 5 (the
+archive model carries no `meta.stale`; `replay-raw --core` feeds no heartbeats, so φ_stale was absent before and after).
+Erratum fixed in SPEC §3.2's worked example: `dt = 10.003 s` is `0x2713`, not `0x271B` (found by the agent's codec test;
+the Java test had the right bytes).
 
 **Implementation choices (all five accepted) — the spec made to match:** §4.4 count fields learn
 `ln((n + 1)/(μ₀ + 1))` and the learning gate includes φ_stale's state; §4.6 after an adoption the shifted newest

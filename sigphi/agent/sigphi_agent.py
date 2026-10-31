@@ -536,8 +536,9 @@ class Agent(kc.Collector):
         self.work: dict = {}           # s -> (counters, t_received)
         self.hello: dict | None = None
         self.adapter_status = None
-        self.hook_late = 0
-        self.hook_absent = 0
+        self.hook_late = 0             # boundaries whose report arrived after the deadline (sent with req absent)
+        self.hook_absent = 0           # boundaries with no report at all
+        self.absent_s: dict = {}       # s -> True for boundaries counted absent (a late report moves them to hook_late)
         self.hook_connects = 0
         self.last_sig: dict | None = None
         self.last_links: list | None = None
@@ -637,8 +638,10 @@ class Agent(kc.Collector):
                 self.work[s] = (counters, t_recv, late_ms)
                 self._assemble(s, "work")
             elif (self.last_assembled_s is not None and s <= self.last_assembled_s) or (p is not None and s < p["s"]):
-                self.hook_late += 1               # the boundary was already sent with req absent
-                self.last_late_ms = late_ms
+                if self.absent_s.pop(s, None):    # the boundary was sent with req absent: counted late, no longer absent
+                    self.hook_absent -= 1
+                    self.hook_late += 1
+                    self.last_late_ms = late_ms
             else:
                 self.work[s] = (counters, t_recv, late_ms)     # ahead of the boundary (the host's clock leads): kept for it
                 for old in [x for x in self.work if x < s - 10 * self.interval]:
@@ -694,6 +697,9 @@ class Agent(kc.Collector):
             rec["jmx"] = {}
             rec["hook"] = {"late_ms": None, "absent": True, "deadline_ms": int(self.deadline_s * 1000), "reason": reason}
             self.hook_absent += 1
+            self.absent_s[s] = True
+            for old in [x for x in self.absent_s if x < s - 100 * self.interval]:
+                self.absent_s.pop(old, None)
         cur = flatten(rec, self.devs, self.iface)
         cur_ss = ss_per_peer(rec.get("ss"), int(self.cfg["internode_port"]), self.own_ips) if rec.get("ss") is not None else None
         if self.prev_row is not None:
