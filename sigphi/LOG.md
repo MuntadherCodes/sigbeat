@@ -648,3 +648,98 @@ difference in what was counted. The alarms should cluster in stall windows (53 o
 **Outputs.** `sigphi/tests/f11_fa_gap.py` (read-only use of ktlib, committed); `sigphi/tests/out/f11-fa-gap/`
 (`report.md`, `alarms.csv`, `summary.json`; git-ignored like the other outputs); the numbers in the entry that
 follows this plan. Nothing under `killtest/` is written.
+
+## 2026-10-31 — F11's 518 alarms against the 0.15× implied rate: results (reported only, deciding nothing)
+
+Run 31 October 01:2x UTC, `killtest/.venv/bin/python sigphi/tests/f11_fa_gap.py` (55 s; ktlib, the frozen model
+`3235309d…` and the archive read only; outputs in `sigphi/tests/out/f11-fa-gap/{report.md,alarms.csv,summary.json}`,
+git-ignored). Every recomputation below reproduces the registered files first: the 518 alarms and the per-node
+exposures equal `verdict.json` `fa.per_unit_test`; the implied factor 0.1512 equals `fa.implied_factor`; F11's 22
+`td_unit` records and all 22 attribution rows equal `faults.json` and `attribution.json`.
+
+**(a) What the 518 are.** Alarm **onsets** — `cusum.excursions(phi, k)`: φ ≥ k while armed, re-armed once φ < k − 1 —
+not intervals in alarm. Counted over the verdict's false-alarm set (`fa_set = ok ∧ ¬excluded`: the step transients and
+the repair hour stay in it; idle, buffer and mix-change steps are out) on days 7–10, rows with a finite increment:
+197,815 intervals over six nodes, the CUSUM running from G = 0 at the start of day 7. Per node (k = h/ln 10): d01 72
+(6.10), d02 57 (6.16), d03 105 (6.14), d04 76 (6.13), d05 101 (6.11), d06 107 (6.09). Per day: 167, 166, 119, 66.
+Rows in state S: 6,059 (3.06 % of the exposure); rows with φ ≥ k: 5,681 (2.87 %).
+
+**(b) Empirical rate against the budget and the implied rate.** Budget per CUSUM = `target_fa_per_pair_week /
+n_cusums_per_pair` = 1/9 per monitor–target pair per week (`target_arl` 544,320 intervals). F11 is one CUSUM per
+node that every monitor computes from the same signature, so its per-pair rate is its per-node rate.
+
+| field | alarms / exposure | per pair-week | × budget | implied factor | alarms the implied rate predicts over the exposure | empirical / implied | k = 2 ratio (ub, line) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F11 | 518 / 197,815 | 158.4 | **1,425** | 0.151 | 0.055 | 9,400 | 1.034 (1.111, 3.188) |
+| LINKR | 579 / 989,029 (30 links) | 35.4 | **319** | 0.141 | 0.256 | 2,270 | 1.340 (1.424, 2.751) |
+
+**(c) How the implied rate was computed, and why it differs.** `judge_field` (`stages.py:757`) calls
+`implied_factor(…, h_factor 1.0, count_ratio = jc["hi"])`; for a count field (`checks.py:752–755`) that is
+`CountModel.rate(h, ratio) × target_arl` per unit, time-weighted — the **false-alarm rate of the negative-binomial CUSUM
+Markov chain** (`arl_count`) at the frozen `h`, with the frozen `mu0` per load bin and `size`, counts drawn
+independently interval by interval as NB(mean = R × mu0, size), R = 1.043 the upper bound of the count check's rate
+ratio. Reproduced: per node 0.143–0.156, time-weighted 0.1512 (= `verdict.json`); at R = 1 it is 0.050, at `h0` 0.98
+(`h0` is solved for exactly 1.0; `h = 1.27 h0`). **Nothing observed on the test days enters it except R**, the ratio of
+observed to expected retransmits summed over the days — a mean, which the model matched (R 1.03). The empirical rate is
+not read by any check: the ratio half compares k = 2 excursions on days 7–10 with the reference day 6 (1,717 over
+197,815 against 415 over 49,445: ratio 1.03), which had the same bursts, so it passes; the implied half is the model.
+Why the model is wrong by four orders of magnitude:
+- *Its own cross-check already said so at the freeze.* `ref.predicted_excursions` (written into the model, read by no
+  check) against `ref.excursions` on day 6: k = 2 observed 415 vs predicted 55.4 (7.5×); k = 3 observed 302 vs 5.7
+  (53×); frozen-threshold alarms observed 145 vs predicted 0.0045 (32,000×).
+- *Retransmits arrive in bursts the NB does not have.* Frozen `size` 9.0–22.0 (fitted by moments on the usable rows of
+  days 4–5); moment `size` on days 7–10 6.3–8.8; Pearson dispersion 2.2–3.2. On rows with μ0 ≥ 2: n ≥ 3 μ0 in
+  0.62–0.76 % of intervals (NB: 0.09–0.23 %); n ≥ 10 μ0 in 0.011–0.043 % (NB: 0.00000 %). Largest n per node
+  127–221 against μ0 ≈ 7. Lag-1 autocorrelation of the Pearson residual 0.09–0.17 (the chain assumes 0).
+- *The alarms are single-interval events.* 419 of 518 (81 %) crossed on the onset interval alone (ℓ ≥ h: one interval's
+  likelihood ratio exceeds the whole threshold; the NB model predicts 0.000 such intervals per node, 60–121 observed;
+  the largest single increment is 4.8–7.5 × h). Median n at onset 31 against median μ0 4.3; median φ one row before
+  the onset 0.00. The CUSUM's accumulation plays no part; the threshold is a per-interval burst detector here.
+
+**(d) When the alarms happen** (`alarms.csv`; rates per 1,000 exposure intervals, overall 2.62).
+- *Load step:* 80–95 % steps 5.4–11.1 per 1,000 (the 95 % steps alone: 133 alarms, 25.7 %, in 6.8 % of the exposure);
+  5–40 % steps 0.3–1.3. By segment: spikes 5.9, trough 4.1, diurnal 3.4, repair 3.4, block 2.35, sweep 2.1,
+  hotspot 0.35, burst 0.
+- *Seconds since the load step started:* **0–10 s: 184 alarms in 4,434 intervals, 41.5 per 1,000** (35.5 % of the
+  alarms in 2.2 % of the exposure); 10–60 s: 40 alarms; **first 60 s in all: 432 of 518 (83 %) in 15.4 % of the
+  exposure, 14.2 per 1,000 against 0.51 outside (28×)**. Those 60 s are the step transient, which `usable` excludes
+  — the frozen curves and the NB `size` were fitted on `usable ∧ valid` rows (`PartSet`), so the model never saw
+  them — while `fa_set` keeps them. The same frozen CUSUM on the usable rows alone, days 7–10: 109 alarms over
+  167,417 intervals (39.4 per CUSUM-week, 354× the budget): the transients are the largest cluster, not the whole gap.
+- *Stall windows* (the 24 October deviation's rule): 53 of 518 in 1,386 intervals, 38.2 per 1,000 against 2.37
+  outside (16×) — the same 53 the stall analysis counted.
+- *Compaction:* bytes compacted > 0 in the onset interval 29 of 518 (6.2 vs 2.5 per 1,000, 2.4×); compactions
+  pending 51 (1.7×); compaction active at some interval of the excursion 78 of 518.
+- *Repair:* onset inside the repair run 25 of 518 in 485 intervals (51.6 per 1,000, 21×). Hotspot intervals 1 (0.1×).
+- *Duration:* rows from onset to re-arm (φ < k − 1) median 3, 90th percentile 34, maximum 180; 20.7 % last one row,
+  55.6 % at most three, 6.4 % more than 60 rows (10 min). Wall clock: median 30 s, 90th percentile 340 s, maximum
+  2,320 s. To the first φ < k: median 2 rows.
+
+**(e) For information only: the threshold the budget would have set empirically on days 4–6.** Exposure 148,369
+intervals over six nodes; budget × exposure = 0.273, floored → **zero excursions allowed**, so the SPEC §3.4 procedure
+gives k\* = the smallest 0.1 step above the largest training φ: **k\* = 166.3** (one excursion allowed: 156.8). At the
+frozen k the training days themselves show 413 alarms (168 per CUSUM-week, 1,515× the budget). The eight largest
+training excursions (peak φ 110–166, lasting 75–140 rows) all start 6–16 s into the **daily repair step** (days 4,
+5, 6, `nodetool repair` at 50 % load), with the largest n 69–163 against μ0 5–8. Excursions on days 4–6 by k: 2 →
+1,263; 3 → 908; 6 → 422; 10 → 170; 20 → 39; 50 → 17; 100 → 11; 150 → 3; 157 → 1; 167 → 0.
+- At k\* = 166.3 on days 7–10: **0 alarms** on every node (the budget allows 0.36 over this exposure).
+- The 22 fault episodes at k\* against the frozen k (F11 recomputed as `_fault_field` does, every other field frozen):
+  the four net episodes stay detected and named network, with F11's T_D **8.2 → 98.2 s** (ep 1, d01 60 %; the episode's
+  T_D becomes 88.2 s through LINKR), **6.0 → 116.0 s** (ep 5), **12.7 → 92.7 s** (ep 11), **6.9 → 116.9 s** (ep 14); F11's
+  network component falls from 1,338–1,612 to 1,178–1,451 and still leads by far. No other episode changes: F11 was
+  not the detecting field anywhere else (ep 2's F11 crossing at 551 s is behind F7's 31 s), so detection, the episode
+  T_D and the named resource are identical in the other 18, and the attribution confusion matrix is unchanged.
+
+**What this says about the description and the protocol (no decision here).** F11's "go" on the false-alarm check
+means two things the checks measure: the test days were no worse than the reference day at k = 2 (ratio 1.03), and the
+negative-binomial model, given the measured mean rate ratio, predicts a rate under the budget. It does not mean the
+per-pair budget was met at the frozen threshold: the empirical rate is about 1,400× the budget, and over the test
+exposure the budget allows 0.36 alarms, so any observed alarm count above zero is a budget miss that neither check is
+built to see. The per-signal budget as described ("one alarm per node in 60 weeks") is the model's number; the
+archive's number is 158 per node-week, with 83 % of them in the first 60 s after a load change (where the model was
+never fitted), 10 % in the repair hour and in client stalls, and 81 % crossing on a single 10-s burst. For the campaign
+protocol: a threshold solved from the chain at `target_arl` inherits the model's tail; the training-day excursion
+count at the candidate threshold (the §3.4 procedure for `stale.k`) is the empirical check, and on this archive it
+meets the budget only at k ≈ 166, where the net faults are still detected but in 93–117 s instead of 6–13 s.
+Whether the false-alarm set should include step transients and repair, and whether the burst structure wants a
+different count model, are the author's questions; nothing here changes ktlib, the model or the archive.
