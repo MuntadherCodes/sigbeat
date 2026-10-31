@@ -153,6 +153,18 @@ def system_log_updown(i, target_ip, t0_ms, t1_ms):
     return sorted(out)
 
 
+def collapse(seq):
+    """Consecutive identical states of a (t, state) sequence collapsed to the first of each run. Cassandra 4.1.9 logs
+    `Gossiper.java:1412 ... is now UP` once per ECHO response, and a node resumed after a 40-s pause answers about twenty
+    queued ECHO_REQs at once (the first full run: 17-26 UP lines within 50 ms on both arms, a count that varies), so the
+    raw line count is not a property of the detector; the state sequence and the time of each change are."""
+    out = []
+    for t, st_ in seq:
+        if not out or out[-1][1] != st_:
+            out.append((t, st_))
+    return out
+
+
 def transitions(i, run, target, which, t0_ms, t1_ms):
     out = []
     for e in read_jsonl(adapter_files(i, run, "events")):
@@ -167,13 +179,28 @@ def cluster(cmd, timeout=900):
     return r
 
 
-def restart(mode, run, extra=""):
+def restart(mode, run, extra="", load=True):
+    """Stop, reconfigure and start the cluster. The stress client is stopped first and started again afterwards: its
+    driver loses every host at the restart and backs off into "no host was tried" for good (the first dry run)."""
     log(f"restart: mode {mode} run {run} {extra}")
+    sh(f"{L3}/stress.sh stop")
     cluster("stop")
+    # a fresh output directory per run: the dry runs had reused node<i>/sigphi/p1 and their hour-11 files were read as part
+    # of the full run's live events and trace (the first p6); an existing directory is moved aside, never deleted
+    stamp = dt.datetime.now(dt.UTC).strftime("%H%M%S")
+    for i in NODES.values():
+        d = f"{ndir(i)}/sigphi/{run}"
+        if os.path.isdir(d) and os.listdir(d):
+            os.rename(d, f"{d}.prev-{stamp}")
+            log(f"c{i}: moved an earlier {run} output directory to {run}.prev-{stamp}")
     sh(f"RUN={run} {L3}/setup.sh {mode} {extra}", check=True)
     r = cluster("start")
     if r.returncode != 0:
         raise RuntimeError("cluster did not start")
+    if load:
+        ensure_stress()
+        if not wait_until(lambda: table_counts(3)[1] > 0, 120, 5, "stress writes reaching c3"):
+            log(f"stress not writing: {sh('tail -n 3 ' + BASE + '/stress.out').stdout[-300:]}")
     if mode != "stock":
         ok = wait_until(lambda: all((http(f"http://{ip(i)}:9115/health") or {}).get("ok") for i in NODES.values()), 120, 2, "adapters healthy")
         if not ok:
@@ -193,6 +220,13 @@ def ensure_stress():
     if "cassandra-stress" not in sh("pgrep -af '[c]assandra-stress'").stdout:
         sh(f"{L3}/stress.sh start 8h 300/s")
         log("stress started")
+
+
+def table_counts(i):
+    """(local read count, local write count, now_ms) of keyspace1.standard1 on node i from nodetool tablestats."""
+    r = nodetool(i, "tablestats keyspace1.standard1")
+    rd = re.search(r"Local read count:\s*(\d+)", r.stdout); wr = re.search(r"Local write count:\s*(\d+)", r.stdout)
+    return (int(rd.group(1)) if rd else -1, int(wr.group(1)) if wr else -1, now_ms())
 
 
 # ============================================================================ phases
@@ -264,10 +298,7 @@ def p1(a):
         res["work"] = {"lines": len(works), "boundaries": int((s1 - s0) / 10) + 1, "late_ms_median": statistics.median(w["late_ms"] for w in works), "late_ms_max": max(w["late_ms"] for w in works)}
         res["work"]["pass"] = res["work"]["lines"] == res["work"]["boundaries"]
     # req against nodetool tablestats read just before and just after a boundary
-    def tablestats():
-        r = nodetool(3, "tablestats keyspace1.standard1")
-        rd = re.search(r"Local read count:\s*(\d+)", r.stdout); wr = re.search(r"Local write count:\s*(\d+)", r.stdout)
-        return (int(rd.group(1)) if rd else None, int(wr.group(1)) if wr else None, now_ms())
+    tablestats = lambda: table_counts(3)
     before = tablestats()
     s_next = (before[2] // 1000 // 10 + 1) * 10
     time.sleep(max(0, s_next + 1.5 - time.time()))
@@ -276,7 +307,8 @@ def p1(a):
     recs = [r for r in (http(f"http://{ip(3)}:9114/recent?seconds=60") or []) if isinstance(r, dict) and r.get("s") == s_next and r.get("jmx")]
     rec = recs[-1] if recs else None
     agent_rd = rec["jmx"].get("tbl_read_count") if rec else None; agent_wr = rec["jmx"].get("tbl_write_count") if rec else None
-    ok_req = rec is not None and before[0] is not None and before[0] <= agent_rd <= after[0] and before[1] <= agent_wr <= after[1]
+    # the agent's counters must lie between the two nodetool reads, and the writes must have moved (a stalled load passes nothing)
+    ok_req = rec is not None and before[1] >= 0 and after[1] > before[1] and before[0] <= agent_rd <= after[0] and before[1] <= agent_wr <= after[1]
     res["req_vs_tablestats"] = {"boundary_s": s_next, "tablestats_before": before[:2], "agent_jmx": [agent_rd, agent_wr], "tablestats_after": after[:2], "pass": bool(ok_req)}
     # the adapter's own work line for that boundary carries the same counters the agent stored
     wl = [w for w in read_jsonl(adapter_files(3, "p1", "trace")) if w.get("k") == "work" and w.get("s") == s_next]
@@ -298,14 +330,25 @@ def p1(a):
     skipped["c1_interval_records_for_c3_at_g"] = {r["field"]: {"valid": r.get("valid"), "ell": r.get("ell"), "n": r.get("n"), "y": r.get("y")} for r in recs_c1}
     skipped["c1_transitions_for_c3_around"] = len(transitions(1, "p1", "c3", None, s_skip * 1000 - 5000, s_skip * 1000 + 25000))
     req_fields = {f: v for f, v in skipped["c1_interval_records_for_c3_at_g"].items() if f in ("F2", "F3", "F5")}
+    # SPEC 1.2: without req the interval has no bin, so no field of c3 (LINK/LINKR to it included) gives evidence: every ell is null
+    skipped["no_evidence_any_field"] = bool(skipped["c1_interval_records_for_c3_at_g"]) and all(v["ell"] is None for v in skipped["c1_interval_records_for_c3_at_g"].values())
     skipped["pass"] = bool(last.get("s") == s_skip and last.get("req_absent") is True and last.get("fields", {}).get("req") is None
-                           and all(not v["valid"] for v in req_fields.values()) and skipped["c1_transitions_for_c3_around"] == 0)
+                           and all(not v["valid"] for v in req_fields.values()) and skipped["no_evidence_any_field"] and skipped["c1_transitions_for_c3_around"] == 0)
     res["dropped_work"] = skipped
     res["agent_status_c3"] = {k: st.get("agent", {}).get(k) for k in ("hook", "signatures", "invalid_intervals")}
     res["ended"] = now_ms()
     R["p1"] = res
     save()
     log(f"p1: x1 {res['x1']['pass']} arrivals {res['sig_arrival_pass']} work {res.get('work', {}).get('pass')} req {res['req_vs_tablestats']['pass']} dropped {skipped['pass']}")
+    # SPEC 7.6 wants the replayed shadow run to last one hour: hold the p1 run (healthy, under load) before p2's script
+    if a.p1_hold_s > 0:
+        log(f"p1: holding the run for {a.p1_hold_s} s (SPEC 7.6's one hour of shadow mode)")
+        t0 = time.time()
+        while time.time() - t0 < a.p1_hold_s:
+            time.sleep(min(300, max(1, a.p1_hold_s - (time.time() - t0))))
+            h = [(http(f"http://{ip(i)}:9115/health") or {}).get("ok") for i in NODES.values()]
+            log(f"p1 hold {int(time.time() - t0)} s: adapters ok {h}")
+        res["held_s"] = a.p1_hold_s; save()
 
 
 def stop_cont_script(label, run, reps=2, stop_s=40, gap_s=90):
@@ -322,6 +365,39 @@ def stop_cont_script(label, run, reps=2, stop_s=40, gap_s=90):
     return events
 
 
+def p2_analyse(res, shadow_raw, core, stock_raw, ev, evs):
+    """Check 3 from the raw log sequences (collapsed), the core's Φ_stop transitions and the two scripts' instants."""
+    shadow = {k: collapse(v) for k, v in shadow_raw.items()}
+    stock = {k: collapse(v) for k, v in stock_raw.items()}
+    res["shadow_log_raw_counts"] = {k: len(v) for k, v in shadow_raw.items()}
+    res["stock_log_raw_counts"] = {k: len(v) for k, v in stock_raw.items()}
+    res["shadow_log"] = {k: [(utc(t), s_) for t, s_ in v] for k, v in shadow.items()}
+    res["shadow_core_stop"] = {k: [(utc(t), s_) for t, s_ in v] for k, v in core.items()}
+    res["stock_log"] = {k: [(utc(t), s_) for t, s_ in v] for k, v in stock.items()}
+    # the core's Φ_stop transitions against Cassandra's own DOWN/UP: pair in order
+    diffs = []
+    for k in ("c1", "c2"):
+        for (tl, sl), (tc, sc) in zip(shadow[k], core[k]):
+            diffs.append({"monitor": k, "log": sl, "core": "S" if sc == "S" else "T", "delta_ms": tc - tl})
+    res["core_vs_log"] = diffs
+    res["core_vs_log_pass"] = bool(diffs) and all(d["log"] == ("DOWN" if d["core"] == "S" else "UP") and abs(d["delta_ms"]) <= 1500 for d in diffs) and all(len(shadow[k]) == len(core[k]) for k in ("c1", "c2"))
+    cmp = {}
+    for k in ("c1", "c2"):
+        seq_sh = [s_ for _, s_ in shadow[k]]; seq_st = [s_ for _, s_ in stock[k]]
+        # timing relative to the script's last STOP/CONT instant before each line
+        def rel(seq, script):
+            out = []
+            for t, st_ in seq:
+                ref = max((ts for lab, ts in script if ts <= t), default=script[0][1])
+                out.append(round((t - ref) / 1000.0, 1))
+            return out
+        cmp[k] = {"sequence_identical": seq_sh == seq_st, "shadow": seq_sh, "stock": seq_st, "shadow_rel_s": rel(shadow[k], ev), "stock_rel_s": rel(stock[k], evs)}
+        cmp[k]["timing_within_3s"] = len(seq_sh) == len(seq_st) and all(abs(x - y) <= 3.0 for x, y in zip(cmp[k]["shadow_rel_s"], cmp[k]["stock_rel_s"]))
+    res["shadow_vs_stock"] = cmp
+    res["pass"] = all(c["sequence_identical"] and c["timing_within_3s"] for c in cmp.values()) and res["core_vs_log_pass"]
+    return res
+
+
 def p2(a):
     log("== p2 (check 3: shadow against stock under the same STOP/CONT script)")
     ensure_agents(); ensure_stress()
@@ -336,16 +412,7 @@ def p2(a):
     time.sleep(2)
     shadow = {f"c{i}": system_log_updown(i, ip(3), t0, t1) for i in (1, 2)}
     core = {f"c{i}": [(e["t"], e["to"]) for e in transitions(i, run, "c3", "stop", t0, t1)] for i in (1, 2)}
-    res["script"] = ev
-    res["shadow_log"] = {k: [(utc(t), s_) for t, s_ in v] for k, v in shadow.items()}
-    res["shadow_core_stop"] = {k: [(utc(t), s_) for t, s_ in v] for k, v in core.items()}
-    # the core's Φ_stop transitions against Cassandra's own DOWN/UP: pair in order
-    diffs = []
-    for k in ("c1", "c2"):
-        for (tl, sl), (tc, sc) in zip(shadow[k], core[k]):
-            diffs.append({"monitor": k, "log": sl, "core": "S" if sc == "S" else "T", "delta_ms": tc - tl})
-    res["core_vs_log"] = diffs
-    res["core_vs_log_pass"] = bool(diffs) and all(d["log"] == ("DOWN" if d["core"] == "S" else "UP") and abs(d["delta_ms"]) <= 1500 for d in diffs) and all(len(shadow[k]) == len(core[k]) for k in ("c1", "c2"))
+    res["script"] = ev; res["window"] = [t0, t1]
     # the stock run
     restart("stock", "p2stock")
     t0s = now_ms()
@@ -353,24 +420,38 @@ def p2(a):
     t1s = now_ms() + 2000
     time.sleep(2)
     stock = {f"c{i}": system_log_updown(i, ip(3), t0s, t1s) for i in (1, 2)}
-    res["stock_log"] = {k: [(utc(t), s_) for t, s_ in v] for k, v in stock.items()}
-    cmp = {}
-    for k in ("c1", "c2"):
-        seq_sh = [s_ for _, s_ in shadow[k]]; seq_st = [s_ for _, s_ in stock[k]]
-        # timing relative to the script's STOP instants
-        def rel(seq, script):
-            out = []
-            for t, st_ in seq:
-                ref = max((ts for lab, ts in script if ts <= t), default=script[0][1])
-                out.append(round((t - ref) / 1000.0, 1))
-            return out
-        cmp[k] = {"sequence_identical": seq_sh == seq_st, "shadow": seq_sh, "stock": seq_st, "shadow_rel_s": rel(shadow[k], ev), "stock_rel_s": rel(stock[k], evs)}
-        cmp[k]["timing_within_3s"] = len(seq_sh) == len(seq_st) and all(abs(x - y) <= 3.0 for x, y in zip(cmp[k]["shadow_rel_s"], cmp[k]["stock_rel_s"]))
-    res["shadow_vs_stock"] = cmp
-    res["pass"] = all(c["sequence_identical"] and c["timing_within_3s"] for c in cmp.values()) and res["core_vs_log_pass"]
+    res["stock_script"] = evs; res["stock_window"] = [t0s, t1s]
+    p2_analyse(res, shadow, core, stock, ev, evs)
     R["p2"] = res
     save()
-    log(f"p2: {res['pass']} {cmp}")
+    log(f"p2: {res['pass']} {res['shadow_vs_stock']}")
+
+
+def p2r(a):
+    """Recompute check 3 from the logs on disk with the instants of the recorded p2 (after a change of the comparison rule).
+    The first result is kept under p2_first_rule."""
+    log("== p2r (check 3 recomputed from the recorded run's logs)")
+    old = R.get("p2_first_rule") or R["p2"]
+    R.setdefault("p2_first_rule", old)
+    run = old["shadow_run"]
+    ev = [tuple(x) for x in old["script"]]; evs = [tuple(x) for x in old.get("stock_script") or []]
+    if not evs:
+        # the first driver did not store the stock script's instants: recover them from the driver log
+        evs = []
+        for line in open(os.path.join(OUT, "driver.log")):
+            m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) stock: (STOP|CONT) c3", line)
+            if m:
+                evs.append((m.group(2), int(dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.UTC).timestamp() * 1000)))
+    t0, t1 = old.get("window") or (ev[0][1] - 1000, ev[-1][1] + 95_000)
+    t0s, t1s = old.get("stock_window") or (evs[0][1] - 1000, evs[-1][1] + 95_000)
+    shadow = {f"c{i}": system_log_updown(i, ip(3), t0, t1) for i in (1, 2)}
+    core = {f"c{i}": [(e["t"], e["to"]) for e in transitions(i, run, "c3", "stop", t0, t1)] for i in (1, 2)}
+    stock = {f"c{i}": system_log_updown(i, ip(3), t0s, t1s) for i in (1, 2)}
+    res = {"shadow_run": run, "script": ev, "stock_script": evs, "window": [t0, t1], "stock_window": [t0s, t1s], "recomputed_from_logs_at": now_ms()}
+    p2_analyse(res, shadow, core, stock, ev, evs)
+    R["p2"] = res
+    save()
+    log(f"p2r: {res['pass']} {res['shadow_vs_stock']}")
 
 
 def p3(a):
@@ -449,15 +530,84 @@ def p3(a):
     log(f"p3: stop/cont {res['stop_cont']['pass']} capacity {res['capacity_req_factor']['pass']} lateness {lat}")
 
 
+def p3c(a):
+    """Check 4's capacity fault repeated from a trusted state. In the first full run the restart into convict mode itself
+    produced retransmissions (F11 and LINKR to c3 in S, resource network) two minutes before the fault, so the verdict at
+    the fault already carried a resource; here the fault is applied only once c3 has been trusted for --settle-s seconds."""
+    log("== p3c (check 4: capacity fault from a trusted state)")
+    ensure_agents(); ensure_stress()
+    restart("convict", "p3c")
+    res = {"started": now_ms()}
+    def c3_view():
+        return ((http(f"http://{ip(1)}:9115/status") or {}).get("targets") or {}).get("c3") or {}
+    trusted_since = None; t0 = time.time()
+    while time.time() - t0 < a.settle_max_s:
+        v = c3_view()
+        if v and not v.get("slow_suspect") and not v.get("stop_suspect"):
+            trusted_since = trusted_since or now_ms()
+            if now_ms() - trusted_since >= a.settle_s * 1000:
+                break
+        else:
+            trusted_since = None
+        time.sleep(5)
+    v = c3_view()
+    res["settle"] = {"waited_s": round(time.time() - t0), "trusted_for_s": (now_ms() - trusted_since) / 1000.0 if trusted_since else 0,
+                     "c3_at_fault": {k: v.get(k) for k in ("phi_slow", "slow_suspect", "resource", "phi_stale", "stale_suspect", "phi_stop")}}
+    if not trusted_since or now_ms() - trusted_since < a.settle_s * 1000:
+        log(f"p3c: c3 not trusted after {a.settle_max_s} s: {res['settle']}")
+    t_a = now_ms()
+    http(f"http://{ip(3)}:9115/control/req_factor/0.5")
+    log("p3c: req_factor 0.5 on c3")
+    first_s = None; resource = None; polls = []
+    t0 = time.time()
+    while time.time() - t0 < a.capacity_s:
+        c3 = c3_view()
+        polls.append({"t": utc(now_ms()), "phi_slow": c3.get("phi_slow"), "slow_suspect": c3.get("slow_suspect"), "resource": c3.get("resource")})
+        if c3.get("slow_suspect") and first_s is None:
+            first_s = now_ms(); resource = c3.get("resource")
+            log(f"p3c: Φ_slow S on c3 after {(first_s - t_a) / 1000:.0f} s, resource {resource}")
+        time.sleep(5)
+    downs = [x for x in system_log_updown(1, ip(3), t_a, now_ms()) if x[1] == "DOWN"]
+    status_line = [l for l in nodetool(1, "status").stdout.splitlines() if ip(3) in l]
+    trs = transitions(1, "p3c", "c3", None, t_a - 1000, now_ms())
+    res["capacity_req_factor"] = {"t_d_s": (first_s - t_a) / 1000.0 if first_s else None, "resource": resource, "downs_during": len(downs), "status_line": status_line,
+                                  "transitions_c1_for_c3": [(utc(e["t"]), e["which"], e["from"], e["to"], round(e.get("level") or 0, 2), e.get("resource")) for e in trs],
+                                  "polls_every_5s": polls[::6],
+                                  "pass": bool(first_s and resource == "cpu" and not downs and status_line and status_line[0].startswith("UN"))}
+    http(f"http://{ip(3)}:9115/control/req_factor/1.0")
+    res["ended"] = now_ms()
+    R["p3c"] = res
+    save()
+    log(f"p3c: capacity {res['capacity_req_factor']['pass']} t_d {res['capacity_req_factor']['t_d_s']} resource {resource}")
+
+
 def p4(a):
     log("== p4 (check 5: agent stop/start)")
     ensure_agents(); ensure_stress()
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    if s.get("mode") == "stock":
+    if s.get("mode") == "stock" or a.p4_fresh or not (http(f"http://{ip(1)}:9115/health") or {}).get("ok"):
         restart("shadow", "p4")
     run = json.load(open(STATE))["run"]
     time.sleep(20)
     res = {"run": run}
+    # in the first full run p4 followed p3's throttle on the convict run and c3's φ_stale was already 9.1 (S) when the agent
+    # stopped; with --p4-fresh the agent is stopped only once c3 has been free of every suspicion for --settle-s seconds
+    if a.p4_fresh:
+        def c3_view():
+            return ((http(f"http://{ip(1)}:9115/status") or {}).get("targets") or {}).get("c3") or {}
+        trusted_since = None; t0 = time.time()
+        while time.time() - t0 < a.settle_max_s:
+            v = c3_view()
+            if v and not v.get("slow_suspect") and not v.get("stop_suspect") and not v.get("stale_suspect"):
+                trusted_since = trusted_since or now_ms()
+                if now_ms() - trusted_since >= a.settle_s * 1000:
+                    break
+            else:
+                trusted_since = None
+            time.sleep(5)
+        v = c3_view()
+        res["settle"] = {"waited_s": round(time.time() - t0), "trusted_for_s": (now_ms() - trusted_since) / 1000.0 if trusted_since else 0,
+                         "c3_before_stop": {k: v.get(k) for k in ("phi_slow", "slow_suspect", "resource", "phi_stale", "stale_suspect", "phi_stop")}}
     t0 = now_ms()
     sh(f"{L3}/agents.sh stop c3")
     log("p4: agent c3 stopped")
@@ -489,56 +639,104 @@ def p4(a):
 def p5(a):
     log("== p5 (check 6: re-baselining)")
     ensure_agents(); ensure_stress()
-    restart("shadow", "p5", "-Dsigphi.rebase=true -Dsigphi.t_rebase_s=60 -Dsigphi.n_min=5 -Dsigphi.n_bin=5")
-    time.sleep(60)
-    res = {"started": now_ms()}
+    extra = "-Dsigphi.rebase=true -Dsigphi.t_rebase_s=60 -Dsigphi.n_min=5 -Dsigphi.n_bin=5"
+    if a.p5_stale_k is not None:
+        extra += f" -Dsigphi.stale_k={a.p5_stale_k}"
+    restart("shadow", "p5", extra)
+    res = {"started": now_ms(), "settings": extra}
+    def c3_view():
+        return ((http(f"http://{ip(1)}:9115/status") or {}).get("targets") or {}).get("c3") or {}
+    # the fault is applied once c3 has been trusted (no Φ_slow, Φ_stop or φ_stale suspicion) for --settle-s seconds
+    trusted_since = None; t0 = time.time()
+    while time.time() - t0 < a.settle_max_s:
+        v = c3_view()
+        if v and not v.get("slow_suspect") and not v.get("stop_suspect") and not v.get("stale_suspect"):
+            trusted_since = trusted_since or now_ms()
+            if now_ms() - trusted_since >= a.settle_s * 1000:
+                break
+        else:
+            trusted_since = None
+        time.sleep(5)
+    v = c3_view()
+    res["settle"] = {"waited_s": round(time.time() - t0), "trusted_for_s": (now_ms() - trusted_since) / 1000.0 if trusted_since else 0,
+                     "c3_at_fault": {k: v.get(k) for k in ("phi_slow", "slow_suspect", "resource", "phi_stale", "stale_suspect", "phi_stop")}}
     t_a = now_ms()
     http(f"http://{ip(3)}:9115/control/req_factor/0.5")
     log("p5: req_factor 0.5 on c3 (sustained)")
     first_s = None; rebase = None; back_t = None
     t0 = time.time()
     while time.time() - t0 < a.rebase_s:
-        st = http(f"http://{ip(1)}:9115/status") or {}
-        c3 = (st.get("targets") or {}).get("c3") or {}
+        c3 = c3_view()
         if c3.get("slow_suspect") and first_s is None:
             first_s = now_ms(); log(f"p5: Φ_slow S on c3 after {(first_s - t_a) / 1000:.0f} s ({c3.get('resource')})")
-        if first_s and rebase is None:
-            rb = [e for e in read_jsonl(adapter_files(1, "p5", "events")) if e.get("kind") == "rebaseline" and e.get("target") == "c3"]
-            if rb:
-                rebase = rb[0]; log(f"p5: rebaseline record at {utc(rebase['t'])}: adopted {list((rebase.get('adopted') or {}).keys())}")
+        rbs_now = [e for e in read_jsonl(adapter_files(1, "p5", "events")) if e.get("kind") == "rebaseline" and e.get("target") == "c3" and e.get("t", 0) >= t_a]
+        if rbs_now and rebase is None:
+            rebase = rbs_now[0]; log(f"p5: rebaseline record at {utc(rebase['t'])}: adopted {list((rebase.get('adopted') or {}).keys())}")
         if rebase and not c3.get("slow_suspect") and back_t is None:
             back_t = now_ms(); log("p5: c3 trusted again")
-            break
+        if back_t and now_ms() - back_t > 90_000:
+            break          # 90 s of trust after the (last) adoption: a further field's adoption would have shown by now
         time.sleep(5)
-    rbs = [e for e in read_jsonl(adapter_files(1, "p5", "events")) if e.get("kind") == "rebaseline" and e.get("target") == "c3"]
+    rbs = [e for e in read_jsonl(adapter_files(1, "p5", "events")) if e.get("kind") == "rebaseline" and e.get("target") == "c3" and e.get("t", 0) >= t_a]
+    adopted_fields = [f for r_ in rbs for f in (r_.get("adopted") or {}).keys()]
+    trs = transitions(1, "p5", "c3", None, t_a - 1000, now_ms())
     res.update({"t_d_s": (first_s - t_a) / 1000.0 if first_s else None, "rebaseline_records": len(rbs),
-                "first_record": {k: rebase.get(k) for k in ("t", "g", "suspicion_s", "attribution_before", "adopted", "cleared")} if rebase else None,
+                "records": [{k: r_.get(k) for k in ("t", "g", "suspicion_s", "attribution_before", "adopted", "cleared")} for r_ in rbs],
+                "adopted_fields": adopted_fields,
+                "transitions_c1_for_c3": [(utc(e["t"]), e["which"], e["from"], e["to"], round(e.get("level") or 0, 2), e.get("resource")) for e in trs],
                 "trusted_again_after_s": (back_t - (rebase["t"] if rebase else t_a)) / 1000.0 if back_t else None,
-                "pass": bool(first_s and len(rbs) == 1 and back_t)})
+                "c3_at_end": {k: c3_view().get(k) for k in ("phi_slow", "slow_suspect", "resource", "phi_stale", "stale_suspect")}})
+    # the stub halves req, so every per-request field shifts at once and each may be adopted when it alarms: a shift is
+    # adopted once per field, the records are written, and the node returns to trusted
+    res["pass"] = bool(first_s and rbs and len(adopted_fields) == len(set(adopted_fields)) and back_t)
     http(f"http://{ip(3)}:9115/control/req_factor/1.0")
     R["p5"] = res
     save()
-    log(f"p5: {res['pass']} records {len(rbs)}")
+    log(f"p5: {res['pass']} records {len(rbs)} adopted {adopted_fields} trusted again {res['trusted_again_after_s']}")
+
+
+def hour_files(i, run, kind, since):
+    """The rotated files of one kind whose hour stamp is >= since (e.g. 20261031T120000); all of them when since is None."""
+    out = []
+    for p in adapter_files(i, run, kind):
+        m = re.search(r"-(\d{8}T\d{6})\.jsonl", os.path.basename(p))
+        if since is None or (m and m.group(1) >= since):
+            out.append(p)
+    return sorted(out)
 
 
 def p6(a):
     log("== p6 (SPEC 7.6: live events equal replayed events)")
     run = a.replay_run
-    tdir = f"{ndir(1)}/sigphi/{run}"
-    live = [json.dumps(e, separators=(", ", ": ")) for e in read_jsonl(adapter_files(1, run, "events"))]
-    out = f"{OUT}/replay-{run}"
-    sh(f"rm -rf {out}")
-    r = sh(f"java -jar {CORE_JAR} replay-trace --trace {tdir} --model {BASE}/model.json --config {BASE}/config.json --monitor c1 --arm local --out {out} --record-intervals --baselines {BASELINES}", timeout=600)
+    since = a.replay_from
+    tfiles = hour_files(1, run, "trace", since); efiles = hour_files(1, run, "events", since)
+    live = [json.dumps(e, separators=(", ", ": ")) for e in read_jsonl(efiles)]
+    out = f"{OUT}/replay-{run}" + (f"-from{since}" if since else "")
+    src = f"{OUT}/replay-src-{run}" + (f"-from{since}" if since else "")
+    sh(f"rm -rf {out} {out}-learn {src}"); os.makedirs(src)
+    for p in tfiles:
+        os.symlink(p, os.path.join(src, os.path.basename(p)))
+    r = sh(f"java -jar {CORE_JAR} replay-trace --trace {src} --model {BASE}/model.json --config {BASE}/config.json --monitor c1 --arm local --out {out} --record-intervals --baselines {BASELINES}", timeout=600)
     rep = [l.strip() for l in open(f"{out}/events.jsonl") if l.strip()] if os.path.exists(f"{out}/events.jsonl") else []
     live_norm = [json.dumps(json.loads(l), sort_keys=True) for l in live]
     rep_norm = [json.dumps(json.loads(l), sort_keys=True) for l in rep]
     first_diff = next((i for i, (x, y) in enumerate(zip(live_norm, rep_norm)) if x != y), None)
-    res = {"run": run, "live_lines": len(live), "replayed_lines": len(rep), "replay_rc": r.returncode, "replay_stderr": r.stderr.strip()[-500:],
+    if first_diff is None and len(live_norm) != len(rep_norm):
+        first_diff = min(len(live_norm), len(rep_norm))
+    kinds = {}
+    for l in live_norm:
+        k = json.loads(l)["kind"]; kinds[k] = kinds.get(k, 0) + 1
+    res = {"run": run, "replay_from": since, "trace_files": [os.path.basename(p) for p in tfiles], "events_files": [os.path.basename(p) for p in efiles],
+           "live_lines": len(live), "live_lines_by_kind": kinds, "replayed_lines": len(rep), "replay_rc": r.returncode, "replay_stderr": r.stderr.strip()[-500:],
            "identical": live_norm == rep_norm, "first_difference_index": first_diff,
-           "first_difference": None if first_diff is None else {"live": live_norm[first_diff][:400], "replayed": rep_norm[first_diff][:400]}}
-    r2 = sh(f"java -jar {CORE_JAR} replay-trace --trace {tdir} --model {BASE}/model.json --config {BASE}/config.json --monitor c1 --arm local --out {out}-learn --record-intervals --baselines {BASELINES} --learn --tau-s 600 --drift-rate 0.1 --rebase --t-rebase-s 600", timeout=600)
+           "first_difference": None if first_diff is None else {"live": live_norm[first_diff][:400] if first_diff < len(live_norm) else None,
+                                                                 "replayed": rep_norm[first_diff][:400] if first_diff < len(rep_norm) else None}}
+    r2 = sh(f"java -jar {CORE_JAR} replay-trace --trace {src} --model {BASE}/model.json --config {BASE}/config.json --monitor c1 --arm local --out {out}-learn --record-intervals --baselines {BASELINES} --learn --tau-s 600 --drift-rate 0.1 --rebase --t-rebase-s 600", timeout=600)
     rep2 = [l for l in open(f"{out}-learn/events.jsonl") if l.strip()] if os.path.exists(f"{out}-learn/events.jsonl") else []
-    res["learning_setting_replay"] = {"rc": r2.returncode, "lines": len(rep2), "stderr": r2.stderr.strip()[-300:]}
+    kinds2 = {}
+    for l in rep2:
+        k = json.loads(l)["kind"]; kinds2[k] = kinds2.get(k, 0) + 1
+    res["learning_setting_replay"] = {"rc": r2.returncode, "lines": len(rep2), "lines_by_kind": kinds2, "differs_from_frozen_replay": [l.strip() for l in rep2] != rep, "stderr": r2.stderr.strip()[-300:]}
     R["p6"] = res
     save()
     log(f"p6: identical {res['identical']} ({len(live)} live, {len(rep)} replayed); first diff {first_diff}")
@@ -558,17 +756,23 @@ def main():
     ap.add_argument("--phases", default="calib,p1,p2,p3,p4,p5,p6")
     ap.add_argument("--calib-s", type=int, default=600)
     ap.add_argument("--capacity-s", type=int, default=300)
+    ap.add_argument("--settle-s", type=int, default=120)
+    ap.add_argument("--settle-max-s", type=int, default=900)
     ap.add_argument("--throttle-s", type=int, default=1800)
     ap.add_argument("--duty", type=float, default=0.2)
     ap.add_argument("--agent-stop-s", type=int, default=120)
+    ap.add_argument("--p4-fresh", action="store_true", help="restart into shadow mode and wait for a trusted c3 before stopping its agent")
     ap.add_argument("--rebase-s", type=int, default=420)
+    ap.add_argument("--p5-stale-k", type=float, default=None, help="-Dsigphi.stale_k for the p5 run (the flat model's k=3 stale baseline blocked adoption in the first full run)")
     ap.add_argument("--replay-run", default="p1")
+    ap.add_argument("--replay-from", default=None, help="only rotated files with an hour stamp >= this (e.g. 20261031T120000)")
+    ap.add_argument("--p1-hold-s", type=int, default=0, help="keep the p1 shadow run alive this long after its checks (SPEC 7.6: one hour)")
     ap.add_argument("--stop-all", action="store_true")
     a = ap.parse_args()
     global R
     if os.path.exists(os.path.join(OUT, "results.json")):
         R = json.load(open(os.path.join(OUT, "results.json")))
-    phases = {"calib": calib, "p1": p1, "p2": p2, "p3": p3, "p4": p4, "p5": p5, "p6": p6}
+    phases = {"calib": calib, "p1": p1, "p2": p2, "p2r": p2r, "p3": p3, "p3c": p3c, "p4": p4, "p5": p5, "p6": p6}
     for ph in a.phases.split(","):
         try:
             phases[ph](a)

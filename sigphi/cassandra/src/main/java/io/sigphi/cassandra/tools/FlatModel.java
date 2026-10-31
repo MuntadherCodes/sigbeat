@@ -69,6 +69,11 @@ public final class FlatModel {
         Map<String, List<double[]>> links = new TreeMap<>();            // "m>t" -> [rtt, d_retrans, d_segs]
         for (Map.Entry<String, Path> e : traces.entrySet()) {
             String node = e.getKey();
+            // φ_stale's ages exactly as the core forms them (StaleWindow.onArrival, SPEC 3.4): at each heartbeat arrival of a
+            // peer, t_hb − B of the newest signature of that peer this monitor holds — the healthy 1–11 s sawtooth. As first
+            // written the tool pooled each signature's own arrival age (t_sig − B, about 0.1–1 s, the bottom of the sawtooth)
+            // and the first local run's φ_stale flapped between 3.5 and 8.5 every five seconds (31 October).
+            Map<String, Long> newestB = new TreeMap<>();
             for (Path p : Trace.traceFiles(e.getValue())) {
                 boolean gz = p.toString().endsWith(".gz") || p.toString().endsWith(".gz.part");
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(gz ? new GZIPInputStream(Files.newInputStream(p)) : Files.newInputStream(p), StandardCharsets.UTF_8))) {
@@ -78,12 +83,16 @@ public final class FlatModel {
                         Map<String, Object> m = Json.parseObject(line);
                         String kind = String.valueOf(m.get("k"));
                         String target = Json.asString(m.get("target"));
-                        if (kind.equals("sig") && node.equals(target)) {
+                        if (kind.equals("sig") && target != null) {
+                            Object B = m.get("B");
+                            if (B instanceof Number) newestB.put(target, ((Number) B).longValue() * 1000L);
+                            if (!node.equals(target)) continue;
                             Signature s = Signature.decodeBase64(Json.asString(m.get("b64")));
                             if (s == null) continue;
                             sigs.computeIfAbsent(node, x -> new ArrayList<>()).add(s);
-                            Object B = m.get("B");
-                            if (B instanceof Number) ages.computeIfAbsent(node, x -> new ArrayList<>()).add((double) (Json.asLong(m.get("t")) - ((Number) B).longValue() * 1000L));
+                        } else if (kind.equals("hb") && target != null && !target.equals(node)) {
+                            Long b = newestB.get(target);
+                            if (b != null) ages.computeIfAbsent(node + ">" + target, x -> new ArrayList<>()).add((double) Math.max(0L, Json.asLong(m.get("t")) - b));
                         } else if (kind.equals("link") && target != null && !target.equals(node)) {
                             links.computeIfAbsent(node + ">" + target, x -> new ArrayList<>()).add(new double[]{num(m.get("rtt_ms")), num(m.get("d_retrans")), num(m.get("d_segs"))});
                         }
@@ -104,7 +113,7 @@ public final class FlatModel {
         boolean first = true;
         for (String n : nodes) { sb.append(first ? "" : ", ").append('"').append(n).append("\": ").append(x100.get(n)); first = false; }
         sb.append("}, \"delta0\": ").append(delta0).append(", \"clk_tck\": 100, \"flat_model\": true, \"k\": ").append(k);
-        // φ_stale's pooled baseline from the ages of the recorded signatures
+        // φ_stale's pooled baseline from the heartbeat-time ages (all monitor>peer pairs pooled)
         List<Double> la = new ArrayList<>();
         for (List<Double> l : ages.values()) for (double age : l) if (age >= 0) la.add(Math.log(1.0 + age));
         if (la.size() >= 5) {

@@ -1006,3 +1006,160 @@ no `model.json` yet).
    nodes' sockets to every agent, the three nodes' identical system-level fields), add the §7.4/§7.6 lines to SPEC
    "Changes", commit, `killtest/tools/backup.sh`.
 5. Then the final report of step 4 to the author.
+
+## 2026-10-31 — Step 4b: SPEC §7.4 (the local three-node Cassandra test) and §7.6 (live verdicts equal replayed verdicts)
+
+**State at the start (11:35 UTC).** HEAD `e308468`, tree clean; JDK 11.0.32.1 and Maven 3.8.7 still installed (nothing
+reinstalled). `sigphi/core`: `mvn -q -DskipTests install`; `sigphi/cassandra`: `mvn -q test` → **8 tests, 0 failures**
+(WrapperTest 3, RobustnessTest 2, RuntimeWiringTest, TraceOrderTest, DegradingPeerTest), `mvn -q -DskipTests package` →
+`sigphi-cassandra-0.1.0-all.jar`. The container's cgroup v2 filesystem is mounted read-only (`mount | grep cgroup` →
+`cgroup2 (ro,…)`, `/sys/fs/cgroup/cpu.max` = `max 100000` and unwritable), so check 4's CPU throttle is `throttle.py`
+(SIGSTOP/SIGCONT at duty 0.2, period 100 ms) **in place of SPEC §7.4's `cpu.max` — a deviation**, reported in SPEC "Changes".
+
+**Three dry runs of `run_7_4.py` (calib 150 s + p1), 11:39–12:09 UTC**, each finding something the real cluster showed
+and the unit tests could not:
+
+1. The stress client died with the cluster: at a restart its driver lost every host and backed off into "no host was
+   tried" for good, so p1's `req` check passed trivially on counters of 0. `restart()` now stops the client before and
+   starts it after every cluster restart and waits for c3's write count to move; the `req` check requires moving counters.
+2. The live `trace-….jsonl.gz.part` was a 10-byte gzip header for minutes: nothing flushed before the 64 KB buffer filled
+   (`events` looked alive only because its lines are long). `JsonlWriter` now opens the gzip stream with a sync flush and
+   flushes at most once a second (`FLUSH_EVERY_MS`), so a `.part` is readable up to the last second and at most a second
+   of lines is lost on `kill -9`. The first version initialised `lastFlushMs = Long.MIN_VALUE` and `wall − MIN_VALUE`
+   overflowed, so the flush never fired (the second dry run showed the same 10 bytes); fixed, and `JsonlWriterTest`
+   reads a live `.part` after one line.
+3. p1's dropped-work assert also requires that every field of c3 has `ell` null at the skipped boundary (SPEC §1.2: no bin,
+   no evidence), which the records already showed.
+
+After the fixes the p1 dry run passed all five asserts (12:04–12:09).
+
+**The full run, 12:09:52–14:19:30 UTC** (`--phases calib,p1,p2,p3,p4,p5,p6 --calib-s 600 --throttle-s 1800 --p1-hold-s
+2700 --stop-all`; `sigphi/tests/out/local3/{driver.log,results.json,report.md}`, git-ignored like every test output). The
+p1 shadow run was held for 45 min after its checks so that §7.6's replay covers one hour of shadow mode (`--p1-hold-s`,
+added today). Two phases were then recomputed or repeated from a trusted state (14:25–14:59 and 15:00–15:17 UTC); both
+results are given for each.
+
+*Calibration (600 s, stress at 300 writes/s, 3 nodes, no model).* `FlatModel` from the three traces: 88/88/83
+signatures, x100 801.4/799.8/801.4 (`meta.x100`), k = 8 → `/home/kt/cassandra-local/model.json`, `config.json`.
+This first model (kept as `model-p1.json`, `config-p1.json`; p1–p4 and the first p5 ran on it) had two flaws found later
+and described under check 6: the calib directory still held the bring-up's and the dry runs' files (21 of the 88
+signatures were theirs), and the tool pooled the wrong ages for φ_stale.
+
+*Check 1 (X1 in gossip; arrivals) — pass.* `nodetool gossipinfo`: 3 endpoints carry X1; four samples 10.5 s apart gave
+4 distinct values per endpoint; every value 48 characters ending `==` (`p1.x1`). Signature arrivals in the adapters'
+traces (`sig` lines, `t − B·1000`), 12 per directed pair: medians 207–1,036 ms, maxima 1,069–1,301 ms, 100 % within
+3 s on all six pairs (`p1.sig_arrival_ms`).
+
+*Check 2 (hook) — pass.* c3's trace has a `work` line at every one of 12 boundaries, `late_ms` median 23.5 ms, max
+39 ms (`p1.work`). At boundary 1793449580 `nodetool tablestats keyspace1.standard1` on c3 read 80,243 writes just
+before and 85,126 just after; the agent's `tbl_write_count` for that boundary was 82,898 and equals the adapter's
+`work` line (`p1.req_vs_tablestats`, `adapter_work_equals_agent_jmx` true). `/control/work/skip` on c3 for boundary
+1793449600: the agent's signature for that boundary has `req_absent` true and `req` null (`hook.reason` deadline,
+`hook_absent` 63 → 64); c1's interval records for c3 at that interval: F2–F5 invalid, F7/F10/F11/LINK/LINKR valid but
+every `ell` null (no bin, no evidence); no transition on c1 for c3 within ±25 s (`p1.dropped_work`).
+
+*Check 3 (shadow mode against stock) — pass under the collapsed comparison, adopted after the first full run; fail under
+the comparison as first written.* Script on the hour-long p1 run (shadow): STOP c3 40 s, CONT, 90 s, twice (13:12:03–
+13:16); then a restart with the stock detector (`failure_detector` line removed) and the same script (13:19:54–13:22:43).
+As first written the driver compared the raw `… is now DOWN|UP` line sequences: c1 had 43 lines in shadow against 40 in
+stock, c2 31 against 43 — **fail** (`p2_first_rule`). Every one of those lines is the stock Gossiper's own
+`Gossiper.java:1412 - InetAddress /127.0.0.3:7000 is now UP`, logged once per ECHO response, and a node resumed after a
+40-s pause answers 17–26 queued ECHO_REQs within 50 ms on both arms, a count that varies run to run. The comparison was
+changed to collapse consecutive identical states (`collapse()`), recomputed from the same logs with the recorded instants
+(`p2r`, 14:25; the stock script's instants came from the driver log at 1-s resolution): DOWN → UP → DOWN → UP on both
+monitors in both arms; DOWN 18.6 and 18.2 s after the STOPs in shadow against 19.1 and 18.3 s in stock, UP 0.0–0.1 s after
+CONT in shadow against 0.1–1.0 s in stock (the 1 s is the resolution of the recovered instants) — within the 3-s line
+(`p2.shadow_vs_stock`). The core's Φ_stop transitions against Cassandra's own lines on the shadow run: S −4, −1, −3 and
+−1 ms from the DOWN lines (the wrapper's window is evaluated in the same `interpret` call that convicts), T +550, +35,
++650 and +929 ms from the UP lines (the core's T is at its next `interpret` after the heartbeat; the log's UP is the ECHO
+response) — all within a gossip round (`p2.core_vs_log`).
+
+*Check 4 (convict mode) — STOP/CONT pass; capacity fault pass when applied from a trusted state (second attempt), fail
+on the first attempt; the lateness measured.* Convict run (`-Dsigphi.mode=convict`): `kill -STOP` c3 at 13:27:07 →
+c1's Φ_stop S after 19.319 s and `… is now DOWN` in c1's `system.log` after 19.323 s (the wrapper's conviction;
+`core.convictions` 1); `-CONT` → UP after 0.069 s (`p3.stop_cont`). Stock detection time with the 1-s gossip interval is
+about 8 ln 10 ≈ 18.4 s plus a round. Capacity fault, first attempt (`/control/req_factor/0.5` on c3 at 13:28:11): the
+verdict was already S with resource network — the restart into convict mode had produced retransmissions and F11 and
+LINKR@c1>c3 had gone to S at 13:26:01/13:26:11, two minutes before the fault; F2 (cpu) then went to S 101 s after the
+fault, F5 (memory) 220 s after, but the resource stayed network → **fail on the resource name** (`p3.capacity_req_factor`;
+no DOWN, status UN). Second attempt (`p3c`, 14:27–14:37): convict run restarted, the fault applied only after c3 had
+been free of Φ_slow and Φ_stop suspicion for 120 s (250 s after the start): Φ_slow S after 140.1 s with resource **cpu**
+(F2 at 14:34:11; F5 memory followed at 14:34:51, the stub halves `req` so every per-request field shifts), no DOWN line,
+`nodetool status` UN → **pass** (`p3c.capacity_req_factor`). **Hook lateness under the throttle** (`throttle.py` on c3's
+JVM, duty 0.2, period 100 ms, 1,800 s, 17,491 cycles, 13:34:18–14:04:18; `p3.throttle`): 186 boundaries, `late_ms`
+median 57.1 ms, 99th percentile 107.6 ms, maximum 270.4 ms, share above 3,000 ms 0, absent boundaries 0; the agent's
+`hook_late` stood at 3 before and 3 after (the three are the one pending work task fired on each of the three resumes
+earlier — two CONTs in check 3's shadow script, one in this check — one report per pause, as the one-shot scheduler
+implies), `hook_absent` 125 → 125. Φ_stop on the throttled node stayed below 0.66 at 31 polls, no UP/DOWN line on c1.
+First datum for the deadline: a fivefold CPU starvation of the JVM moved the hook's median from 23 ms to 57 ms and its
+maximum to 0.27 s, two orders below the 3,000-ms default.
+
+*Check 5 (agent stop/start) — pass twice; the first start was not trusted.* First (`p4` on the convict run at 14:05:59,
+after the throttle): c3's φ_stale on c1 was already 9.14 (S, from the throttle) when the agent stopped and rose to 24.1
+over 115 s; no other transition on c1 for c3; the adapter reconnected 1.641 s after the agent restarted (`p4`). Second
+(`--p4-fresh`, shadow restart, agent stopped after c3 had been free of every suspicion for 120 s): on the corrected model (below) c3 was trusted with φ_stale 0.39 for 120 s before the stop at 15:04:56; φ_stale crossed k = 3 after 28 s (3.01) and reached 6.48 at 105 s, no other transition on c1 for c3, S → T at 15:07:11 after the agent restarted; the adapter reconnected 1.438 s after the restart (`p4`, final `results.json`) — **pass**.
+
+*Check 6 (re-baselining, `rebase.enabled`, `t_rebase_s` 60, `n_min` 5, `n_bin` 5) — fail on the first attempt, pass
+on the second (with a stale-k override) and pass on the third (default k = 3 with the corrected stale baseline).*
+First (`p5`, 14:09–14:18): the fault met a verdict already S (network, the restart) and φ_stale in S from 14:10:01 on;
+F2 went to S 116 s after the fault and F5 90 s later, but no `rebaseline` record in 420 s — adoption is refused while
+φ_stale is S (S-A3c), as specified. Why φ_stale was S: **a defect of the `FlatModel` test tool**, not of the core.
+SPEC §3.4 evaluates φ_stale at each heartbeat arrival from the age of the newest signature held, a healthy sawtooth of
+about 1–11 s; the tool pooled each signature's age at its own arrival (`t_sig − B`, 0.1–1 s: the bottom of the
+sawtooth), so the model's `meta.stale` (μ 4.907, s 0.666, n 259, p999 3,004 ms) called every mid-interval heartbeat
+stale, and φ_stale flapped between about 3.5 and 8.5 every five seconds on every pair — visible at k = 3 and still at
+k = 8. The tool now walks each monitor's trace in order and pools `t_hb − B` of the newest signature of that peer
+exactly as `StaleWindow.onArrival` does (the core's `calibrate-stale` already did). Regenerated from the full run's
+calib hour alone (67/67/64 signatures, x100 800.9/799.8/801.5): `meta.stale` μ 8.542, s 0.619, n 3,883, p999 11,700 ms.
+Second (`p5` with `-Dsigphi.stale_k=8`, 14:37–14:58): the settle never saw 120 s free of the flapping (timed out at
+900 s; the fault was applied with φ_slow 6.8, φ_stale 7.8, both T); Φ_slow S after 111 s (cpu, F2; F3 and F11 at
++11 s, F5 at +60 s); one `rebaseline` record 60 s after the suspicion (14:57:01, `suspicion_s` 60, attribution cpu)
+adopting F2 (bin 3 shift 1.165), F3 (3.529), F5 (1.117) and F11, six shadow samples each; c3 trusted again 4.1 s after
+the record, no further record in the next 90 s (`p5`, first rerun; the results file keeps it in `results.json` of
+the run of 14:25). Third (`p5` at the default k = 3 on the corrected model, 15:08–15:17, the definitive result): the settle reached 120 s of trust 200 s after the start (φ_stale 0.18 at the fault); Φ_slow S after 98.9 s (cpu, F2 8.19); one `rebaseline` record 60 s later (15:15:41, `suspicion_s` 60, attribution cpu) adopting F2 alone (bin 3, shift 0.756, 7 shadow samples, φ 14.31 → 0) and clearing every other field's shadow; c3 trusted again 6.4 s after the record; F5 (memory) then went to S 50 s later as the stub's shift continued, with no second record within the driver's 90-s tail (its adoption would have been due at 15:17:31, 9 s after the poll ended) — **pass**. The driver's pass criterion was changed from "exactly one record" to "at least one record,
+no field adopted twice, the node trusted again": the stub shifts every per-request field at once and each is adopted when
+it alarms, which is the specified behaviour, not a double adoption.
+
+*§7.6 (live equals replay) — pass.* First run of `p6` compared all files of the p1 directory: 81,654 live lines against
+73,696 replayed, first difference at line 0 — because the directory still held the dry runs' hour-11 files (same run
+name). The hour-11 trace was one line, `{"k": "hb", "t": 1793447999939, "target": "c2"}`, 61 ms before the hour: the
+second writer defect. `JsonlWriter` rotated on each record's own time, so a heartbeat stamped on the gossip thread
+before the boundary and consumed by the core thread after the tick rotated the writer *back* to hour 11, and the rename
+on closing (`REPLACE_EXISTING`) replaced that hour's whole file with the late lines alone — on p1 the three nodes'
+hour-11 traces were left with 1, 4 and 2 lines. The replay read that one heartbeat, and its first `interpret` for c2
+22.9 min later gave φ 297.9 at the initial 2-s mean (= 1,371,904 ms / 2,000 × 0.4343): exactly the spurious
+transition. Rotation is now forward-only (a late record goes into the current file; `JsonlWriterTest` covers a record
+61 ms before the boundary), and the driver moves an existing run directory aside before every restart. Recomputed on
+the full run's files alone (`--replay-from 20261031T120000`: `trace-…T120000`, `…T130000`; events the same hours):
+**73,693 live lines = 73,693 replayed, identical line for line** (`stop` 6,424, `sample` 9,668, `baseline` 48,320,
+`baseline_transition` 36, `interval` 7,978, `slow` 1,193, `transition` 74; 25,994 trace lines applied; frozen setting;
+53 min from the JVM's start at 12:22:51 to 13:16, including check 3's two STOP/CONT episodes). The same trace replayed
+under the learning + S-A3 setting (`--learn --tau-s 600 --drift-rate 0.1 --rebase --t-rebase-s 600`) runs to 73,693
+lines and differs from the frozen replay, as it should (`p6.learning_setting_replay`). The live run and both replays
+used `model-p1.json`. The hour-long run on c1: 25,633 inputs accepted = applied, `dropped_inputs` 0, `wrapper_errors` 0,
+`core_errors` 0, queue depth 0; `report()` 84 µs median / 0.40 ms p99 / 10.4 ms max over 6,331 calls, `interpret()`
+25 µs / 0.24 ms / 5.9 ms over 6,438; 322 signatures of 48 bytes in a 716-byte gossip state; `hook_late` 0 on c1.
+
+**What did not match SPEC §7.4, and why.**
+- `cpu.max` → stop/continue duty cycle (read-only cgroup fs). Same period and quota semantics, applied by signals.
+- Check 3's comparison: collapsed states and times instead of raw line counts (above; both results given).
+- Check 4's "expected resource": the stub's `req` scaling shifts every per-request field; cpu (F2) alarms first (101–140 s),
+  memory (F5) 40–90 s later, F3 and F11 too in the sustained run. The first attempt was confounded by the restart's
+  retransmissions. A pure CPU fault needs the throttle; under the throttle the verdict stayed the pre-existing network S.
+- Check 5's first attempt started from φ_stale already S; the fresh attempt is the clean one.
+- Check 6: the test tool's stale baseline (fixed) and the pass criterion (above).
+- Loopback artefacts (the same kernel): every agent's own-IP set on `lo` is {127.0.0.1}, so c2 and c3 drop every socket
+  towards c1 and `LINK/LINKR c2>c1, c3>c1` have 0 rows in the flat model; the shared `ss` table credits other nodes'
+  sockets to every agent (c2>c3 includes c1's sockets to c3); the three nodes' system-level fields are the same numbers
+  (F7 median y 0.3840 on all three; F10 rate 1e-6 on all three). Plumbing checks only, as §7.4 says.
+- `peers_used` is 0 on every target (`peer_min` 3 in the generated config; only two peers exist), so the peer-relative
+  rule never applies and `scope` stays `node`.
+- `hook_absent` counts are cumulative over each agent's life and include every restart gap (c3: 47 → 125).
+
+**Code changed in this step** (all under `sigphi/`): `core/io/JsonlWriter.java` (sync flush once a second; forward-only
+rotation) + `core/io/JsonlWriterTest.java` (new; core 59 → 60 tests); `cassandra/tools/FlatModel.java` (heartbeat-time
+stale ages); `local3/run_7_4.py` (stress around restarts, moving counters, `collapse()` + `p2r`, `p3c`, `--p4-fresh`
+with settle, p5 settle/`--p5-stale-k`/criterion, `--p1-hold-s`, `--replay-from`, fresh run directories, `no_evidence_any_field`).
+No change to `detector/`, `analysis/`, `docs/PROTOCOL.md` or any registered file. The Cassandra distribution, node
+directories, `model.json`, `model-p1.json` and the test outputs stay under `/home/kt/cassandra-local` and
+`sigphi/tests/out/local3` (ignored).

@@ -1367,3 +1367,29 @@ where it differed: count fields learn `ln((n + 1) / (μ₀ + 1))` (§4.4); after
 becomes the next innovation's predecessor and `G` stays 0, while a count field's increment is reapplied (§4.6, which
 had said to drop `e_{g−1}`); a `rebaseline` record at every execution of the three conditions (§4.6); the learning
 gate includes φ_stale's state (§4.4); the `partial` flag of the early verdict (§1.1, §1.5).
+
+**31 October 2026, after the step-4 local test (SPEC §7.4 and §7.6 run on the loopback three-node cluster; LOG "Step
+4b"): records and one deviation, no rule changed.** (1) **Deviation from §7.4 check 4:** the CPU throttle was a
+SIGSTOP/SIGCONT duty cycle (`sigphi/local3/throttle.py`, duty 0.2, period 100 ms — `cpu.max`'s period and quota applied
+by signals), because the test container's cgroup v2 filesystem is read-only; the hook's lateness under it over 1,800 s:
+186 boundaries, median 57.1 ms, p99 107.6 ms, max 270.4 ms, none above 3,000 ms, no absent boundary, `hook_late`
+unchanged (the first datum for `hook.deadline_ms`). (2) **Check 3's comparison** of the shadow and stock runs collapses
+consecutive identical `is now DOWN|UP` states before comparing, a rule adopted after the first full run: the stock
+Gossiper logs one UP per ECHO response and a node resumed after a 40-s pause answers 17–26 queued requests at once, a
+count that varies. Under the comparison as first written (raw line counts) the check failed (c1 43 against 40 lines,
+c2 31 against 43); under the collapsed comparison it passed (DOWN 18.6/18.2 s after the STOPs in shadow against
+19.1/18.3 s in stock, UP within a second of CONT on both; the core's Φ_stop within −4 … +929 ms of Cassandra's lines).
+(3) **Check 4's "expected resource"** with the `req` stub: halving `req` shifts every per-request field, so cpu (F2)
+alarms first and memory (F5) 40–90 s later; the check passed on the resource of the first alarm (cpu, 140 s) when the
+fault was applied from a trusted state; the first attempt met a verdict already S from the restart's retransmissions.
+(4) **Check 6** was passed after a correction of the §7.4 test tool, not of the core: `FlatModel` had pooled each
+signature's own arrival age for φ_stale's baseline instead of the heartbeat-time ages of §3.4, so φ_stale flapped on
+every pair and adoption was refused under S-A3c as specified; the tool now forms the ages as `StaleWindow.onArrival`
+does. The check's criterion is one adoption per field (the stub shifts several fields), the record written, the node
+trusted again. (5) **§7.6 passed** on one hour of shadow mode (73,693 live event lines identical to the replay of the
+trace, frozen setting; the learning + S-A3 replay of the same trace runs and differs), after two defects of the core's
+`JsonlWriter` found by this test were fixed: no flush before a 64 KB buffer filled (now a sync flush at most once a
+second) and a rotation keyed on the record's time that could go backwards and replace a closed hour's file with a
+late record alone (now forward-only); both have unit tests. Checks 1, 2 and 5 passed as written. The loopback cluster's
+artefacts (one kernel: identical system-level fields, every agent's own-IP set {127.0.0.1}, the shared `ss` table) are
+listed in the LOG; they do not exist on the campaign nodes.
