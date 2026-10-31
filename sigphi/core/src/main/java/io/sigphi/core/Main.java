@@ -14,6 +14,7 @@ public final class Main {
         String[] rest = Arrays.copyOfRange(args, 1, args.length);
         switch (cmd) {
             case "replay-raw": System.exit(io.sigphi.core.replay.ReplayRaw.main(rest)); break;
+            case "replay-trace": System.exit(io.sigphi.core.replay.ReplayTrace.main(rest)); break;
             case "decode": {
                 io.sigphi.core.codec.Signature s = io.sigphi.core.codec.Signature.decodeBase64(rest[0]);
                 if (s == null) { System.out.println("undecodable"); System.exit(1); }
@@ -28,7 +29,7 @@ public final class Main {
     }
 
     private static void usage() {
-        System.err.println("usage: java -jar sigphi-core.jar <replay-raw|decode|version> [args]\n"
+        System.err.println("usage: java -jar sigphi-core.jar <replay-raw|replay-trace|decode|version> [args]\n"
             + "  replay-raw --raw DIR --runner DIR --hosts hosts.json --model model.json --config confirm.yaml\n"
             + "             --days 7,8,9,10 [--fault-day 11 --faults faults.jsonl] --out DIR [--through-codec] [--threads N]\n"
             + "  decode <48-character base64>   print a decoded L34 signature");

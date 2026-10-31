@@ -42,6 +42,10 @@ public final class ReplayRaw {
         boolean throughCodec, writeIntervals, writeUnits = true;
         String arm;
         List<String> fields;
+        boolean coreMode, learn, rebase;
+        double tauS = Double.NaN, driftRate = Double.NaN, tRebaseS = 600;
+        int nMin = 30, nBin = 6;
+        List<String> monitors;
     }
 
     static Args parse(String[] a) {
@@ -65,6 +69,15 @@ public final class ReplayRaw {
                 case "--through-codec": r.throughCodec = true; break;
                 case "--write-intervals": r.writeIntervals = true; break;
                 case "--no-units": r.writeUnits = false; break;
+                case "--core": r.coreMode = true; break;
+                case "--learn": r.learn = true; break;
+                case "--rebase": r.rebase = true; break;
+                case "--tau-s": r.tauS = Double.parseDouble(v); i++; break;
+                case "--drift-rate": r.driftRate = Double.parseDouble(v); i++; break;
+                case "--t-rebase-s": r.tRebaseS = Double.parseDouble(v); i++; break;
+                case "--n-min": r.nMin = Integer.parseInt(v); i++; break;
+                case "--n-bin": r.nBin = Integer.parseInt(v); i++; break;
+                case "--monitors": r.monitors = Arrays.asList(v.split(",")); i++; break;
                 default: throw new IllegalArgumentException("unknown argument " + k);
             }
         }
@@ -149,6 +162,22 @@ public final class ReplayRaw {
         Table linkFrame = Links.linkFrame(allLinks, ivDays);
         linkFrame = selectDays(linkFrame, allDays);
         log("tables ready in " + ((System.nanoTime() - t0) / 1e9) + " s; link rows=" + linkFrame.n());
+
+        if (a.coreMode) {
+            // SPEC 1.5: the archive's FA-set intervals streamed through the live core, one core per monitor
+            io.sigphi.core.live.CoreConfig cc = io.sigphi.core.live.CoreConfig.fromKillTest(cfg, model);
+            cc.recordIntervals = true;
+            cc.learnEnabled = a.learn; cc.learnTauS = a.tauS; cc.learnDriftRate = a.driftRate;
+            cc.rebaseEnabled = a.rebase; cc.tRebaseS = a.tRebaseS; cc.rebaseNMin = a.nMin; cc.rebaseNBin = a.nBin;
+            List<String> monitors = a.monitors != null ? a.monitors : nodes;
+            Map<String, Object> cs = CoreReplay.run(cfg, model, arm, ivDays, allLinks, allDays, cc, monitors, a.threads, a.out);
+            cs.put("arm", arm); cs.put("days", allDays); cs.put("through_codec", a.throughCodec); cs.put("core", true);
+            cs.put("setting", Map.of("learn", a.learn, "tau_s", a.tauS, "drift_rate", a.driftRate, "rebase", a.rebase, "t_rebase_s", a.tRebaseS, "n_min", a.nMin, "n_bin", a.nBin));
+            cs.put("seconds", (System.nanoTime() - t0) / 1e9);
+            CoreReplay.writeSummary(cs, a.out.resolve("summary.json"));
+            log("core mode done in " + String.format("%.1f", (System.nanoTime() - t0) / 1e9) + " s -> " + a.out);
+            return 0;
+        }
 
         // ---------------------------------------------------------------- 2. the fields' CUSUMs over the test days
         Map<String, Object> summary = new LinkedHashMap<>();
