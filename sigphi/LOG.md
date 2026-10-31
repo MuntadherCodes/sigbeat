@@ -438,3 +438,150 @@ treated as not carried through the codec instead of failing. Verdicts under both
 The refinement changed no field's verdict except LINK's reason for failing; the fault-day T_D and attribution
 comparisons are unaffected (D7's 22 T_D records are skipped as not carried; the attribution's disk component is
 compared with the reference's F7-only component).
+
+## 2026-10-31 — Step 3: the core library finished (SPEC revision 4; `sigphi/core` only, no agent or adapter)
+
+Built in this order, each part committed when its unit tests passed (JUnit 5.10.2 under JDK 11.0.32.1, Maven 3.8.7;
+`cd sigphi/core && mvn -q test`). Before the build, SPEC §1.5, §3.4, §4, §5 and §7.1 were re-read against the code
+written before the context break; four rules had been lost and were put back: the peer-free fields (F4, F5, F10, F11,
+LINK, LINKR) are evaluated as soon as the target's stamp is present rather than with the peer-relative fields; a stamp
+older than the target's newest by more than `peer_wait_intervals + 1` is dropped as late; the shadow holds the
+*deployed* (peer-relative) residuals, not the node's own; `peers_used` is on the `sample` line as well as the interval
+record. One arithmetic error was found in the same pass: the learning step had subtracted the offset twice (the
+residual against curve + offset already is `e − o_b`).
+
+1. **Φ_stop** (`ebde216`): `StopWindow` is Cassandra 4.1.9's `ArrivalWindow` over `ArrayBackedBoundedStats` line for
+   line (seed `INITIAL_VALUE` on the first arrival, intervals above `MAX_INTERVAL` not learned, ring of 1,000);
+   `StopDetector` is `report()`/`interpret()` with `PHI_FACTOR = 1/ln 10`, the strict inequality against the threshold
+   and the local-pause guard (an interpret more than `max_local_pause` after the previous one is skipped and holds
+   verdicts for that long); `StopVerdict`; `SlowVerdict` as a distinct type with no member a convict path could
+   consume; `ConvictPath.consider(StopVerdict)` with no overload. **How Φ_stop was tested:** `cassandra-all:4.1.9`
+   is a test-scope dependency; `ArrivalWindowCrossCheckTest` lives in package `org.apache.cassandra.gms` (the class
+   is package-private), calls `DatabaseDescriptor.clientInitialization()` with MBean registration disabled, and
+   drives Cassandra's own `ArrivalWindow` and the core's `StopWindow` on identical nanosecond instants — 300 trials
+   of 1–40 arrivals, rings of 7 and 1,000, one gap in ten above `MAX_INTERVAL` — asserting `mean()` and `phi()`
+   bit-identical after every arrival (more than 5,000 comparisons, asserted); the default `phi_convict_threshold` (8) is read from
+   `DatabaseDescriptor`. `FailureDetector.interpret()` itself reads the process clock and keeps `lastInterpret` and
+   `lastPause` as instance state, so it cannot be driven on chosen instants in a test; the threshold rule and the
+   pause guard are therefore tested against the copied formula (`StopDetectorTest`: the September hand values, the
+   scaling, φ exactly at the threshold not suspected, the skip and the 5-s hold, the convict path's type rule by
+   reflection, a pause-guard verdict never convicting). 5 tests.
+2. **The five September baselines** (`39aa4dd`): `Detector`, `Baselines`, `NormalAccrual`, `Numerics` copied from
+   `detector/sigphi-core` unchanged; `BaselinesTest` asserts the September `SelfTest`'s hand values. 3 tests.
+3. **φ_stale's window** (`3d7f040`): `StaleWindow` — S-A2a/S-A2b as §3.4 (arrival-time age of the newest held
+   signature at each heartbeat arrival, `y = ln(1 + age_ms)`, September `NormalAccrual` conventions, held between
+   arrivals, learned only when T before and after, hysteresis). 2 tests. **Finding, for the author (no rule changed):**
+   see below.
+4. **Attribution rule** (`c584360`): `Attribution.name` (candidates = Φ_slow-set fields below threshold at onset;
+   component = largest excess since onset; named at the margin, else `unattributed`) and the offline scoring rule.
+   2 tests (margin met, tie, exactly the margin, alarm-at-onset exclusion, single/no component, memory and contention
+   scoring).
+5. **The live core** (`94f13f5`): `Core` with the schedule of §1.5, Φ_slow/verdicts/transitions, φ_proc, learning,
+   shadows, re-baselining; `CoreConfig`, `FieldState`, `Records`, `VerdictSink`; `Quantities.rowFromSignature`.
+   12 tests (schedule 2, φ_proc 1, Φ_slow and attribution 4, learning and re-baselining 5). Implementation choices
+   to confirm, all visible in the code and recorded here:
+   - *Two-stage evaluation.* At a tick, every evaluable interval (all expected nodes in, or the deadline) is
+     evaluated completely from one registry snapshot; for an interval still waiting for its peers, the peer-free
+     node fields and (once the monitor's own link observation is in) the link fields are stepped at once and a
+     **partial** `SlowVerdict` is emitted (`partial: true` on the `slow` line; Φ_slow's state and transition follow
+     it, so F11's live detection time does not wait for late peers); the complete verdict follows when the interval
+     becomes evaluable. When every stamp arrives together — the archive replay — the stages coincide and there is
+     one verdict per interval. The learning phase runs once, after the complete evaluation.
+   - *Late and duplicate stamps.* A stamp of an interval the target was already evaluated for, or older than the
+     target's newest by more than `peer_wait_intervals + 1`, is dropped and counted (`dropped_late`); a repeated
+     stamp is a duplicate (`duplicates`). A stamp arriving after its interval was evaluated for the other nodes but
+     before the target passed it is evaluated alone (peer-free fields with evidence, peer-relative fields without
+     peers, `peers_used` 0). An expected node already past `g` is not waited for.
+   - *The learning gate* (§4.4) is the node's Φ_slow T, Φ_stop T and φ_stale T after the evaluation ("every field of
+     the node, φ_stale included" is read as including φ_stale's state even while it is outside Φ_slow).
+   - *Count fields learn* the smoothed log ratio `ln((n + 1) / (μ0 + 1))` toward their log-rate offset (§4.4 says
+     "the same way" without naming the count residual; `ln(n / μ0)` is undefined at n = 0).
+   - *Re-evaluation after adoption* (§4.6): the stored predecessor is dropped and the newest interval is recomputed
+     against the new offsets — a continuous residual shifts by `−shift` and becomes the next innovation's
+     predecessor (its own innovation has no consistent predecessor, so `G` stays 0, `φ_after` = 0); a count field's
+     expected count becomes `μ0·e^shift` and its increment is applied, floored at 0.
+   - *A re-baselining record is written at every execution* of the three conditions, including one in which no field
+     qualifies for adoption (the fields whose shadows were cleared are listed); `rebaselines` counts executions,
+     `adopted_fields` the adopted fields.
+   - *Alarm-at-onset* is implemented (a field S before the evaluation that opened the suspicion is not a candidate)
+     but is vacuous online: Φ_slow is the OR of the set's states, so no set field can be S before an onset. It
+     matters offline (ktlib's fault onsets), where the verdict's components let `kt attribution` recompute it.
+   - `peers_expected` is 0 for the first interval a monitor ever sees (nobody is expected yet), then the heard set.
+6. **Writers, trace, events, state file, replayers** (`1f2ae4a`): `JsonlWriter` (hourly `.jsonl.gz.part` rotation,
+   Python `json.dumps` separators), `Trace.Recorder`/`Trace.replay` (every input in consumption order; `hb` lines
+   carry generation and version, `sig` lines the decoded fields and the reconstructed boundary), `EventsSink`,
+   `StateFile`, `replay-trace`, and `replay-raw --core` (the archive's FA intervals streamed through one live core
+   per monitor: stamps 1.5 s after the boundary, links 0.1 s later, a tick every second). 4 tests (live events equal
+   replayed events line for line; the same trace replayed under the other setting; rotation; a state file saved
+   after ten intervals and restored continues with identical events; L34 signatures through the Recorder equal rows).
+
+**Unit tests: 51** (23 from step 2 unchanged + 28: Φ_stop 5, baselines 3, φ_stale 2, attribution 2, core 12,
+writers/replay 4), all passing (`mvn test`, about 3 s).
+
+**Finding on φ_stale (S-A2a/S-A2b as specified in §3.4), for the author's decision — no rule changed.** With
+`y = ln(1 + age_ms)` and the pre-and-post gate, the window keeps learning while the state is T, and a stopped
+collector's age grows by one second per heartbeat, which in `ln` is a slow drift that the window follows. Simulated
+with the test's healthy sawtooth (ages 1.5–10.5 s, window 200, σ floor 0.1, n_min 20; `StaleWindowTest` pins the
+numbers):
+
+| transform | scenario | k = 3 | k = 5 | k = 8 |
+| --- | --- | --- | --- | --- |
+| `ln(1 + age_ms)` (§3.4) | collector stopped | peak φ 2.08 at +22 s, never S | never S | never S |
+| `ln(1 + age_ms)` (§3.4) | next signatures 60 s late | S at +11 s (peak 4.56) | never S (peak 4.18) | never S |
+| age in seconds (alternative, not implemented) | collector stopped | S at +4 s | S at +12 s | peak 5.25, never S |
+| age in seconds (alternative, not implemented) | next signatures 60 s late | S at +4 s | S at +11 s | S at +11 s |
+
+So under §3.4 as written, φ_stale catches a collector that is suddenly late by about a minute (at a calibrated k ≤ 4)
+but not one that has stopped — its φ peaks near 2 and decays as the window learns the growing ages. The sentence "a
+collector that has stopped shows as arrival-time ages growing by one second per heartbeat … so φ_stale rises over the
+following minutes at its own pace" describes the rise but not the decay. Options for the author: a linear age (the
+table's second rows), or not learning an age above the window's current maximum, or accepting that φ_stale is a
+late-report detector while a stopped collector is caught by the capacity fields going without evidence. The core
+implements the spec as written; the transform is one line in `StaleWindow.onArrival`.
+
+**Archive checks, 31 October 00:25–00:51 UTC** (`sigphi/tests/out/step3-archive-checks.log`; the jar built at 00:25
+from the tree of commits `ebde216`…`1f2ae4a`; 6 threads, `-Xmx10g`; outputs git-ignored under `sigphi/tests/out/`):
+
+1. **No regression** (frozen setting, the batch path of step 2, `replay-raw` on days 7–10 with fault day 11, exact and
+   through the codec; 6 min 11 s and 6 min 5 s). `compare_equivalence.py` against the ktlib reference of the
+   checkpoint: exact path **ALL PASS** with the checkpoint's numbers (alarms F2 87, F3 70, F4 30, F5 133, F7 95, D7
+   104, F10 0, F11 518, LINKR 579, LINK 887; every k = 2 / k = 3 count equal; largest |Δφ| 1.8e-13); codec path: the
+   checkpoint's table line for line, including LINK's recorded k = 2 miss (2,423 → 2,425) and nothing else. Byte
+   comparison with the checkpoint's own outputs (`out/exact`, `out/codec`): all 108 per-unit files of each path
+   identical in content, `summary.json` equal apart from the run time.
+2. **The live core on the archive** (`replay-raw --core`, frozen setting, one core per monitor, 389 s):
+   `compare_core_path.py` against the batch path on days 7–10 — 108 units, 3,561,624 rows, every bin, validity,
+   residual, increment, path, φ, alarm and `peers_used` identical (largest difference 0), 2,503 alarms on both
+   sides: the live schedule reproduces ktlib's arithmetic on real data. Counters, every monitor: `dropped_late` 0,
+   `duplicates` 0, `deadline_evaluations` 0, `partial_evaluations` 0 — every gap in the archive's FA set is
+   cluster-wide (the six nodes lack the same intervals), so the expected-node wait, the deadline and the early
+   evaluation of peer-free fields were never exercised on the archive; they are covered by the unit tests only.
+   Φ_slow transitions to S over days 7–11: 651–697 per monitor (the frozen detector's node-level alarms).
+3. **Smoke run, deciding nothing** (`replay-raw --core --learn --rebase`, days 7–11, `t_rebase_s` 600, `n_min` 30,
+   `n_bin` 6 at the spec defaults and, for this run only, `learn.tau_s` = 21,600 s and `learn.drift_rate` = 0.05 log
+   units per hour — not proposals for the protocol; 433 s). It shows that the learning, shadow and re-baselining
+   paths run on real data. Counts for monitor d01 by day (the other five monitors: re-baselinings 565–674 and adopted
+   fields 861–1,054 over the five days, learning updates 1.67–1.75 million; the monitors differ only through their
+   own link fields, since every monitor sees the same node rows):
+
+   | day | re-baselining records | adopted fields | learning updates |
+   | --- | --- | --- | --- |
+   | 7 | 91 | 161 | 407,323 |
+   | 8 | 98 | 148 | 382,714 |
+   | 9 | 113 | 160 | 381,613 |
+   | 10 | 115 | 168 | 375,867 |
+   | 11 (fault day) | 148 | 224 | 198,302 |
+   | total | 565 | 861 | 1,745,819 |
+
+   Every execution adopted at least one field (no record with an empty adoption); the suspicion length at execution
+   was 600 s (= `t_rebase_s`) in most records, at most 3,050 s. The per-unit CSVs, `summary.json` and the 3,731
+   re-baselining records of the six monitors are kept under `out/core-smoke/` for the protocol's later analysis;
+   nothing in them was used for a decision here.
+
+**What did not match, and why.** (1) The φ_stale finding above: §3.4's own learning rule flattens a stopped
+collector's signal (peak φ ≈ 2.1); implemented as written, recorded for the author. (2) The expected-node wait and the
+deadline are not reachable on the confirmatory archive (cluster-wide FA gaps), so their only evidence is the unit
+tests. (3) Test expectations corrected during the build, the code being right each time: the load bin of the test
+world's healthy row is 5 (50 % of x100, nearest level on a log scale), Cassandra's pause guard needs a once-a-second
+interpret cadence in any scenario that spans more than 5 s, and `peers_expected` is 0 for the first interval a monitor
+sees. Nothing in ktlib, the frozen model or the archive was changed; `detector/` and `killtest/` are untouched.
