@@ -585,3 +585,66 @@ tests. (3) Test expectations corrected during the build, the code being right ea
 world's healthy row is 5 (50 % of x100, nearest level on a log scale), Cassandra's pause guard needs a once-a-second
 interpret cadence in any scenario that spans more than 5 s, and `peers_expected` is 0 for the first interval a monitor
 sees. Nothing in ktlib, the frozen model or the archive was changed; `detector/` and `killtest/` are untouched.
+
+## 2026-10-31 — F11's 518 frozen-threshold alarms against the 0.15× implied rate: plan (reported only, deciding nothing)
+
+**Question (Fahad, 31 October).** The codec measurement and the verdict stage record 518 frozen-threshold alarms for
+F11 over days 7–10 on six nodes (about 21 per node per day), while the registered false-alarm check gave F11 an
+implied rate of 0.15× the per-signal budget (one ninth of a false alarm per monitor–target pair per week, about one
+alarm per node in 60 weeks). Explain the gap with numbers. The registered verdict stands as computed; nothing in
+ktlib, the frozen model or the archive changes. Plan written before the run, as the confirm rules ask.
+
+**Inputs (read only).** `killtest/ktlib` at the repository head (unchanged since `51da14c` for the analysis
+modules); `killtest/results/confirm/work/frozen/model.json` (SHA-256 `3235309d…e30f9`); `work/config.json` /
+`config/confirm.yaml`; `work/intervals/d0*.csv.gz` and `work/links/d0*.csv.gz` (days 4–11); `runner/dedicated/steps.jsonl`;
+`stalls/stalls-d4-8.json`, `stalls-d8.json`, `stalls-d9.json`, `stalls-d10.json` (the 42 windows of the 24 October
+deviation) and `stalls/alarms-d7-10.json`; `work/stages/verdict.json`, `faults.json`, `attribution.json`;
+`faults/faults.jsonl` (22 episodes, day 11).
+
+**Method, per sub-question.**
+
+- (a) *What the 518 are.* `cusum.excursions(phi, k)`: alarm **onsets** (φ ≥ k while armed; re-armed once φ < k − 1), the
+  count `excursion_counts` writes as `frozen_alarms` and the verdict stage sums (`stages.py:756`). Exposure: the rows
+  of the verdict's **false-alarm set** (`fa_set = ok ∧ ¬excluded`, `ingest.py:421`; days 7–10) with a finite increment
+  (valid, load bin ≥ 0). Recompute per node and per day with ktlib's own functions (the method of the codec
+  measurement, which reproduces `verdict.json`'s `per_unit_test`), and add what the count does not say: intervals in
+  state S (onset to re-arm) and intervals with φ ≥ k.
+- (b) *Empirical rate.* alarms / exposure × 60,480 intervals per week = alarms per CUSUM-week. F11 is one CUSUM per
+  node, computed identically by every monitor from the same signature, so the per monitor–target pair rate equals the
+  per-node rate. Budget: `target_fa_per_pair_week / n_cusums_per_pair` = 1/9 per pair-week per CUSUM (`target_arl`
+  = 60,480 × 9 = 544,320 intervals, `config.py:358`). Factor = empirical / (1/9). The implied factor is
+  `verdict.json` `fa.implied_factor`; the alarms it implies over the same exposure are factor × exposure / 544,320.
+  The same for LINKR (579 alarms over 30 links).
+- (c) *How the implied rate was computed.* Follow `stages.judge_field` → `checks.implied_factor`: for a count field
+  it is `CountModel.rate(h, ratio) × target_arl`, the negative-binomial Markov chain's false-alarm rate at the
+  frozen `h` under the fitted `mu0` per bin and `size`, with `ratio` = the count check's **upper bound of R**
+  (`jc["hi"]`, 1.043 for F11), time-weighted over units; nothing observed on the test days enters it except R.
+  Reproduce the 0.151 from the frozen models; compare with the model's own cross-check written at the freeze
+  (`ref.predicted_excursions` against `ref.excursions` at k = 2, 3 on the reference day 6); measure on days 7–10 the
+  dispersion of `n` given `μ0` per node against the frozen `size`, and the tail (share of intervals with n ≥ 3 μ0,
+  the distribution of single-interval increments ℓ against h). State why the two numbers differ.
+- (d) *When the alarms happen.* Join each onset with the interval table: step (`seq`, `seg`, `phase`, `level_pct`,
+  `mix`, `bin`), flags (`in_repair`, `hot_any`, `transient`), compaction (`d_j_cp_completed`, `d_j_cp_bytes`,
+  `j_tbl_pending_compactions`, `j_cp_pending` at the onset interval and within the excursion), stall windows (the
+  deviation's rule: an interval overlapping a window), the hour of day; alarms per 1,000 exposure intervals by load
+  level and by segment type; duration = intervals from onset until re-arm (φ < k − 1) and until φ < k, with the
+  median, 90th percentile and maximum; `n`, `μ0` and ℓ at the onset.
+- (e) *For information only.* The threshold that would have met the budget empirically on the training days 4–6:
+  the procedure SPEC §3.4 prescribes for `stale.k`, applied to F11 — the smallest k in steps of 0.1 whose excursion
+  count (hysteresis k − 1) summed over the six nodes on days 4–6 does not exceed floor(budget × exposure) — with
+  budget × exposure = exposure₄₋₆ / 544,320 (< 1, so zero excursions), and beside it the k allowing one excursion
+  and each node's largest φ on days 4–6. At that k: the alarms on days 7–10 per node, their share in stall windows;
+  and for the 22 fault episodes F11's `td_s`, `alarm_at_onset`, `alarm_in_fault`, `max_excess_phi` recomputed exactly
+  as `stages._fault_field` does (ktlib's functions on an in-memory copy of the model with `h = k·ln 10`), the
+  episode's T_D (judged, any) and the resource named by `stage_attribution`'s rule with F11's component replaced,
+  next to the frozen threshold's values from `faults.json` and `attribution.json`.
+
+**Expectation, written before the run.** The implied factor is the fitted model's prediction and uses no observed
+alarm; the freeze's own cross-check already shows the model under-predicting day-6 excursions (k = 2: about 9–10
+predicted per node against 61–80 observed; k = 3: about 1 against 44–56), so the gap should be a misspecified count
+model — retransmits arrive in bursts the negative binomial with the fitted `size` (13–19) does not describe — and not a
+difference in what was counted. The alarms should cluster in stall windows (53 of 518 are known to) and at high load.
+
+**Outputs.** `sigphi/tests/f11_fa_gap.py` (read-only use of ktlib, committed); `sigphi/tests/out/f11-fa-gap/`
+(`report.md`, `alarms.csv`, `summary.json`; git-ignored like the other outputs); the numbers in the entry that
+follows this plan. Nothing under `killtest/` is written.
