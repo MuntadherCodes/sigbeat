@@ -23,3 +23,15 @@ Not printed by the report (`grep -m1 'model name' /proc/cpuinfo`, unchanged sinc
 | d04 | 8358 |
 | d05 | 8280 |
 | d06 | 8358 |
+
+## 31 October 2026: the healthy-day false-alarm check's implied rate for the count fields (F11, LINKR)
+
+31 October 2026. The healthy-day false-alarm check's implied-rate half used the negative-binomial CUSUM chain's own
+rate at the frozen threshold, fed only by the count ratio's upper bound; no observed alarm entered it. Recomputed
+on the same data (`sigphi/tests/f11_fa_gap.py`, reported only; the registered words stand as computed): at its
+frozen threshold F11 raised 518 alarm onsets on days 7–10 over 197,815 intervals, 158 per monitor–target pair per
+week, 1,425× the per-signal budget against an implied 0.15×; LINKR 579 (35 per pair-week, 319×). 83% of F11's
+alarms began in the first 60 s after a load step and 81% crossed on a single 10-s interval. The description that
+F11 stayed within its false-alarm budget is withdrawn. With a threshold set on the training days alone
+(k = 166.3), F11 raised no alarm on days 7–10 and still detected and named all four network faults, in 93–117 s
+instead of 6–13 s.

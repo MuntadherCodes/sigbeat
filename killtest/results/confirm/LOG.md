@@ -865,3 +865,18 @@ to `EXPLORE-09.md`.
   under `sigphi/`. Its design is `sigphi/SPEC.md`; its own log, with the tool installs and test runs of 30 October,
   is `sigphi/LOG.md`. Nothing under `results/confirm/` changes; the archive here (raw data, frozen model, stages)
   is the reference of the equivalence test in `sigphi/SPEC.md` §7.2.
+
+## 2026-10-31 — Erratum on the count fields' implied false-alarm rate; EXPLORE-11 plan
+
+- **Erratum** (author's text, `CONFIRM_REPORT_ERRATA.md`, 31 October): the implied-rate half of the healthy-day
+  false-alarm check for F11 and LINKR was the NB/Poisson CUSUM chain's own rate fed only by the count ratio's upper
+  bound; recomputed on the same data (`sigphi/tests/f11_fa_gap.py`, `sigphi/LOG.md` 31 Oct) F11 raised 518 alarm
+  onsets on days 7–10 (158 per pair-week, 1,425× the budget against an implied 0.15×), LINKR 579 (35 per pair-week,
+  319×). The description that F11 stayed within its false-alarm budget is withdrawn; the registered words stand as
+  computed; no registered file changed.
+- **EXPLORE-11 plan** (`explore/PLAN-11.md`, exploratory, decides nothing): how the campaign could set F11's and
+  LINKR's thresholds honestly — five fixed variants (V1 training-day threshold; V2 count increments clipped at h/3;
+  V3 no evidence during repair runs; V4 no evidence for 60 s after a >10 % change of x_req; V5 all three), each
+  thresholded on days 4–6 alone by the budget rule, judged on days 7–10 and on the 22 fault episodes. Expectations
+  written in the plan before the run. The variants live in `sigphi/tests/x11_thresholds.py`; ktlib, the model and
+  the archive unchanged.
