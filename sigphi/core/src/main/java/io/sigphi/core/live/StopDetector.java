@@ -16,7 +16,7 @@ public final class StopDetector {
     private final Map<String, StopWindow> windows = new ConcurrentHashMap<>();
     private final int sampleSize;
     private final long initialValue, maxInterval, maxLocalPause;
-    private final double threshold;
+    private volatile double threshold;
     private volatile long lastInterpret;
     private volatile long lastPause = 0L;
     private volatile boolean started = false;
@@ -71,6 +71,9 @@ public final class StopDetector {
     public Map<String, StopWindow> windows() { return windows; }
 
     public double threshold() { return threshold; }
+
+    /** FailureDetectorMBean.setPhiConvictThreshold: the adapter forwards a JMX change to its synchronous detector. */
+    public void setThreshold(double t) { this.threshold = t; }
 
     /** Restore the guard's instants (state file). */
     public void restoreGuard(long lastInterpret, long lastPause, boolean started) {

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.sigphi</groupId>
+  <artifactId>sigphi-cassandra</artifactId>
+  <version>0.1.0</version>
+  <packaging>jar</packaging>
+  <name>SIG-phi Cassandra 4.1 adapter (three-part build)</name>
+  <description>The failure_detector wrapper of SPEC.md 1.4 / 6.2: inner stock detector, shadow and convict modes, MBean delegation,
+    the synchronous Phi_stop window, the agent hook client, gossip X1 publish/consume, the core thread with its bounded queue,
+    the OOB scraper, ECHO prober, overhead recorder and HTTP status. Shaded with sigphi-core; cassandra-all provided.</description>
+
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <cassandra.version>4.1.9</cassandra.version>
+    <junit.version>5.10.2</junit.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.sigphi</groupId>
+      <artifactId>sigphi-core</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <dependency>
+      <!-- provided by the Cassandra runtime classpath (lib/*.jar); never shaded into the adapter jar -->
+      <groupId>org.apache.cassandra</groupId>
+      <artifactId>cassandra-all</artifactId>
+      <version>${cassandra.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+        <configuration>
+          <systemPropertyVariables>
+            <org.apache.cassandra.disable_mbean_registration>true</org.apache.cassandra.disable_mbean_registration>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.5.3</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <finalName>sigphi-cassandra-${project.version}-all</finalName>
+              <artifactSet>
+                <includes>
+                  <include>io.sigphi:sigphi-core</include>
+                  <include>io.sigphi:sigphi-cassandra</include>
+                </includes>
+              </artifactSet>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <manifestEntries>
+                    <Main-Class>io.sigphi.cassandra.tools.FlatModel</Main-Class>
+                    <Implementation-Version>${project.version}</Implementation-Version>
+                  </manifestEntries>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
