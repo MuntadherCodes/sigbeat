@@ -783,3 +783,73 @@ the Java test had the right bytes).
 residual becomes the next innovation's predecessor and `G` stays 0 (revision 4 said to drop `e_{g−1}`), a count
 field's increment is reapplied, and a `rebaseline` record is written at every execution of the three conditions;
 §1.1/§1.5 the `partial` flag of the early verdict. No code change was needed for these (the code already did them).
+
+## 2026-10-31 — Step 3b: the node agent (`sigphi/agent`, SPEC §1.2), its unit tests (§7.1) and the §7.3 comparisons
+
+**Layout.** `sigphi/agent/kt_collector.py` — a **byte-identical copy** of `killtest/node/kt_collector.py` (`diff -q`
+empty; `killtest/` untouched); `sigphi_agent.py` (standard library only, Python 3.8+ syntax, run here under 3.12.3)
+imports it and adds the rest; `sigphi-agent.service` (the collector's unit with the agent's path, started before
+Cassandra); `agent.json` (configuration example); `tests/` (pytest, run with `killtest/.venv/bin/python -m pytest`).
+
+**What the agent adds, and where the definitions come from.**
+- *Interval builder:* `flatten` and `interval` are ports of `ingest.flatten` / `records_to_intervals` for one pair of
+  consecutive boundary records (deltas of every cumulative counter, negative → NaN, gauges carried, `dt`, `g =
+  round(s0/10)`, `ok` = same PID ∧ same device ∧ 5 ≤ dt ≤ 15); `quantities` is `Quantities.fromRaw` (centiseconds,
+  microseconds, half-even rounding; `req` from the host's counters, NaN when either side lacks them); `dt_ms` rounds
+  half-up as `Math.round`.
+- *Codec:* `u16h_encode/decode`, `encode_signature/decode_signature` are `U16h`/`Signature` (L34) line for line.
+- *Links:* `ss_per_peer` + `link_rows` are `ingest.link_intervals` (outbound sockets only, common sockets with monotone
+  counters, RTT over the ones that sent); peers are reported by IP, the adapter maps them.
+- *Nine signals* for `/metrics`: the September `SignatureCollector` rules (PSI `some avg10`, runnable tasks − 1 per
+  core, steal %, swap-in KiB/s, weighted I/O time per completed I/O, in flight, drops/s, retransmits/s), un-aged.
+- *The hook:* TCP on **127.0.0.1 only** (`Agent(...)` raises for any other address, 0.0.0.0 included), one connection
+  at a time (a second is answered `{"k":"error","reason":"busy"}` and closed), JSON lines; `hello` (its PID takes
+  precedence over the collector's rule), `work` paired by `s`, `status` (a payload = the adapter's status to serve;
+  none = a request for the agent's). The boundary record is held until the host's `work` for that `s` arrives or
+  `hook_deadline_ms` (default 3,000) after the boundary; then the signature (`sig`: `s`, `g`, `b64`, `dt_ms`, `ages`,
+  decoded `fields`, `valid`, `req_absent`, the hook outcome) and `links` go out and the record is written with the
+  counters in `jmx` and `hook: {late_ms, absent, deadline_ms}`. A missing or late report leaves `req` **absent, never
+  zero**, and (as ktlib differences it) the next interval's `req` too; `hook_absent` counts boundaries without a
+  report, `hook_late` reports that arrived after the deadline (a late arrival moves its boundary from absent to late,
+  once); both are in `/health` and `status`. A report that arrives before the boundary is sampled (the host's clock
+  leads) is kept for it. Jolokia is not read unless `jolokia_url` is set (no error counted).
+- *HTTP* on the internode interface's address (`bind: auto` → SIOCGIFADDR of `iface`; a wildcard is refused):
+  `/metrics`, `/health` (`ok`, writers `dropped: 0`, `hook_late`, `hook_absent`), `/status` (agent + the adapter's
+  forwarded status), `/recent`.
+- *Raw files:* the collector's writer and rotation; the boundary record is written when assembled, and rotation
+  follows the latest time written so a record up to 3 s late never reopens the previous hour's file; the header
+  carries `version: sigphi-agent 0.1.0` and `collector: kt-collector 1.0`.
+- *Invalid interval* (PID or data device changed, or dt outside 5–15 s): the signature is still sent with every
+  quantity absent and `dt` as measured; counted (`invalid_intervals`).
+- *Ages:* seconds from the boundary sample to the assembly (0–14); a resource whose source could not be read is 15
+  (all its fields absent).
+
+**§7.1 agent unit tests (`tests/test_agent_units.py`, 8 tests, all pass):** codec vectors (2,345 exact; 184,000 →
+code 35,755 → 183,977; absent; clamp; round trip over the code range; `dt` 10,003 ms = `0x2713`; age 15 forces its
+group absent; NaN → absent code, 0 → code 0) and **the Java decoder** (`java -jar sigphi-core.jar decode` on three
+random signatures: every code identical); **the interval builder and the link table against ingest.py on the archive**
+(two consecutive hourly files of d01: every column of `records_to_intervals` — the deltas, dt, g, ok, gauges — equal
+NaN-for-NaN on all rows, > 100,000 cells; `link_intervals` rows equal in rtt_ms, d_retrans, d_segs with the same row
+set); `parse_ss` and the outbound-active rule (an idle outbound socket and the inbound one do not enter the RTT; a
+counter reset gives no common socket); **the hook protocol** on a fake /proc tree with a 300-ms deadline: signatures
+and links on time, the deltas equal the tree's hand-known values (`req` 900), a withheld report → the signature at the
+deadline (measured 0.25–2 s) with `req` absent and the other thirteen present, the late report counted once, the next
+interval's `req` absent as well, a second connection refused, status request and adapter status, reconnect, a report
+ahead of its boundary kept; **absent, never zero** (a counter reset makes that field alone absent; an identical tree
+gives code 0 on every quantity including `req`; `/proc/net/snmp` unreadable → net age 15 and the five net fields
+absent); **the PID change** (valid false, all absent, `dt_ms` 10,000); `/health`; **bind refusals** (hook: 0.0.0.0 and
+a VPC address; HTTP: 0.0.0.0, ::, empty) and the HTTP endpoints with the **nine signals** checked against the tree's
+deltas; Jolokia off and the hello PID's precedence; rotation and gzip with the header.
+
+**§7.3 (first half) synthetic /proc tree (`tests/test_synthetic_proc.py`, passes):** the **original**
+`killtest/node/kt_collector.py` and the agent sample the same tree for 12 boundaries at the same fake instants; the tree
+advances by known deltas; an `ss` stub prints a table that changes per boundary (a socket appears at k = 2 and resets
+at k = 7); a stub host sends `work` over the real hook and withholds it at boundaries 4 and 9. Result: the agent's
+decoded signatures equal, field for field, the quantities derived from the collector's records by ktlib's
+`records_to_intervals` (the builder §7.2 showed equal to the Java one on the archive) for every Linux counter delta,
+`dt` and `ok`; the codes equal `encode()` of those deltas; the links equal `link_intervals` on the collector's records;
+`req` is 900 where both reports exist and the **absent code** (not zero) at boundaries 4, 5, 9 and 10; the agent's own
+raw files, read back through `records_to_intervals`, give the same intervals as the collector's. *Implementation
+note:* the spec says "through `replay-raw`'s interval builder"; the test uses ktlib's builder in-process (`replay-raw`
+needs runner steps, hosts and a model that a synthetic tree does not have); the two builders were shown equal on the
+archive's 39,802 rows per node in §7.2.
