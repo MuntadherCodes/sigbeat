@@ -880,3 +880,15 @@ to `EXPLORE-09.md`.
   thresholded on days 4–6 alone by the budget rule, judged on days 7–10 and on the 22 fault episodes. Expectations
   written in the plan before the run. The variants live in `sigphi/tests/x11_thresholds.py`; ktlib, the model and
   the archive unchanged.
+- **EXPLORE-11 done** (`explore/EXPLORE-11.md`, tables `explore/tables/x11_report.md`, `x11_summary.json`; script
+  `sigphi/tests/x11_thresholds.py`; 90 s, peak 1.9 GB). Replication of `verdict.json`, `faults.json` and
+  `attribution.json` at the frozen threshold identical before any variant. Thresholds from days 4–6 (F11 / LINKR): V1
+  166.3 / 41.4, V2 166.3 / 41.4 (the self-consistent clip changes nothing: the excursions that set k last 90–143 rows),
+  V3 41.2 / 34.5, V4 119.6 / 30.4, V5 20.3 / 30.4. Days 7–10 alarms (F11 / LINKR): frozen 518 / 579; V1 0 / 0; V3 2 / 0
+  (5.5× the budget); V4 0 / 1; V5 3 / 0 (10.6×); V3 removes 0.25 % of the exposure, V4 22–25 %. Network faults' F11 T_D:
+  V1 93–117 s, V3 23–37 s, V4 73–87 s, V5 26–33 s (frozen 6–13 s); every variant keeps the four named network and the
+  11 correct namings; six frozen wrong "network" namings change (unattributed, cpu, or undetected). Expectations: held
+  for V1-F11, LINKR's range, V3's share and k, V4's k and alarms, V5's k and alarms; not held for V2 (no effect), V3's
+  alarm count (fewer), V4's and V5's share removed (21.7–25.3 %), and "the other 18 unchanged". A first run (05:17 UTC)
+  had a clip bug in the V2/V5 threshold search (disclosed in the report; outputs kept, every other number identical).
+  Decides nothing.

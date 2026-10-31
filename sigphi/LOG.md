@@ -882,3 +882,15 @@ interval builder"; the synthetic test compares through ktlib's builder in-proces
 device (overlay root; `loop0` carries zero I/O) or `ss` sockets on port 7000 (none here); those paths are covered by the
 synthetic tree and the archive comparison. (4) No test of the hook's lateness under a CPU throttle yet — that is §7.4's
 local three-node test, the adapter step. Nothing in `killtest/` was changed.
+
+## 2026-10-31 — Erratum pointer and EXPLORE-11 (the confirmatory record; the script lives here)
+
+The author's erratum on the count fields' implied false-alarm rate is appended to `killtest/results/confirm/CONFIRM_REPORT_ERRATA.md`
+(31 Oct) with a pointer in `killtest/results/confirm/LOG.md`; no registered file changed. EXPLORE-11 — how the campaign
+could set F11's and LINKR's thresholds honestly, five fixed variants thresholded on the training days by the budget rule
+— has its plan (with expectations, committed before the run) in `killtest/results/confirm/explore/PLAN-11.md`, its
+report in `explore/EXPLORE-11.md`, and its script here: `sigphi/tests/x11_thresholds.py` (ktlib read-only; outputs in
+`sigphi/tests/out/explore-11/`, git-ignored; the first run with the V2/V5 clip bug kept in `out/explore-11-run1/`).
+Headline: the self-consistent clip (V2) changes nothing; the repair-run mask (V3) costs 0.25 % of the exposure, brings
+F11's training-day threshold from 166.3 to 41.2 and the network faults' detection from 93–117 s to 23–37 s, and leaves
+2 alarms in four days (5.5× the budget); the load-change mask (V4) costs 22–25 % of the exposure. Nothing decided.
