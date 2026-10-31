@@ -92,6 +92,36 @@ public final class Quantities {
         return out;
     }
 
+    /**
+     * The monitor's one-row interval table from a decoded signature (SPEC 2.2 note b): the delta columns the field
+     * functions read, rebuilt from the fourteen quantities with the model's clk_tck; dt from the millisecond code;
+     * req, x_req and x_net; ok from dt's validity (an invalid interval was sent with every quantity absent).
+     */
+    public static Table rowFromSignature(Signature s, double clkTck) {
+        Table row = new Table(1);
+        double dt = s.dtMs < 0 ? Double.NaN : s.dtMs / 1000.0;
+        double[] q = s.q;
+        row.set("dt", new double[]{dt});
+        row.set("clk_tck", new double[]{clkTck});
+        row.setFlag("ok", new boolean[]{s.dtValid()});
+        row.set("req", new double[]{q[Signature.F_REQ]});
+        row.set("d_proc_ut", new double[]{q[Signature.F_CPU_CS] * clkTck / 100.0}); row.set("d_proc_st", new double[]{0.0});
+        row.set("d_thr_all_wait", new double[]{q[Signature.F_RQ_WAIT_US] * 1000.0});
+        double steal = q[Signature.F_STEAL_CS] * clkTck / 100.0;
+        row.set("d_cpu_steal", new double[]{steal}); row.set("d_cpu_user", new double[]{q[Signature.F_BUSY_CS] * clkTck / 100.0 - steal});
+        row.set("d_cpu_nice", new double[]{0.0}); row.set("d_cpu_sys", new double[]{0.0});
+        row.set("d_vm_pgmajfault", new double[]{q[Signature.F_MAJFLT_SWAPIN]}); row.set("d_vm_pswpin", new double[]{0.0});
+        row.set("d_dm_reads", new double[]{q[Signature.F_DM_IOS]}); row.set("d_dm_writes", new double[]{0.0});
+        row.set("d_dm_rms", new double[]{q[Signature.F_DM_MS]}); row.set("d_dm_wms", new double[]{0.0});
+        row.set("d_dm_rsect", new double[]{q[Signature.F_DM_SECT]}); row.set("d_dm_wsect", new double[]{0.0});
+        row.set("d_net_tx_pkts", new double[]{q[Signature.F_TX_PKTS]}); row.set("d_net_rx_pkts", new double[]{q[Signature.F_RX_PKTS]});
+        row.set("d_net_rx_errs", new double[]{q[Signature.F_NET_ERRS_DROPS]}); row.set("d_net_tx_errs", new double[]{0.0});
+        row.set("d_net_rx_drop", new double[]{0.0}); row.set("d_net_tx_drop", new double[]{0.0});
+        row.set("d_tcp_retrans", new double[]{q[Signature.F_TCP_RETRANS]}); row.set("d_tcp_outsegs", new double[]{q[Signature.F_TCP_OUTSEGS]});
+        row.set("x_req", new double[]{q[Signature.F_REQ] / dt}); row.set("x_net", new double[]{q[Signature.F_TX_PKTS] / dt});
+        return row;
+    }
+
     /** The largest encodable value, for diagnostics. */
     public static double maxValue() { return U16h.MAX_VALUE; }
 }
