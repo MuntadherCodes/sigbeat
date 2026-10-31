@@ -853,3 +853,32 @@ raw files, read back through `records_to_intervals`, give the same intervals as 
 note:* the spec says "through `replay-raw`'s interval builder"; the test uses ktlib's builder in-process (`replay-raw`
 needs runner steps, hosts and a model that a synthetic tree does not have); the two builders were shown equal on the
 archive's 39,802 rows per node in §7.2.
+
+**§7.3 (second half) 30 minutes against a real Java process on this machine** (`tests/host_test.py`; run detached 31
+October 02:03:17–02:33:18 UTC; outputs `sigphi/tests/out/agent-host-test/{report.md,report.json,sigs.jsonl,raw-*}`,
+git-ignored). A small Java 11 class named `org.apache.cassandra.service.CassandraDaemon` (five threads named like
+Cassandra's stages, allocating and sleeping) was the host (PID 18513); the **original** `killtest/node/kt_collector.py`
+(Jolokia unreachable, `cassandra_unit` empty so the cmdline scan found the PID) and the agent (hook 127.0.0.1:19116,
+HTTP 127.0.0.1:19114, deadline 3,000 ms, the hello PID) ran side by side for 1,800 s against the real `/proc` (iface
+`eth0`, data device `loop0` — this container's root is an overlay); a stub host sent `work` 50 ms after every boundary.
+Result: **180 boundaries each; the PID identical on 180/180 and equal to the Java PID; devices identical on 180/180; `ok`
+identical on 179/179 intervals (all true); largest |dt difference| 1.0 ms.** Counter deltas on the 179 common intervals
+(107 columns; the 10 `d_sl_*` columns have no rows, `loop0` has no slave): **97 columns exactly equal on every
+interval**; the other ten differ by at most one second of the counter's own activity — `d_cpu_idle` and `d_cpu_softirq`
+(1 jiffy, 2 of 179 intervals), `d_vm_pgfault` (≤ 2 faults), `d_net_rx_pkts`/`d_net_rx_bytes` (1 packet), `d_cg_usage_us`
+(≤ 9.1 ms), the thread `run` nanoseconds (`request`, `compaction`, `all`: ≤ 57 µs) — all within one second's activity
+on 100 % of intervals, no NaN mismatch (the two processes read `/proc` about a millisecond apart; `d_self_*`, each
+process's own CPU, excluded). The hook: 180 reports sent, 179 signatures and 179 `links` received, no errors;
+`late_ms` median 150.7, 99th percentile 246.9, maximum 250.2 ms (the stub's 50 ms plus the agent's sampling and the
+Python server's turnaround); `hook_late` 0, `hook_absent` 0; `req` present and equal to 4,200 on all 179 intervals of
+the agent's own records; `/health` ok with writers `dropped: 0` throughout (the only error counter: `chrony` 29, no
+chronyc in the container, as the collector counts it too). The run used the agent as committed at `d3460f5`; the only
+later change (`8fb16c6`) is the disjoint `hook_late`/`hook_absent` counting, which this run (0 and 0) does not exercise.
+
+**What did not match, and why.** (1) SPEC §3.2's worked example had `dt = 10.003 s → 0x271B`; the agent's codec test
+found it is `0x2713` (fixed as an erratum; the Java test was already right). (2) §7.3 says "through `replay-raw`'s
+interval builder"; the synthetic test compares through ktlib's builder in-process (equal to the Java one on the archive,
+§7.2) because `replay-raw` needs runner steps, hosts and a model. (3) The 30-minute run could not exercise the data
+device (overlay root; `loop0` carries zero I/O) or `ss` sockets on port 7000 (none here); those paths are covered by the
+synthetic tree and the archive comparison. (4) No test of the hook's lateness under a CPU throttle yet — that is §7.4's
+local three-node test, the adapter step. Nothing in `killtest/` was changed.
