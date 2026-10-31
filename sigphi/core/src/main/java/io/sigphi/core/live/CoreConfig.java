@@ -21,11 +21,14 @@ public final class CoreConfig {
     public double stopThreshold = 8.0;
     public int stopSampleSize = 1000;
     public long stopInitialMs = 2000, stopMaxIntervalMs = 2000, stopMaxLocalPauseMs = 5000;
-    // φ_stale, φ_proc
-    public double staleK = 8.0;
+    // φ_stale (SPEC 3.4: frozen baseline from the model's meta.stale; learning only in the learning setting), φ_proc
+    public double staleK = 8.0;                      // replaced by meta.stale.k when the model carries it
     public int staleWindow = 200, staleNMin = 20;
     public double staleSigmaMin = 0.1;
+    public double staleMu = Double.NaN, staleSd = Double.NaN;   // an explicit frozen baseline when the model carries none (tests, local runs)
+    public double staleAgeMaxMs = 20_000;            // the learning setting's cap when the model carries no p999 age
     public boolean staleInPhiSlow = false;
+    public StaleBaseline.Model staleModel = null;    // meta.stale
     public double procK = 3.0;
     // learning and re-baselining (off by default: the frozen setting)
     public boolean learnEnabled = false;
@@ -58,6 +61,8 @@ public final class CoreConfig {
         c.attributionResources = cfg.attributionResources();
         c.clkTck = model.clkTck();
         c.x100 = model.x100();
+        c.staleModel = model.stale();
+        if (c.staleModel != null && !Double.isNaN(c.staleModel.k)) c.staleK = c.staleModel.k;
         return c;
     }
 

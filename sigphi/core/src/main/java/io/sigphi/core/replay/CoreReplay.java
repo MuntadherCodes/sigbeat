@@ -127,7 +127,7 @@ public final class CoreReplay {
             Map<String, Object> cm = new LinkedHashMap<>();
             cm.put("by_day", pd); cm.put("rebaselines", core.rebaselines()); cm.put("adopted_fields", core.adoptedFields()); cm.put("learn_updates", core.learnUpdates());
             cm.put("dropped_late", core.droppedLate()); cm.put("duplicates", core.duplicates()); cm.put("deadline_evaluations", core.deadlineEvaluations());
-            cm.put("partial_evaluations", core.partialEvaluations()); cm.put("slow_transitions_to_S", sink.slowTransitionsToS);
+            cm.put("partial_evaluations", core.partialEvaluations()); cm.put("stale_no_baseline", core.staleNoBaseline()); cm.put("slow_transitions_to_S", sink.slowTransitionsToS);
             List<Object> rebs = new ArrayList<>();
             for (Records.Rebaseline rb : sink.rebaselines) {
                 Map<String, Object> x = new LinkedHashMap<>();

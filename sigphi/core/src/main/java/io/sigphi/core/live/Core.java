@@ -63,7 +63,7 @@ public final class Core {
         long lastLearnSummaryMs = NONE;
         Target(String name) {
             this.name = name;
-            this.stale = new StaleWindow(cfg.staleWindow, cfg.staleSigmaMin, cfg.staleNMin, cfg.staleK, cfg.hysteresis);
+            this.stale = newStaleWindow(name);
         }
     }
 
@@ -105,7 +105,7 @@ public final class Core {
     final LinkedHashMap<String, ModelFile.Part> parts = new LinkedHashMap<>();
     final TreeSet<Long> pendingG = new TreeSet<>();
     long lastTickMs = NONE;
-    long droppedLate = 0, duplicates = 0, droppedLateLinks = 0, deadlineEvaluations = 0, partialEvaluations = 0;
+    long droppedLate = 0, duplicates = 0, droppedLateLinks = 0, deadlineEvaluations = 0, partialEvaluations = 0, staleNoBaseline = 0;
     long rebaselines = 0, adoptedFields = 0, learnUpdates = 0;
 
     public Core(CoreConfig cfg, Config ktCfg, ModelFile model, String arm, String monitor, VerdictSink sink) {
@@ -160,6 +160,19 @@ public final class Core {
     }
 
     static boolean finite(double d) { return !Double.isNaN(d) && !Double.isInfinite(d); }
+
+    /**
+     * φ_stale's window for a target (SPEC 3.4): the frozen baseline is the model's pair entry, else its pooled entry,
+     * else the configured stale.mu / stale.sd, else none (absent in the frozen setting; level 0 below n_min in the
+     * learning setting). The learning setting's cap is the baseline's 99.9th-percentile age, else stale.age_max_ms.
+     */
+    StaleWindow newStaleWindow(String target) {
+        StaleBaseline b = cfg.staleModel == null ? null : cfg.staleModel.forPair(monitor, target, cfg.staleNMin);
+        if (b == null && !Double.isNaN(cfg.staleMu) && !Double.isNaN(cfg.staleSd)) b = new StaleBaseline(cfg.staleMu, cfg.staleSd, 0, Double.NaN);
+        if (b == null && !target.equals(monitor)) staleNoBaseline++;
+        double cap = b != null && !Double.isNaN(b.ageP999Ms) ? b.ageP999Ms : cfg.staleAgeMaxMs;
+        return new StaleWindow(b, cfg.learnEnabled, cfg.staleWindow, cfg.staleSigmaMin, cfg.staleNMin, cap, cfg.staleK, cfg.hysteresis);
+    }
 
     // ================================================================== inputs (SPEC 1.1)
 
@@ -685,6 +698,8 @@ public final class Core {
 
     public long droppedLate() { return droppedLate; }
     public long duplicates() { return duplicates; }
+    /** Targets whose φ_stale has no frozen baseline (absent in the frozen setting). */
+    public long staleNoBaseline() { return staleNoBaseline; }
     public long droppedLateLinks() { return droppedLateLinks; }
     public long deadlineEvaluations() { return deadlineEvaluations; }
     public long partialEvaluations() { return partialEvaluations; }

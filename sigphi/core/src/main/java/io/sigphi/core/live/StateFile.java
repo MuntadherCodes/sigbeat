@@ -46,7 +46,7 @@ public final class StateFile {
         root.put("last_tick_ms", core.lastTickMs);
         Map<String, Object> counters = new LinkedHashMap<>();
         counters.put("dropped_late", core.droppedLate); counters.put("duplicates", core.duplicates); counters.put("dropped_late_links", core.droppedLateLinks);
-        counters.put("deadline_evaluations", core.deadlineEvaluations); counters.put("partial_evaluations", core.partialEvaluations);
+        counters.put("deadline_evaluations", core.deadlineEvaluations); counters.put("partial_evaluations", core.partialEvaluations); counters.put("stale_no_baseline", core.staleNoBaseline);
         counters.put("rebaselines", core.rebaselines); counters.put("adopted_fields", core.adoptedFields); counters.put("learn_updates", core.learnUpdates);
         root.put("counters", counters);
         Map<String, Object> stop = new LinkedHashMap<>();

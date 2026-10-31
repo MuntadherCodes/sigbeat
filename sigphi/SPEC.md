@@ -114,9 +114,10 @@ exact instants Cassandra's own detector sees.
 - `StopVerdict(target, tMs, phiStop, state)` after each `onInterpret` (and each tick, for logging).
 - `SlowVerdict(target, tMs)` after each capacity evaluation: `phiSlow`, `slowState`, `slowResource ∈ {cpu,
   memory, disk, network, ∅}`, `scope ∈ {node, link, unknown}`, `components` (field → φ, k, excess φ − k, armed,
-  state), `phiStale`, `staleState`, `capacity` (per-unit fields: `exp(−e)`), and for each link the monitor holds to
-  the target its LINK/LINKR φ. `SlowVerdict` has **no method that reaches a convict path**; only the adapter's
-  `StopVerdict` handler does (§5.4).
+  state), `phiStale`, `staleState`, `capacity` (per-unit fields: `exp(−e)`), for each link the monitor holds to
+  the target its LINK/LINKR φ, and `partial` (true for the early verdict of an interval still waiting for its peers,
+  §1.5 phase 3). `SlowVerdict` has **no method that reaches a convict path**; only the adapter's `StopVerdict`
+  handler does (§5.4).
 - `Transition(target, tMs, which ∈ {stop, slow, stale, field:<id>}, from, to, verdict)` on a state change.
 - `Rebaseline(target, tMs, fields, attribution, oldLevels, newLevels, windowStats)` when S-A3d fires (§4.6).
 - Optional `IntervalRecord(target, g, field, y, lnx, e, eRel, ell, G, phi)` per evaluated interval
@@ -145,10 +146,12 @@ and the replayer reads them in order.
 | `attr_margin` | 1.0 | Attribution margin in φ units (A10 §6). |
 | `hysteresis` | 1.0 | Re-arm at `k − hysteresis` (ktlib `excursions`). |
 | `stop.*` | Cassandra's | φ-accrual constants of Φ_stop (§5.1). |
-| `stale.k` | from the model | Threshold of φ_stale, calibrated on the campaign's own training days to a target false-alarm rate per monitor–target pair (§3.4). |
+| `stale.k` | from the model (`meta.stale.k`) | Threshold of φ_stale, calibrated on the campaign's own training days to a target false-alarm rate per monitor–target pair (§3.4); the configured value is the fallback when the model carries none. |
+| `stale.mu`, `stale.sd` | none | An explicit frozen baseline of `ln(1 + age_ms)` for the frozen setting when the model carries no `meta.stale` (tests, local runs). Without any baseline φ_stale is absent in the frozen setting (§3.4). |
+| `stale.age_max_ms` | 20,000 | The learning setting's cap on learnable ages when the model carries no 99.9th-percentile age (§3.4). |
 | `stale.in_phi_slow` | **false** | Whether φ_stale is a component of Φ_slow. Off by default: never tested, and a tenth component changes the per-signal budget. φ_stale is computed, logged and served regardless. |
 | `stale.target_fa_per_pair_week` | 1/9 | The false-alarm budget `stale.k` is calibrated to (the per-CUSUM share of one alarm per pair per week, `target_fa_per_pair_week / n_cusums_per_pair`). |
-| `stale.window`, `stale.sigma_min`, `stale.n_min` | 200, 0.1, 20 | φ_stale's window (September `NormalAccrual` conventions). |
+| `stale.window`, `stale.sigma_min`, `stale.n_min` | 200, 0.1, 20 | φ_stale's learning window in the learning setting (September `NormalAccrual` conventions, §3.4); `sigma_min` is also the frozen baseline's σ floor. |
 | `proc.k` | 3 | Threshold of φ_proc, reported only (§5.5). |
 | `learn.enabled` | false | Trust-gated online learning of the live baseline (§4.4). **Campaign-protocol decision.** |
 | `learn.drift_rate` | none | Maximum movement of a curve offset, log units per hour. **Campaign-protocol decision.** |
@@ -165,9 +168,11 @@ and the replayer reads them in order.
 `meta.target_arl`, and `arms.<arm>.<FIELD>.parts.<part>.units.<unit>.{curve, model}` (schema in §4.1). Unit names
 are the short node names and `m>t` links; the adapter maps gossip endpoints to short names with the September
 `NodeNames` map (`-Dsigphi.nodemap`). A node absent from the model gets no capacity fields (Φ_stop and φ_stale
-only) and is reported as such. The model carries, after the training-day calibration, `stale.k` and `meta.clk_tck`.
+only) and is reported as such. The model carries, after the training-day calibration, `meta.stale` (φ_stale's frozen
+baseline per pair and pooled, its `k` and the 99.9th-percentile age, §3.4; written by `calibrate-stale`) and `meta.clk_tck`.
 
-**State** per target `p` in monitor `m`: Φ_stop's arrival window; φ_stale's window of arrival-time ages; the last
+**State** per target `p` in monitor `m`: Φ_stop's arrival window; φ_stale's state and, in the learning setting, its
+window of arrival-time ages; the last
 two signatures by stamp with their arrival times; pending intervals awaiting peers; per field and unit: the CUSUM
 value `G`, the armed flag, the state, the suspicion start, the online offset per load bin (§4.4), the shadow
 baseline (§4.5) and the last residual for AR(1) prewhitening (with its `g`, so adjacency is checked as in
@@ -185,6 +190,10 @@ replay.
   encodes each interval into the signature and decodes it before evaluation, so the quantisation's effect is
   measured (§3.5, §7.2). This replayer uses the deterministic schedule of §1.5 (there is no live run to match).
 - `replay-trace --trace DIR` replays an adapter's `trace.jsonl` in recorded order — the online run's exact input.
+- `calibrate-stale --trace MONITOR=DIR[,…] --out stale.json [--budget 1/9]` reads the training days' traces of the
+  monitors (`hb` and `sig` lines, or `row` lines of a `replay-raw` trace), reconstructs every pair's arrival-time ages
+  exactly as the core does, fits φ_stale's frozen baseline per pair and pooled, chooses `stale.k` by the §3.4 procedure
+  and writes the model's `meta.stale` entry (the freeze's φ_stale step, D14).
 
 ### 1.2 Node agent (`sigphi/agent`, Python 3.8+, standard library only)
 
@@ -337,7 +346,9 @@ At each tick `t`:
    Every evaluation **logs how many peers it used** (`peers_used`, with the expected count, in the interval record
    and the `sample` line), and the core counts evaluations made at the deadline with fewer peers than expected.
    Fields whose definition needs no peers (F4, F5, F10, F11, LINK, LINKR) are evaluated as soon as `p`'s stamp `g`
-   is present.
+   is present, with a `SlowVerdict` flagged `partial: true` (Φ_slow's state and transition follow it, so F11's live
+   detection time does not wait for late peers); the complete verdict follows when the interval becomes evaluable.
+   When every stamp arrives together, as in the archive replay, the two stages coincide and one verdict is emitted.
 4. **Learning phase (S-A3a, S-A3b).** With the post-state gate of §4.4, the admitted residuals update the live
    baseline; residuals observed under suspicion go to the shadow (§4.5); a trusted evaluation clears the shadow.
 5. **Re-baselining check (S-A3c, S-A3d).** For every target whose Φ_slow state is still S after phase 3, the
@@ -593,22 +604,37 @@ late, while heartbeats keep arriving. Following **S-A2a**:
 - Its observation at an arrival at monitor time `t` is the **arrival-time age** of the newest signature the monitor
   holds for the target, `a = t − B_newest` (ms; `B` the end boundary from the stamp), transformed `y = ln(1 + a)`.
   While no signature has been received φ_stale is absent.
-- Its **window learns arrival-time ages**: the last `stale.window` = 200 values of `y`, with mean and sample SD as
-  ALGORITHM.md §2 (`σ = max(s, stale.sigma_min = 0.1)`; level 0 below `stale.n_min` = 20 samples), and
-  `φ_stale = phiFromTail(Q((y − μ) / σ))`. A value enters the window only if φ_stale's state was T **before** the
-  arrival and is T **after** this evaluation (S-A2b's pre-and-post gate, S-A3a). The window is never re-baselined
-  (S-A3e).
+- `φ_stale = phiFromTail(Q((y − μ) / σ))` with `σ = max(s, stale.sigma_min = 0.1)`. **Its baseline (μ, s) follows the
+  setting of §4.8, like every other baseline** (correction of 31 October 2026, found by simulation; see "Changes"):
+  - **Frozen setting:** μ and s are the mean and sample SD of `ln(1 + age)` over the arrival-time ages of the
+    campaign's training days, estimated at the freeze and stored in the model (`meta.stale`: per monitor–target pair
+    with at least `stale.n_min` training arrivals, else the pooled estimate; with the 99.9th-percentile age and
+    `stale.k`), and **never learned online**. A model without `meta.stale` (and no `stale.mu`/`stale.sd` in the
+    configuration) leaves φ_stale absent and is counted (`stale_no_baseline`).
+  - **Learning setting:** a window of the last `stale.window` = 200 values of `y` (two-pass mean and sample SD as
+    ALGORITHM.md §2; the frozen baseline — or level 0 — below `stale.n_min` = 20 samples). A value enters the window
+    only if φ_stale's state was T **before** the arrival and is T **after** this evaluation (S-A2b's pre-and-post
+    gate, S-A3a) **and the age is within the healthy range: at most the training days' 99.9th-percentile age**
+    (`meta.stale…age_p999_ms`, else `stale.age_max_ms`), so a stopped collector's growing ages are never learned
+    (the count of refused values is `not_learned_above_cap`). The window is never re-baselined (S-A3e).
 - A collector that has stopped shows as arrival-time ages growing by one second per heartbeat (10, 11, 12 … s
-  against a healthy sawtooth of about 1–11 s), so φ_stale rises over the following minutes at its own pace; a
-  collector that is late shows as a jump. Both are arrival evaluations.
+  against a healthy sawtooth of about 1–11 s), so φ_stale rises at successive arrivals and, against a frozen or
+  capped baseline, keeps rising until it is suspected — within two minutes at `k = 3` on the healthy sawtooth
+  (§7.1). A collector that is late shows as a jump: a single signature one interval late is not suspected at
+  `k = 3`, a collector suddenly a minute late is suspected at once. Both are arrival evaluations. (Before the
+  correction the window learned the growing ages under the pre-and-post gate alone, and a stopped collector's φ
+  peaked near 2 and decayed — the finding of the step-3 log.)
 - Threshold `stale.k`: **calibrated on each campaign's own training days to a target false-alarm rate per
   monitor–target pair**, like the CUSUM thresholds, never to "zero excursions" (one collector hiccup on one pair
   would push `k` very high). Budget: `stale.target_fa_per_pair_week` (default the per-CUSUM share, 1/9 of one alarm
-  per pair per week). Procedure: replay φ_stale over the training days for every pair; count the excursions at `k`
-  with the hysteresis of §4.7; `stale.k` is the smallest `k ≥ 3`, in steps of 0.1, whose excursion count over all
-  pairs does not exceed `budget × (pair-weeks observed)`, floored to an integer count; the count, the pair-weeks and
-  the chosen `k` are recorded in the model's meta at the freeze (D14), with the note that a few training days
-  resolve this rate coarsely (three days on 30 pairs are 12.9 pair-weeks, so the budget allows one excursion).
+  per pair per week). Procedure (`calibrate-stale`, §1.1): from the training days' traces, every pair's arrival-time
+  ages are reconstructed as the core sees them; the frozen baselines are fitted; φ_stale is computed for every
+  arrival under the baseline the core would use for that pair (in-sample on the training days); the excursions at
+  `k` are counted with the hysteresis of §4.7; `stale.k` is the smallest `k ≥ 3`, in steps of 0.1, whose excursion
+  count over all pairs does not exceed `budget × (pair-weeks observed)`, floored to an integer count; the baselines,
+  the count, the pair-weeks and the chosen `k` are written as the model's `meta.stale` at the freeze (D14), with the
+  note that a few training days resolve this rate coarsely (three days on 30 pairs are 12.9 pair-weeks, so the
+  budget allows one excursion).
 - **Membership in Φ_slow is a configuration switch, `stale.in_phi_slow`, off by default**: φ_stale was never tested
   in the kill or confirmatory test, and a tenth component changes the per-signal budget. It is computed, logged and
   served in every setting, as is φ_proc (§5.5): together they are the staleness-aware corroboration the paper must
@@ -686,7 +712,7 @@ agents' raw records (the agent writes the collector's format) and produce `froze
 
 ```
 meta:   frozen_at, git, code_sha256, config_sha256, days_seen, x100 {node: req/s at 100 %}, delta0, target_arl,
-        design_power, clk_tck, stale_k
+        design_power, clk_tck, stale {pooled {mu, sd, n, age_p999_ms}, pairs {m>t: {mu, sd, n, age_p999_ms}}, k, …}
 arms.<arm>.<FIELD>: variant, knee (null), coef, parts.<part>:
    kind: cont | count,  floor_rate,  ref {excursions, noise_sd, ratio_go_line, predicted_excursions}
    units.<unit>.curve:  centers[], values[], counts[], lo, hi, beta, zref, increasing, nb_size, floor_rate,
@@ -700,7 +726,8 @@ Curves (`curves.py`): continuous `F(ln x) = interp(centers, values)(ln x) + beta
 `rate(ln x) = max(interp(centers, values), floor_rate)` on the same range. The core implements `Curve.predict`,
 `offset`, `in_range` and `winsorise` line by line. The threshold procedure that produced `h0` and `h`
 (`fit_cont_model`/`fit_count_model`, Brook–Evans chains, `h = 1.27·h0`, `T = 60,480 × 9 / 1` intervals per CUSUM)
-stays in ktlib; the core never solves thresholds online. `stale_k` and `clk_tck` are the two additions (§8 D14).
+stays in ktlib; the core never solves thresholds online. `stale` and `clk_tck` are the two additions (§8 D14; `stale`
+is written by the core's `calibrate-stale`, §3.4).
 
 ### 4.2 The September detector amendments S-A2 and S-A3, and their translation to the curve design
 
@@ -717,7 +744,8 @@ Authoritative text (22 September package, kept in the claude.ai project), follow
   evaluation are both trusted (Akka's rule plus the post-state gate), so the gap of a crash and restart is never
   learned.*
   Translation (decided 31 October 2026, D15): the pre-and-post gate applies **only to the windows SIG-φ learns
-  itself** from arrivals, which in the curve design is φ_stale's window (§3.4). **Φ_stop keeps Cassandra's own
+  itself** from arrivals, which in the curve design is φ_stale's window in the learning setting (§3.4; in the frozen
+  setting φ_stale's baseline is frozen and nothing is learned). **Φ_stop keeps Cassandra's own
   interval rule unchanged, with no extra gate** — an interval above `MAX_INTERVAL` (2,000 ms) is never learned, and
   a generation change after a dead period clears the window (`Gossiper.java:1360–1365`) — so Φ_stop is exactly the
   stock φ-accrual and its QoS is identical by construction; the stock rule already never learns a crash-and-restart
@@ -794,7 +822,8 @@ Off by default (`learn.enabled`); the campaign protocol decides whether to enabl
 When enabled, the core keeps per unit, field and load bin an **offset** `o_b` (log units; initially 0, since the
 frozen curve is already centred) added to the curve (§4.3). After the evaluate phase of a tick, the residual of
 `(u, g)` is **admitted** to the live baseline only if, *after* that evaluation: the interval carries evidence; the
-node's Φ_slow state is T (every field of the node, φ_stale included) and Φ_stop's state is T; and the node is not
+node's Φ_slow state is T, Φ_stop's state is T and φ_stale's state is T (φ_stale gates learning whether or not it is
+a component of Φ_slow — the reading adopted on 31 October); and the node is not
 inside a re-baselining execution. So the sample that trips a detector is never learned, and nothing observed during
 a suspicion enters the live baseline. For a peer-relative field the node's own residual against its own curve is
 what is learned (the peer mean is recomputed from the adjusted residuals at the next evaluation). Update:
@@ -809,7 +838,8 @@ o_b   += step
 bound of A8: faults faster than it are detected, slower drifts are the declared boundary; its value and `tau_s`
 are **campaign-protocol decisions** (the kill-test archive gives the healthy drift scale: the hourly F3-rel drift of
 d01 reached 0.5–1.0 Δ₀, an anomaly; healthy nodes stayed within the bias tolerance over four days). Count fields
-learn a log-rate offset the same way. Every change is recorded (`learn` lines, hourly summary).
+learn a log-rate offset the same way, from the smoothed log ratio `ln((n_g + 1) / (μ₀_g + 1))` (`ln(n / μ₀)` is
+undefined at n = 0; decided 31 October). Every change is recorded (`learn` lines, hourly summary).
 
 ### 4.5 The shadow baseline (S-A3b)
 
@@ -842,11 +872,16 @@ field"; §4.2's translation choice — a field that is T at this tick is not ado
   bin with `Σ n = 0`** (its log ratio is undefined and a zero count is no evidence of a new level); bins with fewer
   samples keep their current offset (§8 D12, decided). The curve keeps its shape and learned range. The same
   applies to LINK and LINKR of `m>p`, with the link's own curve and offsets.
-- Reset the field's CUSUM: `G ← 0`, armed, state T; drop the stored `e_{g−1}` so the next innovation starts fresh.
-- **Re-evaluate the current signature**: recompute the newest evaluated interval's residual and increment of that
-  field against the new offsets and apply them (`G` is then that single increment, floored at 0).
+- Reset the field's CUSUM: `G ← 0`, armed, state T.
+- **Re-evaluate the current signature**: recompute the newest evaluated interval's residual of that field against
+  the new offsets. For a continuous field the shifted residual (`e − shift`) becomes the next innovation's
+  predecessor `e_{g−1}` and `G` stays 0 (its own innovation has no consistent predecessor, so it is not applied);
+  for a count field the expected count becomes `μ₀·e^shift` and its increment is reapplied (`G` is that single
+  increment, floored at 0). (Decided 31 October; revision 4 said to drop `e_{g−1}`.)
 
-Write one `rebaseline` record for the node: `t`, the adopted fields, **the attribution at that moment** (§5.3, as it
+Write one `rebaseline` record for the node **at every execution of the three conditions**, including one in which
+no field qualifies for adoption (the fields whose shadows were cleared are listed; decided 31 October): `t`, the
+adopted fields, **the attribution at that moment** (§5.3, as it
 stood before adoption), and for every adopted field **the old and new levels**: the per-bin offsets before and after,
 the φ before (at the alarm's peak and at this tick) and after, the shadow's sample counts per bin, the mean load,
 and the capacity estimate `exp(−shift)` for per-unit fields. Clear the shadows of every unit of `p` — adopted or
@@ -1056,10 +1091,17 @@ the Python equivalence test, §7.5). SIG-φ's own capacity path uses the signatu
   `peers_used` is logged on every evaluation; Φ_stop's window never changes in phases 2–5.
 - **core/stop:** `PhiCassandra` hand values (September) plus the pause guard; `interpret`-time evaluation equals
   the stock formula on recorded instants.
-- **core/stale (S-A2a, S-A2b):** evaluation only at arrivals and held between them; a tick never changes it; the
-  pre-and-post gate (a value is not learned when the state before the arrival or after the evaluation is S); a
-  stopped collector raises φ_stale at successive heartbeat arrivals; the September scenario of §7.5 produces no
-  stale transition.
+- **core/stale (S-A2a, S-A2b; the 31 October correction):** evaluation only at arrivals and held between them; a
+  tick never changes it. Frozen setting: the baseline fitted on training ages (mean, SD, 99.9th-percentile age),
+  no learning (the window stays empty); **a collector that stops is suspected within 2 minutes at k = 3; a single
+  signature one interval late is not**; a collector suddenly a minute late is suspected at once; no baseline →
+  absent. Learning setting: the pre-and-post gate (a value is not learned when the state before the arrival or
+  after the evaluation is S) and the age cap (a value above the training days' 99.9th-percentile age is never
+  learned, so the stopped collector is suspected here too; the uncapped window's flattening is pinned as the finding
+  the correction fixes); the frozen baseline serves below `n_min` samples. The `k` procedure and the pooling of
+  pairs; `calibrate-stale` on a recorded trace feeds `meta.stale`, and the core's frozen setting then catches a
+  stopped agent (heartbeats continue, signatures stop) with Φ_stop untouched. The September scenario of §7.5
+  produces no stale transition.
 - **core/learn and shadow (S-A3a, S-A3b):** the tripping sample is not learned; samples during a suspicion go to
   the shadow and not to the live baseline; a trusted evaluation clears the shadow; the drift cap binds.
 - **core/rebaseline (S-A3c–f):** scripted 600-s suspicions: no adoption when Φ_stop or φ_stale is S, or when no
@@ -1181,7 +1223,7 @@ the frozen model; primary analysis frozen, secondary analysis a replay with onli
 (Φ_stop keeps Cassandra's `MAX_INTERVAL` rule unchanged with no extra gate; S-A2b applies only to the windows SIG-φ
 learns itself, φ_stale). **Approved as recommended on 31 October (review of revision 3):** D1 (a) the wrapper; D5
 `peer_wait_intervals` = 1, with the expected-node rule of §1.5; D6 (a); D9 φ_proc reported only (computed, logged
-and served); D12 (a), with the adopt-only-suspected rule of §4.6; D14 add `clk_tck` and `stale_k` at the freeze,
+and served); D12 (a), with the adopt-only-suspected rule of §4.6; D14 add `clk_tck` and `stale` at the freeze,
 but only once the campaign protocol is written — until then the core defaults `clk_tck` to 100 when the model lacks
 it; D16 30 and 6 as the defaults the protocol starts from. Still open: D7 (recommendation changed below). Their
 rows stay below with the reasoning.
@@ -1197,7 +1239,7 @@ rows stay below with the reasoning.
 | D8 | **Learning in campaign 1** | which setting of §4.8 runs live and which analyses are pre-registered | **Decided 31 October, as recommended: campaign nodes run live with the frozen model, and so does the convict-mode validation run; the pre-registered primary analysis is frozen; the secondary analysis is a replay of the same traces with online learning and S-A3 on (`drift_rate`, `tau_s`, `t_rebase_s`, `n_min` declared in the protocol).** Shadow mode does not change Cassandra's behaviour, so the live setting only decides what is logged, and every setting can be replayed exactly from the trace (§1.1, §7.6); Φ_stop is unaffected by learning either way. |
 | D9 | φ_proc | include as a reported component (threshold 3) or leave out | **Decided 31 October: include, reported only** — computed, logged and served on every pair, never in Φ_slow, never a convict input (§5.5). |
 | D12 | "Replace with the shadow" for bins without `n_bin` samples | (a) leave their offsets unchanged (§4.6, the author's example); (b) give them the nearest estimated bin's shift (ktlib's rule for missing σ bins) | **Decided 31 October: (a)**, with the rule that only fields in state S at the tick are adopted (§4.2, §4.6): it adopts only what was observed; the cost is a possible second alarm, 600 s later, when load moves into a bin the suspicion never visited while the fault persists — which the record then shows. (b) assumes a load-independent shift, which T2 denies for latency and waiting fields. |
-| D14 | Where the model's `clk_tck` and `stale_k` come from | add `meta.clk_tck` and `meta.stale_k` at the freeze vs assume 100 and a fixed `k` | **Decided 31 October: add at the freeze, but only once the campaign protocol is written** (two lines in `stage_freeze`, recorded then as a change to ktlib). Until then the core defaults `clk_tck` to 100 when the model lacks it (the archive's value) and takes `stale.k` from its configuration. |
+| D14 | Where the model's `clk_tck` and `stale` (φ_stale's frozen baseline and `k`, §3.4) come from | add `meta.clk_tck` and `meta.stale` at the freeze vs assume 100 and a fixed `k` | **Decided 31 October: add at the freeze, but only once the campaign protocol is written** (two lines in `stage_freeze`, recorded then as a change to ktlib). Until then the core defaults `clk_tck` to 100 when the model lacks it (the archive's value) and takes `stale.k` from its configuration. |
 | D15 | S-A2b for Φ_stop | (a) keep Cassandra's window exactly (`MAX_INTERVAL` excludes the crash-and-restart gap; a generation change clears the window); (b) add the pre-and-post trust gate to Φ_stop's window as well | **Decided 31 October: (a).** Φ_stop keeps Cassandra's own interval rule unchanged, with no extra gate, so Φ_stop is exactly the stock φ-accrual and its QoS is identical by construction; the stock rule already never learns a crash gap. S-A2b applies only to the windows SIG-φ learns itself — φ_stale (§3.4, §4.2). |
 | D16 | `n_min` and `n_bin` of S-A3c/d | 30 and 6 (defaults) vs other values | **Decided 31 October: 30 and 6 as the defaults the campaign protocol starts from**: half of a 600-s window with evidence, and ktlib's own minimum per curve bin. |
 
@@ -1307,3 +1349,21 @@ few intervals), and D7 is reported as not carried rather than failed. Under the 
 line as well as the k = 2 line (2 differing alarms, 1 grazing); under the refined rule only the k = 2 line. No other
 field's verdict changed; F11 and LINKR had no differing alarms and are unaffected either way. The exact path is
 unaffected by both.
+
+**31 October 2026, after the step-3 checkpoint (the core library finished, commits `ebde216` … `2998dd2`): φ_stale
+corrected, and the implementation choices of step 3 accepted.** (1) **§3.4, a correction found by simulation.** As
+written in revision 4, φ_stale's window learned every arrival-time age under the pre-and-post gate alone, so a
+collector that stopped produced ages growing by a second per heartbeat that the window followed: φ peaked near 2 and
+decayed, and the stopped collector was never suspected at any calibrated `k ≥ 3` (the step-3 log's table). Adopted
+by the author: in the frozen setting φ_stale's baseline is frozen like every other baseline — the mean and SD of
+`ln(1 + age)` and `stale.k` are estimated on the training days and stored in the model's `meta.stale` at the freeze,
+with no online learning; in the learning setting the window may learn only ages within the healthy range (at most the
+training days' 99.9th-percentile age), so a stopped collector's growing ages are never learned. Unit tests (§7.1):
+with a frozen baseline a collector that stops is suspected within 2 minutes at `k = 3`, and a single late signature is
+not. Also changed: §1.1 (configuration rows `stale.mu`, `stale.sd`, `stale.age_max_ms`; the model's `meta.stale`;
+the `calibrate-stale` replayer; the state), §4.1 (`meta.stale` replaces `stale_k`), §4.2 (S-A2b's translation names
+the learning setting), §8 D14. (2) **Implementation choices accepted** (the step-3 log), with the text made to match
+where it differed: count fields learn `ln((n + 1) / (μ₀ + 1))` (§4.4); after an adoption the shifted newest residual
+becomes the next innovation's predecessor and `G` stays 0, while a count field's increment is reapplied (§4.6, which
+had said to drop `e_{g−1}`); a `rebaseline` record at every execution of the three conditions (§4.6); the learning
+gate includes φ_stale's state (§4.4); the `partial` flag of the early verdict (§1.1, §1.5).

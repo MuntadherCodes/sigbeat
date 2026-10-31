@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The frozen model written by kt freeze (SPEC.md 4.1): meta (x100 per node, delta0, target_arl, clk_tck) and, per arm
+ * The frozen model written by kt freeze (SPEC.md 4.1): meta (x100 per node, delta0, target_arl, clk_tck, stale) and, per arm
  * and field, the deployed variant and its parts' units with their curve and CUSUM model.
  */
 public final class ModelFile {
@@ -94,6 +94,13 @@ public final class ModelFile {
 
     /** meta.clk_tck; 100 when the model lacks it (SPEC D14). */
     public double clkTck() { return numOr(meta.get("clk_tck"), 100.0); }
+
+    /** meta.stale: φ_stale's frozen baseline (SPEC 3.4, 4.1), or null when the model carries none. */
+    @SuppressWarnings("unchecked")
+    public io.sigphi.core.live.StaleBaseline.Model stale() {
+        Object o = meta.get("stale");
+        return o instanceof Map ? io.sigphi.core.live.StaleBaseline.Model.fromJson((Map<String, Object>) o) : null;
+    }
 
     // ------------------------------------------------------------------ JSON value helpers (Python's "inf"/"nan" strings)
     static double num(Object o) {

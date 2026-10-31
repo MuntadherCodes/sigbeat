@@ -743,3 +743,36 @@ count at the candidate threshold (the §3.4 procedure for `stale.k`) is the empi
 meets the budget only at k ≈ 166, where the net faults are still detected but in 93–117 s instead of 6–13 s.
 Whether the false-alarm set should include step transients and repair, and whether the burst structure wants a
 different count model, are the author's questions; nothing here changes ktlib, the model or the archive.
+
+## 2026-10-31 — φ_stale corrected (SPEC §3.4), the step-3 choices accepted and the spec text aligned
+
+**φ_stale (the author's fix, adopted in the spec and the code).** Frozen setting: the baseline — mean and SD of
+`ln(1 + age)` and `stale.k` — is estimated on the training days, stored in the model's `meta.stale` (per pair with
+≥ `stale.n_min` training arrivals, else pooled; with the 99.9th-percentile age) and never learned online; with no
+baseline φ_stale is absent (counter `stale_no_baseline`; `stale.mu`/`stale.sd` give an explicit baseline for tests and
+local runs). Learning setting: the window learns only under the pre-and-post gate **and** for ages at most the training
+days' 99.9th-percentile age (`stale.age_max_ms` = 20,000 when the model has none), so a stopped collector's growing
+ages are never learned (`not_learned_above_cap`); below `n_min` samples the frozen baseline serves. Code:
+`StaleBaseline` (fit, pooling, the excursion count with hysteresis, the §3.4 k procedure, `meta.stale` JSON),
+`StaleWindow` (the two settings), `ModelFile.stale()`, `CoreConfig` (`staleMu`, `staleSd`, `staleAgeMaxMs`,
+`staleModel`; `stale.k` from the model when present), `Core.newStaleWindow`, and the new command
+`calibrate-stale --trace MONITOR=DIR[,…] --out stale.json` (`StaleCalibration`: ages reconstructed from `hb` + `sig`
+lines, or `row` lines of a replay-raw trace, exactly as the core holds the newest boundary; baselines per pair and
+pooled; k by the budget over the observed pair-weeks). Tests (`StaleWindowTest` 6, `StaleCalibrationTest` 1): on the
+healthy sawtooth (ages 1.5–10.5 s) a frozen baseline has μ = mean of ln(1 + age) over the ten ages, SD ≈ 0.6,
+p999 = 10.5 s; **a collector that stops is suspected within 2 minutes at k = 3** (frozen and learning settings; the
+uncapped window of revision 4 is pinned as never suspected, the finding of the step-3 log); **a single signature one
+interval late is not suspected** (peak φ between 1 and 3); a collector suddenly a minute late is suspected at once;
+no learning in the frozen setting (`samples` = 0), nothing above the cap in the learning setting; the k procedure's
+floor and allowed counts on hand-made series; `calibrate-stale` on a recorded trace of monitor n1 gives the pair's
+1,200 ages (2.0–11.0 s), k = 3.0 (the floor; 20 minutes of one pair allow no excursion), and the core built from a
+model carrying that `meta.stale` suspects a stopped agent (heartbeats continue, signatures stop) in the frozen setting
+with Φ_stop untouched, and in the learning setting learns the sawtooth (≥ 200 samples) and nothing above the cap.
+`mvn -q test`: **59 tests, 0 failures** (51 + 8 new or rewritten). Recorded in SPEC "Changes" as a correction of §3.4
+found by simulation; §1.1, §4.1, §4.2, §7.1 and D14 updated.
+
+**Implementation choices (all five accepted) — the spec made to match:** §4.4 count fields learn
+`ln((n + 1)/(μ₀ + 1))` and the learning gate includes φ_stale's state; §4.6 after an adoption the shifted newest
+residual becomes the next innovation's predecessor and `G` stays 0 (revision 4 said to drop `e_{g−1}`), a count
+field's increment is reapplied, and a `rebaseline` record is written at every execution of the three conditions;
+§1.1/§1.5 the `partial` flag of the early verdict. No code change was needed for these (the code already did them).
