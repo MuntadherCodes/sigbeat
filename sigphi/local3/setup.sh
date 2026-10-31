@@ -6,12 +6,13 @@ set -euo pipefail
 source "$(dirname "$0")/local3.conf"
 MODE=${1:-shadow}; shift || true
 EXTRA="$*"
+RUN=${RUN:-run}        # the adapter's output directory of this run: node<i>/sigphi/$RUN (a new one per restart)
 [ -f "$JAR" ] || { echo "adapter jar missing: $JAR (mvn -q -DskipTests package in sigphi/cassandra)"; exit 1; }
 cp "$JAR" "$DIST/lib/"
 i=0
 for n in $NODES; do
   i=$((i + 1)); ip=$(ip_of $i); d=$(dir_of $i); jmx=$(jmx_of $i); hook=$(hook_of $i)
-  mkdir -p "$d/conf" "$d/data" "$d/commitlog" "$d/saved_caches" "$d/hints" "$d/logs" "$d/sigphi" "$d/agent-raw"
+  mkdir -p "$d/conf" "$d/data" "$d/commitlog" "$d/saved_caches" "$d/hints" "$d/logs" "$d/sigphi/$RUN" "$d/agent-raw"
   cp "$DIST"/conf/*.options "$DIST"/conf/*.xml "$DIST"/conf/*.properties "$DIST"/conf/cassandra-env.sh "$DIST"/conf/cassandra-jaas.config "$DIST"/conf/hotspot_compiler "$d/conf/" 2>/dev/null || true
   python3 - "$DIST/conf/cassandra.yaml" "$d/conf/cassandra.yaml" "$ip" "$d" "$MODE" <<'EOF'
 import re, sys
@@ -50,7 +51,7 @@ EOF
       echo "-Dsigphi.port=9115"
       echo "-Dsigphi.model=$BASE/model.json"
       echo "-Dsigphi.config=$BASE/config.json"
-      echo "-Dsigphi.out=$d/sigphi"
+      echo "-Dsigphi.out=$d/sigphi/$RUN"
       echo "-Dsigphi.record_intervals=true"
       echo "-Dsigphi.keyspace=keyspace1"
       echo "-Dsigphi.table=standard1"

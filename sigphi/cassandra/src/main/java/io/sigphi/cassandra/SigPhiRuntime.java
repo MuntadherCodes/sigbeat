@@ -209,17 +209,31 @@ public final class SigPhiRuntime {
             final long tt = t;
             fd.coreThread().offer("tick", r -> { r.tick(tt); status = buildStatus(tt); });
         }, Math.max(1, firstTick - now), 1000, TimeUnit.MILLISECONDS);
-        // the work report at every 10-s boundary (plus a small offset), and the status exchange with the agent
-        long firstBoundary = ((now / 1000) / 10 + 1) * 10;
-        sched.scheduleAtFixedRate(() -> {
-            long boundary = (System.currentTimeMillis() / 1000 + 5) / 10 * 10;      // the nearest boundary (we run offsetMs after it)
-            sendWork(boundary);
-        }, Math.max(1, firstBoundary * 1000 + s.workOffsetMs - now), 10_000, TimeUnit.MILLISECONDS);
+        // the work report at every 10-s boundary, offsetMs after it (one-shot tasks re-armed from the wall clock, so a report
+        // never precedes its boundary), and the status exchange with the agent
+        scheduleWork();
         if (scraper != null) scraper.start();
         if (prober != null) prober.start();
         overhead.start();
         http.start();
         Runtime.getRuntime().addShutdownHook(new Thread(this::stop, "sigphi-shutdown"));
+    }
+
+    private void scheduleWork() {
+        long now = System.currentTimeMillis();
+        long boundary = (now / 1000 / 10 + 1) * 10;                      // the next boundary (epoch seconds)
+        long fireAt = boundary * 1000L + s.workOffsetMs;
+        sched.schedule(() -> {
+            try {
+                long b = boundary;
+                if (System.currentTimeMillis() < b * 1000L) {          // woke early: never report before the boundary
+                    try { Thread.sleep(b * 1000L - System.currentTimeMillis()); } catch (InterruptedException ignored) { }
+                }
+                sendWork(b);
+            } finally {
+                scheduleWork();
+            }
+        }, Math.max(1, fireAt - now), TimeUnit.MILLISECONDS);
     }
 
     void sendWork(long boundaryS) {

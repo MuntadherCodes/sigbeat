@@ -894,3 +894,115 @@ report in `explore/EXPLORE-11.md`, and its script here: `sigphi/tests/x11_thresh
 Headline: the self-consistent clip (V2) changes nothing; the repair-run mask (V3) costs 0.25 % of the exposure, brings
 F11's training-day threshold from 166.3 to 41.2 and the network faults' detection from 93–117 s to 23–37 s, and leaves
 2 alarms in four days (5.5× the budget); the load-change mask (V4) costs 22–25 % of the exposure. Nothing decided.
+
+## 2026-10-31 — Step 4a: the Cassandra adapter (`sigphi/cassandra`, SPEC §1.4, §6.2) and its §7.1 tests
+
+**Layout** (`sigphi/cassandra`, Maven module `sigphi-cassandra` 0.1.0; `cassandra-all:4.1.9` provided scope, never shaded;
+`sigphi-core` 0.1.0 shaded into `target/sigphi-cassandra-0.1.0-all.jar`, 286 KB; the core is installed into `~/.m2` with
+`mvn -q -DskipTests install` in `sigphi/core` first):
+
+- `SigPhiFailureDetector` — the wrapper named in `cassandra.yaml` (`failure_detector: io.sigphi.cassandra.SigPhiFailureDetector`).
+  The public no-argument constructor creates the stock `FailureDetector` as the inner detector (its constructor registers the
+  FailureDetector MBean; the wrapper registers none and implements `FailureDetectorMBean` by delegation, so `nodetool
+  gossipinfo`/`failuredetector` and `PendingHintsTable` keep working), reads the `-Dsigphi.*` properties and starts the
+  bootstrap thread. *Shadow:* every `IFailureDetector` and MBean call is forwarded to the inner detector, which keeps the
+  Gossiper's listeners and convicts exactly as an unmodified node; per `report()`/`interpret()` the wrapper adds one
+  synchronous call on **its own `StopDetector`** (the core library's class, Cassandra's constants `fd_initial_value_ms`,
+  `fd_max_interval_ms`, `max_local_pause_in_ms` and `phi_convict_threshold` read from `DatabaseDescriptor`, in milliseconds)
+  and one O(1) `offer` to the core thread. *Convict:* the wrapper keeps the listeners (adapted to the core's
+  `ConvictPath.Listener`, node name → endpoint), `interpret()` convicts through `ConvictPath.consider(StopVerdict)` when
+  φ_time exceeds the threshold under the pause guard, the inner detector has no listeners and cannot convict;
+  `forceConviction` goes to the wrapper's listeners. The core thread recomputes Φ_stop from the same instants (ms) with the
+  same constants, so the logged Φ_stop equals the synchronous one by construction. `setPhiConvictThreshold` over JMX
+  changes both (core: `StopDetector.setThreshold`, a two-line change). Every wrapper action runs inside a catch of
+  Throwable counted by call (`wrapper_errors`); the stock delegation always proceeds.
+- `CoreThread` — the bounded queue (`-Dsigphi.queue.capacity`, default 65,536) and the consumer thread; `offer(kind, task)`
+  never blocks: a full queue drops and counts by kind (`dropped_inputs`); a task that throws is counted (`core_errors`). Tasks
+  run against the core's `Trace.Recorder`, so the trace holds every input in consumption order. The queue exists from the
+  constructor, so `report()`s before the bootstrap are kept.
+- `SigPhiRuntime` — the wiring (`start(fd, GossipView, node, Settings)`, so the whole runtime runs against a fake view in
+  tests): `Config`/`ModelFile` → `CoreConfig.fromKillTest` (+ the `-Dsigphi.learn/rebase/stale_*/record_intervals/detectors`
+  settings; the stop constants copied from the wrapper), `Core` with a `StatusSink` over the `EventsSink`; writers `trace`
+  and `events` rotated hourly and gzipped, `oob`/`echo`/`overhead` plain; the agent link; the X1 subscription (peers only;
+  our own publish is fed from the agent); the 1-s tick at whole seconds (resynchronised if more than 5 s behind), the
+  status snapshot built on the core thread after each tick; the `work` report at every 10-s boundary (one-shot tasks
+  re-armed from the wall clock, 20 ms after the boundary, never before it) with the platform MBeans under kt_collector's
+  Jolokia keys (`WorkCounters`; a bean the server lacks yields no key → absent at the agent, never zero); the status
+  exchange with the agent every boundary; shutdown hook. **Without a model file** (the first run of a local cluster) the
+  runtime says so (`model_missing`) and runs Φ_stop, φ_stale and the baselines only, recording the trace that the flat-model
+  tool fits from.
+- `AgentLink` — the hook client: one persistent connection to 127.0.0.1:port, newline JSON, `hello` (host cassandra, PID,
+  Cassandra's release version) on every (re)connect, reconnect about a second after a loss; inbound `sig` → published in X1
+  (`Gossiper.addLocalApplicationState`, unless `/control/signature/off`) and fed to the core as the monitor's own
+  signature, plus an `agent` audit line in the trace with the agent's `hook` object (late_ms, absent); `links` → `onLink`
+  per peer IP resolved by the nodemap; `status`; `error`.
+- `CassandraGossip` (the only other class importing Cassandra: `endpointStateMap`, `addLocalApplicationState`, `register`
+  of an `IEndpointStateChangeSubscriber` whose `onChange` only resolves the name and hands the value on,
+  `MessagingService.sendWithCallback(ECHO_REQ)`), `GossipView`/`NodeNames` (September's, the nodemap first — loopback
+  aliases all resolve to "localhost"), `OobScraper` and `EchoProber` (September's, feeding the core thread; the scraper
+  reads the **agent's** `/metrics` on `sigphi.agent_port`), `OverheadRecorder` (sig bytes against the gossip state, the
+  wrapper's dropped/errors/queue/latency counters, the agent's hook counts), `HttpStatus` (`/status`, `/health` on the
+  node's address only; test controls `/control/signature/on|off`, `/control/req_factor/<x>`, `/control/work/skip`),
+  `tools.FlatModel` (SPEC §7.4's "tiny synthetic model": flat curves at the median healthy level per node and field from
+  the recorded signatures, links from the recorded link lines, x100 = twice the median x_req, φ_stale's pooled baseline
+  from the signature ages, h = k ln 10; and the matching config.json).
+
+**§7.1 cassandra tests (`src/test`, 8 tests, all pass; `mvn -q test`, about 45 s):** compile against cassandra-all 4.1.9
+(the build); shadow mode forwards every `IFailureDetector` and MBean method to a mock inner in order and convicts nothing
+through the wrapper (the Gossiper's listener on the inner receives the stock `forceConviction` once); convict mode keeps the
+listeners, convicts a 60-s-silent node from Φ_stop at an interpret instant with the scripted clock, and `forceConviction`
+reaches the wrapper's listeners; `SlowVerdict` has no route to `convict()` (reflection over `ConvictPath` and the wrapper:
+`consider` takes `StopVerdict` only); every core input is written to the trace in consumption order (a mixed script of hb,
+interp, sig, link, work, scrape, probe, tick offered before and while the core thread runs: trace equals the offered
+sequence); robustness — with the core thread stopped, 10× the queue capacity offered from a gossip-like thread: every call
+returned (10,000 calls, slowest under 200 ms), exactly the capacity accepted and the excess dropped and counted by kind,
+the stock detector saw every call; with inputs that throw on every call, in both modes: every method returns the stock
+result, `wrapper_errors` counts each call by name, nothing propagates; a fake GossipView run with three nodes and one
+degrading peer (c3's CPU per request fivefold from interval 12): Φ_slow S on c3 named cpu, the others trusted, Φ_stop
+unmoved; the whole runtime against a fake GossipView and a fake agent for two real boundaries: hello then work at every
+boundary with the platform MBeans, the agent's sig published as X1 (48 characters) and fed to the core, the peers' X1
+consumed, links, ticks and samples, the peers' `/metrics` scraped and probed, `/health` ok and `/status` complete, the
+controls, and the hourly-rotated gzipped trace holding every kind.
+
+**First real bring-up (31 Oct 05:52 UTC, before the §7.4 driver):** three Cassandra 4.1.9 nodes on 127.0.0.1–3 with the
+adapter in `lib/` and `failure_detector` set, one agent per node — all three UN, `nodetool gossipinfo | grep -c X1` = 3
+with 48-character values ending `==`, every adapter `/health` ok (core thread alive, agent connected, dropped 0, errors 0),
+X1 received from both peers, Φ_stop φ ≈ 0.2 at the 1-s cadence, `model_missing` true as intended. One fix from it: the
+first work scheduler (fixed rate) could fire a few ms before the boundary (`late_ms` −14); replaced by one-shot tasks that
+never report before the boundary.
+
+## 2026-10-31 06:05 UTC — Step 4 paused at a safe point (the author needs the machine); how to resume
+
+**Done and committed.** EXPLORE-11 (plan `747ce92`, results `aa035d0`); the adapter, its 8 unit tests and the local3
+scripts (`6553d6a` and this commit). The runtime changes after `6553d6a` in this commit: the work report fires 20 ms after
+each boundary and never before it (one-shot tasks; the first fixed-rate scheduler gave `late_ms` −14); a missing model
+file is tolerated (Φ_stop, φ_stale and the baselines only, `model_missing` in the status) so the first local run can record
+the traces the flat model is fitted from; the test controls `/control/work/skip` and `/control/req_factor/<x>`; the
+`StopDetector.setThreshold` change in the core. The driver `sigphi/local3/run_7_4.py` (phases calib, p1–p6 for SPEC §7.4
+checks 1–6 and §7.6) and `throttle.py` are committed **untested beyond a syntax check and a partial dry run**.
+
+**Where §7.4 stopped.** The cluster bring-up worked (05:52 UTC entry above: three nodes UN, X1 on all three, adapters
+healthy, no drops or errors). The driver's first dry run (`--phases calib,p1 --calib-s 150`) found one script bug —
+`cluster.sh stop` returned before the JVMs had drained and `start` took the draining processes for the new ones — fixed in
+`cluster.sh` (stop waits on `pgrep -f "java.*node<i>/conf"` up to 90 s, start refuses while an old JVM lives, PIDs by the
+same pattern). The second dry run with the fix had only reached `restart: mode shadow run calib` when the stop came; no
+§7.4 check has produced a result yet. Nothing under `sigphi/tests/out/local3*` is a result. The cluster, the agents and the
+stress tool are stopped; the Cassandra distribution and the node directories stay at `/home/kt/cassandra-local/`
+(`dist/apache-cassandra-4.1.9`, `node{1,2,3}`; `node*/sigphi/<run>/` holds the traces of the bring-up and the aborted runs;
+no `model.json` yet).
+
+**What remains (SPEC §7.4 and §7.6), in order, from a fresh session:**
+1. `cd sigphi/core && mvn -q -DskipTests install; cd ../cassandra && mvn -q test` (8 tests) `&& mvn -q -DskipTests package`.
+2. `sigphi/local3/agents.sh start`, then the dry run `OUT=sigphi/tests/out/local3-dry python3 sigphi/local3/run_7_4.py
+   --phases calib,p1 --calib-s 150`; fix the driver until calib (flat model written to `/home/kt/cassandra-local/model.json`,
+   `config.json`) and p1 (X1 check, arrivals within 3 s, work per boundary, req against `nodetool tablestats`, one dropped
+   work → req absent) pass their own asserts.
+3. The full run, detached: `python3 sigphi/local3/run_7_4.py --phases calib,p1,p2,p3,p4,p5,p6 --calib-s 600 --throttle-s 1800
+   --stop-all` (about 90 minutes; `sigphi/tests/out/local3/{report.md,results.json,driver.log}`). p3's lateness measurement
+   uses `throttle.py` (SIGSTOP/SIGCONT duty cycle 0.2 at 100 ms) **because the container's cgroup v2 filesystem is
+   read-only** — to be reported as not matching SPEC §7.4's `cpu.max`; p5 uses `n_min 5, n_bin 5` so a 60-s suspicion can
+   adopt; p6 compares `replay-trace` of the p1 run with the live events line for line.
+4. Record the results in this log (what matched, what did not: cgroup, the shared kernel's `ss` table attributing other
+   nodes' sockets to every agent, the three nodes' identical system-level fields), add the §7.4/§7.6 lines to SPEC
+   "Changes", commit, `killtest/tools/backup.sh`.
+5. Then the final report of step 4 to the author.
