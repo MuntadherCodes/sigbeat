@@ -214,3 +214,68 @@ changed" column of EXPLORE-11 for the 18 non-network episodes.
 6. Count dropped raw lines in the agent, or say in the SPEC that the agent's writer has no drop counter.
 7. Record findings 8 and 9 in SPEC "Changes" (the `stale.k` fallback, `peer_min`'s ktlib default, the no-qualifying-bin
    case), and correct the test count and the three sentences of §5.
+
+## Confirmation of the fix round (3 November 2026, commits `5a974ef` … `5b0ba8e`)
+
+Method. A worktree at `ae1edaa` (the code before any fix) received each new test file, or — where a test uses an
+interface that did not exist before (findings 2, 4, 5, 6) — a probe written in the old API that asserts the same
+behaviour; every one was run there and at `5b0ba8e`. The nine diffs were read for anything beyond the findings. The two
+changes made after the local re-check were checked against `cassandra-all-4.1.9-sources.jar` (`Gossiper.java`,
+`FailureDetector.java`). One hazard of the confirmation itself: the old worktree's `mvn install` replaced the shared
+`sigphi-core` artefact in `~/.m2`, so the adapter suite at HEAD first ran against the old core (5 failures, 2 errors);
+after reinstalling HEAD's core the three suites pass: core 69, cassandra 11, agent 10.
+
+| # | Status | Evidence |
+| --- | --- | --- |
+| 1 | **Fixed as suggested** (first-record names rather than append; a dead writer's `.part` recovered; plain files appended) | `JsonlWriterRestartTest` (4): old code 4 failures ("5 of 605 lines"), new code passes. Local re-check: the killed life's two `.part` files recovered, no file shrunk across two restarts, last trace line 432 ms before the kill. Gap: `Trace.readLines` over a cut file has no unit test; its evidence is the re-check's replay of the recovered file (3,434 lines). |
+| 2 | **Fixed as suggested** (`MonotonicClock.Global.preciseTime`, ns constants, `tn` in the trace and the replay) | Probe `finding2_windowRunsOnNanoseconds`: old "expected 11000000000 but was 11000"; probe `finding2_replayUsesTn`: old "expected 3000700000 but was 3000"; the committed `StopDetectorTest`/`WrapperTest`/`TraceStateTest` tests do not compile against the old API and pass at HEAD. Re-check: core S within −4…0 ms of every DOWN line. |
+| 3 | **Fixed as suggested** | `LearningRebaseTest.shadowFollowsPhiSlowAloneNotStopOrStale`: old "expected 0 but was 9", new passes. Not exercised live (re-baselining off in the shadow run). |
+| 4 | **Fixed, with one correction after the re-check** (see below) | Probe `finding4_coreInputsExist`: the old core has none of the five inputs; `AdapterInputsTest` (3) and `AdapterEventsTest` pass at HEAD; `RuntimeWiringTest` on the old code: "expected init but was hb". Re-check: `remove`/`force` lines at both restarts, `hook_silent`/`agent_down` by the fake-agent test. |
+| 5 | **Fixed as suggested** | Probes in the old API: `finding5_convictionsKeyedByEndpoint` fails (a conviction reached the other endpoint), `finding5_noDnsOnTheAddressSide` fails ("expected 127.0.0.1 but was localhost"); `WrapperTest.convictionsAreKeyedByEndpointNotByName` passes at HEAD. |
+| 6 | **Fixed as suggested** | Probes: `finding6_guardFromConstructionAndInitLine` old "expected true but was false"; `finding6_listenerGetsUnscaledPhi` old "expected 32.67 but was 14.19" (scaled); new passes. Re-check: the clean shutdown's forced conviction S +1 ms from the DOWN line. |
+| 7 | **Fixed as suggested** | `test_health_reports_the_raw_writers_real_dropped_count`: old `ValueError` at `sigphi_agent.py:597` (the closed handle propagates); new passes. |
+| 8 | **Fixed** (`peer_min` 3) **and recorded** (`stale.k` 8 fallback, SPEC Changes) | `ConfigTest`: old "expected 3 but was 1"; new passes. No archive result changes: every configuration in use sets `peer_min` explicitly. |
+| 9 | **Recorded** in SPEC Changes (3 Nov, item 9) | Text only; the code is unchanged. |
+| 10 | **Recorded** in LOG (3 Nov, "Corrections of the record first") | The three sentences as asked: 57 tests, the step-3 headline's scope, the live attribution path. |
+
+**The two changes made after the local re-check, against Cassandra 4.1.9.**
+
+- *`remove(ep)` resets Φ_stop's window only.* `FailureDetector.remove` is `arrivalSamples.remove(ep)` and nothing else.
+  The Gossiper calls it in two places: `notifyFailureDetector` (`Gossiper.java:1355–1365`) on a generation change
+  **when the local state is not alive** ("this node was dead and the generation changed … clean the fd intervals for it
+  and relearn them"), immediately before `fd.report(endpoint)` of the new generation; and `evictFromMembership`
+  (`:652–658`) on a membership removal. The first version of the fix dropped the whole target, which on every restart
+  of a dead peer erased the monitor's capacity state and swallowed Φ_stop's S→T (a fresh target starts T): the first
+  re-check showed no T after either restart. The corrected `Core.onRemove` matches the stock exactly for the first
+  call site; for the second (eviction) the core keeps a target that will never be evaluated again (its pending
+  intervals age out of the expected set after `peer_expect_intervals`) — harmless, and a membership removal is outside
+  the campaigns' faults. Confirmed correct.
+- *`forceConviction(ep)` holds S until the next heartbeat.* The stock `forceConviction` (`FailureDetector.java`) hands
+  `getPhiConvictThreshold()` to every listener and keeps no state; its only caller is `Gossiper.markAsShutdown`
+  (`:612–631`), which calls `markDead` first (the DOWN line, `isAlive` false) and then `forceConviction`. The stock
+  node's `isAlive` then stays false until the next applied state of a newer generation (`handleMajorStateChange` →
+  `markAlive` → ECHO → `realMarkAlive`, the UP line). The core's flag is cleared by the first heartbeat of that
+  generation (`notifyFailureDetector` reports before `applyStateLocally` marks alive), so the core's T precedes
+  `realMarkAlive` by at most the ECHO round trip and follows it by at most one interpret: re-check +113 ms (clean) and
+  +991 ms (kill, where the T was the window's own verdict). The first version let the next interpret's φ override the
+  flag 60 ms after the DOWN line. Confirmed correct; the `stop` transition's scope `forced` marks the source.
+
+**Anything new, found by reading the nine diffs.**
+
+1. `hook_silent` counts a boundary as missed when `req_absent` is true as well as when `hook.absent` is true
+   (`SigPhiRuntime.java`, the `onSig` handler). `req_absent` is also true when the host *did* report but the four
+   counters were missing (the table's beans do not exist yet, `WorkCounters`), so `hook_silent` can be raised at a cold
+   start although the hook is not silent. Low; the agent's `hook.absent` alone is the SPEC's signal. Not changed here.
+2. The `init` trace line is written with the wrapper's clock suppliers at construction; a test that scripts the clocks
+   after construction gets an `init` instant on the real clock (the core thread's guard then starts from a meaningless
+   instant). Production and the two runtime tests use real clocks throughout; no effect on a deployment.
+3. `JsonlWriter.recoverParts` recovers every `<name>-*.jsonl.gz.part` in the directory at construction, so two adapters
+   pointed at one output directory would recover each other's open files. No configuration does that.
+4. `Trace.readLines` holds one trace file in memory (an hour's file, tens of MB); acceptable for the replayer.
+5. The LOG's sentence "each failed on the code before its fix" is loose for findings 2, 4 (wrapper), 5 and 6, whose
+   committed tests fail to *compile* against the old code; the probes above are the behavioural evidence.
+6. Finding 8 recorded `stale.k` 8 as the fallback; nothing in the archive replays or the local test depends on it.
+
+Verdict: the fix round closes findings 1–8 as suggested or acceptably otherwise, records 9 and 10, and the local
+re-check's two corrections are faithful to Cassandra 4.1.9. Residual items: 1 above (low), the `Trace.readLines` unit
+test gap, and the finding-3 path's lack of live exercise.
