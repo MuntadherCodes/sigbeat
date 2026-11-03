@@ -38,6 +38,7 @@ import java.util.TreeSet;
  */
 public final class Core {
     public static final double LN10 = Math.log(10.0);
+    public static final long NS_PER_MS = 1_000_000L;
     static final long NONE = Long.MIN_VALUE;
 
     /** One target (a peer node) as this monitor sees it. */
@@ -106,11 +107,14 @@ public final class Core {
     final TreeSet<Long> pendingG = new TreeSet<>();
     long lastTickMs = NONE;
     long droppedLate = 0, duplicates = 0, droppedLateLinks = 0, deadlineEvaluations = 0, partialEvaluations = 0, staleNoBaseline = 0;
+    long lateSource = 0, hookSilentCount = 0, agentDownCount = 0, removed = 0, forced = 0;
+    boolean hookSilent = false, agentDown = false;
     long rebaselines = 0, adoptedFields = 0, learnUpdates = 0;
 
     public Core(CoreConfig cfg, Config ktCfg, ModelFile model, String arm, String monitor, VerdictSink sink) {
         this.cfg = cfg; this.ktCfg = ktCfg; this.model = model; this.arm = arm; this.monitor = monitor; this.sink = sink;
-        this.stop = new StopDetector(cfg.stopSampleSize, cfg.stopInitialMs, cfg.stopMaxIntervalMs, cfg.stopMaxLocalPauseMs, cfg.stopThreshold);
+        // Φ_stop runs on monotonic nanoseconds (the adapter feeds Cassandra's preciseTime; a ms-only input is scaled by 1e6)
+        this.stop = new StopDetector(cfg.stopSampleSize, cfg.stopInitialMs * NS_PER_MS, cfg.stopMaxIntervalMs * NS_PER_MS, cfg.stopMaxLocalPauseMs * NS_PER_MS, cfg.stopThreshold);
         Map<String, ModelFile.Field> fields = model.arms.get(arm);
         if (fields == null) throw new IllegalArgumentException("arm not in the model: " + arm);
         for (String fid : cfg.judgedFields()) {
@@ -176,9 +180,21 @@ public final class Core {
 
     // ================================================================== inputs (SPEC 1.1)
 
-    /** A fresh heartbeat of the target at tMs: Φ_stop's window, the timing baselines, and φ_stale at arrival (S-A2a). */
-    public void onHeartbeat(String target, long tMs) {
-        stop.report(target, tMs);
+    /**
+     * The stock detector's construction instant on the monotonic clock (the trace's {@code init} line): the local-pause
+     * guard starts there, as {@code FailureDetector.lastInterpret} does (review finding 6).
+     */
+    public void onInit(long tMs, long tNs) { stop.initGuard(tNs); }
+
+    /** A fresh heartbeat of the target at tMs (wall clock, ms): Φ_stop's window on the same instant scaled to ns. */
+    public void onHeartbeat(String target, long tMs) { onHeartbeat(target, tMs, tMs * NS_PER_MS); }
+
+    /**
+     * A fresh heartbeat of the target: Φ_stop's window takes the monotonic instant {@code tNs} (what the adapter's
+     * synchronous window saw, review finding 2); the timing baselines and φ_stale take the wall-clock {@code tMs}.
+     */
+    public void onHeartbeat(String target, long tMs, long tNs) {
+        stop.report(target, tNs);
         Target t = target(target);
         if (t.stale.onArrival(tMs, t.newestBoundaryMs)) {
             sink.transition(new Records.Transition(target, tMs, "stale", t.stale.suspected() ? "T" : "S", t.stale.suspected() ? "S" : "T", t.stale.phi(), null, "unknown"));
@@ -189,10 +205,13 @@ public final class Core {
         }
     }
 
-    /** Cassandra asked for a liveness verdict (interpret): Φ_stop at this instant, exactly as the stock detector. */
-    public StopVerdict onInterpret(String target, long tMs) {
+    /** Cassandra asked for a liveness verdict (interpret) at tMs (wall clock, ms): Φ_stop on the same instant scaled to ns. */
+    public StopVerdict onInterpret(String target, long tMs) { return onInterpret(target, tMs, tMs * NS_PER_MS); }
+
+    /** Cassandra asked for a liveness verdict: Φ_stop at the monotonic instant {@code tNs}, exactly as the stock detector; {@code tMs} labels the verdict. */
+    public StopVerdict onInterpret(String target, long tMs, long tNs) {
         Target t = target(target);
-        StopVerdict v = stop.interpret(target, tMs);
+        StopVerdict v = stop.interpret(target, tNs, tMs);
         if (v == null) return null;
         boolean was = t.stopSuspected;
         t.stopPhi = v.phi;
@@ -218,6 +237,7 @@ public final class Core {
 
     /** A signature of the target received at tMs (the gossip X1 value, decoded). */
     public void onSignature(String target, long tMs, Signature s) {
+        for (int r = 0; r < 4; r++) if (s.ages[r] >= 2 && s.ages[r] != Signature.AGE_ABSENT) { lateSource++; break; }   // SPEC 3.4: late_source
         long boundary = Signature.boundaryFromStamp(s.stamp, tMs / 1000);
         long g = boundary / cfg.intervalS - 1;
         Table row = Quantities.rowFromSignature(s, cfg.clkTck);
@@ -255,6 +275,42 @@ public final class Core {
         PendingRow pr = t.rows.get(g);
         if (pr != null && pr.linkDone) { droppedLateLinks++; return; }
         t.linkObs.put(g, new LinkObs(tMs, rttMs, dRetrans, dSegs));
+    }
+
+    /** Cassandra removed the endpoint (SPEC 1.4): the target is dropped, its pending intervals and Φ_stop window with it; a later stamp starts it afresh. */
+    public void onRemove(String target, long tMs) {
+        Target t = targets.remove(target);
+        stop.remove(target);
+        removed++;
+        if (t == null) return;
+        for (Long g : t.rows.keySet()) { boolean other = false; for (Target o : targets.values()) if (o.rows.containsKey(g)) { other = true; break; } if (!other) pendingG.remove(g); }
+        sink.transition(new Records.Transition(target, tMs, "remove", "member", "removed", Double.NaN, null, null));
+    }
+
+    /** Cassandra forced a conviction of the endpoint (SPEC 1.4): the target is flagged — Φ_stop's state S until its next interpret says otherwise. */
+    public void onForceConviction(String target, long tMs) {
+        Target t = target(target);
+        forced++;
+        boolean was = t.stopSuspected;
+        t.stopSuspected = true;
+        if (!was) sink.transition(new Records.Transition(target, tMs, "stop", "T", "S", t.stopPhi, null, "forced"));
+    }
+
+    /** The adapter's hook silence (SPEC 1.2): two consecutive boundaries without the host's work report. Edge-triggered; the monitor is the target. */
+    public void onHookSilent(long tMs, boolean silent) {
+        if (silent == hookSilent) return;
+        hookSilent = silent;
+        if (silent) hookSilentCount++;
+        sink.transition(new Records.Transition(monitor, tMs, "hook_silent", silent ? "T" : "S", silent ? "S" : "T", Double.NaN, null, null));
+    }
+
+    /** The agent link went down or came back (SPEC 1.2, agent_down). Edge-triggered; the monitor is the target. */
+    public void onAgentLink(long tMs, boolean connected) {
+        boolean down = !connected;
+        if (down == agentDown) return;
+        agentDown = down;
+        if (down) agentDownCount++;
+        sink.transition(new Records.Transition(monitor, tMs, "agent_down", down ? "T" : "S", down ? "S" : "T", Double.NaN, null, null));
     }
 
     public void onScrape(String target, long tMs, boolean ok, Map<String, Double> metrics) {
@@ -701,6 +757,14 @@ public final class Core {
     /** Targets whose φ_stale has no frozen baseline (absent in the frozen setting). */
     public long staleNoBaseline() { return staleNoBaseline; }
     public long droppedLateLinks() { return droppedLateLinks; }
+    /** Signatures whose age nibble of a present resource was 2 s or more (SPEC 3.4). */
+    public long lateSource() { return lateSource; }
+    public long hookSilentCount() { return hookSilentCount; }
+    public long agentDownCount() { return agentDownCount; }
+    public boolean hookSilent() { return hookSilent; }
+    public boolean agentDown() { return agentDown; }
+    public long removed() { return removed; }
+    public long forced() { return forced; }
     public long deadlineEvaluations() { return deadlineEvaluations; }
     public long partialEvaluations() { return partialEvaluations; }
     public long rebaselines() { return rebaselines; }

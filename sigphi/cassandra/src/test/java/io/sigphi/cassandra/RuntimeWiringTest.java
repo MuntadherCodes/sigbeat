@@ -118,7 +118,10 @@ class RuntimeWiringTest {
         assertEquals(1, traces.size(), "one closed hourly trace file: " + traces);
         List<String> kinds = new ArrayList<>();
         try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(new GZIPInputStream(Files.newInputStream(traces.get(0))), StandardCharsets.UTF_8))) {
-            String line; while ((line = r.readLine()) != null) kinds.add(String.valueOf(Json.parseObject(line).get("k")));
+            String line; boolean hbHasTn = false;
+            while ((line = r.readLine()) != null) { Map<String, Object> m = Json.parseObject(line); kinds.add(String.valueOf(m.get("k"))); if ("hb".equals(m.get("k")) && m.get("tn") instanceof Number) hbHasTn = true; }
+            assertEquals("init", kinds.get(0), "the first trace line is the construction instant (review finding 6)");
+            assertTrue(hbHasTn, "hb lines carry the monotonic instant tn (review finding 2)");
         }
         for (String k : new String[]{"hb", "interp", "sig", "link", "tick", "scrape", "probe", "work", "agent"}) assertTrue(kinds.contains(k), "trace has " + k + ": " + kinds.stream().distinct().collect(java.util.stream.Collectors.toList()));
         List<Path> events = new ArrayList<>();

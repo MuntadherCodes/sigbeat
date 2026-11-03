@@ -96,4 +96,46 @@ class StopDetectorTest {
         assertFalse(cp.consider(p.interpret("z", 90_000)));
         assertFalse(cp.consider(null));
     }
+
+    /** Review finding 2: the core's window takes the monotonic ns instant; the ms instant only labels the verdict. */
+    @Test
+    void nanosecondInstantsFeedTheWindowAndMillisecondsLabelTheVerdict() {
+        TestWorld.Collector sink = new TestWorld.Collector();
+        Core core = TestWorld.core(TestWorld.defaults(9.5, 14.0), sink, 9.5, 14.0);
+        core.onHeartbeat("n2", 10_000, 10_000_400_000L);
+        core.onHeartbeat("n2", 11_000, 11_000_900_000L);              // 1,000,500,000 ns apart: learned (<= 2 s)
+        assertEquals(11_000_900_000L, core.stopDetector().window("n2").tLast(), "the window holds the ns instant, not the ms label");
+        assertEquals((2_000_000_000.0 + 1_000_500_000.0) / 2, core.stopDetector().window("n2").mean(), 0.0);
+        StopVerdict v = core.onInterpret("n2", 12_000, 12_000_000_000L);
+        assertEquals(12_000, v.tMs, "the verdict is labelled with the wall-clock ms");
+        double raw = 999_100_000.0 / ((2_000_000_000.0 + 1_000_500_000.0) / 2);
+        assertEquals(raw, v.phiRaw, 1e-12, "t / mean on the ns instants");
+        assertEquals(raw / Math.log(10), v.phi, 1e-12);
+        // the ms-only input is the same instant scaled by 1e6
+        Core c2 = TestWorld.core(TestWorld.defaults(9.5, 14.0), new TestWorld.Collector(), 9.5, 14.0);
+        c2.onHeartbeat("n2", 10_000); c2.onHeartbeat("n2", 11_000);
+        assertEquals(11_000L * Core.NS_PER_MS, c2.stopDetector().window("n2").tLast());
+    }
+
+    /** Review finding 6: the guard starts at the construction instant, as FailureDetector.lastInterpret = preciseTime.now(). */
+    @Test
+    void guardStartsAtConstructionAndListenersGetTheUnscaledPhi() {
+        StopDetector d = new StopDetector(1000, 2_000_000_000L, 2_000_000_000L, 5_000_000_000L, 8.0, 100_000_000_000L);
+        d.report("x", 101_000_000_000L); d.report("x", 102_000_000_000L);
+        StopVerdict first = d.interpret("x", 107_000_000_000L, 107_000);
+        assertTrue(first.pauseGuard, "7 s after construction without an interpret: the stock guard trips (diff > max_local_pause)");
+        StopDetector e = new StopDetector(1000, 2_000_000_000L, 2_000_000_000L, 5_000_000_000L, 8.0, 100_000_000_000L);
+        e.report("x", 101_000_000_000L); e.report("x", 102_000_000_000L);
+        assertFalse(e.interpret("x", 104_000_000_000L, 104_000).pauseGuard, "4 s after construction: no guard");
+        // the convict path hands the listener the unscaled t / mean, as FailureDetector.interpret does
+        ConvictPath cp = new ConvictPath();
+        java.util.List<Double> got = new java.util.ArrayList<>();
+        cp.register((t, phi) -> got.add(phi));
+        StopVerdict v = null;
+        for (long t = 103_000_000_000L; t <= 140_000_000_000L; t += 1_000_000_000L) v = e.interpret("x", t, t / 1_000_000L);
+        assertTrue(v.suspected);
+        assertTrue(cp.consider(v));
+        assertEquals(v.phiRaw, got.get(0), 0.0);
+        assertEquals(v.phi * Math.log(10), got.get(0), 1e-9, "unscaled = scaled × ln 10");
+    }
 }

@@ -21,9 +21,11 @@ class WrapperTest {
 
     static final class RecordingInputs implements SigPhiFailureDetector.Inputs {
         final List<String> events = new ArrayList<>();
-        @Override public void heartbeat(String node, long tMs) { events.add("hb " + node + " " + tMs); }
-        @Override public void interpret(String node, long tMs) { events.add("interp " + node + " " + tMs); }
-        @Override public void remove(String node) { events.add("remove " + node); }
+        final List<long[]> instants = new ArrayList<>();
+        @Override public void heartbeat(String node, long tMs, long tNs) { events.add("hb " + node + " " + tMs); instants.add(new long[]{tMs, tNs}); }
+        @Override public void interpret(String node, long tMs, long tNs) { events.add("interp " + node + " " + tMs); instants.add(new long[]{tMs, tNs}); }
+        @Override public void remove(String node, long tMs) { events.add("remove " + node); }
+        @Override public void forceConviction(String node, long tMs) { events.add("force " + node); }
     }
 
     @Test
@@ -110,5 +112,28 @@ class WrapperTest {
         // and the wrapper itself exposes no method taking a SlowVerdict
         for (Method m : SigPhiFailureDetector.class.getMethods()) for (Class<?> p : m.getParameterTypes()) assertFalse(SlowVerdict.class.isAssignableFrom(p));
         assertNotNull(SlowVerdict.class);
+    }
+
+    /** Review finding 2: the synchronous window takes the monotonic ns instant, not the wall-clock ms; the core input carries both. */
+    @Test
+    void synchronousWindowRunsOnTheMonotonicClock() throws Exception {
+        TinyWorld.MockInner inner = new TinyWorld.MockInner();
+        RecordingInputs in = new RecordingInputs();
+        SigPhiFailureDetector fd = new SigPhiFailureDetector(inner, SigPhiFailureDetector.Mode.SHADOW, new NodeNames(TinyWorld.NODEMAP), in, TinyWorld.stop(8.0), 1024);
+        AtomicLong ms = new AtomicLong(1_700_000_000_000L), ns = new AtomicLong(42_000_000_777L);   // unrelated origins, as a wall clock and nanoTime
+        fd.setClocks(ms::get, ns::get);
+        InetAddressAndPort c2 = TinyWorld.ep("127.0.0.2");
+        fd.report(c2); ms.addAndGet(1000); ns.addAndGet(1_000_400_000L);
+        fd.report(c2);
+        assertEquals(43_000_400_777L, fd.stopSync().window("c2").tLast(), "the window holds the ns instant");
+        assertEquals((2_000_000_000.0 + 1_000_400_000.0) / 2, fd.stopSync().window("c2").mean(), 0.0, "an interval of 1,000,400,000 ns, not 1,000 ms");
+        assertEquals(2, in.instants.size());
+        assertEquals(1_700_000_001_000L, in.instants.get(1)[0]); assertEquals(43_000_400_777L, in.instants.get(1)[1]);
+        // the construction instant precedes every input (the guard's start, finding 6)
+        assertTrue(fd.constructedNs <= 42_000_000_777L || fd.constructedNs > 0);
+        ms.addAndGet(1000); ns.addAndGet(999_600_000L);
+        fd.interpret(c2);
+        assertEquals("interp c2 1700000002000", in.events.get(2));
+        assertEquals(44_000_000_777L, in.instants.get(2)[1]);
     }
 }

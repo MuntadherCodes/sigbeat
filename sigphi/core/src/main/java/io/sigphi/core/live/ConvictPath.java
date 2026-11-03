@@ -19,10 +19,13 @@ public final class ConvictPath {
 
     public void unregister(Listener l) { listeners.remove(l); }
 
-    /** Deliver a conviction when, and only when, the stop verdict is suspected and not under the pause guard. */
+    /**
+     * Deliver a conviction when, and only when, the stop verdict is suspected and not under the pause guard. The
+     * listeners get the unscaled {@code t / mean}, as {@code FailureDetector.interpret} hands it (review finding 6).
+     */
     public boolean consider(StopVerdict v) {
         if (v == null || v.pauseGuard || !v.suspected) return false;
-        for (Listener l : listeners) l.convict(v.target, v.phi);
+        for (Listener l : listeners) l.convict(v.target, v.phiRaw);
         convictions++;
         return true;
     }

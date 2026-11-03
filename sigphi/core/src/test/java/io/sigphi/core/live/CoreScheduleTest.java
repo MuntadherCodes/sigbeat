@@ -127,8 +127,8 @@ class CoreScheduleTest {
         // the capacity phases never touch Φ_stop's window: only the 120 heartbeats are in it
         StopWindow w = c1.stopDetector().window("n3");
         assertEquals(120, w.count());
-        assertEquals(TestWorld.boundaryMs(g0 + 11) + 9250, w.tLast());
-        assertEquals((2000.0 + 119 * 1000.0) / 120, w.mean(), 0.0);
+        assertEquals((TestWorld.boundaryMs(g0 + 11) + 9250) * Core.NS_PER_MS, w.tLast(), "the window runs on nanoseconds");
+        assertEquals((2000.0 + 119 * 1000.0) / 120 * Core.NS_PER_MS, w.mean(), 0.0);
         // the CPU fault on n3 is detected and attributed to cpu, scope node
         SlowVerdict last = a.lastSlow("n3");
         assertTrue(last.suspected, "n3 suspected after the CPU step");

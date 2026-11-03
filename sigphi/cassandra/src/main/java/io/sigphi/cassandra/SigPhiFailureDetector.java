@@ -25,8 +25,11 @@ import org.apache.cassandra.locator.InetAddressAndPort;
  * <p>
  * <b>Shadow</b> (the campaigns): every IFailureDetector and MBean method is forwarded to the inner stock detector,
  * which keeps its listeners and convicts exactly as an unmodified node. Per {@code report()} and {@code interpret()}
- * the wrapper adds the synchronous call on its own Φ_stop detector (the core library's {@link StopDetector}, Cassandra's
- * constants in milliseconds) and one O(1) enqueue to the core thread, nothing else.
+ * the wrapper adds the synchronous call on its own Φ_stop detector (the core library's {@link StopDetector}, on the clock
+ * the stock detector reads — {@code MonotonicClock.Global.preciseTime}, nanoseconds — with Cassandra's constants in ns and
+ * the guard started at construction; review findings 2 and 6) and one O(1) enqueue to the core thread, nothing else. The
+ * enqueued input carries both the wall-clock ms label and the monotonic ns instant, so the core thread's Φ_stop and the
+ * replay run on the very instants the synchronous window saw.
  * <b>Convict</b> (one validation run): the wrapper keeps the listeners; {@code interpret()} applies the local-pause
  * guard, computes φ_time at this instant and convicts through the {@link ConvictPath} when it exceeds the threshold;
  * the inner detector has no listeners and cannot convict. Φ_slow never reaches a listener (ConvictPath accepts a
@@ -39,20 +42,25 @@ import org.apache.cassandra.locator.InetAddressAndPort;
 public final class SigPhiFailureDetector implements IFailureDetector, FailureDetectorMBean {
     public enum Mode { SHADOW, CONVICT }
 
-    /** Where the wrapper's inputs go: the core thread's queue in production; a test may substitute one that throws. */
+    /**
+     * Where the wrapper's inputs go: the core thread's queue in production; a test may substitute one that throws.
+     * {@code tMs} is the wall-clock label, {@code tNs} the monotonic instant the synchronous window saw (review finding 2).
+     */
     public interface Inputs {
-        void heartbeat(String node, long tMs);
-        void interpret(String node, long tMs);
-        void remove(String node);
+        void heartbeat(String node, long tMs, long tNs);
+        void interpret(String node, long tMs, long tNs);
+        void remove(String node, long tMs);
+        void forceConviction(String node, long tMs);
     }
 
     /** The production Inputs: O(1) offers to the core thread. */
     public static final class QueueInputs implements Inputs {
         private final CoreThread q;
         public QueueInputs(CoreThread q) { this.q = q; }
-        @Override public void heartbeat(String node, long tMs) { q.offer("hb", r -> r.onHeartbeat(node, tMs)); }
-        @Override public void interpret(String node, long tMs) { q.offer("interp", r -> r.onInterpret(node, tMs)); }
-        @Override public void remove(String node) { }
+        @Override public void heartbeat(String node, long tMs, long tNs) { q.offer("hb", r -> r.onHeartbeat(node, tMs, tNs)); }
+        @Override public void interpret(String node, long tMs, long tNs) { q.offer("interp", r -> r.onInterpret(node, tMs, tNs)); }
+        @Override public void remove(String node, long tMs) { q.offer("remove", r -> r.onRemove(node, tMs)); }
+        @Override public void forceConviction(String node, long tMs) { q.offer("force", r -> r.onForceConviction(node, tMs)); }
     }
 
     private final IFailureDetector inner;
@@ -70,12 +78,21 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
     private volatile Throwable lastError;
     final LatencyReservoir reportNs = new LatencyReservoir(), interpretNs = new LatencyReservoir();
     private volatile SigPhiRuntime runtime;
-    private volatile java.util.function.LongSupplier clock = System::currentTimeMillis;   // tests script the instants
+    private volatile java.util.function.LongSupplier wallMs = System::currentTimeMillis;     // the label of every input (logs, trace t)
+    private volatile java.util.function.LongSupplier monoNs = SigPhiFailureDetector::preciseNow;   // Φ_stop's instants: Cassandra's own clock
+    /** The construction instant: the stock detector's {@code lastInterpret} starts here (review finding 6). */
+    public final long constructedMs, constructedNs;
+
+    /** {@code MonotonicClock.Global.preciseTime.now()}, the clock {@code FailureDetector} reads; {@code System.nanoTime()} if Cassandra's clock cannot initialise (tests without a config). */
+    static long preciseNow() {
+        try { return org.apache.cassandra.utils.MonotonicClock.Global.preciseTime.now(); }
+        catch (Throwable t) { return System.nanoTime(); }
+    }
 
     /** Cassandra's constructor (FBUtilities.construct on the failure_detector name). */
     public SigPhiFailureDetector() {
         this(new FailureDetector(), modeFromProperties(), new NodeNames(System.getProperty("sigphi.nodemap")), null,
-             stopDetectorFromProperties(), Integer.getInteger("sigphi.queue.capacity", 65_536));
+             stopDetectorFromProperties(preciseNow()), Integer.getInteger("sigphi.queue.capacity", 65_536));
         Thread t = new Thread(() -> {
             try {
                 SigPhiRuntime.startWhenGossipIsUp(this);
@@ -97,6 +114,10 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
         this.stopSync = stop;
         this.coreThread = new CoreThread(queueCapacity);
         this.inputs = inputs != null ? inputs : new QueueInputs(coreThread);
+        this.constructedMs = wallMs.getAsLong(); this.constructedNs = monoNs.getAsLong();
+        // the first trace line: the construction instant, so the core thread's Φ_stop guard starts where the synchronous one does
+        final long cMs = constructedMs, cNs = constructedNs;
+        coreThread.offer("init", r -> r.init(cMs, cNs));
     }
 
     static Mode modeFromProperties() {
@@ -104,18 +125,22 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
         return m.equals("convict") ? Mode.CONVICT : Mode.SHADOW;
     }
 
-    /** Cassandra's constants (FailureDetector.java) in milliseconds, and its phi_convict_threshold unless -Dsigphi.phi_threshold overrides. */
-    static StopDetector stopDetectorFromProperties() {
+    /**
+     * Cassandra's constants (FailureDetector.java) in nanoseconds on its monotonic clock, its phi_convict_threshold
+     * unless -Dsigphi.phi_threshold overrides, and the guard started at the construction instant (review findings 2 and 6).
+     */
+    static StopDetector stopDetectorFromProperties(long constructedNs) {
         double thr = 8.0;
         String p = System.getProperty("sigphi.phi_threshold");
         if (p != null) thr = Double.parseDouble(p);
         else {
             try { thr = org.apache.cassandra.config.DatabaseDescriptor.getPhiConvictThreshold(); } catch (Throwable ignored) { }
         }
-        long initial = Long.getLong("cassandra.fd_initial_value_ms", 2000L);
-        long maxInterval = Long.getLong("cassandra.fd_max_interval_ms", 2000L);
-        long pause = Long.getLong("cassandra.max_local_pause_in_ms", 5000L);
-        return new StopDetector(1000, initial, maxInterval, pause, thr);
+        long ns = 1_000_000L;
+        long initial = Long.getLong("cassandra.fd_initial_value_ms", 2000L) * ns;
+        long maxInterval = Long.getLong("cassandra.fd_max_interval_ms", 2000L) * ns;
+        long pause = Long.getLong("cassandra.max_local_pause_in_ms", 5000L) * ns;
+        return new StopDetector(1000, initial, maxInterval, pause, thr, constructedNs);
     }
 
     // ------------------------------------------------------------------ names
@@ -139,11 +164,11 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
 
     @Override public void report(InetAddressAndPort ep) {
         long t0 = System.nanoTime();
-        long now = clock.getAsLong();
+        long ms = wallMs.getAsLong(), ns = monoNs.getAsLong();
         try {
             String n = name(ep);
-            stopSync.report(n, now);
-            inputs.heartbeat(n, now);
+            stopSync.report(n, ns);
+            inputs.heartbeat(n, ms, ns);
         } catch (Throwable t) {
             err("report", t);
         } finally {
@@ -154,11 +179,11 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
 
     @Override public void interpret(InetAddressAndPort ep) {
         long t0 = System.nanoTime();
-        long now = clock.getAsLong();
+        long ms = wallMs.getAsLong(), ns = monoNs.getAsLong();
         try {
             String n = name(ep);
-            StopVerdict v = stopSync.interpret(n, now);
-            inputs.interpret(n, now);
+            StopVerdict v = stopSync.interpret(n, ns, ms);
+            inputs.interpret(n, ms, ns);
             if (mode == Mode.CONVICT && v != null) convictPath.consider(v);
         } catch (Throwable t) {
             err("interpret", t);
@@ -172,7 +197,7 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
         try {
             String n = name(ep);
             stopSync.remove(n);
-            inputs.remove(n);
+            inputs.remove(n, wallMs.getAsLong());
         } catch (Throwable t) {
             err("remove", t);
         }
@@ -180,9 +205,11 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
     }
 
     @Override public void forceConviction(InetAddressAndPort ep) {
-        if (mode == Mode.CONVICT) {
-            try { convictPath.force(name(ep), stopSync.threshold()); } catch (Throwable t) { err("forceConviction", t); }
-        }
+        try {
+            String n = name(ep);
+            if (mode == Mode.CONVICT) convictPath.force(n, stopSync.threshold());
+            inputs.forceConviction(n, wallMs.getAsLong());
+        } catch (Throwable t) { err("forceConviction", t); }
         inner.forceConviction(ep);
     }
 
@@ -228,7 +255,10 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
     public IFailureDetector inner() { return inner; }
     public Throwable lastError() { return lastError; }
     public void setInputs(Inputs in) { this.inputs = in; }
-    void setClock(java.util.function.LongSupplier c) { this.clock = c; }
+    /** Tests: one scripted ms clock; the monotonic instants are the same values in ns. */
+    void setClock(java.util.function.LongSupplier c) { this.wallMs = c; this.monoNs = () -> c.getAsLong() * 1_000_000L; }
+    /** Tests: separate wall-clock ms and monotonic ns suppliers. */
+    void setClocks(java.util.function.LongSupplier ms, java.util.function.LongSupplier ns) { this.wallMs = ms; this.monoNs = ns; }
     public Map<InetAddressAndPort, String> nameCache() { return nameCache; }
     void setRuntime(SigPhiRuntime rt) { this.runtime = rt; }
     public SigPhiRuntime runtime() { return runtime; }

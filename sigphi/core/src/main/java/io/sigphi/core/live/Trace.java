@@ -20,8 +20,10 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * Exact replay (SPEC.md 1.1): {@link Recorder} wraps a core and writes every input, in the order it is consumed,
- * as trace.jsonl lines (hb, interp, sig, row, link, tick, scrape, probe); {@link #replay} feeds such lines to a
- * fresh core in recorded order, never re-sorted, so the replayed verdicts are the live ones (SPEC 7.6).
+ * as trace.jsonl lines (init, hb, interp, sig, row, link, tick, scrape, probe); {@link #replay} feeds such lines to a
+ * fresh core in recorded order, never re-sorted, so the replayed verdicts are the live ones (SPEC 7.6). {@code hb} and
+ * {@code interp} lines carry {@code t} (wall ms, the label) and {@code tn} (the monotonic ns instant the adapter's
+ * synchronous Φ_stop window saw; absent in a replay-raw trace, where the ms instant scaled by 1e6 is used).
  */
 public final class Trace {
     private Trace() {}
@@ -40,7 +42,21 @@ public final class Trace {
             return m;
         }
 
+        /** The stock detector's construction instant: wall ms and monotonic ns (the guard's start; review finding 6). */
+        public void init(long tMs, long tNs) { Map<String, Object> m = line("init", tMs, null); m.put("tn", tNs); w.write(tMs, m); core.onInit(tMs, tNs); }
+
         public void onHeartbeat(String target, long tMs) { w.write(tMs, line("hb", tMs, target)); core.onHeartbeat(target, tMs); }
+
+        /** A heartbeat with the monotonic instant the adapter's synchronous window saw ({@code tn}, review finding 2) and the gossip generation and version (audit). */
+        public void onHeartbeat(String target, long tMs, long tNs, long generation, long version) {
+            Map<String, Object> m = line("hb", tMs, target); m.put("tn", tNs); m.put("gen", generation); m.put("ver", version); w.write(tMs, m);
+            core.onHeartbeat(target, tMs, tNs);
+        }
+
+        public void onHeartbeat(String target, long tMs, long tNs) {
+            Map<String, Object> m = line("hb", tMs, target); m.put("tn", tNs); w.write(tMs, m);
+            core.onHeartbeat(target, tMs, tNs);
+        }
 
         /** A heartbeat with the gossip generation and version it carried (recorded for audit; the core needs only the instant). */
         public void onHeartbeat(String target, long tMs, long generation, long version) {
@@ -49,6 +65,11 @@ public final class Trace {
         }
 
         public StopVerdict onInterpret(String target, long tMs) { w.write(tMs, line("interp", tMs, target)); return core.onInterpret(target, tMs); }
+
+        public StopVerdict onInterpret(String target, long tMs, long tNs) {
+            Map<String, Object> m = line("interp", tMs, target); m.put("tn", tNs); w.write(tMs, m);
+            return core.onInterpret(target, tMs, tNs);
+        }
 
         /** The gossip X1 value as received, with the decoded fields and the reconstructed boundary (SPEC 1.1). */
         public void onSignature(String target, long tMs, String b64) {
@@ -82,6 +103,16 @@ public final class Trace {
         }
 
         public void tick(long tMs) { w.write(tMs, line("tick", tMs, null)); core.tick(tMs); }
+
+        /** Cassandra's remove(ep) and forceConviction(ep), forwarded to the core (SPEC 1.4). */
+        public void onRemove(String target, long tMs) { w.write(tMs, line("remove", tMs, target)); core.onRemove(target, tMs); }
+
+        public void onForceConviction(String target, long tMs) { w.write(tMs, line("force", tMs, target)); core.onForceConviction(target, tMs); }
+
+        /** The adapter's observation of its own hook (two consecutive misses) and agent link, as core inputs so the replay carries them (SPEC 1.2). */
+        public void onHookSilent(long tMs, boolean silent) { Map<String, Object> m = line("hook", tMs, null); m.put("silent", silent); w.write(tMs, m); core.onHookSilent(tMs, silent); }
+
+        public void onAgentLink(long tMs, boolean connected) { Map<String, Object> m = line("agent_link", tMs, null); m.put("connected", connected); w.write(tMs, m); core.onAgentLink(tMs, connected); }
 
         public void onScrape(String target, long tMs, boolean ok, Map<String, Double> metrics) {
             Map<String, Object> m = line("scrape", tMs, target); m.put("ok", ok); m.put("metrics", metrics); w.write(tMs, m);
@@ -142,9 +173,11 @@ public final class Trace {
                     }
                     long t = Json.asLong(m.get("t"));
                     String target = Json.asString(m.get("target"));
+                    Object tn = m.get("tn");
                     switch (String.valueOf(m.get("k"))) {
-                        case "hb": core.onHeartbeat(target, t); break;
-                        case "interp": core.onInterpret(target, t); break;
+                        case "init": core.onInit(t, tn == null ? t * Core.NS_PER_MS : Json.asLong(tn)); break;
+                        case "hb": if (tn == null) core.onHeartbeat(target, t); else core.onHeartbeat(target, t, Json.asLong(tn)); break;
+                        case "interp": if (tn == null) core.onInterpret(target, t); else core.onInterpret(target, t, Json.asLong(tn)); break;
                         case "sig": { Signature s = Signature.decodeBase64(Json.asString(m.get("b64"))); if (s != null) core.onSignature(target, t, s); break; }
                         case "row": {
                             Map<String, Object> cols = (Map<String, Object>) m.get("cols");
@@ -155,6 +188,10 @@ public final class Trace {
                         }
                         case "link": core.onLink(target, t, Json.asLong(m.get("g")), d(m.get("rtt_ms")), d(m.get("d_retrans")), d(m.get("d_segs"))); break;
                         case "tick": core.tick(t); break;
+                        case "remove": core.onRemove(target, t); break;
+                        case "force": core.onForceConviction(target, t); break;
+                        case "hook": core.onHookSilent(t, Json.asBool(m.get("silent"), false)); break;
+                        case "agent_link": core.onAgentLink(t, Json.asBool(m.get("connected"), true)); break;
                         case "scrape": {
                             Map<String, Double> metrics = new LinkedHashMap<>();
                             Object mo = m.get("metrics");

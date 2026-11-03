@@ -48,6 +48,8 @@ public final class StateFile {
         counters.put("dropped_late", core.droppedLate); counters.put("duplicates", core.duplicates); counters.put("dropped_late_links", core.droppedLateLinks);
         counters.put("deadline_evaluations", core.deadlineEvaluations); counters.put("partial_evaluations", core.partialEvaluations); counters.put("stale_no_baseline", core.staleNoBaseline);
         counters.put("rebaselines", core.rebaselines); counters.put("adopted_fields", core.adoptedFields); counters.put("learn_updates", core.learnUpdates);
+        counters.put("late_source", core.lateSource); counters.put("hook_silent", core.hookSilentCount); counters.put("agent_down", core.agentDownCount); counters.put("removed", core.removed); counters.put("forced", core.forced);
+        root.put("hook_silent_now", core.hookSilent); root.put("agent_down_now", core.agentDown);
         root.put("counters", counters);
         Map<String, Object> stop = new LinkedHashMap<>();
         stop.put("last_interpret", core.stop.lastInterpret()); stop.put("last_pause", core.stop.lastPause()); stop.put("started", core.stop.started());
@@ -107,6 +109,9 @@ public final class StateFile {
         core.droppedLate = lng(counters.get("dropped_late")); core.deadlineEvaluations = lng(counters.get("deadline_evaluations"));
         core.duplicates = lngOr(counters.get("duplicates"), 0); core.droppedLateLinks = lngOr(counters.get("dropped_late_links"), 0); core.partialEvaluations = lngOr(counters.get("partial_evaluations"), 0);
         core.rebaselines = lng(counters.get("rebaselines")); core.adoptedFields = lng(counters.get("adopted_fields")); core.learnUpdates = lng(counters.get("learn_updates"));
+        core.lateSource = lngOr(counters.get("late_source"), 0); core.hookSilentCount = lngOr(counters.get("hook_silent"), 0); core.agentDownCount = lngOr(counters.get("agent_down"), 0);
+        core.removed = lngOr(counters.get("removed"), 0); core.forced = lngOr(counters.get("forced"), 0);
+        core.hookSilent = Boolean.TRUE.equals(root.get("hook_silent_now")); core.agentDown = Boolean.TRUE.equals(root.get("agent_down_now"));
         Map<String, Object> stop = (Map<String, Object>) root.get("stop");
         core.stop.restoreGuard(lng(stop.get("last_interpret")), lng(stop.get("last_pause")), Boolean.TRUE.equals(stop.get("started")));
         for (Map.Entry<String, Object> e : ((Map<String, Object>) stop.get("windows")).entrySet()) {

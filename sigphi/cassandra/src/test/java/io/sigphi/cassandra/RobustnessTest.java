@@ -35,17 +35,18 @@ class RobustnessTest {
         assertTrue(!gossipLike.isAlive(), "every call returned within the test's bound");
         assertTrue(wall < 10_000, "10,000 calls took " + wall + " ms");
         assertTrue(maxNs.get() < 200_000_000L, "the slowest single call took " + maxNs.get() / 1e6 + " ms");
-        assertEquals(capacity, fd.coreThread().accepted(), "the queue holds exactly its capacity");
-        assertEquals(offers - capacity, fd.coreThread().droppedTotal(), "the excess is dropped and counted");
-        assertEquals(offers - capacity, fd.coreThread().droppedByKind().getOrDefault("hb", 0L) + fd.coreThread().droppedByKind().getOrDefault("interp", 0L));
+        assertEquals(capacity, fd.coreThread().accepted(), "the queue holds exactly its capacity (the construction's init line took the first slot)");
+        assertEquals(offers - (capacity - 1), fd.coreThread().droppedTotal(), "the excess is dropped and counted");
+        assertEquals(offers - (capacity - 1), fd.coreThread().droppedByKind().getOrDefault("hb", 0L) + fd.coreThread().droppedByKind().getOrDefault("interp", 0L));
         assertEquals(offers, inner.calls.size(), "the stock detector still saw every call");
         assertEquals(0, fd.wrapperErrorsTotal());
     }
 
     static final class ThrowingInputs implements SigPhiFailureDetector.Inputs {
-        @Override public void heartbeat(String node, long tMs) { throw new IllegalStateException("core down"); }
-        @Override public void interpret(String node, long tMs) { throw new IllegalStateException("core down"); }
-        @Override public void remove(String node) { throw new IllegalStateException("core down"); }
+        @Override public void heartbeat(String node, long tMs, long tNs) { throw new IllegalStateException("core down"); }
+        @Override public void interpret(String node, long tMs, long tNs) { throw new IllegalStateException("core down"); }
+        @Override public void remove(String node, long tMs) { throw new IllegalStateException("core down"); }
+        @Override public void forceConviction(String node, long tMs) { throw new IllegalStateException("core down"); }
     }
 
     @Test

@@ -92,7 +92,8 @@ public final class TinyWorld {
 
     public static InetAddressAndPort ep(String ip) throws Exception { return InetAddressAndPort.getByAddress(InetAddress.getByName(ip)); }
 
-    public static StopDetector stop(double threshold) { return new StopDetector(1000, 2000, 2000, 5000, threshold); }
+    /** The wrapper's synchronous detector in the test: Cassandra's constants in ns (the tests' scripted ms clocks are scaled by the wrapper). */
+    public static StopDetector stop(double threshold) { return new StopDetector(1000, 2_000_000_000L, 2_000_000_000L, 5_000_000_000L, threshold); }
 
     /** A stock-detector stand-in that records every call and answers with fixed values. */
     public static final class MockInner implements IFailureDetector, FailureDetectorMBean {
