@@ -107,6 +107,10 @@ public final class SigPhiRuntime {
     private final long startedMs = System.currentTimeMillis();
     private boolean modelMissing = false;
     private final AtomicBoolean skipNextWork = new AtomicBoolean(false);
+    /** SPEC 1.2: consecutive boundaries whose signature carried no work report; two in a row raise hook_silent (review finding 4). */
+    private volatile int consecutiveAbsent = 0;
+    private volatile boolean hookSilent = false;
+    static final int HOOK_SILENT_AFTER = 2;
 
     /** The bootstrap thread of the public constructor: wait for gossip, then start against the real Gossiper. */
     static void startWhenGossipIsUp(SigPhiFailureDetector fd) throws Exception {
@@ -274,7 +278,12 @@ public final class SigPhiRuntime {
             Object sObj = m.get("s");
             if (sObj instanceof Number) lastSigS = ((Number) sObj).longValue();
             Object hook = m.get("hook");
-            if (hook instanceof Map) { @SuppressWarnings("unchecked") Map<String, Object> h = (Map<String, Object>) hook; lastHook = h; }
+            boolean absent = Boolean.TRUE.equals(m.get("req_absent"));
+            if (hook instanceof Map) { @SuppressWarnings("unchecked") Map<String, Object> h = (Map<String, Object>) hook; lastHook = h; absent = absent || Boolean.TRUE.equals(h.get("absent")); }
+            // hook_silent (SPEC 1.2): two consecutive boundaries without the host's report; back once a report is matched again
+            consecutiveAbsent = absent ? consecutiveAbsent + 1 : 0;
+            boolean silentNow = consecutiveAbsent >= HOOK_SILENT_AFTER;
+            if (silentNow != hookSilent) { hookSilent = silentNow; final boolean sv = silentNow; fd.coreThread().offer("hook", r -> r.onHookSilent(now, sv)); }
             if (publishing.get()) {
                 try { gossip.publishX1(b64); } catch (Throwable t) { publishErrors.increment(); }
             }
@@ -304,6 +313,9 @@ public final class SigPhiRuntime {
 
         @Override public void onStatus(Map<String, Object> m, long now) { agentStatus = m; }
         @Override public void onError(Map<String, Object> m, long now) { agentErrors.increment(); }
+        /** SPEC 1.2: agent_down is logged (as a core input, so the replay carries it) and the link reconnects with a 1-s backoff (AgentLink). */
+        @Override public void onDisconnected(long now) { fd.coreThread().offer("agent_link", r -> r.onAgentLink(now, false)); }
+        @Override public void onConnected(long now) { fd.coreThread().offer("agent_link", r -> r.onAgentLink(now, true)); }
     }
 
     static double num(Object o) { return o instanceof Number ? ((Number) o).doubleValue() : Double.NaN; }
@@ -332,6 +344,8 @@ public final class SigPhiRuntime {
         c.put("dropped_late", core.droppedLate()); c.put("duplicates", core.duplicates()); c.put("dropped_late_links", core.droppedLateLinks());
         c.put("deadline_evaluations", core.deadlineEvaluations()); c.put("partial_evaluations", core.partialEvaluations());
         c.put("rebaselines", core.rebaselines()); c.put("learn_updates", core.learnUpdates()); c.put("stale_no_baseline", core.staleNoBaseline());
+        c.put("late_source", core.lateSource()); c.put("hook_silent", core.hookSilent()); c.put("hook_silent_count", core.hookSilentCount());
+        c.put("agent_down", core.agentDown()); c.put("agent_down_count", core.agentDownCount()); c.put("removed", core.removed()); c.put("forced", core.forced());
         c.put("pending_intervals", core.pendingIntervals()); c.put("slow_verdicts", sink.slowVerdicts()); c.put("stop_verdicts", sink.stopVerdicts());
         c.put("convictions", fd.convictPath().convictions()); c.put("x1_received", x1Received.sum());
         m.put("core", c);

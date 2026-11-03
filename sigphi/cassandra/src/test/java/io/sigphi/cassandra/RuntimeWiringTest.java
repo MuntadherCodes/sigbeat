@@ -115,18 +115,22 @@ class RuntimeWiringTest {
         Path out = tmp.resolve("out");
         List<Path> traces = new ArrayList<>();
         try (var ds = Files.newDirectoryStream(out, "trace-*.jsonl.gz")) { for (Path x : ds) traces.add(x); }
-        assertEquals(1, traces.size(), "one closed hourly trace file: " + traces);
+        java.util.Collections.sort(traces);
+        assertTrue(traces.size() >= 1 && traces.size() <= 2, "one closed trace file, two when the wall clock crossed an hour during the run: " + traces);
         List<String> kinds = new ArrayList<>();
-        try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(new GZIPInputStream(Files.newInputStream(traces.get(0))), StandardCharsets.UTF_8))) {
-            String line; boolean hbHasTn = false;
-            while ((line = r.readLine()) != null) { Map<String, Object> m = Json.parseObject(line); kinds.add(String.valueOf(m.get("k"))); if ("hb".equals(m.get("k")) && m.get("tn") instanceof Number) hbHasTn = true; }
-            assertEquals("init", kinds.get(0), "the first trace line is the construction instant (review finding 6)");
-            assertTrue(hbHasTn, "hb lines carry the monotonic instant tn (review finding 2)");
+        boolean hbHasTn = false;
+        for (Path tp : traces) {
+            try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(new GZIPInputStream(Files.newInputStream(tp)), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = r.readLine()) != null) { Map<String, Object> m = Json.parseObject(line); kinds.add(String.valueOf(m.get("k"))); if ("hb".equals(m.get("k")) && m.get("tn") instanceof Number) hbHasTn = true; }
+            }
         }
+        assertEquals("init", kinds.get(0), "the first trace line is the construction instant (review finding 6)");
+        assertTrue(hbHasTn, "hb lines carry the monotonic instant tn (review finding 2)");
         for (String k : new String[]{"hb", "interp", "sig", "link", "tick", "scrape", "probe", "work", "agent"}) assertTrue(kinds.contains(k), "trace has " + k + ": " + kinds.stream().distinct().collect(java.util.stream.Collectors.toList()));
         List<Path> events = new ArrayList<>();
         try (var ds = Files.newDirectoryStream(out, "events-*.jsonl.gz")) { for (Path x : ds) events.add(x); }
-        assertEquals(1, events.size());
+        assertTrue(events.size() >= 1 && events.size() <= 2, String.valueOf(events));
         assertTrue(Files.exists(out.resolve("oob.jsonl")) && Files.exists(out.resolve("echo.jsonl")) && Files.exists(out.resolve("overhead.jsonl")));
         assertTrue(Files.size(out.resolve("oob.jsonl")) > 0, "the peers' /metrics were scraped");
         assertTrue(Files.size(out.resolve("echo.jsonl")) > 0, "the peers were probed");

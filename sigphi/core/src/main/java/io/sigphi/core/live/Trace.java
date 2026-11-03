@@ -4,9 +4,7 @@ import io.sigphi.core.Json;
 import io.sigphi.core.codec.Signature;
 import io.sigphi.core.data.Table;
 import io.sigphi.core.io.JsonlWriter;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -148,21 +146,41 @@ public final class Trace {
         return out;
     }
 
+    /**
+     * The lines of one trace file. A file left by a killed writer has no gzip trailer: GZIPInputStream throws EOFException
+     * at the cut, and a reader that decodes on the fly loses the chunk it was decoding, so the bytes are drained first
+     * (every byte before the cut counts) and split into lines afterwards.
+     */
+    public static List<String> readLines(Path p) throws IOException {
+        boolean gz = p.toString().endsWith(".gz") || p.toString().endsWith(".gz.part");
+        byte[] bytes;
+        if (!gz) bytes = Files.readAllBytes(p);
+        else {
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            try (GZIPInputStream in = new GZIPInputStream(Files.newInputStream(p), 1 << 16)) {
+                byte[] b = new byte[1 << 16];
+                int n;
+                while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+            } catch (java.io.EOFException cut) {
+                // the writer died before closing the file: everything inflated so far is kept
+            }
+            bytes = buf.toByteArray();
+        }
+        List<String> out = new ArrayList<>();
+        int start = 0;
+        for (int i = 0; i < bytes.length; i++) {
+            if (bytes[i] == '\n') { out.add(new String(bytes, start, i - start, StandardCharsets.UTF_8)); start = i + 1; }
+        }
+        if (start < bytes.length) out.add(new String(bytes, start, bytes.length - start, StandardCharsets.UTF_8));   // a last line cut by the kill: parsed if whole, skipped if not
+        return out;
+    }
+
     /** Feed recorded lines to the core in recorded order. Returns the number of lines applied. */
     @SuppressWarnings("unchecked")
     public static long replay(Core core, List<Path> files) throws IOException {
         long n = 0;
         for (Path p : files) {
-            boolean gz = p.toString().endsWith(".gz") || p.toString().endsWith(".gz.part");
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(gz ? new GZIPInputStream(Files.newInputStream(p)) : Files.newInputStream(p), StandardCharsets.UTF_8))) {
-                String line;
-                while (true) {
-                    try {
-                        line = r.readLine();
-                    } catch (java.io.EOFException e) {
-                        break;          // a file left by a killed writer: no gzip trailer; every line before the cut was read
-                    }
-                    if (line == null) break;
+            for (String line : readLines(p)) {
                     line = line.trim();
                     if (line.isEmpty()) continue;
                     Map<String, Object> m;
@@ -204,7 +222,6 @@ public final class Trace {
                         default: break;
                     }
                     n++;
-                }
             }
         }
         return n;

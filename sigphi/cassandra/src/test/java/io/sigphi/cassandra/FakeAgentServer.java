@@ -24,21 +24,29 @@ public final class FakeAgentServer implements Runnable {
     public volatile int connections = 0;
     public volatile long lastReqSent = -1;
     private volatile boolean running = true;
+    private volatile Socket current;
     private final Thread thread;
 
-    public FakeAgentServer() throws Exception {
-        server = new ServerSocket(0, 2, InetAddress.getByName("127.0.0.1"));
+    /** Answer every work with a signature whose req is absent (the host's report "missed", SPEC 1.2). */
+    public volatile boolean absentWork = false;
+
+    public FakeAgentServer() throws Exception { this(0); }
+
+    public FakeAgentServer(int port) throws Exception {
+        server = new ServerSocket(port, 2, InetAddress.getByName("127.0.0.1"));
         thread = new Thread(this, "fake-agent");
         thread.setDaemon(true);
     }
 
     public int port() { return server.getLocalPort(); }
     public void start() { thread.start(); }
-    public void stop() { running = false; try { server.close(); } catch (Exception ignored) { } }
+    /** Stop as a dying agent does: the listening socket and the open connection both go. */
+    public void stop() { running = false; try { server.close(); } catch (Exception ignored) { } Socket c = current; if (c != null) { try { c.close(); } catch (Exception ignored) { } } }
 
     @Override public void run() {
         while (running) {
             try (Socket c = server.accept()) {
+                current = c;
                 connections++;
                 BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8));
                 OutputStream out = c.getOutputStream();
@@ -55,8 +63,11 @@ public final class FakeAgentServer implements Runnable {
                         if (cr instanceof Number) { q[0] = ((Number) cr).doubleValue(); lastReqSent = (long) q[0]; }
                         Map<String, Object> sig = new LinkedHashMap<>();
                         sig.put("k", "sig"); sig.put("s", s); sig.put("g", s / 10 - 1); sig.put("b64", TinyWorld.b64(s, q)); sig.put("dt_ms", 10000);
-                        sig.put("valid", true); sig.put("req_absent", false);
-                        Map<String, Object> hook = new LinkedHashMap<>(); hook.put("late_ms", 42.0); hook.put("absent", false); hook.put("deadline_ms", 3000);
+                        boolean absent = absentWork;
+                        if (absent) q[0] = Double.NaN;
+                        sig.put("b64", TinyWorld.b64(s, q));
+                        sig.put("valid", true); sig.put("req_absent", absent);
+                        Map<String, Object> hook = new LinkedHashMap<>(); hook.put("late_ms", absent ? null : 42.0); hook.put("absent", absent); hook.put("deadline_ms", 3000);
                         sig.put("hook", hook);
                         write(out, sig);
                         Map<String, Object> links = new LinkedHashMap<>();
