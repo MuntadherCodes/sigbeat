@@ -1231,3 +1231,24 @@ the target's next heartbeat, as `isAlive` stays false until the next applied sta
 **Not covered by the re-check:** the shadow gate (finding 3) runs only with `rebase.enabled`, off in this shadow run;
 its evidence is the unit test. Nothing in `detector/`, `analysis/`, `killtest/` or any registered file changed; no cloud,
 nothing pushed. Bundle: `killtest/tools/backup.sh` after the docs commit (path in the day's report).
+
+## 2026-11-03 — After the confirmation (`REVIEW-sigphi.md` "Confirmation", `868ca28`): two residual items and a record
+
+- **`hook_silent` fires only when the host's work message was missing.** `SigPhiRuntime.workMissing(sig)` reads the
+  agent's `hook.absent` alone; `req_absent` (a report that arrived without the table's counters, or none) is counted on
+  its own as `req_absent_count` in the agent summary of `/status`. The fix round's version had counted `req_absent` as a
+  miss too, so a cold start before the keyspace exists could have raised `hook_silent` with the hook alive. Test:
+  `HookSilenceRuleTest`.
+- **The trace reader over a killed writer's file has a unit test**: `TraceCutFileTest` writes 3,000 ticks through a
+  rotating writer, flushes without closing, truncates the file inside the last deflate block, and asserts that
+  `Trace.readLines`/`Trace.replay` apply every whole line (at most the cut line skipped; the chunk being decoded at the
+  cut not lost) and that the recovered `.jsonl.gz` reads the same.
+- **Record.** The committed tests of the fix round for findings 2, 4 (the wrapper's inputs) 5 and 6 use interfaces that
+  did not exist before the fix (`onHeartbeat(target, tMs, tNs)`, `phiRaw`, the six-argument `StopDetector`,
+  `setClocks`, `Inputs.forceConviction`, `FakeAgentServer(port)`), so against the old code they do not compile rather
+  than fail; the behavioural evidence that the old code was wrong is the reviewer's probes in the old API, recorded in
+  the "Confirmation" section (window in ms not ns, replay ignoring `tn`, no guard from an `init` line, the scaled φ to
+  listeners, a conviction at the other endpoint, "localhost" for 127.0.0.1). The entry of this date above said "each
+  failed on the code before its fix"; read it with this qualification.
+
+Suites: core 70, cassandra 12, agent 10, all passing. No cloud, nothing pushed in this step.

@@ -104,6 +104,8 @@ public final class SigPhiRuntime {
     private volatile Map<String, Object> agentStatus = Collections.emptyMap();
     private volatile Map<String, Object> status = Collections.emptyMap();
     private final LongAdder publishErrors = new LongAdder(), agentErrors = new LongAdder(), x1Received = new LongAdder(), sigsFromAgent = new LongAdder(), linksFromAgent = new LongAdder(), workSent = new LongAdder(), workSkipped = new LongAdder();
+    /** Signatures whose req was absent for any reason (a missed report, or a report without the table's counters): counted on its own, never hook silence. */
+    private final LongAdder reqAbsent = new LongAdder();
     private final long startedMs = System.currentTimeMillis();
     private boolean modelMissing = false;
     private final AtomicBoolean skipNextWork = new AtomicBoolean(false);
@@ -278,10 +280,11 @@ public final class SigPhiRuntime {
             Object sObj = m.get("s");
             if (sObj instanceof Number) lastSigS = ((Number) sObj).longValue();
             Object hook = m.get("hook");
-            boolean absent = Boolean.TRUE.equals(m.get("req_absent"));
-            if (hook instanceof Map) { @SuppressWarnings("unchecked") Map<String, Object> h = (Map<String, Object>) hook; lastHook = h; absent = absent || Boolean.TRUE.equals(h.get("absent")); }
-            // hook_silent (SPEC 1.2): two consecutive boundaries without the host's report; back once a report is matched again
-            consecutiveAbsent = absent ? consecutiveAbsent + 1 : 0;
+            if (hook instanceof Map) { @SuppressWarnings("unchecked") Map<String, Object> h = (Map<String, Object>) hook; lastHook = h; }
+            if (Boolean.TRUE.equals(m.get("req_absent"))) reqAbsent.increment();
+            // hook_silent (SPEC 1.2): two consecutive boundaries without the host's work report (the agent's hook.absent — a
+            // report that arrived but lacked the table's counters is req absent, not hook silence); back once a report is matched
+            consecutiveAbsent = workMissing(m) ? consecutiveAbsent + 1 : 0;
             boolean silentNow = consecutiveAbsent >= HOOK_SILENT_AFTER;
             if (silentNow != hookSilent) { hookSilent = silentNow; final boolean sv = silentNow; fd.coreThread().offer("hook", r -> r.onHookSilent(now, sv)); }
             if (publishing.get()) {
@@ -319,6 +322,13 @@ public final class SigPhiRuntime {
     }
 
     static double num(Object o) { return o instanceof Number ? ((Number) o).doubleValue() : Double.NaN; }
+
+    /** The agent's sig says the host's work message for the boundary was missing: {@code hook.absent} is true (SPEC 1.2). */
+    static boolean workMissing(Map<String, Object> sig) {
+        Object hook = sig.get("hook");
+        if (!(hook instanceof Map)) return false;
+        return Boolean.TRUE.equals(((Map<?, ?>) hook).get("absent"));
+    }
 
     // ------------------------------------------------------------------ status (built on the core thread)
     Map<String, Object> buildStatus(long tMs) {
@@ -362,7 +372,7 @@ public final class SigPhiRuntime {
         a.put("connected", agent.connected()); a.put("connects", agent.connects()); a.put("send_errors", agent.sendErrors()); a.put("received", agent.received());
         a.put("sigs", sigsFromAgent.sum()); a.put("links", linksFromAgent.sum()); a.put("work_sent", workSent.sum()); a.put("errors", agentErrors.sum());
         a.put("publish_errors", publishErrors.sum()); a.put("last_sig_s", lastSigS); a.put("last_sig_age_ms", lastSigMs == 0 ? null : System.currentTimeMillis() - lastSigMs);
-        a.put("last_hook", lastHook); a.put("work_missing_beans", work.lastMissing());
+        a.put("last_hook", lastHook); a.put("work_missing_beans", work.lastMissing()); a.put("req_absent_count", reqAbsent.sum());
         Object hook = agentStatus.get("hook");
         if (hook instanceof Map) {
             @SuppressWarnings("unchecked") Map<String, Object> h = (Map<String, Object>) hook;
