@@ -552,6 +552,7 @@ class Agent(kc.Collector):
             self.own_ips.add(ip)
         self.signals = Signals(cfg["proc_root"], self.iface, os.cpu_count() or 1)
         self._last_write_t = 0.0
+        self.raw_dropped = 0           # raw-file lines that could not be written (review finding 7: /health reports the real count)
         self.hook = Hook(self, cfg["hook_bind"], int(cfg["hook_port"]))
 
     # ---------------------------------------------------------------- the collector, adjusted
@@ -591,12 +592,22 @@ class Agent(kc.Collector):
             return
         t_rot = max(float(rec["t"]), self._last_write_t)
         self._last_write_t = t_rot
-        if self.fh is None or int(t_rot // (60 * int(self.cfg["rotate_minutes"]))) != self.file_hour:
-            self.close()
-            self._open(t_rot)
-        self.fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
-        if rec["s"] % 10 == 0:
-            self.fh.flush()
+        try:
+            if self.fh is None or int(t_rot // (60 * int(self.cfg["rotate_minutes"]))) != self.file_hour:
+                self.close()
+                self._open(t_rot)
+            self.fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
+            if rec["s"] % 10 == 0:
+                self.fh.flush()
+        except (OSError, ValueError):
+            # the line is lost and counted; the file is reopened at the next write (a full disk, a closed handle)
+            self.raw_dropped += 1
+            self.errors["raw_write"] += 1
+            try:
+                self.close()
+            except Exception:
+                pass
+            self.fh = None
         with self.lock:
             self.recent.append(rec)
             self.records += 1
@@ -745,7 +756,7 @@ class Agent(kc.Collector):
         fresh = self.last_assembled_t is not None and now - self.last_assembled_t < 2.5 * self.interval
         return {"ok": bool(self.pid is not None and (fresh or self.records < 2 * self.interval)), "node": self.cfg["host"],
                 "version": VERSION, "pid": self.pid, "records": self.records, "last": self.last,
-                "writers": {"raw": {"dropped": 0, "file": self.fname}},
+                "writers": {"raw": {"dropped": self.raw_dropped, "file": self.fname}},
                 "hook_late": self.hook_late, "hook_absent": self.hook_absent, "hook_connected": self.hook.connected(),
                 "signatures": self.signatures, "errors": dict(self.errors)}
 

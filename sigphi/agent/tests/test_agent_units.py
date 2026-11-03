@@ -438,3 +438,30 @@ def test_jolokia_replaced_by_the_hook_and_pid_from_hello(tmp_path):
         assert agent.find_pid() == ft.PID, "a hello PID that does not exist falls back to the collector's rule"
     finally:
         agent.hook.close()
+
+
+def test_health_reports_the_raw_writers_real_dropped_count(tmp_path, clock):
+    """Review finding 7: a raw line that cannot be written is counted and /health shows the count, not a constant 0."""
+    agent = new_agent(tmp_path, deadline_ms=200)
+    try:
+        host = FakeHost(agent.hook.port)
+        host.send({"k": "hello", "pid": ft.PID})
+        time.sleep(0.1)
+        boundary(agent, clock, tmp_path, 0, host)
+        host.recv_kind("sig")
+        assert agent.health()["writers"]["raw"]["dropped"] == 0
+        # the raw file's handle is closed underneath the agent (the stand-in for a full disk): the next line is lost and counted
+        agent.fh.close()
+        clock.now = S0 + 1.0
+        agent.write(agent.sample(S0 + 1))
+        assert agent.raw_dropped == 1 and agent.errors["raw_write"] == 1
+        h = agent.health()
+        assert h["writers"]["raw"]["dropped"] == 1, h
+        # the writer reopens and the next line is written
+        clock.now = S0 + 2.0
+        agent.write(agent.sample(S0 + 2))
+        assert agent.raw_dropped == 1 and agent.fh is not None
+        host.close()
+    finally:
+        agent.close()
+        agent.hook.close()
