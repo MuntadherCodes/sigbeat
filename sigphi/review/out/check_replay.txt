@@ -1,0 +1,24 @@
+EXACT path vs verdict.json (registered), per unit: alarms / k2 / k3 / exposure
+  F2/F2: units 6, alarms 87 (verdict 87), k2 303 (verdict 303), k3 167 (verdict 167)
+  F3/F3: units 6, alarms 70 (verdict 70), k2 102 (verdict 102), k3 85 (verdict 85)
+  F4/F4: units 6, alarms 30 (verdict 30), k2 333 (verdict 333), k3 166 (verdict 166)
+  F5/F5: units 6, alarms 133 (verdict 133), k2 228 (verdict 228), k3 186 (verdict 186)
+  F7/F7: units 6, alarms 95 (verdict 95), k2 575 (verdict 575), k3 262 (verdict 262)
+  D7/D7: units 6, alarms 104 (verdict 104), k2 571 (verdict 571), k3 270 (verdict 270)
+  F10/F10: units 6, alarms 0 (verdict 0), k2 0 (verdict 0), k3 0 (verdict 0)
+  F11/F11: units 6, alarms 518 (verdict 518), k2 1717 (verdict 1717), k3 1190 (verdict 1190)
+  LINKR/LINKR: units 30, alarms 579 (verdict 579), k2 2944 (verdict 2944), k3 1614 (verdict 1614)
+  LINK/LINK: units 30, alarms 887 (verdict 887), k2 2423 (verdict 2423), k3 1549 (verdict 1549)
+  per-unit mismatches: 0
+
+CODEC path vs EXACT path, per field (my own comparison)
+  F2/F2: rows 197,868, max|dphi| 0.0005 (line 0.1), alarms exact/codec 87/87, differing 0 (grazing 0), k2 303/303, k3 167/167 -> pass
+  F3/F3: rows 197,868, max|dphi| 0.0036 (line 0.1), alarms exact/codec 70/70, differing 2 (grazing 2), k2 102/102, k3 85/85 -> pass
+  F4/F4: rows 197,868, max|dphi| 0.0000 (line 0.1), alarms exact/codec 30/30, differing 0 (grazing 0), k2 333/333, k3 166/166 -> pass
+  F5/F5: rows 197,868, max|dphi| 0.0187 (line 0.1), alarms exact/codec 133/133, differing 0 (grazing 0), k2 228/228, k3 186/186 -> pass
+  F7/F7: rows 197,868, max|dphi| 0.0344 (line 0.5), alarms exact/codec 95/96, differing 1 (grazing 1), k2 575/575, k3 262/263 -> pass
+  D7/D7: rows 197,868, max|dphi| 551.0820 (line 0.1), alarms exact/codec 104/0, differing 104 (grazing 58), k2 571/0, k3 270/0 -> MISS
+  F10/F10: rows 197,868, max|dphi| 0.0000 (line 0.1), alarms exact/codec 0/0, differing 0 (grazing 0), k2 0/0, k3 0/0 -> pass
+  F11/F11: rows 197,868, max|dphi| 0.0114 (line 0.05), alarms exact/codec 518/518, differing 0 (grazing 0), k2 1717/1717, k3 1190/1190 -> pass
+  LINKR/LINKR: rows 989,340, max|dphi| 0.0080 (line 0.05), alarms exact/codec 579/579, differing 0 (grazing 0), k2 2944/2944, k3 1614/1614 -> pass
+  LINK/LINK: rows 989,340, max|dphi| 0.0299 (line 0.05), alarms exact/codec 887/887, differing 2 (grazing 2), k2 2423/2425, k3 1549/1550 -> MISS

@@ -1,0 +1,251 @@
+{
+ "F11": {
+  "alarms": 518,
+  "exposure": 197815,
+  "k2": 1717,
+  "k3": 1190,
+  "per_pair_week": 158.3734297196876,
+  "x_budget": 1425.3608674771885,
+  "mismatches": []
+ },
+ "LINKR": {
+  "alarms": 579,
+  "exposure": 989029,
+  "k2": 2944,
+  "k3": 1614,
+  "per_pair_week": 35.40636321078553,
+  "x_budget": 318.6572688970698,
+  "mismatches": []
+ },
+ "k_star": {
+  "exposure_4_6": 148369,
+  "allowed": 0,
+  "k_star": 166.3,
+  "k_one": 156.8,
+  "max_phi": 166.29141655342087
+ },
+ "fault_day": {
+  "mismatches": [],
+  "net": [
+   {
+    "ep": 1,
+    "node": "d01",
+    "load": 60,
+    "F11 T_D frozen": 8.157487630844116,
+    "F11 T_D at k*": 98.15748763084412,
+    "excess frozen": 1609.8,
+    "excess at k*": 1449.6
+   },
+   {
+    "ep": 5,
+    "node": "d02",
+    "load": 60,
+    "F11 T_D frozen": 5.967291355133057,
+    "F11 T_D at k*": 115.96729135513306,
+    "excess frozen": 1392.5,
+    "excess at k*": 1232.4
+   },
+   {
+    "ep": 11,
+    "node": "d01",
+    "load": 85,
+    "F11 T_D frozen": 12.716580152511597,
+    "F11 T_D at k*": 92.7165801525116,
+    "excess frozen": 1611.6,
+    "excess at k*": 1451.4
+   },
+   {
+    "ep": 14,
+    "node": "d02",
+    "load": 85,
+    "F11 T_D frozen": 6.925296068191528,
+    "F11 T_D at k*": 116.92529606819153,
+    "excess frozen": 1337.9,
+    "excess at k*": 1177.8
+   }
+  ]
+ },
+ "explore11": [
+  {
+   "field": "F11",
+   "variant": "V1",
+   "k": 166.3,
+   "train_exposure": 148369,
+   "allowed": 0,
+   "masked_4_6": 0,
+   "masked_7_10": 0,
+   "alarms_7_10": 0,
+   "exposure_7_10": 197815,
+   "per_pair_week": 0.0,
+   "net_td": [
+    98.15748763084412,
+    115.96729135513306,
+    92.7165801525116,
+    116.92529606819153
+   ]
+  },
+  {
+   "field": "F11",
+   "variant": "V2",
+   "k": 166.3,
+   "train_exposure": 148369,
+   "allowed": 0,
+   "masked_4_6": 0,
+   "masked_7_10": 0,
+   "alarms_7_10": 0,
+   "exposure_7_10": 197815,
+   "per_pair_week": 0.0,
+   "net_td": [
+    98.15748763084412,
+    115.96729135513306,
+    92.7165801525116,
+    116.92529606819153
+   ]
+  },
+  {
+   "field": "F11",
+   "variant": "V3",
+   "k": 41.2,
+   "train_exposure": 148027,
+   "allowed": 0,
+   "masked_4_6": 342,
+   "masked_7_10": 485,
+   "alarms_7_10": 2,
+   "exposure_7_10": 197330,
+   "per_pair_week": 0.6129833274210713,
+   "net_td": [
+    28.157487630844116,
+    35.96729135513306,
+    22.716580152511597,
+    36.92529606819153
+   ]
+  },
+  {
+   "field": "F11",
+   "variant": "V4",
+   "k": 119.6,
+   "train_exposure": 116016,
+   "allowed": 0,
+   "masked_4_6": 32353,
+   "masked_7_10": 42957,
+   "alarms_7_10": 0,
+   "exposure_7_10": 154858,
+   "per_pair_week": 0.0,
+   "net_td": [
+    78.15748763084412,
+    85.96729135513306,
+    72.7165801525116,
+    86.92529606819153
+   ]
+  },
+  {
+   "field": "F11",
+   "variant": "V5",
+   "k": 20.3,
+   "train_exposure": 115879,
+   "allowed": 0,
+   "masked_4_6": 32490,
+   "masked_7_10": 43165,
+   "alarms_7_10": 3,
+   "exposure_7_10": 154650,
+   "per_pair_week": 1.1732298739088263,
+   "net_td": [
+    28.157487630844116,
+    25.967291355133057,
+    32.7165801525116,
+    26.92529606819153
+   ]
+  },
+  {
+   "field": "F11",
+   "variant": "V2f",
+   "k": 41.2,
+   "train_exposure": 148369,
+   "allowed": 0,
+   "masked_4_6": 0,
+   "masked_7_10": 0,
+   "alarms_7_10": 1,
+   "exposure_7_10": 197815,
+   "per_pair_week": 0.3057402118140687,
+   "net_td": [
+    208.15748763084412,
+    205.96729135513306,
+    202.7165801525116,
+    206.92529606819153
+   ]
+  },
+  {
+   "field": "LINKR",
+   "variant": "V1",
+   "k": 41.4,
+   "train_exposure": 741813,
+   "allowed": 1,
+   "masked_4_6": 0,
+   "masked_7_10": 0,
+   "alarms_7_10": 0,
+   "exposure_7_10": 989029,
+   "per_pair_week": 0.0
+  },
+  {
+   "field": "LINKR",
+   "variant": "V2",
+   "k": 41.4,
+   "train_exposure": 741813,
+   "allowed": 1,
+   "masked_4_6": 0,
+   "masked_7_10": 0,
+   "alarms_7_10": 0,
+   "exposure_7_10": 989029,
+   "per_pair_week": 0.0
+  },
+  {
+   "field": "LINKR",
+   "variant": "V3",
+   "k": 34.5,
+   "train_exposure": 740103,
+   "allowed": 1,
+   "masked_4_6": 1710,
+   "masked_7_10": 2425,
+   "alarms_7_10": 0,
+   "exposure_7_10": 986604,
+   "per_pair_week": 0.0
+  },
+  {
+   "field": "LINKR",
+   "variant": "V4",
+   "k": 30.4,
+   "train_exposure": 554850,
+   "allowed": 1,
+   "masked_4_6": 186963,
+   "masked_7_10": 246591,
+   "alarms_7_10": 1,
+   "exposure_7_10": 742438,
+   "per_pair_week": 0.08146134761421156
+  },
+  {
+   "field": "LINKR",
+   "variant": "V5",
+   "k": 30.4,
+   "train_exposure": 554396,
+   "allowed": 1,
+   "masked_4_6": 187417,
+   "masked_7_10": 247327,
+   "alarms_7_10": 0,
+   "exposure_7_10": 741702,
+   "per_pair_week": 0.0
+  },
+  {
+   "field": "LINKR",
+   "variant": "V2f",
+   "k": 34.5,
+   "train_exposure": 741813,
+   "allowed": 1,
+   "masked_4_6": 0,
+   "masked_7_10": 0,
+   "alarms_7_10": 0,
+   "exposure_7_10": 989029,
+   "per_pair_week": 0.0
+  }
+ ],
+ "seconds": 523.8484971523285
+}
