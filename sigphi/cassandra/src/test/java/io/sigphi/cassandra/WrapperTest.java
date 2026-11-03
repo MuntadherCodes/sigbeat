@@ -125,8 +125,8 @@ class WrapperTest {
         InetAddressAndPort c2 = TinyWorld.ep("127.0.0.2");
         fd.report(c2); ms.addAndGet(1000); ns.addAndGet(1_000_400_000L);
         fd.report(c2);
-        assertEquals(43_000_400_777L, fd.stopSync().window("c2").tLast(), "the window holds the ns instant");
-        assertEquals((2_000_000_000.0 + 1_000_400_000.0) / 2, fd.stopSync().window("c2").mean(), 0.0, "an interval of 1,000,400,000 ns, not 1,000 ms");
+        assertEquals(43_000_400_777L, fd.stopSync().window("127.0.0.2:7000").tLast(), "the window holds the ns instant");
+        assertEquals((2_000_000_000.0 + 1_000_400_000.0) / 2, fd.stopSync().window("127.0.0.2:7000").mean(), 0.0, "an interval of 1,000,400,000 ns, not 1,000 ms");
         assertEquals(2, in.instants.size());
         assertEquals(1_700_000_001_000L, in.instants.get(1)[0]); assertEquals(43_000_400_777L, in.instants.get(1)[1]);
         // the construction instant precedes every input (the guard's start, finding 6)
@@ -135,5 +135,28 @@ class WrapperTest {
         fd.interpret(c2);
         assertEquals("interp c2 1700000002000", in.events.get(2));
         assertEquals(44_000_000_777L, in.instants.get(2)[1]);
+    }
+
+    /** Review finding 5: two endpoints that share a name (no nodemap, or a wrong one) are convicted each by its own window, and nothing resolves names on the call. */
+    @Test
+    void convictionsAreKeyedByEndpointNotByName() throws Exception {
+        TinyWorld.MockInner inner = new TinyWorld.MockInner();
+        RecordingInputs in = new RecordingInputs();
+        NodeNames same = new NodeNames("same=127.0.0.2,same=127.0.0.3");          // both endpoints map to one name
+        SigPhiFailureDetector fd = new SigPhiFailureDetector(inner, SigPhiFailureDetector.Mode.CONVICT, same, in, TinyWorld.stop(8.0), 1024);
+        AtomicLong clock = new AtomicLong(1_700_000_000_000L);
+        fd.setClock(clock::get);
+        InetAddressAndPort c2 = TinyWorld.ep("127.0.0.2"), c3 = TinyWorld.ep("127.0.0.3");
+        List<String> convicted = new ArrayList<>();
+        fd.registerFailureDetectionEventListener((ep, phi) -> convicted.add(ep.getAddress().getHostAddress()));
+        for (int i = 0; i < 30; i++) { fd.report(c2); fd.report(c3); clock.addAndGet(200); fd.interpret(c2); fd.interpret(c3); clock.addAndGet(800); }
+        // c3 falls silent, c2 keeps heartbeating: only c3 may be convicted, and at its own endpoint
+        for (int i = 0; i < 60; i++) { fd.report(c2); clock.addAndGet(200); fd.interpret(c2); fd.interpret(c3); clock.addAndGet(800); }
+        assertFalse(convicted.isEmpty(), "the silent endpoint is convicted");
+        assertTrue(convicted.stream().allMatch("127.0.0.3"::equals), "and only that endpoint: " + convicted);
+        assertEquals("same", fd.name(c2)); assertEquals("same", fd.name(c3));
+        // an endpoint outside the nodemap is named by its address text, with no lookup
+        assertEquals("127.0.0.9", new NodeNames(TinyWorld.NODEMAP).nameFor(java.net.InetAddress.getByName("127.0.0.9")));
+        assertEquals("127.0.0.1", new NodeNames(null).nameFor(java.net.InetAddress.getByName("127.0.0.1")), "the loopback address is not resolved to a host name");
     }
 }

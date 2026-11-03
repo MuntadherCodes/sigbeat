@@ -6,10 +6,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Maps endpoint addresses to short node names (n07) and back (September's class, unchanged in substance). Sources,
- * in order: the explicit {@code -Dsigphi.nodemap=n01=10.0.1.11,n02=10.0.1.12,...} property, then a reverse lookup,
- * then the bare IP text. The local three-node test (SPEC 7.4) must give the nodemap: every loopback alias resolves to
- * "localhost".
+ * Maps endpoint addresses to short node names (n07) and back (September's class). Sources: the explicit
+ * {@code -Dsigphi.nodemap=n01=10.0.1.11,n02=10.0.1.12,...} property, else the bare IP text — never a DNS lookup on the
+ * address side (review finding 5). {@link #addressFor} may resolve a name; it runs off the gossip threads (the HTTP bind
+ * at bootstrap, the ECHO prober).
  */
 public final class NodeNames {
     private final Map<String, String> addrToName = new ConcurrentHashMap<>();
@@ -32,20 +32,17 @@ public final class NodeNames {
     /** The node name of an IP text (the agent's link rows carry IPs). */
     public String nameForIp(String ip) { return nameForIp(ip, null); }
 
+    /**
+     * The nodemap's name, else the address text itself. No DNS: this runs on Cassandra's gossip threads (the wrapper's
+     * report()/interpret(), the X1 subscriber) and must never block (review finding 5; the first version did a reverse
+     * lookup for an address outside the nodemap).
+     */
     private String nameForIp(String ip, InetAddress addr) {
         String n = addrToName.get(ip);
         if (n != null) return n;
-        String host = ip;
-        try {
-            InetAddress a = addr != null ? addr : InetAddress.getByName(ip);
-            host = a.getCanonicalHostName();
-        } catch (Exception ignored) { }
-        if (host == null || host.equals(ip)) host = ip;
-        int dot = host.indexOf('.');
-        if (dot > 0 && !Character.isDigit(host.charAt(0))) host = host.substring(0, dot);
-        addrToName.put(ip, host);
-        nameToAddr.putIfAbsent(host, ip);
-        return host;
+        addrToName.put(ip, ip);
+        nameToAddr.putIfAbsent(ip, ip);
+        return ip;
     }
 
     public String addressFor(String name) {

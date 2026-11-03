@@ -68,7 +68,8 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
     private final Mode mode;
     private final NodeNames names;
     private final Map<InetAddressAndPort, String> nameCache = new ConcurrentHashMap<>();
-    private final Map<String, InetAddressAndPort> epByName = new ConcurrentHashMap<>();
+    /** The synchronous window and the convict listeners are keyed by the endpoint itself, never by a name two endpoints may share (review finding 5). */
+    private final Map<String, InetAddressAndPort> epByKey = new ConcurrentHashMap<>();
     private final StopDetector stopSync;
     private final ConvictPath convictPath = new ConvictPath();
     private final Map<IFailureDetectionEventListener, ConvictPath.Listener> adapted = new ConcurrentHashMap<>();
@@ -149,9 +150,15 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
         if (n == null) {
             n = names.nameFor(ep.getAddress());
             nameCache.put(ep, n);
-            epByName.put(n, ep);
         }
         return n;
+    }
+
+    /** The endpoint's own key for the synchronous Φ_stop window and the convict path: unique per endpoint. */
+    String key(InetAddressAndPort ep) {
+        String k = ep.getHostAddressAndPort();
+        epByKey.putIfAbsent(k, ep);
+        return k;
     }
 
     private void err(String call, Throwable t) {
@@ -167,7 +174,7 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
         long ms = wallMs.getAsLong(), ns = monoNs.getAsLong();
         try {
             String n = name(ep);
-            stopSync.report(n, ns);
+            stopSync.report(key(ep), ns);
             inputs.heartbeat(n, ms, ns);
         } catch (Throwable t) {
             err("report", t);
@@ -182,7 +189,7 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
         long ms = wallMs.getAsLong(), ns = monoNs.getAsLong();
         try {
             String n = name(ep);
-            StopVerdict v = stopSync.interpret(n, ns, ms);
+            StopVerdict v = stopSync.interpret(key(ep), ns, ms);
             inputs.interpret(n, ms, ns);
             if (mode == Mode.CONVICT && v != null) convictPath.consider(v);
         } catch (Throwable t) {
@@ -196,7 +203,7 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
     @Override public void remove(InetAddressAndPort ep) {
         try {
             String n = name(ep);
-            stopSync.remove(n);
+            stopSync.remove(key(ep));
             inputs.remove(n, wallMs.getAsLong());
         } catch (Throwable t) {
             err("remove", t);
@@ -207,7 +214,7 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
     @Override public void forceConviction(InetAddressAndPort ep) {
         try {
             String n = name(ep);
-            if (mode == Mode.CONVICT) convictPath.force(n, stopSync.threshold());
+            if (mode == Mode.CONVICT) convictPath.force(key(ep), stopSync.threshold());
             inputs.forceConviction(n, wallMs.getAsLong());
         } catch (Throwable t) { err("forceConviction", t); }
         inner.forceConviction(ep);
@@ -215,7 +222,7 @@ public final class SigPhiFailureDetector implements IFailureDetector, FailureDet
 
     @Override public void registerFailureDetectionEventListener(IFailureDetectionEventListener l) {
         if (mode == Mode.SHADOW) { inner.registerFailureDetectionEventListener(l); return; }
-        ConvictPath.Listener a = (node, phi) -> { InetAddressAndPort e = epByName.get(node); if (e != null) l.convict(e, phi); };
+        ConvictPath.Listener a = (key, phi) -> { InetAddressAndPort e = epByKey.get(key); if (e != null) l.convict(e, phi); };
         adapted.put(l, a);
         convictPath.register(a);
     }
