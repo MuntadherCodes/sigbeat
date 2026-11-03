@@ -1163,3 +1163,71 @@ with settle, p5 settle/`--p5-stale-k`/criterion, `--p1-hold-s`, `--replay-from`,
 No change to `detector/`, `analysis/`, `docs/PROTOCOL.md` or any registered file. The Cassandra distribution, node
 directories, `model.json`, `model-p1.json` and the test outputs stay under `/home/kt/cassandra-local` and
 `sigphi/tests/out/local3` (ignored).
+
+## 2026-11-03 — The fix round after the independent review (`sigphi/REVIEW-sigphi.md`, `ae1edaa`)
+
+**Corrections of the record first (review finding 10).** (1) The core's test count at the step-4b checkpoint
+(`fcd0e07`, the entry above and the commit message) was **57**, not 60: 57 `@Test` methods, surefire 57. (2) The step-3
+archive check 2 ("the live schedule reproduces ktlib's arithmetic on real data") was computed on the FA-set rows of days
+7–10 with every node present at every interval (`CoreReplay` feeds `fa_set` rows only); the schedule's own parts — the
+deadline, the partial verdict, the evaluate-alone case — were never reached on that data and have unit tests only, as the
+same entry says two sentences later; the headline should be read with that qualification. (3) The live attribution path
+(`Core.attribute`: peak excess since onset, candidates below threshold at the onset step) is unit-tested only
+(`SlowAttributionTest`); the archive comparison of the 22 fault-day attributions covers the batch path (`Faults.java`),
+not the live one.
+
+**The work list** was the review's findings table; each fix was committed with a test that fails on the code before it
+(checked by running the test against the stashed old code where the change is not a compile-time difference):
+
+| # | Fix | Commit | Test (fails on the old code) |
+| --- | --- | --- | --- |
+| 1 | `JsonlWriter`: files named by their first record's time (the collector's rule), `CREATE_NEW`, a rename that never replaces, a dead writer's `.part` recovered at the next construction, plain files appended; `Trace.readLines` drains a killed file's bytes before splitting (a reader that decodes on the fly loses the chunk at the gzip cut) | `5a974ef`, `bb06658` | `JsonlWriterRestartTest` (4: clean restart, kill + restart, plain append, same-second names) — 4 failures before (5 of 605 lines survived) |
+| 2 | Φ_stop on `MonotonicClock.Global.preciseTime` (ns) in the wrapper; every `hb`/`interp` input and trace line carries `t` (ms label) and `tn`; the core's detector in ns; replay on `tn` | `4de8df1` | `StopDetectorTest.nanosecondInstantsFeedTheWindow…`, `WrapperTest.synchronousWindowRunsOnTheMonotonicClock`, `TraceStateTest.replayUsesTheMonotonicInstantsAndTheInitLine` |
+| 3 | The shadow follows Φ_slow's state alone (SPEC §4.5) | `ef27e32` | `LearningRebaseTest.shadowFollowsPhiSlowAloneNotStopOrStale` — before: "expected 0 but was 9" |
+| 4 | `hook_silent` (two consecutive misses, cleared at the next match), `agent_down` (link down/up), `late_source`, `remove` → the core, `forceConviction` → the core; all as trace lines the replay reproduces; counts in `/status` | `4de8df1` (core inputs), `bb06658` (runtime), `1a10de5` (corrected, below) | `AdapterInputsTest` (3), `AdapterEventsTest` (fake agent answering req-absent; the agent stopped and restarted on its port) |
+| 5 | No name resolution on gossip threads (an unmapped endpoint is named by its address text); the synchronous window and the convict listeners keyed by endpoint | `4c48177` | `WrapperTest.convictionsAreKeyedByEndpointNotByName` |
+| 6 | The guard starts at the construction instant (`init` trace line, both detectors); listeners get the unscaled `t / mean` | `4de8df1` | `StopDetectorTest.guardStartsAtConstructionAndListenersGetTheUnscaledPhi`; `RuntimeWiringTest` (the first trace line is `init`) |
+| 7 | The agent's `/health` reports the raw writer's real dropped count | `3f843a2` | `test_health_reports_the_raw_writers_real_dropped_count` |
+| 8 | `peer_min` defaults to 3; the `stale.k` fallback of 8 recorded in SPEC "Changes" | `383ae46` | `ConfigTest` |
+| 9 | The `n_bin` translation choice recorded | SPEC "Changes" of this date | — |
+| 10 | This entry | — | — |
+
+Unit tests after the round: core **69** (57 → 69), cassandra **11** (8 → 11), agent **10** (9 → 10), all passing
+(JDK 11.0.32.1, Maven 3.8.7, 3 November 2026).
+
+**Re-check on the local three-node cluster** (`sigphi/local3/run_fix_check.py`; shadow mode, the model of 31 October,
+stress at 300 writes/s; outputs `sigphi/tests/out/local3-fix/`, the two result files copied to `sigphi/review/out/`).
+
+*First run, 18:10–18:26 UTC, jar from `383ae46`* (`local3-fix-check-run1.json`): it found a defect in the first fix of
+finding 4. The Gossiper calls `FailureDetector.remove(ep)` at **every generation change of a peer** (its restart;
+`handleMajorStateChange`), before the new generation's first `report`, and the stock `remove` drops only the endpoint's
+arrival window. `Core.onRemove` as first written dropped the whole target, so a restarted peer lost the monitor's
+capacity state and Φ_stop's S→T transition was swallowed (a fresh target starts T): c1's core showed no T for c3 after
+either restart. Also `forceConviction` (the Gossiper's `markAsShutdown` on the clean stop) set S for 60 ms until the next
+interpret's φ overrode it. Corrected in `1a10de5`: `remove` resets Φ_stop's window only; `forceConviction` holds S until
+the target's next heartbeat, as `isAlive` stays false until the next applied state. The rest of that run already passed
+(writer, replays of three of four lives, the STOP/CONT script).
+
+*Second run, 18:30–18:46 UTC, jar from `1a10de5`* (`local3-fix-check.json`), **pass on every line**:
+
+- *The script* (STOP c3 40 s, CONT, 90 s, twice): c1's and c2's core Φ_stop against Cassandra's own lines for c3,
+  collapsed as in check 3 — DOWN/S −4, −1, −3, −1 ms; UP/T +290, +360, +265, +339 ms (the core's T at its next
+  interpret after the heartbeat; the log's UP at the ECHO response): all within a gossip round.
+- *Restart 1 (clean, `TERM` at 18:36:51, up again after 107 s):* no `.part` left by the shutdown hook; c1's log DOWN
+  18:36:51.373 / core S +1 ms (the forced conviction of `markAsShutdown`, now held); UP 18:38:35.645 / core T +113 ms.
+- *Restart 2 (`kill -9` at 18:41:08, up again after 113 s):* the killed life left `trace-20261103T183828.jsonl.gz.part`
+  and `events-20261103T183835.jsonl.gz.part`; the next JVM's writers recovered both to `.jsonl.gz` and opened files of
+  their own (`…184245`, `…184256`); after the cluster stop no `.part` remained. c1's log DOWN 18:41:26.798 / core S
+  +0 ms; UP 18:42:56.856 / core T +991 ms.
+- *No trace line lost:* before each restart every file's line count was taken and after the run none had shrunk or
+  vanished (6 and 8 files); c3's last trace line before the kill was **432 ms** before it (the sync flush once a second);
+  the clean life's trace ran to the JVM's exit (38.6 s after `TERM`, Cassandra's drain). c3 had exactly three lives (2,646,
+  1,216 and 1,241 trace lines, each beginning with `init`), c1 one (6,942).
+- *SPEC 7.6 for every JVM life:* c1's life (20,320 event lines) and c3's first and third lives (9,368 and 3,514) replay
+  **byte for byte**; c3's killed life replays to 3,434 lines of which the live file holds the first 3,415 byte for byte
+  and the 19 missing lines are the last second before the kill (every one within 1.5 s of it) — the loss SPEC §1.1
+  allows ("at most a second of lines is lost on `kill -9`"), and the replay recovers them from the trace.
+
+**Not covered by the re-check:** the shadow gate (finding 3) runs only with `rebase.enabled`, off in this shadow run;
+its evidence is the unit test. Nothing in `detector/`, `analysis/`, `killtest/` or any registered file changed; no cloud,
+nothing pushed. Bundle: `killtest/tools/backup.sh` after the docs commit (path in the day's report).

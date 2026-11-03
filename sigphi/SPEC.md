@@ -1393,3 +1393,57 @@ second) and a rotation keyed on the record's time that could go backwards and re
 late record alone (now forward-only); both have unit tests. Checks 1, 2 and 5 passed as written. The loopback cluster's
 artefacts (one kernel: identical system-level fields, every agent's own-IP set {127.0.0.1}, the shared `ss` table) are
 listed in the LOG; they do not exist on the campaign nodes.
+
+**3 November 2026, after the independent review (`REVIEW-sigphi.md`, commit `ae1edaa`): the fix round. Nine changes of
+the implementation and three records; no decision rule changed.** (1) **Writers (§1.1; review finding 1, high).** The
+adapter's `trace`/`events` files are named by their first record's UTC time to the second (the collector's own rule,
+"`<UTC start>`"), never by the hour: a writer lifetime has files of its own, a file is created `CREATE_NEW` (a same-second
+collision gets a `-2`, `-3` suffix), closing never renames over an existing file, a dead writer's `.part` is recovered to
+`.jsonl.gz` as it stands when the next writer starts, and the plain `oob`/`echo`/`overhead` files are opened for append.
+A JVM restart inside an hour, clean or after a `kill -9`, therefore loses nothing but the last second before a kill; the
+replayer reads a recovered file to its cut. The first version named files by the hour and a restart truncated and then
+replaced the hour's earlier file. (2) **Φ_stop's clock (§1.4, §5.1, §6.2; finding 2).** The synchronous window is fed
+from the clock the stock detector reads, `MonotonicClock.Global.preciseTime` (nanoseconds, monotonic), with Cassandra's
+constants in ns — the `nowNanos` of the §1.4 table, which the first version had taken from the wall clock in
+milliseconds. Every enqueued `hb`/`interp` input and its trace line carry both the wall-clock millisecond label `t` and
+the monotonic instant `tn`; the core thread's Φ_stop and `replay-trace` run on `tn`, so the logged Φ_stop is the
+synchronous one on the same instants. A `replay-raw` trace has no `tn` and uses the millisecond instant scaled by 1e6;
+a state file's stop windows hold instants of their own JVM's clock and are not meaningful across a restart (the stock
+detector starts cold too). (3) **The guard's start and the φ handed to listeners (§5.1, §6.2; finding 6).** The
+trace's first line is `init` (`t`, `tn`: the wrapper's construction instant) and both the synchronous and the core
+thread's `lastInterpret` start there, as `FailureDetector.java:60` (`lastInterpret = preciseTime.now()`); a first
+interpret more than `max_local_pause` after construction trips the guard, as in the stock class. In convict mode the
+listeners receive the unscaled `t / mean`, as `FailureDetector.interpret` passes it (Cassandra uses it only in
+`GossiperDiagnostics` and a debug log). (4) **The shadow's gate (§4.5; finding 3).** The shadow is filled by evaluations
+that leave Φ_slow's state S and cleared by any that leaves it T, on Φ_slow's state alone as §4.5 says; the live baseline's
+admission (§4.4) and the adoption (§4.6) keep their gates on Φ_stop and φ_stale. The first version had used the
+three-state learning gate for the shadow as well, so healthy residuals observed while Φ_stop or φ_stale was S entered
+the shadow and were not cleared. (5) **`hook_silent`, `agent_down`, `late_source`, `remove`/`forceConviction` (§1.2,
+§1.4, §3.4; finding 4).** Implemented: `hook_silent` is a transition of the monitor itself after two consecutive
+boundaries whose signature carried no work report, cleared at the next matched boundary; `agent_down` is a transition
+of the monitor when the agent link drops and when it returns; both are recorded as core inputs (trace lines `hook`,
+`agent_link`) so the replay reproduces them, and their counts are served in `/status` with `late_source` (signatures
+with an age nibble of 2 s or more on a present resource). `remove(ep)` drops the target's Φ_stop window and nothing
+else — what the stock `FailureDetector.remove` does (`arrivalSamples.remove(ep)`), and the Gossiper calls it on every
+generation change of a peer, before the first report of the new generation, so a restarted peer keeps its capacity state
+and φ_stale in the monitor (the first fix of this round dropped the whole target and the local re-check showed every
+restart erasing the monitor's CUSUMs for it); a `remove` transition is written. `forceConviction(ep)` (the Gossiper's
+`markAsShutdown`) flags Φ_stop S until the target's next heartbeat, as the Gossiper's `isAlive` stays false until the next
+applied state (`stop` transition, scope `forced`); both are trace lines. The §1.4 table's "drops/flags" reads as this. (6) **No name resolution on gossip threads
+(finding 5).** An endpoint outside the nodemap is named by its address text; the synchronous window and the convict
+listeners are keyed by the endpoint itself, never by a name two endpoints may share. (7) **The agent's `/health`
+(§1.2; finding 7)** reports the raw writer's real dropped-line count. (8) **Defaults (§1.1; finding 8).** `peer_min`
+defaults to 3 when the configuration says nothing (ktlib's 1 was the kill test's). Kept and recorded: when neither the
+model (`meta.stale.k`) nor the properties (`-Dsigphi.stale_k`) give `stale.k`, the core uses 8.0 — only the threshold
+of a component that is absent anyway in the frozen setting without a baseline, and the local test's flat model carries
+its own `k`. (9) **Re-baselining, a translation choice recorded (§4.6; finding 9).** A suspected field whose shadow
+holds `n_min` samples in total but no load bin with `n_bin` is **not adopted**: its shadow is cleared, its CUSUM and
+state are kept, and it appears under `cleared` in the record. (§4.6 as written would reset the CUSUM with every offset
+unchanged, a silent alarm reset; the code's choice was made at step 3 and is recorded here.) Records: the core's test
+count at the step-4b checkpoint was 57, not 60 (finding 10; the LOG entry of 3 November corrects it); the step-3
+archive check's "live schedule reproduces ktlib's arithmetic on real data" was on the FA-set rows with every node
+present (the deadline, the partial path and the evaluate-alone case have unit tests only); the live attribution path
+(`Core.attribute`) is unit-tested only, the archive comparison covers the batch path. Tests added for every change:
+`JsonlWriterRestartTest` (4), `StopDetectorTest` (+2), `TraceStateTest` (+1 and the new input lines), `AdapterInputsTest`
+(3), `LearningRebaseTest` (+1), `ConfigTest`, `WrapperTest` (+2), `AdapterEventsTest`, the agent's dropped-count test;
+each failed on the code before its fix. The local re-check of the same day is in the LOG.

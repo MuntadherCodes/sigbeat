@@ -1,0 +1,373 @@
+{
+ "started": 1793730616351,
+ "jar": "/home/kt/sigphi-experiment/sigphi/cassandra/target/sigphi-cassandra-0.1.0-all.jar",
+ "script": [
+  [
+   "STOP",
+   1793730749314
+  ],
+  [
+   "CONT",
+   1793730789310
+  ],
+  [
+   "STOP",
+   1793730879310
+  ],
+  [
+   "CONT",
+   1793730919303
+  ]
+ ],
+ "lives": {
+  "c3": [
+   {
+    "init_t": "18:30:33.776",
+    "last_t": "18:37:30.000",
+    "traces": [
+     "trace-20261103T183033.jsonl.gz"
+    ],
+    "events": [
+     "events-20261103T183038.jsonl.gz"
+    ],
+    "trace_lines": 2646
+   },
+   {
+    "init_t": "18:38:28.448",
+    "last_t": "18:41:08.000",
+    "traces": [
+     "trace-20261103T183828.jsonl.gz"
+    ],
+    "events": [
+     "events-20261103T183835.jsonl.gz"
+    ],
+    "trace_lines": 1216
+   },
+   {
+    "init_t": "18:42:45.105",
+    "last_t": "18:45:31.761",
+    "traces": [
+     "trace-20261103T184245.jsonl.gz"
+    ],
+    "events": [
+     "events-20261103T184256.jsonl.gz"
+    ],
+    "trace_lines": 1241
+   }
+  ],
+  "c1": [
+   {
+    "init_t": "18:30:19.789",
+    "last_t": "18:45:31.150",
+    "traces": [
+     "trace-20261103T183019.jsonl.gz"
+    ],
+    "events": [
+     "events-20261103T183031.jsonl.gz"
+    ],
+    "trace_lines": 6942
+   }
+  ]
+ },
+ "no_line_lost": {
+  "counts_kept": {
+   "restart_1": {
+    "files_checked": 6,
+    "lost_or_shrunk": []
+   },
+   "restart_2": {
+    "files_checked": 8,
+    "lost_or_shrunk": []
+   }
+  },
+  "part_left_after_clean_stop": [],
+  "part_left_after_kill_before_restart": [
+   "trace-20261103T183828.jsonl.gz.part",
+   "events-20261103T183835.jsonl.gz.part"
+  ],
+  "part_open_while_the_next_life_ran": [
+   "trace-20261103T184245.jsonl.gz.part",
+   "events-20261103T184256.jsonl.gz.part"
+  ],
+  "killed_life_part_recovered_to_jsonl_gz": [
+   "trace-20261103T183828.jsonl.gz",
+   "events-20261103T183835.jsonl.gz"
+  ],
+  "part_left_after_the_cluster_stop": [],
+  "clean_life_last_trace_ms_before_term": -38644,
+  "clean_life_last_trace_after_term_ms": 38644,
+  "killed_life_last_trace_ms_before_kill": 432,
+  "killed_life_last_trace_seen_before_kill_ms": 432,
+  "c3_lives": 3,
+  "c1_lives": 1,
+  "pass": true
+ },
+ "replay": {
+  "c1-life1": {
+   "rc": 0,
+   "stderr": "[replay-trace] applied 6942 lines; events 20320 -> /home/kt/sigphi-experiment/sigphi/tests/out/local3-fix/replay-c1-life1",
+   "live_lines": 20320,
+   "replayed_lines": 20320,
+   "byte_identical": true,
+   "live_is_prefix_of_replay": true,
+   "events_lost_at_the_kill": 0,
+   "lost_tail_within_1500ms_of_the_kill": false,
+   "pass": true,
+   "first_difference_index": null,
+   "trace_lines_applied": 6942,
+   "first_difference": null
+  },
+  "c3-life1": {
+   "rc": 0,
+   "stderr": "[replay-trace] applied 2646 lines; events 9368 -> /home/kt/sigphi-experiment/sigphi/tests/out/local3-fix/replay-c3-life1",
+   "live_lines": 9368,
+   "replayed_lines": 9368,
+   "byte_identical": true,
+   "live_is_prefix_of_replay": true,
+   "events_lost_at_the_kill": 0,
+   "lost_tail_within_1500ms_of_the_kill": false,
+   "pass": true,
+   "first_difference_index": null,
+   "trace_lines_applied": 2646,
+   "first_difference": null
+  },
+  "c3-life2": {
+   "rc": 0,
+   "stderr": "[replay-trace] applied 1216 lines; events 3434 -> /home/kt/sigphi-experiment/sigphi/tests/out/local3-fix/replay-c3-life2",
+   "live_lines": 3415,
+   "replayed_lines": 3434,
+   "byte_identical": false,
+   "live_is_prefix_of_replay": true,
+   "events_lost_at_the_kill": 19,
+   "lost_tail_within_1500ms_of_the_kill": true,
+   "pass": true,
+   "first_difference_index": 3415,
+   "trace_lines_applied": 1216,
+   "first_difference": {
+    "live": null,
+    "replayed": "{\"kind\": \"stop\", \"t\": 1793731267669, \"monitor\": \"c3\", \"target\": \"c2\", \"phi\": 0.3776516889443502, \"suspect\": false, \"pause_guard\": false}"
+   }
+  },
+  "c3-life3": {
+   "rc": 0,
+   "stderr": "[replay-trace] applied 1241 lines; events 3514 -> /home/kt/sigphi-experiment/sigphi/tests/out/local3-fix/replay-c3-life3",
+   "live_lines": 3514,
+   "replayed_lines": 3514,
+   "byte_identical": true,
+   "live_is_prefix_of_replay": true,
+   "events_lost_at_the_kill": 0,
+   "lost_tail_within_1500ms_of_the_kill": false,
+   "pass": true,
+   "first_difference_index": null,
+   "trace_lines_applied": 1241,
+   "first_difference": null
+  },
+  "pass": true
+ },
+ "stop_vs_log_script": {
+  "core_vs_log": [
+   {
+    "monitor": "c1",
+    "log": "DOWN",
+    "core": "S",
+    "delta_ms": -4
+   },
+   {
+    "monitor": "c1",
+    "log": "UP",
+    "core": "T",
+    "delta_ms": 290
+   },
+   {
+    "monitor": "c1",
+    "log": "DOWN",
+    "core": "S",
+    "delta_ms": -1
+   },
+   {
+    "monitor": "c1",
+    "log": "UP",
+    "core": "T",
+    "delta_ms": 360
+   },
+   {
+    "monitor": "c2",
+    "log": "DOWN",
+    "core": "S",
+    "delta_ms": -3
+   },
+   {
+    "monitor": "c2",
+    "log": "UP",
+    "core": "T",
+    "delta_ms": 265
+   },
+   {
+    "monitor": "c2",
+    "log": "DOWN",
+    "core": "S",
+    "delta_ms": -1
+   },
+   {
+    "monitor": "c2",
+    "log": "UP",
+    "core": "T",
+    "delta_ms": 339
+   }
+  ],
+  "pass": true,
+  "shadow_log": {
+   "c1": [
+    [
+     "18:32:47.585",
+     "DOWN"
+    ],
+    [
+     "18:33:09.327",
+     "UP"
+    ],
+    [
+     "18:34:57.657",
+     "DOWN"
+    ],
+    [
+     "18:35:19.317",
+     "UP"
+    ]
+   ],
+   "c2": [
+    [
+     "18:32:48.561",
+     "DOWN"
+    ],
+    [
+     "18:33:09.329",
+     "UP"
+    ],
+    [
+     "18:34:57.636",
+     "DOWN"
+    ],
+    [
+     "18:35:19.320",
+     "UP"
+    ]
+   ]
+  },
+  "core": {
+   "c1": [
+    [
+     "18:32:47.581",
+     "S"
+    ],
+    [
+     "18:33:09.617",
+     "T"
+    ],
+    [
+     "18:34:57.656",
+     "S"
+    ],
+    [
+     "18:35:19.677",
+     "T"
+    ]
+   ],
+   "c2": [
+    [
+     "18:32:48.558",
+     "S"
+    ],
+    [
+     "18:33:09.594",
+     "T"
+    ],
+    [
+     "18:34:57.635",
+     "S"
+    ],
+    [
+     "18:35:19.659",
+     "T"
+    ]
+   ]
+  }
+ },
+ "stop_vs_log_restarts": [
+  {
+   "restart": "clean",
+   "log": [
+    [
+     "18:36:51.373",
+     "DOWN"
+    ],
+    [
+     "18:38:35.645",
+     "UP"
+    ]
+   ],
+   "core": [
+    [
+     "18:36:51.374",
+     "S"
+    ],
+    [
+     "18:38:35.758",
+     "T"
+    ]
+   ],
+   "pairs": [
+    {
+     "log": "DOWN",
+     "core": "S",
+     "delta_ms": 1
+    },
+    {
+     "log": "UP",
+     "core": "T",
+     "delta_ms": 113
+    }
+   ],
+   "pass": true
+  },
+  {
+   "restart": "kill",
+   "log": [
+    [
+     "18:41:26.798",
+     "DOWN"
+    ],
+    [
+     "18:42:56.856",
+     "UP"
+    ]
+   ],
+   "core": [
+    [
+     "18:41:26.798",
+     "S"
+    ],
+    [
+     "18:42:57.847",
+     "T"
+    ]
+   ],
+   "pairs": [
+    {
+     "log": "DOWN",
+     "core": "S",
+     "delta_ms": 0
+    },
+    {
+     "log": "UP",
+     "core": "T",
+     "delta_ms": 991
+    }
+   ],
+   "pass": true
+  }
+ ],
+ "status_end": {},
+ "ended": 1793731531649,
+ "pass": true
+}
