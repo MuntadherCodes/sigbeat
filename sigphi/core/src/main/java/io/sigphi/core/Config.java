@@ -96,8 +96,8 @@ public final class Config {
         return v;
     }
 
-    /** ktlib: max(1, analysis.peer_min), default 1 (the kill test); the confirmatory test sets 3. */
-    public int peerMin() { return Math.max(1, integer(1, "analysis", "peer_min")); }
+    /** analysis.peer_min, default 3 (SPEC 1.1, A10 section 3; ktlib's own default of 1 was the kill test's — review finding 8). */
+    public int peerMin() { return Math.max(1, integer(3, "analysis", "peer_min")); }
 
     public double transientS() { return num(60, "schedule", "transient_s"); }
 
