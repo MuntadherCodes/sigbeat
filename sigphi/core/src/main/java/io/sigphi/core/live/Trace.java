@@ -125,10 +125,21 @@ public final class Trace {
             boolean gz = p.toString().endsWith(".gz") || p.toString().endsWith(".gz.part");
             try (BufferedReader r = new BufferedReader(new InputStreamReader(gz ? new GZIPInputStream(Files.newInputStream(p)) : Files.newInputStream(p), StandardCharsets.UTF_8))) {
                 String line;
-                while ((line = r.readLine()) != null) {
+                while (true) {
+                    try {
+                        line = r.readLine();
+                    } catch (java.io.EOFException e) {
+                        break;          // a file left by a killed writer: no gzip trailer; every line before the cut was read
+                    }
+                    if (line == null) break;
                     line = line.trim();
                     if (line.isEmpty()) continue;
-                    Map<String, Object> m = Json.parseObject(line);
+                    Map<String, Object> m;
+                    try {
+                        m = Json.parseObject(line);
+                    } catch (RuntimeException e) {
+                        continue;       // a line cut by the kill (the last partial line of a dead writer's file)
+                    }
                     long t = Json.asLong(m.get("t"));
                     String target = Json.asString(m.get("target"));
                     switch (String.valueOf(m.get("k"))) {

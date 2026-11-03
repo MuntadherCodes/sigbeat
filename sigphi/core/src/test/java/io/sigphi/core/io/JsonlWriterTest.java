@@ -33,11 +33,11 @@ public class JsonlWriterTest {
     @Test
     public void partIsReadableWhileOpenAndRenamedOnClose() throws Exception {
         Path dir = Files.createTempDirectory("jsonlw");
-        long t0 = 1_793_446_800_000L;           // 2026-10-31T11:00:00Z
+        long t0 = 1_793_446_800_000L;           // 2026-10-31T11:40:00Z: files are named by their first record's time (the collector's rule), hours rotate
         try (JsonlWriter w = new JsonlWriter(dir, "trace", 60)) {
             Map<String, Object> m = new LinkedHashMap<>(); m.put("k", "hb"); m.put("t", t0); m.put("target", "c2");
             w.write(t0, m);                       // the first write flushes (lastFlush is 0)
-            Path part = dir.resolve("trace-20261031T110000.jsonl.gz.part");
+            Path part = dir.resolve("trace-20261031T114000.jsonl.gz.part");
             assertTrue(Files.exists(part), "the .part exists");
             assertTrue(Files.size(part) > 10, "more than the 10-byte gzip header is on disk after the first line: " + Files.size(part));
             assertEquals(List.of("{\"k\": \"hb\", \"t\": 1793446800000, \"target\": \"c2\"}"), readGz(part));
@@ -47,18 +47,18 @@ public class JsonlWriterTest {
             assertEquals(51, w.lines());
             // the next hour rotates: the first file is closed and renamed
             m.put("t", t0 + 3_600_000L); w.write(t0 + 3_600_000L, m);
-            assertTrue(Files.exists(dir.resolve("trace-20261031T110000.jsonl.gz")), "closed file renamed");
+            assertTrue(Files.exists(dir.resolve("trace-20261031T114000.jsonl.gz")), "closed file renamed");
             assertFalse(Files.exists(part));
-            assertTrue(Files.exists(dir.resolve("trace-20261031T120000.jsonl.gz.part")));
+            assertTrue(Files.exists(dir.resolve("trace-20261031T124000.jsonl.gz.part")));
             // a late record stamped 61 ms before the boundary goes into the current (later) file; the closed hour is untouched
             m.put("t", t0 + 3_600_000L - 61); w.write(t0 + 3_600_000L - 61, m);
             w.flush();
-            assertEquals(51, readGz(dir.resolve("trace-20261031T110000.jsonl.gz")).size(), "the closed hour keeps its 51 lines");
-            assertEquals(2, readGz(dir.resolve("trace-20261031T120000.jsonl.gz.part")).size(), "the late line is in the current file");
-            assertFalse(Files.exists(dir.resolve("trace-20261031T110000.jsonl.gz.part")), "no backward rotation");
+            assertEquals(51, readGz(dir.resolve("trace-20261031T114000.jsonl.gz")).size(), "the closed hour keeps its 51 lines");
+            assertEquals(2, readGz(dir.resolve("trace-20261031T124000.jsonl.gz.part")).size(), "the late line is in the current file");
+            assertFalse(Files.exists(dir.resolve("trace-20261031T114000.jsonl.gz.part")), "no backward rotation");
         }
-        assertTrue(Files.exists(dir.resolve("trace-20261031T120000.jsonl.gz")), "close renames the last file");
-        assertEquals(51, readGz(dir.resolve("trace-20261031T110000.jsonl.gz")).size());
-        assertEquals(2, readGz(dir.resolve("trace-20261031T120000.jsonl.gz")).size());
+        assertTrue(Files.exists(dir.resolve("trace-20261031T124000.jsonl.gz")), "close renames the last file");
+        assertEquals(51, readGz(dir.resolve("trace-20261031T114000.jsonl.gz")).size());
+        assertEquals(2, readGz(dir.resolve("trace-20261031T124000.jsonl.gz")).size());
     }
 }
