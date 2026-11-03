@@ -53,32 +53,40 @@ class AdapterInputsTest {
     }
 
     @Test
-    void removeDropsTheTargetAndForceConvictionFlagsIt() {
+    void removeResetsTheStopWindowOnlyAndForceConvictionHoldsUntilTheNextHeartbeat() {
         TestWorld.Collector sink = new TestWorld.Collector();
         Core core = TestWorld.core(TestWorld.defaults(9.5, 14.0), sink, 9.5, 14.0);
         long g0 = 6000;
         for (long g = g0; g < g0 + 3; g++) { TestWorld.feedAll(core, g, null, true); TestWorld.tickThrough(core, TestWorld.boundaryMs(g), TestWorld.boundaryMs(g + 1)); }
-        for (int s = 0; s < 5; s++) core.onHeartbeat("n4", TestWorld.boundaryMs(g0 + 3) + s * 1000L);
-        assertTrue(core.targets().contains("n4"));
+        for (int s = 0; s < 5; s++) { core.onHeartbeat("n4", TestWorld.boundaryMs(g0 + 3) + s * 1000L); core.onInterpret("n4", TestWorld.boundaryMs(g0 + 3) + s * 1000L + 200); }
         assertNotNull(core.stopDetector().window("n4"));
-        core.onInterval("n4", TestWorld.arrivalMs(g0 + 3), g0 + 3, TestWorld.healthy());      // a pending interval of n4 alone
-        assertEquals(1, core.pendingIntervals());
+        long evaluated = core.fieldStates("n4").get(0).evaluated;
+        core.onInterval("n4", TestWorld.arrivalMs(g0 + 3), g0 + 3, TestWorld.healthy());      // a pending interval of n4
+        // Cassandra's remove(ep) on the peer's restart (a new generation): the arrival window goes, nothing else
         core.onRemove("n4", TestWorld.boundaryMs(g0 + 3) + 6000);
-        assertFalse(core.targets().contains("n4"), "the target is dropped");
-        assertNull(core.stopDetector().window("n4"), "and its Φ_stop window");
-        assertEquals(0, core.pendingIntervals(), "its pending interval went with it");
+        assertNull(core.stopDetector().window("n4"), "the Φ_stop window is dropped, as the stock detector's arrivalSamples.remove");
+        assertTrue(core.targets().contains("n4"), "the target and its capacity state stay");
+        assertEquals(1, core.pendingIntervals(), "its pending interval stays");
+        assertEquals(evaluated, core.fieldStates("n4").get(0).evaluated);
         assertEquals(1, count(sink, "n4", "remove", "removed"));
-        assertFalse(core.expected(g0 + 4).contains("n4"), "no longer expected for the peer rule");
-        // a later stamp starts it afresh
-        core.onInterval("n4", TestWorld.arrivalMs(g0 + 4), g0 + 4, TestWorld.healthy());
-        assertTrue(core.targets().contains("n4"));
-        assertEquals(0, core.fieldStates("n4").get(0).evaluated);
-        // forceConviction: Φ_stop's state S at once, announced once
-        core.onForceConviction("n3", TestWorld.boundaryMs(g0 + 4));
+        assertNull(core.onInterpret("n4", TestWorld.boundaryMs(g0 + 3) + 6500), "no window: no verdict until the next heartbeat");
+        core.onHeartbeat("n4", TestWorld.boundaryMs(g0 + 3) + 7000);
+        assertEquals(1, core.stopDetector().window("n4").count(), "the window starts afresh with the seed");
+        // forceConviction (the Gossiper's markAsShutdown): Φ_stop S at once, held through later interprets, cleared by the next heartbeat
+        for (int s = 0; s < 5; s++) { core.onHeartbeat("n3", TestWorld.boundaryMs(g0 + 4) + s * 1000L); core.onInterpret("n3", TestWorld.boundaryMs(g0 + 4) + s * 1000L + 200); }
+        assertFalse(core.stopSuspected("n3"));
+        core.onForceConviction("n3", TestWorld.boundaryMs(g0 + 4) + 5000);
         assertTrue(core.stopSuspected("n3"));
         assertEquals(1, count(sink, "n3", "stop", "S"));
-        core.onForceConviction("n3", TestWorld.boundaryMs(g0 + 4) + 1);
+        core.onInterpret("n3", TestWorld.boundaryMs(g0 + 4) + 5200);                            // φ is tiny, the flag holds
+        assertTrue(core.stopSuspected("n3"), "held until the next heartbeat, as isAlive after markAsShutdown");
+        assertEquals(0, count(sink, "n3", "stop", "T"));
+        core.onForceConviction("n3", TestWorld.boundaryMs(g0 + 4) + 5300);
         assertEquals(1, count(sink, "n3", "stop", "S"), "already S: nothing new");
+        core.onHeartbeat("n3", TestWorld.boundaryMs(g0 + 4) + 6000);
+        core.onInterpret("n3", TestWorld.boundaryMs(g0 + 4) + 6200);
+        assertFalse(core.stopSuspected("n3"), "the next heartbeat and interpret bring it back to T");
+        assertEquals(1, count(sink, "n3", "stop", "T"));
         assertEquals(1, core.removed()); assertEquals(2, core.forced());
     }
 }

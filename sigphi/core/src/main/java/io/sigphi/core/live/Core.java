@@ -52,6 +52,7 @@ public final class Core {
         final TreeSet<Long> recentStamps = new TreeSet<>();
         long newestG = NONE, newestBoundaryMs = NONE, lastEvaluatedG = NONE;
         boolean stopSuspected = false;
+        boolean forced = false;               // forceConviction(ep): S until the next heartbeat, as the Gossiper's isAlive after markAsShutdown
         double stopPhi = Double.NaN, procPhi = 0.0;
         boolean procSuspected = false;
         boolean slowSuspected = false;
@@ -196,6 +197,7 @@ public final class Core {
     public void onHeartbeat(String target, long tMs, long tNs) {
         stop.report(target, tNs);
         Target t = target(target);
+        t.forced = false;
         if (t.stale.onArrival(tMs, t.newestBoundaryMs)) {
             sink.transition(new Records.Transition(target, tMs, "stale", t.stale.suspected() ? "T" : "S", t.stale.suspected() ? "S" : "T", t.stale.phi(), null, "unknown"));
         }
@@ -215,7 +217,7 @@ public final class Core {
         if (v == null) return null;
         boolean was = t.stopSuspected;
         t.stopPhi = v.phi;
-        if (!v.pauseGuard) t.stopSuspected = v.suspected;
+        if (!v.pauseGuard) t.stopSuspected = v.suspected || t.forced;
         if (was != t.stopSuspected) sink.transition(new Records.Transition(target, tMs, "stop", was ? "S" : "T", t.stopSuspected ? "S" : "T", v.phi, null, null));
         // φ_proc (SPEC 5.5): φ_time while Φ_stop is T, every node field T with evidence in the last two intervals, φ_stale below k
         double proc = 0.0;
@@ -277,20 +279,28 @@ public final class Core {
         t.linkObs.put(g, new LinkObs(tMs, rttMs, dRetrans, dSegs));
     }
 
-    /** Cassandra removed the endpoint (SPEC 1.4): the target is dropped, its pending intervals and Φ_stop window with it; a later stamp starts it afresh. */
+    /**
+     * Cassandra's {@code FailureDetector.remove(ep)}: the stock detector drops the endpoint's arrival window and nothing
+     * else; the Gossiper calls it on every generation change (a restart of the peer) before the first report of the new
+     * generation, and on a membership removal. So here: Φ_stop's window is dropped and starts afresh at the next
+     * heartbeat; the capacity state, φ_stale and the pending intervals stay (a restarted peer keeps its CUSUMs, as the
+     * offline replay keeps them). Recorded as a {@code remove} transition. (The first fix of review finding 4 dropped the
+     * whole target, which erased the monitor's capacity state at every restart of a peer; local re-check of 3 November.)
+     */
     public void onRemove(String target, long tMs) {
-        Target t = targets.remove(target);
         stop.remove(target);
         removed++;
-        if (t == null) return;
-        for (Long g : t.rows.keySet()) { boolean other = false; for (Target o : targets.values()) if (o.rows.containsKey(g)) { other = true; break; } if (!other) pendingG.remove(g); }
-        sink.transition(new Records.Transition(target, tMs, "remove", "member", "removed", Double.NaN, null, null));
+        sink.transition(new Records.Transition(target, tMs, "remove", "window", "removed", Double.NaN, null, null));
     }
 
-    /** Cassandra forced a conviction of the endpoint (SPEC 1.4): the target is flagged — Φ_stop's state S until its next interpret says otherwise. */
+    /**
+     * Cassandra's {@code forceConviction(ep)} (the Gossiper's markAsShutdown): the target is flagged — Φ_stop's state S
+     * until its next heartbeat, as the Gossiper's isAlive stays false until the next applied state (SPEC 1.4).
+     */
     public void onForceConviction(String target, long tMs) {
         Target t = target(target);
         forced++;
+        t.forced = true;
         boolean was = t.stopSuspected;
         t.stopSuspected = true;
         if (!was) sink.transition(new Records.Transition(target, tMs, "stop", "T", "S", t.stopPhi, null, "forced"));
@@ -802,7 +812,7 @@ public final class Core {
     Map<String, Object> snapshotTarget(Target t) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("newest_g", t.newestG); m.put("newest_boundary_ms", t.newestBoundaryMs); m.put("last_evaluated_g", t.lastEvaluatedG);
-        m.put("stop_suspected", t.stopSuspected); m.put("stop_phi", StateFile.nz(t.stopPhi)); m.put("proc_phi", t.procPhi); m.put("proc_suspected", t.procSuspected);
+        m.put("stop_suspected", t.stopSuspected); m.put("stop_forced", t.forced); m.put("stop_phi", StateFile.nz(t.stopPhi)); m.put("proc_phi", t.procPhi); m.put("proc_suspected", t.procSuspected);
         m.put("slow_suspected", t.slowSuspected); m.put("slow_onset_ms", t.slowOnsetMs); m.put("slow_onset_g", t.slowOnsetG);
         m.put("resource", t.resource); m.put("scope", t.scope); m.put("phi_slow", t.phiSlow);
         m.put("last_peers_used", t.lastPeersUsed); m.put("last_peers_expected", t.lastPeersExpected); m.put("evaluations", t.evaluations);
@@ -815,7 +825,7 @@ public final class Core {
 
     void restoreTarget(Target t, Map<String, Object> m) {
         t.newestG = StateFile.lng(m.get("newest_g")); t.newestBoundaryMs = StateFile.lng(m.get("newest_boundary_ms")); t.lastEvaluatedG = StateFile.lng(m.get("last_evaluated_g"));
-        t.stopSuspected = Boolean.TRUE.equals(m.get("stop_suspected")); t.stopPhi = StateFile.unz(m.get("stop_phi"));
+        t.stopSuspected = Boolean.TRUE.equals(m.get("stop_suspected")); t.forced = Boolean.TRUE.equals(m.get("stop_forced")); t.stopPhi = StateFile.unz(m.get("stop_phi"));
         t.procPhi = StateFile.dbl(m.get("proc_phi")); t.procSuspected = Boolean.TRUE.equals(m.get("proc_suspected"));
         t.slowSuspected = Boolean.TRUE.equals(m.get("slow_suspected")); t.slowOnsetMs = StateFile.lng(m.get("slow_onset_ms")); t.slowOnsetG = StateFile.lng(m.get("slow_onset_g"));
         t.resource = m.get("resource") == null ? null : m.get("resource").toString(); t.scope = m.get("scope") == null ? null : m.get("scope").toString();
