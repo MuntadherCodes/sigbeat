@@ -613,15 +613,18 @@ public final class Core {
 
     /**
      * Phase 4 after the complete evaluation of a target's interval. The post-state gate (S-A3a): the samples are
-     * admitted to the live baseline only when the node's Φ_slow, Φ_stop and φ_stale are all T after the evaluation;
-     * otherwise they go to the shadow (S-A3b). A trusted evaluation clears every shadow of the node.
+     * admitted to the live baseline only when the node's Φ_slow, Φ_stop and φ_stale are all T after the evaluation.
+     * The shadow (S-A3b) follows Φ_slow's state alone, as SPEC 4.5 says: filled by an evaluation that leaves Φ_slow S,
+     * cleared by one that leaves it T (review finding 3: the first version used the three-state gate for the shadow too).
      */
     void learnPhase(Target t, PendingRow pr) {
-        boolean trusted = !t.slowSuspected && !t.stopSuspected && !t.stale.suspected();
-        if (trusted && cfg.rebaseEnabled) for (FieldState f : allFields(t)) f.clearShadow();
+        boolean trusted = !t.slowSuspected && !t.stopSuspected && !t.stale.suspected();   // the live baseline's gate (S-A3a, SPEC 4.4)
+        boolean slowT = !t.slowSuspected;                                                   // the shadow's gate: Φ_slow's state alone (S-A3b, SPEC 4.5; review finding 3)
+        if (slowT && cfg.rebaseEnabled) for (FieldState f : allFields(t)) f.clearShadow();
         for (LearnSample ls : pr.learn) {
             FieldState fs = ls.fs;
             if (!ls.valid || ls.bin < 0 || !finite(ls.e)) continue;                      // no evidence
+            if (slowT && !trusted) continue;                                                 // Φ_slow T but Φ_stop or φ_stale S: neither learned nor shadowed
             if (trusted) {
                 if (!cfg.learnEnabled || Double.isNaN(cfg.learnTauS) || cfg.learnTauS <= 0) continue;
                 // the node's own residual against its own curve plus offsets (cont); the smoothed log ratio ln((n + 1) / (μ0 + 1)) (count)

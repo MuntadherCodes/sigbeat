@@ -209,4 +209,38 @@ class LearningRebaseTest {
         assertEquals(Math.log(50.0), lr.offsets[B], 1e-9);
         assertEquals(0, linkField(c3, "n3", "LINK").shadowTotal(), "the other link field's shadow cleared too");
     }
+
+    /** Review finding 3: the shadow follows Φ_slow's state alone (SPEC 4.5); Φ_stop S or φ_stale S with Φ_slow T neither fills nor keeps it. */
+    @Test
+    void shadowFollowsPhiSlowAloneNotStopOrStale() {
+        TestWorld.Collector sink = new TestWorld.Collector();
+        CoreConfig cc = learning(false, true, 600);
+        cc.staleMu = Math.log(1.0 + 1500); cc.staleSd = 0.1; cc.staleK = 3.0;      // a frozen stale baseline, so φ_stale can be S
+        Core core = TestWorld.core(cc, sink, 9.5, 14.0);
+        long g0 = 9900;
+        for (long g = g0; g < g0 + 3; g++) feed(core, g, null, true);
+        // Φ_stop S on n2 (heartbeats stop) while every field stays healthy: Φ_slow T, so nothing goes to the shadow
+        long g = g0 + 3;
+        core.onHeartbeat("n2", TestWorld.boundaryMs(g) - 2000); core.onHeartbeat("n2", TestWorld.boundaryMs(g) - 1000);
+        for (; g < g0 + 12; g++) { TestWorld.feedAll(core, g, null, true); TestWorld.tickThroughInterpreting(core, TestWorld.boundaryMs(g), TestWorld.boundaryMs(g + 1), "n2"); }
+        assertTrue(core.stopSuspected("n2"), "Φ_stop S"); assertFalse(core.slowSuspected("n2"), "Φ_slow T");
+        for (FieldState f : core.fieldStates("n2")) assertEquals(0, f.shadowTotal(), "Φ_slow T: the shadow of " + f.field + " stays empty");
+        // φ_stale S on n2 (a heartbeat while its newest signature is 70 s old) with Φ_stop back to T: still nothing shadowed
+        core.onHeartbeat("n2", TestWorld.boundaryMs(g) + 100); core.onInterpret("n2", TestWorld.boundaryMs(g) + 200);
+        assertFalse(core.stopSuspected("n2"));
+        Core.Target n2 = core.rawTarget("n2");
+        n2.newestBoundaryMs = TestWorld.boundaryMs(g) - 70_000;
+        core.onHeartbeat("n2", TestWorld.boundaryMs(g) + 300);
+        assertTrue(core.staleWindow("n2").suspected(), "φ_stale S");
+        for (int i = 0; i < 3; i++, g++) { TestWorld.feedAll(core, g, null, true); TestWorld.tickThroughInterpreting(core, TestWorld.boundaryMs(g), TestWorld.boundaryMs(g + 1), "n2"); }
+        for (FieldState f : core.fieldStates("n2")) assertEquals(0, f.shadowTotal(), "φ_stale S, Φ_slow T: the shadow of " + f.field + " stays empty");
+        // Φ_slow S (a CPU step): the shadow fills, whatever Φ_stop and φ_stale say; back to health: cleared on the first trusted evaluation
+        while (!core.slowSuspected("n2") && g < g0 + 40) { TestWorld.feedAll(core, g, Map.of("n2", TestWorld.row(500, 1.6, 10)), true); TestWorld.tickThroughInterpreting(core, TestWorld.boundaryMs(g), TestWorld.boundaryMs(g + 1), "n2"); g++; }
+        assertTrue(core.slowSuspected("n2"));
+        for (int i = 0; i < 4; i++, g++) { TestWorld.feedAll(core, g, Map.of("n2", TestWorld.row(500, 1.6, 10)), true); TestWorld.tickThroughInterpreting(core, TestWorld.boundaryMs(g), TestWorld.boundaryMs(g + 1), "n2"); }
+        assertTrue(field(core, "n2", "F2").shadowTotal() >= 4, "Φ_slow S: the shadow fills");
+        while (core.slowSuspected("n2") && g < g0 + 80) { TestWorld.feedAll(core, g, null, true); TestWorld.tickThroughInterpreting(core, TestWorld.boundaryMs(g), TestWorld.boundaryMs(g + 1), "n2"); g++; }
+        assertFalse(core.slowSuspected("n2"));
+        assertEquals(0, field(core, "n2", "F2").shadowTotal(), "Φ_slow T again: cleared");
+    }
 }
