@@ -965,3 +965,12 @@ to `EXPLORE-09.md`.
   condition 1's comparator count for F7-rel is A0's at the pooled k. Checked against the committed text before
   recording: no contradiction, both can be carried out; one precision noted on when a capped path can cross later
   than an uncapped one. Nothing run.
+- **Author's note before Part C** recorded as `PLAN-14-16.md` §14 (the text above it unchanged). Disclosure: after
+  EXPLORE-14 the author looked at EXPLORE-08's hourly tables and the runner's per-step client p99; the d01 day-5
+  excursion that sets A0's pooled k and the d04 day-7 alarm are real disk slowdowns (up to 3.4 and 1.4 design shifts
+  by the hour), with nothing in the client p99 (median ratio 0.96 against 0.92–1.05 on the other days). No definition,
+  criterion, gate condition or expectation changes; the gate counts every onset as written. Addition, information
+  only: `EXPLORE-16.md` lists every alarm onset (dynamic design, days 2–10; comparators A0 and A1, days 7–10) with its
+  unit, suspected span and a size. The numbers were checked against the committed x08 tables and `steps.jsonl` and
+  reproduce (the p99 figures with the excursion's own span as the window, which the check paragraph spells out).
+  Nothing computed from the interval tables.
