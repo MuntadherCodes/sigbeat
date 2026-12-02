@@ -936,3 +936,25 @@ to `EXPLORE-09.md`.
   row valid for the signal, the learned range conditioning CUSUM evidence only; rows outside the window's 1st–99th
   percentile of ln x take the nearest end bin, as `assign_bins` does. Checked against the committed text before
   recording: no contradiction, both can be carried out. Nothing run.
+
+## 2026-12-02 — EXPLORE-14 done (Part A of the dynamic-baseline replay; exploratory, decides nothing; session 2)
+
+- **EXPLORE-14** (`explore/EXPLORE-14.md`, tables `explore/tables/x14_report.md`, `x14_summary.json`; script
+  `sigphi/tests/x14_frozen_curves.py`; 62 s, peak 2.44 GB; plan `explore/PLAN-14-16.md` §3). Replication before any
+  variant, identical: `verdict.json` per unit on days 7–10 (F11 518, F7 95 = 37/4/0/24/30/0, LINKR 579), `faults.json`
+  `td_unit` for the three fields in all 22 episodes, `attribution.json`, and EXPLORE-11's k (F11 V1 166.3, V3 41.2;
+  LINKR V1 41.4) with its day-7–10 and network-fault numbers. **A0** (F7-rel, rule R0): pooled k 183.3, set by one
+  5.9-hour excursion on d01 on day 5; 1 alarm on days 7–10 (2.8× the budget); none of the four disk-delay faults
+  detected (peaks 145–171 φ); per-unit k 4.8–183.3 give 24 alarms and T_D 146–382 s; the reduced set (F11 and LINKR at
+  V1, F7-rel at the pooled k) detects 5 of 22 and names 4 correctly, the four network faults. **A1** (peer-adjusted
+  F11): k 24.6 without the repair mask (13.6 with it), 0 alarms on days 7–10 (1 with the mask), network faults in
+  22.7–28.2 s; mean μ0′/μ0 on the faulted node 1.02–1.40 inside the fault windows; **its criterion is met**. **A2**:
+  uncapped time to trust after a network fault 1.7–5.4 h, capped 30–76 s; onsets on days 7–10 unchanged under the cap
+  for the four planned variants, suspected time lower; detection times capped = uncapped in 15 of 16 (V3, episode 1:
+  alarm at onset uncapped, 8.2 s capped); F7 at the pooled k is never suspected, so its time to trust was read at the
+  per-unit k for information (11.8–36.1 min uncapped, 30–89 s capped; rows added after a first run, disclosed).
+  Expectations: held for A1's k, alarms and detection times, the clip's gain, the capped time to trust and the fall in
+  suspected time; not held for A0's k and its detections, the per-unit d03 threshold, μ0′/μ0 in episode 1, and the
+  rise in onsets under the cap. Open for the author before session 4: how to read "unchanged detection times" for the
+  cap, and the gate's condition 3 for F7-rel when the comparator A0 detects no disk-delay fault. Decides nothing; no
+  cloud; nothing registered changed.

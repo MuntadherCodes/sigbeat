@@ -1268,3 +1268,14 @@ B's replication target is the 31 October archive check 2 (`replay-raw --core`, f
 7–10 over 108 units), and its grid includes the smoke run's setting (`tau_s` 21,600, `drift_rate` 0.05). The scripts
 will live here as `sigphi/tests/x14_*.py`, `x15_*.py` and `x16_*.py` on the model of `x11_thresholds.py` (ktlib
 read-only; outputs under `sigphi/tests/out/`, git-ignored). Nothing run; nothing decided; no cloud.
+
+## 2026-12-02 — EXPLORE-14 done (Part A; session 2; the confirmatory record, the script lives here)
+
+Part A of the dynamic-baseline replay was run and reported: `killtest/results/confirm/explore/EXPLORE-14.md`, tables
+`explore/tables/x14_report.md` and `x14_summary.json`, script here as `sigphi/tests/x14_frozen_curves.py` (ktlib
+read-only; outputs in `sigphi/tests/out/explore-14/`, the first run kept in `explore-14-run1/`, both git-ignored;
+62 s, peak 2.44 GB). The full entry is in `killtest/results/confirm/LOG.md` of this date. For the sessions that
+follow: A1 met its criterion (k 24.6, network faults in 22.7–28.2 s), so Part C uses the A1 adjustment for F11; A0's
+pooled k for F7-rel is 183.3, which is the F7 threshold of Part B's derived model (h = 183.3 ln 10) and detects no
+disk-delay fault; the cap left detection times unchanged for A1, V1 and F7 and changed one for V3 (episode 1). Nothing
+decided; no cloud; not pushed.
