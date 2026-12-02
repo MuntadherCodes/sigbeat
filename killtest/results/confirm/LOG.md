@@ -958,3 +958,10 @@ to `EXPLORE-09.md`.
   rise in onsets under the cap. Open for the author before session 4: how to read "unchanged detection times" for the
   cap, and the gate's condition 3 for F7-rel when the comparator A0 detects no disk-delay fault. Decides nothing; no
   cloud; nothing registered changed.
+- **Author's note of 3 December after EXPLORE-14** recorded as `PLAN-14-16.md` §13 (the text above it unchanged): the
+  evidence cap applies in C1 for both signals (no detection got slower or was lost; the one difference, V3 episode 1,
+  is not a variant C1 uses); gate condition 3 is read per signal, and for F7-rel, whose comparator A0 detected no
+  disk-delay fault, it holds whenever condition 2 does, said in words in `EXPLORE-16.md` with no ratio reported;
+  condition 1's comparator count for F7-rel is A0's at the pooled k. Checked against the committed text before
+  recording: no contradiction, both can be carried out; one precision noted on when a capped path can cross later
+  than an uncapped one. Nothing run.
