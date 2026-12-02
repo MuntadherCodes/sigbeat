@@ -930,3 +930,9 @@ to `EXPLORE-09.md`.
   (`kt-fault.sh`), as the plan's LINKR note assumes. No definition, criterion, gate or expectation changed; no conflict
   with SPEC, A10 or PREREG blocks parts A, B or C (SPEC §4.1/§4.4 and D8 fix the frozen design, which §9 of the plan
   treats as the authors' decision to amend). Nothing decided; no cloud; nothing run.
+- **Author's note of 3 December** recorded as `PLAN-14-16.md` §12 (the text above it unchanged): session 1's two points
+  confirmed (C1 passes its host-independent bin inside `fit_cont`, for σ per bin and for μ0 per bin; the window keeps
+  step transients and does not consult `usable`); two clarifications — the window's "with evidence" is a false-alarm-set
+  row valid for the signal, the learned range conditioning CUSUM evidence only; rows outside the window's 1st–99th
+  percentile of ln x take the nearest end bin, as `assign_bins` does. Checked against the committed text before
+  recording: no contradiction, both can be carried out. Nothing run.
