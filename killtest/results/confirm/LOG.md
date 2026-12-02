@@ -892,3 +892,41 @@ to `EXPLORE-09.md`.
   alarm count (fewer), V4's and V5's share removed (21.7–25.3 %), and "the other 18 unchanged". A first run (05:17 UTC)
   had a clip bug in the V2/V5 threshold search (disclosed in the report; outputs kept, every other number identical).
   Decides nothing.
+
+## 2026-12-02 — EXPLORE-14 to -16 plan (exploratory, decides nothing): the dynamic-baseline replay, checked and committed (session 1)
+
+- **Plan** (`explore/PLAN-14-16.md`; the author's draft of 3 December, written outside the repository from the clone at
+  `92d9f6a`, checked here against the repository and committed before any computation — 2 December UTC, the author's
+  3 December). Three parts on the confirmatory archive. **Part A / EXPLORE-14** — three changes on the frozen curves:
+  A0 F7-rel at a counted-alarm threshold by EXPLORE-11's budget rule (one k for the signal; per-unit k for information;
+  the 22 episodes with the deployed set reduced to F11 and LINKR at EXPLORE-11's V1 thresholds and F7-rel at the pooled
+  k); A1 peer-adjusted expected counts for F11 (a = 5, peers ≥ 3), with and without the repair mask, with a stated
+  criterion (k ≤ 60 without the mask and the four network faults detected within 60 s); A2 an evidence cap at
+  G ≤ (k + 5) ln 10 with one continuous CUSUM per unit from the first row of day 7 to the end of day 11, time to trust.
+  **Part B / EXPLORE-15** — the learning mode as built (`replay-raw --core --learn` at the repository head) on a
+  derived model under `sigphi/tests/out/` that carries F7, F11 and LINKR only, with `h = k ln 10` from V1 (F11 166.3,
+  LINKR 41.4) and A0's pooled k (F7); a fixed grid of `tau_s` 3,600 / 21,600 and `drift_rate` 0.05 / 0.2;
+  re-baselining off, then on with `t_rebase_s` 1,200; the comparator the same replay without `--learn`. **Part C /
+  EXPLORE-16** — no training days: a walk-forward replay from a cold start on day 2 with the freeze's own estimators
+  (`fit_cont`, `fit_count`, `fit_ar1`, `fit_scale_df`, `CountFitter`'s size) on a sliding window of trusted intervals
+  (W 8,640, then 25,920), an hourly refit, host-independent bins over the signal's own abscissa, k = max(5, m × the
+  window's largest φ) with m = 1.25 and a trade-off curve over m; C2 the kill-test archive only if the gate is met;
+  C3 slow synthetic ramps. The gate (§6) and six expectations (§7) are fixed in the plan. EXPLORE-12 and -13 stay
+  reserved for the two analyses of the author's status-and-plan document.
+- **Checked in session 1** (reading `work/stages/verdict.json`, `faults.json`, `work/frozen/model.json` and
+  `model.sha256`, `work/ingest.json`, `EXPLORE-11.md`, `sigphi/LOG.md` of 31 October, `sigphi/SPEC.md`,
+  `AMENDMENT_A10.md`, `config/*.yaml`, ktlib's and the core's sources; nothing computed from the interval tables):
+  the three choices the author pinned on 3 December are in the plan (A0's 22-episode table, A2's day-7-to-day-11 CUSUM,
+  Part B's derived model); `work/intervals` holds days 2–11 on every node; every number of the plan's §0–§1
+  reproduces from its source except five, corrected in the plan and listed in its §11 (F11's low-load rate 0.2–0.7
+  not 0.2–0.4 × 10⁻⁴; the 5 % expected increment −0.04 with `mu_min` floored, not −0.01 to −0.04; the smoke run's
+  91–115 re-baselinings a day are monitor d01's on days 7–10; F11's fault gain 15–18 not "about 17" φ per interval;
+  disk time to trust about 20–40 not 20–45 minutes). Two mechanism findings recorded in the plan: `replay-raw`
+  reads `--fields` only in its batch path, so in `--core` mode Part B restricts the Φ_slow set through the derived
+  model (the core skips fields absent from the model); and the freeze passes the load bin to the fitters in three places
+  (ContFitter's centring offsets, σ per bin in `fit_scale_df`, μ₀ per bin in `fit_count_model`), where C1 passes its
+  host-independent bins. The kill-test archive (d01–d03, days 2–8, faults on day 8, the same 187 columns) is
+  readable by the current ktlib with `config/killtest.yaml` (the A10 harness R0–R4). The netem fault was egress only
+  (`kt-fault.sh`), as the plan's LINKR note assumes. No definition, criterion, gate or expectation changed; no conflict
+  with SPEC, A10 or PREREG blocks parts A, B or C (SPEC §4.1/§4.4 and D8 fix the frozen design, which §9 of the plan
+  treats as the authors' decision to amend). Nothing decided; no cloud; nothing run.

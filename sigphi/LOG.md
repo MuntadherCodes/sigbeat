@@ -1252,3 +1252,19 @@ nothing pushed. Bundle: `killtest/tools/backup.sh` after the docs commit (path i
   failed on the code before its fix"; read it with this qualification.
 
 Suites: core 70, cassandra 12, agent 10, all passing. No cloud, nothing pushed in this step.
+
+## 2026-12-02 — EXPLORE-14 to -16 (the dynamic-baseline replay): the plan committed (session 1; the confirmatory record)
+
+The author's plan for three exploratory replays on the confirmatory archive — Part A (EXPLORE-14) three changes on the
+frozen curves, Part B (EXPLORE-15) the learning mode as built (`replay-raw --core --learn` on a derived model), Part C
+(EXPLORE-16) a walk-forward design with no training days — was checked against the repository and committed as
+`killtest/results/confirm/explore/PLAN-14-16.md` before any computation (the full entry is in
+`killtest/results/confirm/LOG.md`; exploratory, decides nothing). Two findings concern the code here: (1)
+`ReplayRaw.java` reads `--fields` only in the batch path, so in `--core` mode the Φ_slow set is the config's
+`cusum_fields` restricted to the model's fields (`Core.java` skips a field absent from the model), and the learning gate
+(`Core.learnPhase`: Φ_slow, Φ_stop and φ_stale all T) is gated by that set; Part B therefore restricts the set through
+a derived model under `sigphi/tests/out/` that carries F7, F11 and LINKR only, the registered model untouched. (2) Part
+B's replication target is the 31 October archive check 2 (`replay-raw --core`, frozen setting, 2,503 alarms on days
+7–10 over 108 units), and its grid includes the smoke run's setting (`tau_s` 21,600, `drift_rate` 0.05). The scripts
+will live here as `sigphi/tests/x14_*.py`, `x15_*.py` and `x16_*.py` on the model of `x11_thresholds.py` (ktlib
+read-only; outputs under `sigphi/tests/out/`, git-ignored). Nothing run; nothing decided; no cloud.
