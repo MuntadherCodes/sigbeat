@@ -1165,3 +1165,29 @@ to `EXPLORE-09.md`.
   confirmatory one; 12 I3 applies to a claimed fault whose suspicion was long; 13, 15 and 16 accepted; 14 session 2
   runs the frozen replication on the kill-test archive before the script is committed and reads nothing else there.
 - Nothing run; nothing registered changed; decides nothing; no cloud. Pushed to `origin/main` at the author's word.
+
+## 2026-12-03 — EXPLORE-17 done (the revised dynamic design, development; session 2; exploratory, decides nothing)
+
+- **Script first.** `sigphi/tests/x17_rd.py` (the loop written again for any archive, arm, node count and peer
+  minimum, each of R1–R6 an argument; `x16_walkforward.py` imported unedited) was committed at `28ab0bc` before its
+  first full run, and `sigphi/tests/x17_selfcheck.py` at `c9fcf45` before its first run. Runs 22:44–23:12 UTC.
+- **Replication, before the script's commit.** With every change off the script equals EXPLORE-16's saved run at
+  m = 1.25 and W = 8,640 on every row (increments, φ, state, k, calibrating flag, trusted rows; 231 refits). With the
+  kill test's frozen model and no refit it reproduces that test's registered alarms of days 4–7 and `td_s` for F7
+  `primary` and F11 on both arms (dedicated F7 85, 65, 101 and F11 34, 46, 47; shared F7 2, 118, 10 and F11 57, 52,
+  59; nine `td_s` records per arm), as §11 point 14 allows. Nothing else was computed from the kill-test tables.
+- **The bar (PLAN §3 item 5), RD at m = 1.25: not met.** D1 met (network 18.2, 16.0, 22.7, 16.9 s; disk delay 61.3,
+  176.1, 61.8, 159.9 s). D2 met for F11 (1 transition on days 7–10 against C1's 3; share 0.003 %) and **not met for
+  F7-rel** (10 against 9; share 1.393 % against 1 %). D3 met (I1, I2 and I3 hold). RD was not revised and nothing was
+  tagged; the next step is the author's (PLAN §3 item 7).
+- **One change at a time** (days 7–10, F11 / F7-rel transitions; C1 3 / 9): R1 16 / 33, R2 4 / 48, R3 3 / 8, R4 3 / 6,
+  R5 0 / 2 (two disk-delay faults not detected in 900 s), R6 0 / 9. **Trade-off for RD:** m = 1: 4 / 28; 1.5: 0 / 7;
+  2: 0 / 2; all eight claimed faults within their limits at every m.
+- **Expectations 1–8:** 1, 4, 5 and 7 held; 2, 3, 6 and 8 in part (`EXPLORE-17.md` §4).
+- **Deviations: none.** Recorded: the plan's §11 was missing at the session's start and was added from the author's
+  note (`d872c4d`, entry above); one line of the script's `report` stage (a table header) was edited after the runs
+  and changes no number.
+- Outputs: `explore/EXPLORE-17.md`, `explore/tables/x17_report.md`, `explore/tables/x17_summary.json`; full output in
+  `sigphi/tests/out/explore-17/` (git-ignored). Run time 136–338 s a run, peak 0.31 GB (2.58 GB for the grid build).
+  ktlib, the frozen models, the stage files and both archives read only; nothing written under `results/killtest/`.
+  Nothing decided; no cloud; not pushed.

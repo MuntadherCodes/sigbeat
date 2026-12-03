@@ -1353,3 +1353,16 @@ The author's dated note on the sixteen points of the plan's §10 is recorded wor
 written. The text above it is unchanged. The full entry is in `killtest/results/confirm/LOG.md` of this date.
 `4a3c8fa` is now pushed. No script, test or core source changed; nothing run. Nothing decided; no cloud; pushed to
 `origin/main` at the author's word.
+
+## 2026-12-03 — EXPLORE-17 done (session 2; the confirmatory record, the scripts live here)
+
+`sigphi/tests/x17_rd.py` runs the revised dynamic design of `PLAN-17-18.md` for any archive, arm, node count and peer
+minimum, with each of R1–R6 as an argument (`--changes C1 | RD | R1,…`); `sigphi/tests/x17_selfcheck.py` recomputes
+φ, the state, the trusted rows, the live record and k from a saved run's rows. `x16_walkforward.py` is imported
+unedited. Both replications passed before the script was committed (EXPLORE-16's saved run on every row; the kill
+test's registered alarms and `td_s` on both arms). The bar of the plan's §3 is not met for RD at m = 1.25: D2 fails
+for F7-rel (10 transitions on days 7–10 against 9, suspected share 1.393 % against 1 %); D1, D3 and F11 hold. Report
+and tables: `killtest/results/confirm/explore/EXPLORE-17.md`, `tables/x17_report.md`, `tables/x17_summary.json`; the
+full entry is in `killtest/results/confirm/LOG.md` of this date. Outputs under `sigphi/tests/out/explore-17/`
+(git-ignored), with the grid caches `grid_confirm_dedicated.pkl`, `grid_killtest_dedicated.pkl` and
+`grid_killtest_shared.pkl`. Nothing tagged, RD not revised. Nothing decided; no cloud; not pushed.

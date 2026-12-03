@@ -1,0 +1,258 @@
+# EXPLORE-17: the revised dynamic design (RD), development on the confirmatory archive — results (exploratory, labelled; decides nothing)
+
+**Run 2026-12-03 22:44 to 23:12 UTC** (session 2 of the RD sessions; `sigphi/tests/x17_rd.py`, self-check `sigphi/tests/x17_selfcheck.py`; plan `PLAN-17-18.md`, committed before any computation at `4a3c8fa`, with the author's readings in its §11, `d872c4d`). The script was committed at `28ab0bc` after both replications passed and before its first full run; the self-check at `c9fcf45` before its first run. Full tables: `tables/x17_report.md` and `tables/x17_summary.json`. Per-row paths, every refit's curves and models, the excursion lists and the suspicion rows of each run are in `sigphi/tests/out/explore-17/` (git-ignored). ktlib, both frozen models, the stage files, both archives and `x16_walkforward.py` were read only. Nothing registered changed. Nothing here decides anything, and these are development numbers: they are not evidence for RD.
+
+## The bar (PLAN §3 item 5), RD at m = 1.25
+
+**The bar is not met.** D2 fails for F7-rel on both of its conditions. D1 and D3 hold, and F11 meets every condition. RD was not revised and nothing was tagged: freezing or revising is the author's decision (PLAN §3 items 6 and 7).
+
+| condition | F11 | F7-rel |
+| --- | --- | --- |
+| D1. Claimed faults within the limit (network 60 s, disk delay 600 s) | 18.2, 16.0, 22.7 and 16.9 s: met | 61.3, 176.1, 61.8 and 159.9 s: met |
+| D2. S-transitions on days 7–10 no more than C1 had | 1 against 3: met | 10 against 9: **not met** |
+| D2. Suspected-time share on days 7–10 at most 1 % | 0.003 % (50 s): met | 1.393 % (27,400 s): **not met** |
+| D3. I1 | holds: 31 long node suspicions, no row from an excursion's start to the re-arm in any later window or record (both signals) | |
+| D3. I2 | holds: no onset falls on a first row after a refit | |
+| D3. I3 | holds: k at the first refit after the re-arm is 1.000 times k at the onset in all eight claimed faults; all eight suspicions were long | |
+
+- The criteria count every transition. One of F7-rel's ten on days 7–10 is at design size (d04, 23 October 12:22:50, 7,090 s, +1.17 Δ0); without it there are 9, and its span is 7,090 of the 27,400 s.
+- C1's own values, from this script with every change off: F11 3 transitions and 0.008 %; F7-rel 9 and 0.925 %.
+
+## Replication first (PLAN §3 item 2 and §11 point 14)
+
+Both passed before the script was committed.
+
+1. **Every change off, against EXPLORE-16's saved run** at m = 1.25 and W = 8,640 (`sigphi/tests/out/explore-16/W8640_m1.25/rows.npz`): identical on every row and unit for the increments, φ, the state S, k, the calibrating flag, the trusted rows and the refit index, with 231 refits. The grid built by this script's `prep` equals EXPLORE-16's grid cache column by column. Onsets on days 7–10 are 3 and 9, suspected time 150 s and 18,200 s, exposure as saved. The eight detection times equal the saved ones under both rules (the first row with φ ≥ k, and RD's first row in state S). 150 s, peak 2.58 GB (the grid build).
+2. **The kill test's registered records, frozen model, no refit, both arms.** Pass on both. The registered numbers, which the loop reproduces per unit:
+   - dedicated: F7 `primary` alarms on days 4–7 85, 65 and 101 over 98,679 intervals; F11 34, 46 and 47 over 98,854; `td_s` F7 42.8 s in episode 7 and none in episodes 4, 5, 6 and 12; F11 15.0, 11.1, 16.8 and 13.6 s in episodes 8, 9, 10 and 13.
+   - shared: F7 2, 118 and 10 over 98,517; F11 57, 52 and 59 over 98,909; `td_s` F7 8.8, 6.4, 5.8 and 6.2 s in episodes 4 to 7 and none in episode 12; F11 83.9, 25.0, 18.3 and 22.8 s.
+   - 9 s per arm, peak 0.67 GB. Nothing else was computed from the kill-test tables. The grid cache of each arm (days 2–8) was built for this and lies in the git-ignored output folder.
+3. The same frozen path on the confirmatory archive reproduces `verdict.json` (F11 518, F7 95 alarms on days 7–10) and the 44 `td_unit` records, as EXPLORE-16 did.
+
+**Self-check** (`x17_selfcheck.py`, written apart from the loop, from the saved rows alone). On the runs RD, R2 alone, R4 alone and C1 it recomputed φ from the increments, the state from φ and k, each node suspicion's excursion start and the trusted rows; on RD also the live record and k at all 2,772 unit-refits. No difference in any of them.
+
+## How the plan was carried out where it leaves a choice
+
+Fixed in the script before its commit; none was changed after a result was seen.
+
+1. **Arguments.** `--archive`, `--arm`, `--nodes` (the arm's first n nodes), `--peer-min` (one value for the F7 peer reference and for A1), `--changes` (C1, RD, or a list of R1 to R6) and `--m`.
+2. **Two configs.** The design's analysis settings are always `config/confirm.yaml`'s. The archive's own config loads its tables and gives its day roles, episode windows and censor. The two configs differ in one setting the fits use: `centring: per_unit`, which `killtest.yaml` does not have. PLAN §4 says the only differences on the kill-test archive are the archive, the arm, three nodes and the peer minimum, so RD keeps the confirmatory setting there.
+3. **F7's raw columns** are the same for the variants `primary` and `peer` (`fields.f7_primary`; asserted). The dynamic design always uses the peer-relative residual.
+4. **R2, when and what** (§10 points 1 and 2). At a node suspicion's first row the rows from the excursion's start to the onset are withdrawn, and they are returned with the suspicion's own rows if it closes within 300 s. If the other signal enters S during the same suspicion and its excursion started earlier, the withdrawal is extended. Rows after the re-arm are trusted again, though the excursion may still be open.
+5. **An excursion's rows** run from the zero row that starts it up to, not including, the zero row that closes it. Without this, a clean excursion would be disqualified by the next one's withdrawal, because they share that row.
+6. **R3** (§11 point 9, §10 point 5). It applies to every unit that is not in S, calibrating or not. At one refit the steps run in this order: drop the floor if φ is below the rule's k; set a floor of φ + 1 if there is none and the rule's k is below φ + 1; k is the larger of the rule's k and the floor. A floor could therefore be dropped and set again at the same refit. That did not occur: RD set two floors, both on day 2.
+7. **I1.** "Later" is every refit after the onset row; a refit at the onset's own row comes before that row is seen. The check is made from a per-row record of the last refit whose window held the row, and a per-excursion record of the last refit that counted it, not from R2's own bookkeeping. With R2 off, the excursion start is computed the same way, so I1 is defined for every run.
+8. **I2.** "φ rose" means φ on the onset row is above φ on the unit's previous row.
+9. **I3** uses the faulted unit's k in force (under R1 its own; otherwise the pooled k), at the first refit after the claimed signal's re-arm. It is applied to long suspicions only (§11 point 12).
+10. **Detection** (§11 points 8 and 11): from the fault's start to the first row in state S; no time if the signal is in S at the last row before the start; censored at the archive's censor (900 s here).
+11. **Measures** (§11 point 6). Exposure is the rows with evidence where an alarm is possible. Suspected time is the false-alarm-set rows in state S, times 10 s. The mean is over the suspicions whose onset lies in the days, each from its onset to its re-arm.
+12. **At design size** (§10 point 7): at least 600 s, and F7-rel's median residual at least Δ0, or F11's observed over expected against μ0 at least 3.
+
+**Deviations from the plan: none.** Two things to record:
+
+- The plan as committed held no §11. Session 2 stopped before any script; the author gave the note in the session and it was committed word for word (`d872c4d`, pushed at the author's word).
+- After the runs, one line of the `report` stage was edited: the bar table's column header carried C1's count, which differs by signal and left a cell empty. No run and no number is affected. The edit is in the results commit, so the script at that commit differs from `28ab0bc` in that line only.
+
+## 1. One change at a time against C1 (m = 1.25)
+
+Days 7–10 unless stated. k is the median per node of the k in force, d01 to d06; one value where k is pooled.
+
+| run | signal | transitions | suspected time (s) | k, days 7–10 | detection times (s) | I1 / I2 / I3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 | F11 | 3 | 150 | 10.3 | 18.2 / 16.0 / 22.7 / 36.9 | fails / fails / fails |
+| C1 | F7-rel | 9 | 18,200 | 34.3 | 71.3 / 106.1 / 91.8 / 109.9 | |
+| R1 | F11 | 16 | 2,320 | 5.1 / 6.0 / 7.8 / 8.3 / 9.0 / 8.4 | 8.2 / 16.0 / 22.7 / 16.9 | fails / fails / holds |
+| R1 | F7-rel | 33 | 34,750 | 16.9 / 5.7 / 5.0 / 7.6 / 5.7 / 5.0 | 31.3 / 76.1 / 31.8 / 79.9 | |
+| R2 | F11 | 4 | 200 | 11.0 | 18.2 / 16.0 / 22.7 / 36.9 | holds / holds / fails |
+| R2 | F7-rel | 48 | 59,860 | 10.8 | 61.3 / 126.1 / 81.8 / 119.9 | |
+| R3 | F11 | 3 | 150 | 10.3 | 18.2 / 16.0 / 22.7 / 36.9 | fails / holds / fails |
+| R3 | F7-rel | 8 | 17,010 | 34.3 (d01 34.5) | 81.3 / 126.1 / 111.8 / 129.9 | |
+| R4 | F11 | 3 | 190 | 10.3 | 18.2 / 16.0 / 22.7 / 36.9 | fails / holds / fails |
+| R4 | F7-rel | 6 | 21,790 | 35.5 | 91.3 / 136.1 / 131.8 / 149.9 | |
+| R5 | F11 | 0 | 0 | 17.8 | 28.2 / 26.0 / 52.7 / 66.9 | fails / holds / fails |
+| R5 | F7-rel | 2 | 7,300 | 55.9 | 511.3 / 636.1 / none / none | |
+| R6 | F11 | 0 | 0 | 13.2 | 18.2 / 16.0 / 22.7 / 26.9 | fails / fails / fails |
+| R6 | F7-rel | 9 | 18,200 | 34.3 | 71.3 / 106.1 / 91.8 / 109.9 | |
+| RD | F11 | 1 | 50 | 15.5 / 8.2 / 15.9 / 14.3 / 14.0 / 12.5 | 18.2 / 16.0 / 22.7 / 16.9 | holds / holds / holds |
+| RD | F7-rel | 10 | 27,400 | 28.1 / 19.5 / 9.5 / 18.8 / 9.6 / 5.9 | 61.3 / 176.1 / 61.8 / 159.9 | |
+
+What each change did to the finding it answers:
+
+- **R1.** d01 no longer sets the other nodes' F7-rel threshold: theirs fall to 5.0–7.6 and d01's own to 16.9 (10.8–46.9). The count rises to 33 for F7-rel (d01 10, d04 10, d05 12) and 16 for F11. Disk delay is found in 31–80 s.
+- **R2.** I1 holds: no row from an excursion's start to the re-arm enters a later window. F7-rel then has 48 transitions (d01 35), because its pooled k falls to 10.8. Under C1 the rows before each onset carried φ just under k into the window and held k at 34.3; that is the ratchet, and it was also what kept the threshold above d01's slow stretches.
+- **R2 and I3.** I3 fails for F11 in episode 5: k goes from 10.1 to 14.8. The rise does not come from the faulted node d02. At the refit of 11:16:10 UTC, inside the fault (11:09:34 to 11:24:35), the peer d03's own k rises from 8.1 to 15.6 and sets the pooled k. The same happens with d06 at 17:16:10, after episode 14 on d02. F11's pooled k on day 11 reaches 17.0, against 10.3 before episode 1.
+- **R3.** The onset of 25 October 11:16:10 on d01 is gone; the other five of that day stand. I2 holds. Four floors were set, two of them on day 9 on d01 (φ 35.0 under a rule k of 36.0, and φ 50.1 under 31.7).
+- **R4.** d01 has 3 F7-rel onsets on day 9 against 6. Suspected time rises by 20 % for F7-rel and by 27 % for F11 (40 s).
+- **R5.** F7-rel's pooled k stays at 50.5–68.0 on days 7–10 and is 68.0 on day 11; it no longer falls within a day. Two disk-delay faults are found in 511 and 636 s and two are not found within 900 s. F11's k is 17.8 on days 7–10 and 28.5 on day 11 from episode 5 on.
+- **R6.** F11 has no onset on days 4–10, and its detection times have a median of 20.4 s. F7-rel's transitions, suspected time and k are the same as C1's in every group of days.
+
+## 2. RD at m = 1.25
+
+231 refits; 136 s; peak 0.30 GB. Windows: F7-rel 8,640 rows, F11 25,920. Peer minimum 3.
+
+### 2.1 Measures (PLAN §2)
+
+A node-day is 8,640 intervals of exposure.
+
+| signal | days | S-transitions | per unit d01–d06 | node-days | λ_M (per node-day) | suspected time (s) | mean (s) | share | P_A | at design size | transitions without them |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F11 | 2–3 | 1 | 0 / 0 / 1 / 0 / 0 / 0 | 9.90 | 0.101 | 280 | 280 | 0.033 % | 0.99967 | 0 | 1 |
+| F11 | 4–6 | 0 | — | 17.16 | 0.000 | 0 | — | 0.000 % | 1.00000 | 0 | 0 |
+| F11 | 7–10 | 1 | 0 / 0 / 0 / 1 / 0 / 0 | 22.90 | 0.044 | 50 | 50 | 0.003 % | 0.99997 | 0 | 1 |
+| F7-rel | 2–3 | 3 | 0 / 1 / 0 / 2 / 0 / 0 | 9.86 | 0.304 | 5,850 | 1,950 | 0.687 % | 0.99313 | 1 | 2 |
+| F7-rel | 4–6 | 14 | 3 / 3 / 3 / 4 / 1 / 0 | 17.01 | 0.823 | 23,210 | 1,658 | 1.579 % | 0.98421 | 2 | 12 |
+| F7-rel | 7–10 | 10 | 3 / 1 / 0 / 4 / 2 / 0 | 22.76 | 0.439 | 27,400 | 2,741 | 1.393 % | 0.98607 | 1 | 9 |
+
+Over days 2–10: F11 2 transitions (none at design size), 330 s, λ_M 0.040; F7-rel 27 (4 at design size), 56,460 s, λ_M 0.544, share 1.317 %.
+
+### 2.2 The threshold in force (median per node over the hourly refits)
+
+| signal | days | d01 | d02 | d03 | d04 | d05 | d06 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F11 | 2–3 | 15.5 | 5.0 | 15.9 | 5.0 | 7.1 | 12.5 |
+| F11 | 4–6 | 15.5 | 5.6 | 15.9 | 5.0 | 7.1 | 12.5 |
+| F11 | 7–10 | 15.5 | 8.2 | 15.9 | 14.3 | 14.0 | 12.5 |
+| F11 | 11 | 18.7 | 11.9 | 21.4 | 14.3 | 14.0 | 10.3 |
+| F7-rel | 2–3 | 18.2 | 12.5 | 5.0 | 16.0 | 5.0 | 5.0 |
+| F7-rel | 4–6 | 25.7 | 19.5 | 9.5 | 18.1 | 8.9 | 5.0 |
+| F7-rel | 7–10 | 28.1 | 19.5 | 9.5 | 18.8 | 9.6 | 5.9 |
+| F7-rel | 11 | 31.9 | 10.7 | 9.5 | 18.8 | 9.6 | 5.9 |
+
+- k moves in steps: it changes only when a closed excursion without a withheld row sets a new largest peak, or when the largest one leaves the 7-day record. On days 7–10 F7-rel's k is constant on d02 (19.5), d03 (9.5), d04 (18.8) and d06 (5.9). The min, median and max per group of days are in `tables/x17_report.md`.
+- d01's F7-rel k reached 70.7 on days 4–6 and is 27.4–31.9 on days 7–10.
+- A long suspicion leaves k as it was. d04's four F7-rel onsets of day 7 and d01's three of day 9 all crossed the same k (18.8 and 28.1).
+- 40 node suspicions closed, 9 of them within 300 s; none was open at the end. Rows never trusted: d01 3,783, d04 3,117, d05 675, d02 657, d03 351, d06 0. Under C1 they were 2,218, 917, 103, 236, 373 and 0.
+
+### 2.3 Every suspicion on days 2–10
+
+The span runs from the onset to the re-arm (φ below 0.75 k). The size is against the model in force at the onset, over the span's rows with evidence: for F7-rel the median peer-relative residual in log units and design shifts, for F11 observed over expected retransmits against μ0, with the ratio against the peer-adjusted μ0′ beside it. None was open at the end of day 10.
+
+| signal | unit | day | onset (UTC) | suspected (s) | k | step | size | at design size |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F11 | d03 | 2 | 18 Oct 11:02:40 | 280 | 11.0 | sweep 80 % | 3.43 (μ0′: 1.35) | |
+| F7-rel | d04 | 2 | 18 Oct 17:45:30 | 1,340 | 20.0 | block 10 % | +0.095 (+0.33 Δ0) | |
+| F7-rel | d04 | 3 | 19 Oct 10:54:10 | 4,430 | 16.0 | diurnal 40 %, transient | +0.397 (+1.38 Δ0) | yes |
+| F7-rel | d02 | 3 | 19 Oct 20:31:20 | 80 | 13.0 | block 50 % | +0.100 (+0.35 Δ0) | |
+| F7-rel | d04 | 4 | 19 Oct 22:14:30 | 1,280 | 16.0 | block 80 % | +0.196 (+0.68 Δ0) | |
+| F7-rel | d02 | 4 | 19 Oct 22:30:50 | 410 | 19.5 | block 10 % | +0.144 (+0.50 Δ0) | |
+| F7-rel | d04 | 4 | 19 Oct 22:44:20 | 2,640 | 16.0 | repair 50 %, transient, in repair | +0.146 (+0.51 Δ0) | |
+| F7-rel | d05 | 4 | 19 Oct 23:56:40 | 150 | 5.0 | block 90 % | +0.064 (+0.22 Δ0) | |
+| F7-rel | d04 | 4 | 20 Oct 09:38:10 | 960 | 16.0 | diurnal 76 % | +0.157 (+0.54 Δ0) | |
+| F7-rel | d04 | 4 | 20 Oct 19:23:50 | 2,190 | 16.0 | burst 40 % | +0.141 (+0.49 Δ0) | |
+| F7-rel | d02 | 4 | 20 Oct 20:00:00 | 330 | 19.7 | block 40 % | +0.137 (+0.48 Δ0) | |
+| F7-rel | d03 | 5 | 20 Oct 22:16:20 | 640 | 5.0 | block 70 % | +0.920 (+3.20 Δ0) | yes |
+| F7-rel | d03 | 5 | 20 Oct 22:36:40 | 20 | 5.0 | block 95 %, transient | +0.250 (+0.87 Δ0) | |
+| F7-rel | d03 | 5 | 20 Oct 22:37:10 | 20 | 5.0 | block 95 % | +0.499 (+1.73 Δ0) | |
+| F7-rel | d01 | 5 | 21 Oct 03:15:30 | 10,030 | 56.8 | spikes 40 % | +0.380 (+1.32 Δ0) | yes |
+| F7-rel | d01 | 5 | 21 Oct 16:39:50 | 2,650 | 25.7 | block 5 % | +0.187 (+0.65 Δ0) | |
+| F7-rel | d02 | 5 | 21 Oct 18:13:20 | 1,030 | 19.5 | hotspot 20 % | +0.193 (+0.67 Δ0) | |
+| F7-rel | d01 | 6 | 22 Oct 16:06:10 | 860 | 27.4 | block 95 % | +0.085 (+0.30 Δ0) | |
+| F7-rel | d04 | 7 | 23 Oct 01:09:50 | 560 | 18.8 | block 20 % | +0.121 (+0.42 Δ0) | |
+| F7-rel | d04 | 7 | 23 Oct 11:46:40 | 810 | 18.8 | block 50 %, transient | +0.120 (+0.42 Δ0) | |
+| F7-rel | d04 | 7 | 23 Oct 12:22:50 | 7,090 | 18.8 | block 40 % | +0.335 (+1.17 Δ0) | yes |
+| F7-rel | d04 | 7 | 23 Oct 14:49:40 | 580 | 18.8 | diurnal 76 %, transient | +0.114 (+0.40 Δ0) | |
+| F11 | d04 | 8 | 24 Oct 04:55:00 | 50 | 9.4 | block 5 % | 1.90 (μ0′: 1.52) | |
+| F7-rel | d05 | 8 | 24 Oct 05:36:50 | 1,150 | 9.6 | block 90 % | +0.096 (+0.33 Δ0) | |
+| F7-rel | d05 | 8 | 24 Oct 08:54:50 | 1,890 | 9.6 | diurnal 81 % | +0.181 (+0.63 Δ0) | |
+| F7-rel | d02 | 8 | 24 Oct 11:18:20 | 380 | 19.5 | hotspot 20 % | +0.137 (+0.48 Δ0) | |
+| F7-rel | d01 | 9 | 25 Oct 00:47:50 | 4,340 | 28.1 | block 20 % | +0.206 (+0.72 Δ0) | |
+| F7-rel | d01 | 9 | 25 Oct 07:27:10 | 3,010 | 28.1 | block 5 % | +0.142 (+0.49 Δ0) | |
+| F7-rel | d01 | 9 | 25 Oct 09:25:50 | 7,600 | 28.1 | block 10 % | +0.098 (+0.34 Δ0) | |
+
+- The four at design size are the d04 slowdown of day 3, d03 on day 5, the d01 slowdown of day 5 that PLAN-14-16 §14 describes, and the d04 slowdown of day 7.
+- The risk named in expectation 8 occurred: at k = 5.0 d05 has one onset on day 4 and d03 three on day 5.
+- Day 10 has no F7-rel onset.
+
+### 2.4 Day 11: the 22 episodes
+
+The eight claimed faults (the faulted unit; φ stood at 0.0–0.4 at each fault's start, and no signal was in S at a start):
+
+| ep | signal | load | node | k at onset | T_D (s) | limit (s) | time to trust (s) | node suspicion (s) | k at the first refit after the re-arm | faulted rows in later windows |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | F11 | 60 | d01 | 9.9 | 18.2 | 60 | 86 | 970 | 9.9 | 0 |
+| 5 | F11 | 60 | d02 | 10.5 | 16.0 | 60 | 95 | 980 | 10.5 | 0 |
+| 11 | F11 | 85 | d01 | 18.7 | 22.7 | 60 | 100 | 980 | 18.7 | 0 |
+| 14 | F11 | 85 | d02 | 11.9 | 16.9 | 60 | 86 | 970 | 11.9 | 0 |
+| 2 | F7-rel | 60 | d03 | 9.5 | 61.3 | 600 | 210 | 1,050 | 9.5 | 0 |
+| 7 | F7-rel | 60 | d04 | 18.8 | 176.1 | 600 | 525 | 1,250 | 18.8 | 0 |
+| 12 | F7-rel | 85 | d03 | 9.5 | 61.8 | 600 | 811 | 1,650 | 9.5 | 0 |
+| 16 | F7-rel | 85 | d04 | 18.8 | 159.9 | 600 | 149 | 890 | 18.8 | 0 |
+
+- Under C1 the same faults took 18.2, 16.0, 22.7 and 36.9 s (F11) and 71.3, 106.1, 91.8 and 109.9 s (F7-rel). The disk-delay faults on d04 are slower under RD (176 and 160 s) because d04's own k is 18.8 against C1's pooled 11.3–12.1.
+- No faulted row is in a later window: under C1, 1 to 3 rows per network fault and 7 to 10 per disk-delay fault were.
+- d01's F11 k rose from 9.9 to 18.7 between episode 1 and episode 11. Its faulted rows are not the cause (none is in a window, and k was 9.9 at the first refit after episode 1's re-arm). Which closed excursion raised it was not examined.
+- **The other 14 episodes.** Neither signal went into S on the faulted node in any of them. No other unit had an onset inside any of the 22 fault windows. The full table is in `tables/x17_report.md`.
+
+### 2.5 The checks on the rules
+
+- **I1 holds.** 31 long node suspicions over the run (23 on days 2–10, 8 on day 11). The rows withdrawn before the onset number 2–3 per network fault, 7–18 per disk-delay fault and 3–320 per long suspicion on healthy days.
+- **I2 holds.** No onset falls on a first row after a refit.
+- **I3 holds** in all eight claimed faults, each with a long suspicion.
+
+## 3. Trade-off over m (RD; for information)
+
+| m | F11: k, median per node, days 7–10 | transitions | λ_M | share | median T_D (s) | F7-rel: k | transitions | λ_M | share | median T_D (s) | T_D (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 6.6–11.2 | 4 | 0.175 | 0.033 % | 17.5 | 5.0–15.4 | 28 | 1.230 | 3.055 % | 58.9 | 51.3 / 66.1 / 51.8 / 69.9 |
+| **1.25** | 8.2–15.9 | **1** | 0.044 | 0.003 % | 17.5 | 5.9–28.1 | **10** | 0.439 | 1.393 % | 110.8 | 61.3 / 176.1 / 61.8 / 159.9 |
+| 1.5 | 9.8–20.8 | 0 | 0.000 | 0.000 % | 22.5 | 7.1–37.3 | 7 | 0.308 | 1.267 % | 170.8 | 71.3 / 296.1 / 81.8 / 259.9 |
+| 2 | 13.1–32.9 | 0 | 0.000 | 0.000 % | 27.5 | 9.8–85.7 | 2 | 0.088 | 0.415 % | 320.8 | 101.3 / 596.1 / 101.8 / 539.9 |
+
+- All eight claimed faults are within their limits at every m, and I1 to I3 hold at every m. F11's four times are 18.2, 16.0, 22.7 and 16.9 s at m = 1 and 1.25; 18.2, 16.0, 32.7 and 26.9 s at 1.5; 28.2, 26.0, 52.7 and 26.9 s at 2.
+- The bar is stated at m = 1.25. For information only: at m = 1.5 F7-rel has 7 transitions and a share of 1.267 %, and at m = 2 it has 2 and 0.415 %, with the slowest disk-delay fault at 596 s.
+- **Beside it, the frozen curves' over k** (quoted from EXPLORE-16's replication, not recomputed: uncapped, CUSUM restarted at each baseline, F11 with A1; alarms on days 7–10 per node-day of exposure):
+
+| k | F11: alarms | λ_M | median T_D (s) | F7-rel: alarms | λ_M | median T_D (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | 11 | 0.480 | 14.3 | 38 | 1.664 | 58.9 |
+| 15 | 1 | 0.044 | 16.4 | 22 | 0.963 | 83.9 |
+| 20 | 0 | 0.000 | 16.4 | 12 | 0.525 | 113.9 |
+| 40 | 0 | 0.000 | 36.4 | 9 | 0.394 | 228.9 |
+| 50 | 0 | 0.000 | 37.5 | 5 | 0.219 | 283.9 |
+| 100 | 0 | 0.000 | 76.4 | 5 | 0.219 | 573.9 |
+
+  At m = 1.25 RD's F11 point (0.044, 17.5 s) lies on the frozen curve (k = 15: 0.044, 16.4 s). Its F7-rel point (0.439, 110.8 s) lies between the frozen k = 20 (0.525, 113.9 s) and k = 40 (0.394, 228.9 s). The counts are not like for like: RD is capped and re-arms at 0.75 k.
+
+## 4. The expectations of PLAN §5, items 1 to 8
+
+| | Expectation | Result | Held? |
+| --- | --- | --- | --- |
+| 1 | Replication is exact | Identical on every row; the kill test's registered records reproduced on both arms | yes |
+| 2 | R1 alone: quiet nodes' k falls to 5–15 | F7-rel 5.0–7.6 on d02–d06 (medians, days 7–10) | yes |
+| | d01's stays above 30 | median 16.9, range 10.8–46.9 | **no** |
+| | F7-rel's onsets on days 7–10 do not fall (8–14) | 33 | **no**: they do not fall, but they are far above the range |
+| | Disk delay in under 100 s | 31.3, 76.1, 31.8 and 79.9 s | yes |
+| 3 | R2 alone: I1 holds | holds | yes |
+| | I3 holds | fails in episode 5 (F11 k 10.1 to 14.8, a factor of 1.465), through a peer's k | **no** |
+| | F11's k on day 11 stays within 10 % of its value before episode 1 | 10.3 before episode 1; up to 17.0 later | **no** |
+| 4 | R3 alone: one onset fewer, d01 on 25 October at 11:16:10 | 8 against 9; that onset is the one gone | yes |
+| 5 | R4 alone: d01's onsets on day 9 fall from 6 to 2–3 | 3 | yes |
+| | Suspected time on days 7–10 rises by less than half | F7-rel +20 % (18,200 to 21,790 s); F11 +27 % (150 to 190 s) | yes |
+| 6 | R5 alone: F7-rel's pooled k stays at 50–70 on days 7–10 | 50.5–68.0 | yes |
+| | Its onsets fall to 1–4 | 2 | yes |
+| | The disk-delay faults take 400–700 s | 511 and 636 s; two not detected within 900 s | **no** for two of four |
+| 7 | R6 alone: F11 no onset and a median of 20.4 s | no onset on days 7–10; median 20.4 s | yes |
+| 8 | RD, days 7–10: F11 0–2 transitions | 1 | yes |
+| | F7-rel 2–6 | 10 | **no** |
+| | Suspected share under 0.6 % | F11 0.003 %; F7-rel 1.393 % | **no** for F7-rel |
+| | Network faults in 15–40 s | 16.0–22.7 s | yes |
+| | Disk delay in 60–400 s | 61.3–176.1 s | yes |
+| | The bar is met | not met (D2, F7-rel) | **no** |
+| | Risk: at k = 5 a quiet node alarms on small excursions in its first days | d05 once on day 4 and d03 three times on day 5, at k = 5.0 | occurred |
+
+## 5. Reading (decides nothing)
+
+- **F11 under RD does what the plan asked.** One short transition on days 7–10, four network faults in 16–23 s, and no faulted row in a later window.
+- **F7-rel fails D2 with the count spread over four nodes.** d04 has 4, d01 3, d05 2 and d02 1. Under C1, d01 had 7 of 9.
+- **Two of the fixes pull against the alarm count.** Each of R1 and R2 alone raises F7-rel's count several times over (33 and 48 against 9), because each removes something that held thresholds high: the noisiest node's k for everyone, and the pre-onset rows in the window. R5 alone lowers it to 2 by keeping a pooled k of 50–68, at which two disk-delay faults are missed. In RD, R5's record is per node and excludes every excursion that held a long suspicion, so a node's k stays where its short excursions put it (5.9–28.1), and its long slow stretches cross it again.
+- **I3 measures the faulted unit only.** In the run of R2 alone a network fault raised a peer's threshold while the fault was on, and with a pooled k that reached the faulted unit. Under R1 the peer's rise stays with the peer. Whether peers' records should hold what they saw during another node's fault is not something this plan defines.
+- **The trade-off is where the frozen curves' is for F7-rel.** RD's point at m = 1.25 sits on the frozen curve between k = 20 and k = 40. For this signal the gain of the dynamic design is that it needs no training days, not a better operating point.
+
+## 6. For the next sessions
+
+- **Session 3 must not run** until the author's freeze note is in the plan and the tag exists (PLAN §3 item 6). The bar is not met, so the next step is the author's under item 7: a revision by dated note with a full re-run, or the plan stops.
+- **If RD is frozen as it is or revised**, H2's limits take "twice RD's development value on days 7–10". Today's values are λ_M 0.044 (F11) and 0.439 (F7-rel), and shares 0.003 % and 1.393 %.
+- **The kill-test path is tested as far as it may be.** The frozen replication ran on both arms with this script. The dynamic loop was run on three nodes with a peer minimum of 2 only as a crash test, on the first two days of the confirmatory archive, and its output was not read. RD has not been run on the kill-test tables.
+- **For the kill-test run by arguments alone:** `--archive killtest --arm dedicated --nodes 3 --peer-min 2 --changes RD --m 1.25 --out <explore-18 folder> --label 18`. The censor there is 300 s, so `report` shows the disk-delay limit as 300 s (§11 point 11). The frozen trade-off table is quoted only for the confirmatory archive.
+- **For the review (session 4).** The readings under "How the plan was carried out" are where a reviewer may disagree, most of all items 2, 5, 6 and 7. `x17_selfcheck.py` shares no loop code with `x17_rd.py`, but the same author wrote both.
+- **To recompute:** each run takes 2–6 minutes and 0.3 GB; `replicate-c1` needs EXPLORE-16's saved run, which exists on this laptop only.

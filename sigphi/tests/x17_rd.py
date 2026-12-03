@@ -1225,7 +1225,7 @@ def report(a) -> None:
         rows = []
         for s in SIGS:
             rows.append({"signal": name_of(s), "D1: claimed faults within the limit": f"{tds(rd, s)} s against {LIMIT_S[s]:.0f} s: {'met' if b[s]['D1'] else 'NOT met'}",
-                         f"D2: S-transitions days {j} (C1 had {lim[s]})": f"{b[s]['transitions']}: {'met' if b[s]['transitions'] <= lim[s] else 'NOT met'}",
+                         f"D2: S-transitions days {j}, at most C1's": f"{b[s]['transitions']} against {lim[s]}: {'met' if b[s]['transitions'] <= lim[s] else 'NOT met'}",
                          "D2: suspected-time share at most 1 %": f"{100 * b[s]['share']:.3f} %: {'met' if b[s]['share'] <= 0.01 else 'NOT met'}"})
         rep.append(md_table(rows))
         ck = rd["checks"]
