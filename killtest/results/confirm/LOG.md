@@ -1077,3 +1077,9 @@ to `EXPLORE-09.md`.
   measure changed after the first tables were read, the first values kept; the residual-offset table added then.
   `EXPLORE-16.md`'s two notes that EXPLORE-15 is not in the repository predate this entry and are left unchanged.
   Decides nothing; no cloud; nothing registered changed; not pushed.
+
+## 2026-12-03 — PLAN-14-16 §16: the author's note after EXPLORE-15
+
+- Recorded as `explore/PLAN-14-16.md` §16, the text above it unchanged: the deviation of EXPLORE-15 on the config file
+  is accepted (`work/config.json`, checked equal in content to `config/confirm.yaml`, in place of the YAML the plan
+  names). Checked against §4 and `EXPLORE-15.md`: no contradiction. Nothing run; nothing decided; no cloud.
