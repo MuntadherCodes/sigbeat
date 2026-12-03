@@ -1204,3 +1204,26 @@ to `EXPLORE-09.md`.
 - Checked before recording: the note's arithmetic holds against `ktlib.analysis.cusum.cont_increments`
   (increment d (z − d/2), z clipped at 3: at most 4.5 nats, at d = 3; none positive from d = 6). Nothing in it
   contradicts the committed text; §3 item 7 provides for it. Nothing run; nothing decided; no cloud.
+
+## 2026-12-03 — EXPLORE-17, revision 1: RD with R7 (the continuation of session 2; exploratory, decides nothing)
+
+- **Carried out as PLAN §12 orders.** `x17_rd.py` got R7 as a switch (`--r7`; off calls ktlib's `cont_increments` as
+  before) and a stage `replicate-saved`. With R7 off it reproduces RD's saved run at m = 1.25 on every row, and still
+  EXPLORE-16's saved run. Committed at `c160f45` before the first run with R7 on. Runs 23:34–23:48 UTC: R7 alone on
+  C1, then RD with R7 at m = 1.25, then at m = 1, 1.5 and 2.
+- **The bar (PLAN §3 item 5), RD with R7 at m = 1.25: met.** D1: network 18.2, 16.0, 22.7, 16.9 s; disk delay 21.3,
+  86.1, 21.8, 89.9 s. D2: F11 1 transition on days 7–10 and a share of 0.003 %; F7-rel 7 against C1's 9 and 0.446 %
+  against 1 %. D3: I1, I2 and I3 hold. Nothing tagged; freezing is the author's decision.
+- **Beside it.** R7 alone on C1: F7-rel 6 transitions, 0.363 %. RD with R7 at m = 1 / 1.5 / 2: F7-rel 10 / 6 / 3,
+  F11 4 / 1 / 0, every claimed fault within its limit. On days 2–10 F7-rel has 20 suspicions, 5 of them below Δ0
+  (without R7: 27 and 22).
+- **The note's expectations:** held for the share (0.446 %), d01's k, F11, the network times and the bar; not held
+  for F7-rel's count (7 against 1–3), k on d04 and d05 (14.8 and 11.3 against 5–10) and d04's two disk-delay faults
+  (86 and 90 s against 20–60 s). The named risk occurred on days 2 and 4, not on days 7–10.
+- **Deviations: none.** Readings recorded in the report: the clip is two-sided; d and the clip are per row. One slip
+  corrected before any push: §12's first commit dated the note 4 December; the clock read 3 December 23:33 UTC.
+- Outputs: the section "Revision 1" appended to `explore/EXPLORE-17.md` (with a one-line pointer under its title),
+  `explore/tables/x17r7_report.md`, `explore/tables/x17r7_summary.json`; full output in
+  `sigphi/tests/out/explore-17/` (git-ignored). 133–217 s a run, peak 0.31 GB. Read only as before; nothing written
+  under `results/killtest/`; the kill-test tables were not read. Nothing decided; no cloud. Pushed to `origin/main`
+  at the author's word, with the commits of this session.

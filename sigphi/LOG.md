@@ -1373,3 +1373,14 @@ The author's note revising RD after EXPLORE-17 (for F7-rel a design shift of 2 �
 the standardised shift d is above 3) is `killtest/results/confirm/explore/PLAN-17-18.md` §12, in a commit of its own.
 The full entry is in `killtest/results/confirm/LOG.md` of this date. EXPLORE-17's commit `007cba3` is pushed. No
 script changed in this commit; nothing run. Nothing decided; no cloud.
+
+## 2026-12-03 — EXPLORE-17, revision 1: R7 in `x17_rd.py` (the confirmatory record, the script lives here)
+
+`sigphi/tests/x17_rd.py` now has `--r7` (PLAN-17-18 §12: for F7-rel a design shift of 2 Δ0 and a clip of
+d/2 + 4.5/d where d is above 3; off calls ktlib's `cont_increments` unchanged) and the stage `replicate-saved`.
+`--changes RD` alone is still R1–R6; RD of §12 is `--changes RD --r7`, and `report --r7` writes
+`report_<archive>_<arm>_R7.md`. With R7 off the script reproduces RD's saved run on every row. The bar of the plan's
+§3 is met for RD with R7 at m = 1.25 (F7-rel 7 transitions on days 7–10 and a share of 0.446 %; disk delay in
+21–90 s). Report: the section "Revision 1" of `killtest/results/confirm/explore/EXPLORE-17.md`, with
+`tables/x17r7_report.md` and `tables/x17r7_summary.json`; the full entry is in `killtest/results/confirm/LOG.md` of
+this date. Nothing tagged. Nothing decided; no cloud; pushed to `origin/main`.
