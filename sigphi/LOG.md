@@ -1305,3 +1305,18 @@ form of `Walk.run`'s loop with saved state; ktlib read-only); outputs in `sigphi
 be taken further: with a 24-hour window the curve follows about a fifth of a slow drift in 12 hours; that cost
 detection only for F11 at 0.2 Δ0 an hour (3 of 48 against the frozen curves' 32), and the count test with design
 ratio 3 gains no evidence below 1.82 times the expected rate in either design. Nothing decided; no cloud; not pushed.
+
+## 2026-12-03 — EXPLORE-15 done (Part B; session 3, run after sessions 4 and 5; the confirmatory record, the script lives here)
+
+Part B of the dynamic-baseline replay was run and reported: `killtest/results/confirm/explore/EXPLORE-15.md`, tables
+`explore/tables/x15_report.md` and `x15_summary.json`, script here as `sigphi/tests/x15_learning.py` (stages `model`,
+`run`, `report`; it runs the jar as built and reads its per-unit CSVs; no core source changed). Outputs in
+`sigphi/tests/out/explore-15/` (git-ignored; ten replays, 63 minutes, 7.7–8.9 GB each). The full entry is in
+`killtest/results/confirm/LOG.md` of this date. `mvn -q test`: 70 tests, no failure; the archive check of 31 October
+reproduces (2,503 alarms, 108 per-unit files identical). For the core, should the learning mode be taken further:
+(1) `replay-raw` needs `--config` as JSON (`work/config.json`); SPEC §1.1's usage line names `confirm.yaml`. (2) In
+core mode the program writes node units from the first monitor's core only, and no offsets; they were recovered from
+the raw residuals of a run and of its frozen twin. (3) The learning gate held on the archive (no step on a suspected
+row). (4) Re-baselining at `t_rebase_s` 1,200 adopted every 15-minute network fault as F11's baseline, up to +2.35
+log units, and an adoption at the next fault undid part of an earlier one. (5) A fault the thresholds never detect
+is learned at the drift cap. Nothing decided; no cloud; not pushed.

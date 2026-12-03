@@ -1038,3 +1038,42 @@ to `EXPLORE-09.md`.
   after the first tables were read (the stricter count; the other nodes' onset counts); no detection or time changed.
   No deviation from the plan. **C2 was not run** (PLAN §15 point 4: the gate is not met); the kill-test archive was
   not read. Decides nothing; no cloud; nothing registered changed; not pushed.
+
+## 2026-12-03 — EXPLORE-15 done (Part B of the dynamic-baseline replay; exploratory, decides nothing; session 3, run after sessions 4 and 5)
+
+- **Part B** (`explore/EXPLORE-15.md`; tables `explore/tables/x15_report.md` and `x15_summary.json`; script
+  `sigphi/tests/x15_learning.py`, stages `model`, `run`, `report`; full output in `sigphi/tests/out/explore-15/`,
+  git-ignored; plan `PLAN-14-16.md` §4). The Java core as it stands at head `f265114` (`mvn -q test`: 70 tests, no
+  failure; jar rebuilt, SHA-256 `efae4f42…9313`; no source change), `replay-raw --core` on days 7–10 with fault day
+  11, 6 threads, `-Xmx10g`: ten replays, 350–424 s each, 12:13–13:17 UTC, peak resident memory 7.7–8.9 GB.
+- **Replication first, identical:** the frozen setting on the registered model gives 2,503 alarms on days 7–10 over
+  108 units (F2 87, F3 70, F4 30, F5 133, F7 95, D7 104, F10 0, F11 518, LINKR 579, LINK 887), and all 108 per-unit
+  files equal the 31 October run's in content. The comparator (the derived model in the frozen setting) reproduces
+  EXPLORE-14's uncapped continuous run for F11 at 166.3 and F7 at 183.3 (onsets, suspected rows, the eight claimed
+  faults' detection times).
+- **Derived model:** `sigphi/tests/out/explore-15/model-derived.json`, SHA-256
+  `674801603cf8888e8085722412e000531afe6c7eae62b189b0f0d82868975ef5`: the F7, F11 and LINKR entries only, `h` = k ln 10
+  with k 183.3, 166.3 and 41.4. The registered `model.json` (`3235309d…30f9`) was hashed before and after every stage.
+- **Result.** Alarms on days 7–10 over the 42 units: comparator 1 (F7, d04, day 7); learning 3–5 (F11 0 or 1, F7 1,
+  LINKR 2–4), each added alarm a path that grazed its threshold in the comparator. Network faults (F11, continuous
+  CUSUM): comparator 28.2 / 116.0 / 92.7 / 116.9 s; learning 38.2–58.2 / 106.0–116.0 / 82.7–92.7 / 116.9 s; no
+  disk-delay fault detected in any run (F7 peaks at 144.5–171.0 under k 183.3). Learning updates 608,695–631,755 per
+  monitor (643,691–647,590 with re-baselining). Offsets at the end of day 10: medians −0.013 to −0.025 (F11), −0.027
+  to −0.075 (LINKR), −0.009 to +0.005 (F7) log units. Inside the claimed fault windows the faulted unit's offset moved
+  at most 0.006 (F11) and 0.0125 or 0.050 log units (F7, at drift 0.05 or 0.2: the cap over a quarter of an hour,
+  since F7 is never suspected at 183.3). No learning step fell on a suspected row in any of the eight runs.
+  Re-baselining at 1,200 s: 6 records on days 7–10 (one event, d04's F7 alarm, once per core) and 43–44 on day 11;
+  each of the four network faults was adopted 346–426 s after its end, raising F11's offset by up to +2.35 log units
+  in the fault's load bins (time to trust 5.8–7.1 minutes against 1.9–4.8 hours), and +0.36 to +2.23 was still
+  there at the end of day 11.
+- **Expectation 4:** "alarms change little" held in size, every change an increase; "d01's F7 alarms fall" is not
+  evaluable at k 183.3 (d01 has none in the comparator); "re-baselinings near zero" held on days 7–10 and not on day
+  11; "no offset moves while a node is suspected" held for learning steps, and with re-baselining on the adoption
+  moves them by design.
+- **Deviation (3 December 2026, for the author to accept):** `--config` was `work/config.json`, the frozen JSON
+  rendering that the 31 October runs passed, checked equal in content to `config/confirm.yaml`; the program reads JSON
+  only, and the plan's text names the YAML file. **Disclosed in the report:** one stop of the run stage at the
+  script's own cross-check (suspected seconds against rows; no learning run had started); the fault-window movement
+  measure changed after the first tables were read, the first values kept; the residual-offset table added then.
+  `EXPLORE-16.md`'s two notes that EXPLORE-15 is not in the repository predate this entry and are left unchanged.
+  Decides nothing; no cloud; nothing registered changed; not pushed.
