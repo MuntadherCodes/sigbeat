@@ -29,6 +29,10 @@ The changes (PLAN §1; readings §10 points 1-5 and §11 point 9):
       before the refit. An excursion owns its rows from the zero row that starts it up to, not including, the zero
       row that closes it
   R6  curve window per signal: F7-rel 8,640 rows, F11 25,920 rows
+  R7  (revision 1, PLAN §12; the switch --r7, off = ktlib's registered increment exactly) for F7-rel only: the CUSUM's
+      design shift is 2 Delta0; the clip stays 3 where the standardised design shift d = (1 - rho) 2 Delta0 / sigma_u
+      is at most 3 and is d/2 + 4.5/d above it (both sides), so that a row at the clip adds 4.5 nats. "At design
+      size" stays at Delta0. `--changes RD` is R1-R6; RD of §12 is `--changes RD --r7`
 
 The design's analysis settings (curve fits, design shift, design ratio) are always the confirmatory config's; the
 archive's own config loads its tables, gives its day roles and episode windows, and serves its frozen replication.
@@ -90,8 +94,26 @@ def parse_changes(txt: str) -> frozenset:
     return out
 
 
-def changes_tag(R: frozenset) -> str:
-    return "C1" if not R else "RD" if R == frozenset(CHANGES) else "".join(sorted(R))
+def changes_tag(R: frozenset, r7: bool = False) -> str:
+    return ("C1" if not R else "RD" if R == frozenset(CHANGES) else "".join(sorted(R))) + ("+R7" if r7 else "")
+
+
+def cont_increments_r7(e, bins, ok, g, model, n_bins):
+    """cusum.cont_increments with R7's clip: per row, model.clip (3) where d <= model.clip and d/2 + (clip^2/2)/d
+    above it. model.delta0 holds the design shift in force (2 Delta0). Returns the increments and d per row."""
+    e = np.asarray(e, float)
+    bins = np.asarray(bins, int)
+    ok = np.asarray(ok, bool) & np.isfinite(e) & (bins >= 0)
+    u = K.innovations(e, ok, g, model.rho)
+    sig = model.sigma_vec(max(n_bins, int(bins.max()) + 1 if bins.size else 1))
+    s_ = sig[np.clip(bins, 0, len(sig) - 1)]
+    c = float(model.clip)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        d = (1.0 - model.rho) * model.delta0 / s_
+        cl = np.where(d > c, d / 2.0 + (c * c / 2.0) / d, c)
+        z = np.clip(u / s_, -cl, cl)
+        ell = d * (z - d / 2.0)
+    return np.where(ok & np.isfinite(ell), ell, np.nan), d
 
 
 def run_path(ell, pres, g, in_s, k, rearm, cap, cal):
@@ -233,7 +255,8 @@ class Walk:
     changes in R). cfg is the design's config when dynamic and the archive's own when fixed."""
 
     def __init__(self, D, cfg, start, end, dynamic, m=None, R=frozenset(), cap=True, a1=True, k_fixed=None, peer_min=3,
-                 W=W_BASE, sigs=SIGS):
+                 W=W_BASE, sigs=SIGS, r7=False):
+        self.r7 = bool(r7)
         self.D, self.cfg, self.start, self.end, self.dynamic = D, cfg, int(start), int(end), dynamic
         self.m, self.R, self.cap, self.a1, self.sigs = m, frozenset(R), cap, a1, list(sigs)
         self.n = n = len(D["nodes"])
@@ -244,6 +267,8 @@ class Walk:
         self.N = N = len(self.G)
         self.peer_min = int(peer_min)
         self.delta0 = KC.delta0(cfg)
+        self.delta_f7 = 2.0 * self.delta0 if self.r7 else self.delta0     # R7: the design shift of F7-rel's CUSUM
+        self.drow = np.full((n, N), np.nan)                               # F7-rel: the standardised design shift in force per row
         self.st = {}
         for s in self.sigs:
             st = dict(curves=[None] * n, models=[None] * n, edges=[(np.nan, np.nan)] * n, k=np.full(n, np.inf),
@@ -338,10 +363,19 @@ class Walk:
             if m is None:
                 continue
             if s == "F7":
-                ell[i] = K.cont_increments(v["e"][i], np.maximum(v["bins"][i], 0), v["ok"][i], self.G[lo:hi], m, nb)
+                ell[i] = self.cont_inc(v["e"][i], np.maximum(v["bins"][i], 0), v["ok"][i], self.G[lo:hi], m, nb)
+                if self.dynamic:
+                    sg = m.sigma_vec(max(nb, int(v["bins"][i].max()) + 1))
+                    with np.errstate(invalid="ignore", divide="ignore"):
+                        self.drow[i, lo:hi] = (1.0 - m.rho) * m.delta0 / sg[np.clip(v["bins"][i], 0, len(sg) - 1)]
             else:
                 ell[i] = K.count_increments(D["n11"][i, lo:hi], v["mu0"][i] * v["ratio"][i], v["ok"][i], m)
         return ell, v
+
+    def cont_inc(self, e, bins, ok, g, model, nb):
+        if not self.r7:
+            return K.cont_increments(e, bins, ok, g, model, nb)             # the registered increment, exactly
+        return cont_increments_r7(e, bins, ok, g, model, nb)[0]
 
     # ------------------------------------------------------------ one hour under the models in force
     def advance(self, a, b):
@@ -350,7 +384,10 @@ class Walk:
         lo = a - 1 if a > self.start else a
         for s in self.sigs:
             st = self.st[s]
+            keep = self.drow[:, lo].copy()
             ell, _ = self.increments(s, st["curves"], st["models"], st["edges"], lo, b)
+            if lo < a:
+                self.drow[:, lo] = keep                      # the row before the hour keeps the d it was judged under
             ell = ell[:, a - lo:]
             st["ell"][:, a:b] = ell
             for i in range(self.n):
@@ -511,8 +548,8 @@ class Walk:
                     uu = K.innovations(E, ok, g, rho)
                     sig, df, n_in = K.fit_scale_df(uu, bn)
                     mdl = K.ContModel(rho=rho, sigma_u=sig, weights=K.bin_weights(bn, ok), df=df, clip=float(an["huber_c"]),
-                                      delta0=self.delta0, knee=None, n_innov=n_in)
-                    ell = K.cont_increments(E, bn, ok, g, mdl, N_HBINS)
+                                      delta0=self.delta_f7, knee=None, n_innov=n_in)
+                    ell = self.cont_inc(E, bn, ok, g, mdl, N_HBINS)
                     u.update(rho=rho, df=df)
                 else:
                     E = v["mu0"][i, x]
@@ -914,7 +951,7 @@ def replicate_frozen(a) -> None:
 
 # ====================================================================== one run
 def run_tag(a, R) -> str:
-    return f"{a.archive}_{a.arm}_n{a.nodes}_{changes_tag(R)}_m{a.m:g}"
+    return f"{a.archive}_{a.arm}_n{a.nodes}_{changes_tag(R, a.r7)}_m{a.m:g}"
 
 
 def run(a) -> None:
@@ -928,13 +965,13 @@ def run(a) -> None:
     ni = {u: i for i, u in enumerate(nodes)}
     eps = [e for e in load_episodes(P, a.arm) if e["node"] in ni]
     tag = run_tag(a, R)
-    print(f"{tag}: changes {sorted(R) or 'none (C1)'}, peer minimum {a.peer_min}, windows {W_R6 if 'R6' in R else W_BASE} …", flush=True)
-    w = Walk(D, cfg, 0, len(D["G"]), dynamic=True, m=a.m, R=R, cap=True, a1=True, peer_min=a.peer_min, W=W_BASE).run(verbose=True)
+    print(f"{tag}: changes {sorted(R) or 'none (C1)'}, R7 {'on' if a.r7 else 'off'}, peer minimum {a.peer_min}, windows {W_R6 if 'R6' in R else W_BASE} …", flush=True)
+    w = Walk(D, cfg, 0, len(D["G"]), dynamic=True, m=a.m, R=R, cap=True, a1=True, peer_min=a.peer_min, W=W_BASE, r7=a.r7).run(verbose=True)
     G, T, day, pres = w.G, w.T, D["day"], D["present"]
     groups = dict(P["groups"])
     healthy = [d for g_ in groups.values() for d in g_]
     last_healthy = max(healthy)
-    Rr: dict = {"tag": tag, "archive": a.archive, "arm": a.arm, "nodes": nodes, "peer_min": a.peer_min, "m": a.m, "changes": sorted(R),
+    Rr: dict = {"tag": tag, "archive": a.archive, "arm": a.arm, "nodes": nodes, "peer_min": a.peer_min, "m": a.m, "changes": sorted(R), "r7": bool(a.r7),
                 "windows": {s: w.Wd[s] for s in SIGS}, "refits": len(w.refits), "judged": P["judged"]}
 
     # ---- measures (PLAN §2) per group of healthy days
@@ -956,6 +993,20 @@ def run(a) -> None:
                             "at_design_size": int(sum(1 for x in spans if x["at_design_size"])),
                             "open_at_end": int(sum(1 for x in spans if x["open_at_end"]))}
     Rr["measures"] = meas
+    # F7-rel: the standardised design shift d in force, per node, over the rows with evidence (and R7's clip)
+    dst = {}
+    for grp, days in list(groups.items()) + [(f"day {P['fault_day']}", [P["fault_day"]])]:
+        dst[grp] = {}
+        for i in range(n):
+            mk = np.isin(day, days) & np.isfinite(w.st["F7"]["ell"][i]) & np.isfinite(w.drow[i])
+            dv = w.drow[i][mk]
+            if not len(dv):
+                continue
+            cl = np.where(dv > 3.0, dv / 2.0 + 4.5 / dv, 3.0) if a.r7 else np.full(len(dv), 3.0)
+            dst[grp][nodes[i]] = {"rows": int(len(dv)), "min": float(dv.min()), "median": float(np.median(dv)), "max": float(dv.max()),
+                                  "share_above_3": float((dv > 3.0).mean()), "share_from_6": float((dv >= 6.0).mean()),
+                                  "clip_max": float(cl.max()), "largest_increment_nats": float((dv * (cl - dv / 2.0)).max())}
+    Rr["d_f7"] = dst
     al = sorted(w.alarm_rows("F7", healthy, last_healthy) + w.alarm_rows("F11", healthy, last_healthy), key=lambda r: r["onset_utc"])
     Rr["suspicions"] = al
 
@@ -1061,6 +1112,7 @@ def run(a) -> None:
                            "k_pooled_rule": rec["sig"][s]["k"], **u})
     pd.DataFrame(rr).to_csv(os.path.join(od, "refits.csv"), index=False)
     np.savez_compressed(os.path.join(od, "rows.npz"), G=G, day=day, refit_row=w.refit_row, trusted=w.trusted,
+                        F7_drow=w.drow,
                         **{f"{s}_{k_}": w.st[s][k_] for s in SIGS for k_ in ("ell", "phi", "S", "krow", "calrow", "xstart", "used")})
     pickle.dump({"refits": [{"a": rec["a"], "t": rec["t"], "sig": {s: {"k": x["k"], "k_in_force": x["k_in_force"], "edges": x["edges"],
                                                                       "curves": [c.to_dict() for c in x["curves"]],
@@ -1076,6 +1128,29 @@ def run(a) -> None:
     print(f"{tag}: " + "; ".join(
         f"{s} transitions days {j} {meas[s][j]['transitions']}, share {100 * meas[s][j]['share']:.3f} %, T_D {' / '.join(td_txt(t) for t in d1[s]['tds'])}"
         for s in SIGS) + f"; I1 {i1['holds']} I2 {i2['holds']} I3 {i3['holds']}; {Rr['seconds']:.0f} s, peak {Rr['peak_rss_mb'] / 1024:.2f} GB", flush=True)
+
+
+def replicate_saved(a) -> None:
+    """With R7 off, the loop reproduces a saved run of the same arguments on every row (PLAN §12 item 1)."""
+    t0 = time.time()
+    assert not a.r7
+    P = ARCHIVES[a.archive]
+    R = parse_changes(a.changes)
+    D = take_nodes(load_grid(a, P), a.nodes)
+    od = os.path.join(a.out, run_tag(a, R))
+    Z = dict(np.load(os.path.join(od, "rows.npz")))
+    w = Walk(D, KC.load(DESIGN_CONFIG), 0, len(D["G"]), dynamic=True, m=a.m, R=R, cap=True, a1=True, peer_min=a.peer_min, W=W_BASE, r7=False).run()
+    res = {}
+    for name, mine in [("trusted", w.trusted), ("refit_row", w.refit_row)] + [(f"{s}_{k_}", w.st[s][k_]) for s in SIGS
+                                                                              for k_ in ("ell", "phi", "S", "krow", "calrow", "xstart", "used")]:
+        res[name] = bool(np.array_equal(mine, Z[name], equal_nan=mine.dtype.kind == "f"))
+    out = {"what": f"x17 with R7 off against the saved run {run_tag(a, R)} (rows.npz, every row)", "arrays_identical": res,
+           "mismatches": [k_ for k_, v in res.items() if not v], "seconds": time.time() - t0,
+           "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0}
+    json.dump(out, open(os.path.join(a.out, f"replication_r7off_{run_tag(a, R)}.json"), "w"), indent=1, default=jdefault)
+    print(json.dumps(out, indent=1, default=jdefault))
+    if out["mismatches"]:
+        raise SystemExit("replication failed: stop (PLAN §12 item 1)")
 
 
 # ====================================================================== the tables of all runs
@@ -1101,12 +1176,15 @@ def report(a) -> None:
     runs = {}
     for p in sorted(glob.glob(os.path.join(a.out, f"{a.archive}_{a.arm}_n{a.nodes}_*", "summary.json"))):
         r = json.load(open(p))
-        runs[(changes_tag(frozenset(r["changes"])), r["m"])] = r
+        if bool(r.get("r7")) and not a.r7:
+            continue                                     # the tables of EXPLORE-17 as first run (before PLAN §12)
+        runs[(changes_tag(frozenset(r["changes"]), bool(r.get("r7"))), r["m"])] = r
+    RDT = "RD+R7" if a.r7 else "RD"
     P = ARCHIVES[a.archive]
     j = P["judged"]
     fday = f"day {P['fault_day']}"
     c1 = runs.get(("C1", 1.25))
-    rd = runs.get(("RD", 1.25))
+    rd = runs.get((RDT, 1.25))
     rep = [f"# EXPLORE-{a.label}: the revised dynamic design — tables ({a.archive} archive, arm `{a.arm}`, {a.nodes} nodes)\n",
            f"Generated {utc(time.time())} UTC by `sigphi/tests/x17_rd.py report` from {len(runs)} runs "
            f"({', '.join(f'{t} m={m_:g}' for t, m_ in runs)}). Exploratory, decides nothing.\n"]
@@ -1134,7 +1212,7 @@ def report(a) -> None:
     # ---- one change at a time
     rep.append(f"## One change at a time against C1 (m = 1.25)\n")
     rows = []
-    for t in ["C1"] + CHANGES + ["RD"]:
+    for t in (["C1", "C1+R7", "RD", "RD+R7"] if a.r7 else ["C1"] + CHANGES + ["RD"]):
         r = runs.get((t, 1.25))
         if not r:
             continue
@@ -1170,6 +1248,11 @@ def report(a) -> None:
                 rows_.append({"signal": name_of(s), "days": grp, **{u: f"{x['in_force'][u]['min']:.1f} / {x['in_force'][u]['median']:.1f} / {x['in_force'][u]['max']:.1f}" for u in r["nodes"]},
                               "the rule's pooled k (max over units)": f"{x['pooled']['min']:.1f} / {x['pooled']['median']:.1f} / {x['pooled']['max']:.1f}"})
         out.append(md_table(rows_))
+        if r.get("d_f7"):
+            out.append("\n### F7-rel: the standardised design shift d in force (per node, over the rows with evidence: min / median / max; share of rows with d above 3)\n")
+            out.append(md_table([{"days": grp, **{u: f"{x[u]['min']:.2f} / {x[u]['median']:.2f} / {x[u]['max']:.2f}; {100 * x[u]['share_above_3']:.1f} %" for u in r["nodes"] if u in x},
+                                  "largest clip": f"{max(v['clip_max'] for v in x.values()):.2f}", "rows with d from 6": sum(int(round(v['share_from_6'] * v['rows'])) for v in x.values())}
+                                 for grp, x in r["d_f7"].items() if x]))
         fe = r["r3_floor_events"]
         out.append(f"\nR3 floors set: {len(fe)}" + (" (" + "; ".join(f"{name_of(x['signal'])} {x['unit']} {x['utc']} φ {x['phi']:.1f}, rule k {x['rule_k']:.1f} → {x['floor']:.1f}" for x in fe[:40]) + ")" if fe else "") + ".\n")
         ns = r["node_spans"]
@@ -1220,7 +1303,7 @@ def report(a) -> None:
 
     if rd:
         b = bar(rd)
-        rep.append(f"## The bar (PLAN §3 item 5) for RD at m = 1.25\n")
+        rep.append(f"## The bar (PLAN §3 item 5) for {RDT} at m = 1.25\n")
         lim = {"F11": 3, "F7": 9}
         rows = []
         for s in SIGS:
@@ -1230,18 +1313,18 @@ def report(a) -> None:
         rep.append(md_table(rows))
         ck = rd["checks"]
         rep.append(f"\nD3: I1 {'holds' if ck['I1']['holds'] else 'FAILS'}, I2 {'holds' if ck['I2']['holds'] else 'FAILS'}, I3 {'holds' if ck['I3']['holds'] else 'FAILS'}.\n")
-        rep += full(rd, "RD (all six changes), m = 1.25")
-    if c1:
+        rep += full(rd, f"{RDT} (all changes), m = 1.25")
+    if c1 and not a.r7:
         rep += full(c1, "C1 (every change off; EXPLORE-16's design, for reference), m = 1.25")
-    for t in CHANGES:
+    for t in (["C1+R7"] if a.r7 else CHANGES):
         r = runs.get((t, 1.25))
         if r:
             rep += full(r, f"{t} alone, m = 1.25")
 
     rep.append(f"\n## Trade-off: λ_M on days {j} against the median detection time of the claimed faults (RD)\n")
     rows = []
-    for (t, m_), r in sorted(runs.items(), key=lambda kv: (kv[0][0] != "RD", kv[0][1])):
-        if t != "RD":
+    for (t, m_), r in sorted(runs.items(), key=lambda kv: (kv[0][0] != RDT, kv[0][1])):
+        if t != RDT:
             continue
         for s in SIGS:
             x = r["measures"][s][j]
@@ -1258,19 +1341,21 @@ def report(a) -> None:
         rep.append(md_table([{"signal": name_of(r["signal"]), "k": r["k"], "alarms days 7–10": r["alarms"], "λ_M (per node-day)": f"{r['alarms'] / r['exposure'] * 8640:.3f}",
                               "claimed faults detected": f"{r['detected']} of 4", "median T_D (s)": td_txt(r["median_td"])} for r in tro]))
     rep.append("\nRun time and peak resident memory per run: " + "; ".join(f"{t} m={m_:g}: {r['seconds']:.0f} s, {r['peak_rss_mb'] / 1024:.2f} GB" for (t, m_), r in runs.items()) + ".\n")
-    open(os.path.join(a.out, f"report_{a.archive}_{a.arm}.md"), "w").write("\n".join(rep) + "\n")
+    sfx = "_R7" if a.r7 else ""
+    open(os.path.join(a.out, f"report_{a.archive}_{a.arm}{sfx}.md"), "w").write("\n".join(rep) + "\n")
     summ = {"runs": {f"{t}_m{m_:g}": r for (t, m_), r in runs.items()}}
-    for nm in ("replication_c1.json", "replication_frozen_killtest_dedicated.json", "replication_frozen_killtest_shared.json", f"replication_frozen_{a.archive}_{a.arm}.json"):
+    for nm in ("replication_c1.json", "replication_frozen_killtest_dedicated.json", "replication_frozen_killtest_shared.json", f"replication_frozen_{a.archive}_{a.arm}.json",
+               f"replication_r7off_{a.archive}_{a.arm}_n{a.nodes}_RD_m1.25.json"):
         p = os.path.join(a.out, nm)
         if os.path.exists(p):
             summ[nm[:-5]] = json.load(open(p))
-    json.dump(summ, open(os.path.join(a.out, f"summary_{a.archive}_{a.arm}.json"), "w"), indent=1, default=jdefault)
-    print(f"report: {len(runs)} runs → report_{a.archive}_{a.arm}.md, summary_{a.archive}_{a.arm}.json")
+    json.dump(summ, open(os.path.join(a.out, f"summary_{a.archive}_{a.arm}{sfx}.json"), "w"), indent=1, default=jdefault)
+    print(f"report: {len(runs)} runs → report_{a.archive}_{a.arm}{sfx}.md, summary_{a.archive}_{a.arm}{sfx}.json")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["replicate-c1", "replicate-frozen", "run", "report"])
+    ap.add_argument("stage", choices=["replicate-c1", "replicate-frozen", "replicate-saved", "run", "report"])
     ap.add_argument("--out", default=os.path.join(ROOT, "sigphi", "tests", "out", "explore-17"))
     ap.add_argument("--archive", choices=list(ARCHIVES), default="confirm")
     ap.add_argument("--arm", default="dedicated")
@@ -1278,9 +1363,10 @@ def main() -> None:
     ap.add_argument("--peer-min", type=int, default=3, help="peer minimum of the F7 peer reference and of A1")
     ap.add_argument("--changes", default="RD", help="C1, RD, or a comma list of R1..R6")
     ap.add_argument("--m", type=float, default=1.25)
+    ap.add_argument("--r7", action="store_true", help="R7 (PLAN §12): F7-rel's design shift 2 Delta0 with the widened clip")
     ap.add_argument("--label", default="17")
     a = ap.parse_args()
-    {"replicate-c1": replicate_c1, "replicate-frozen": replicate_frozen, "run": run, "report": report}[a.stage](a)
+    {"replicate-c1": replicate_c1, "replicate-frozen": replicate_frozen, "replicate-saved": replicate_saved, "run": run, "report": report}[a.stage](a)
 
 
 if __name__ == "__main__":
