@@ -1117,3 +1117,37 @@ to `EXPLORE-09.md`.
   repository now carry a bracket: it is (`196982a`). No number of the report changes; the tables are untouched.
 - The review's §3.6 (commit a script before its first run) is left for the next plan. Only the two reports and the
   two LOGs changed. Nothing run; nothing registered changed; decides nothing; no cloud. Pushed to `origin/main`.
+
+## 2026-12-03 — EXPLORE-17 and -18 plan (exploratory, decides nothing): the revised dynamic design, checked and committed (session 1)
+
+- **Plan** (`explore/PLAN-17-18.md`; the author's draft of 3 December, written outside the repository from the clone at
+  `5086ed0`, checked here against the repository and committed before any computation). It follows PLAN-14-16, whose
+  gate was not met. **RD** is C1 as EXPLORE-16 carried it out with six changes, each answering one finding of
+  EXPLORE-16 and REVIEW-14-16: R1 thresholds per node; R2 a long suspicion withheld from its excursion's start; R3 no
+  onset from a falling threshold; R4 re-arm below 0.75 k; R5 a week of memory over closed excursions only; R6 a curve
+  window per signal (F7-rel 8,640 rows, F11 25,920). **EXPLORE-17** develops it on the confirmatory archive (a new
+  script, replication of EXPLORE-16's saved run with every change off, each change alone, then RD; the bar D1–D3 at
+  m = 1.25). **EXPLORE-18** checks the frozen RD once on the kill-test archive, both arms (criteria H1–H3; the
+  dedicated arm decides "RD carries over"). Nine expectations are fixed in the plan. EXPLORE-12 and -13 stay reserved.
+- **Checked in session 1** (reading the draft, `PLAN-14-16.md` with its notes, `EXPLORE-16.md`, `REVIEW-14-16.md`,
+  `x16_walkforward.py`, the saved summaries of EXPLORE-16's runs, the kill test's `faults.json`, `verdict.json`,
+  `model.json`, `ingest.json`, `ingest_log.jsonl` and `faults/faults.jsonl`, both configs, `stages.py`, A10, SPEC and
+  `CLAUDE_CONFIRM.md`). Nothing was computed from the interval tables of either archive. The kill-test tables were
+  load-tested for row counts only: both arms load with `config/killtest.yaml` (18 s, 0.97 GB), days 2–8 on every
+  node, 8,634–8,641 rows a node on days 2–7 and 3,592–3,648 on day 8.
+  - Every number of the draft's sections 0, 1, 3 and 5 reproduces from its source; none was corrected. EXPLORE-16's
+    saved run at m = 1.25 and W = 8,640 is on disk for the replication.
+  - The kill test's fault list is as the draft says (per arm four network faults, one disk-delay fault, thirteen
+    others); its registered times are F11 11.1–16.8 s (dedicated) and 18.3–83.9 s (shared), F7 42.8 s and 6.2 s. The
+    registered F7 is `primary`, not peer-relative. The kill test's `faults.json` has `td_s` lists by its own rule and
+    no `td_unit` records, and its faults last 300 s against the confirmatory test's 900 s.
+  - Corrections to the draft were of wording and paths only (plan §9). No definition, fixed value, bar, criterion or
+    expectation changed. No conflict with SPEC, A10, PREREG or PLAN-14-16 blocks the plan (plan §8 item 7).
+  - R1–R6 can each be carried out on `x16_walkforward.py`'s loop and none makes another impossible. Sixteen points
+    for the author's reading are in the plan's §10. Eight are definitions that need a reading before session 2 (when
+    R2 withdraws the rows before an onset; what an excursion is; R5's two records; R3 with a pooled k; the node-day
+    behind λ_M, on which H2's 0.25 turns for three transitions; F11's size ratio; a signal in S at a fault's start).
+    Three concern the kill-test archive against the criteria (H1's 600 s on a 300 s fault; the 300 s rule on a 300 s
+    fault, under which I3 can fail by the rule's own arithmetic; the archive is held out from the replay, not unseen).
+    One is for session 3: its replication needs code paths that session 2 may not run on the kill-test tables.
+- Nothing decided; no cloud; no analysis run; not pushed.

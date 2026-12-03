@@ -1332,3 +1332,16 @@ the judged links only) and of `EXPLORE-16.md` (the cap accounts for one of d01's
 threshold falling at a refit for one; uncapped, 3 and 8 onsets on days 7–10; two precisions; EXPLORE-15 is now in the
 repository). The full entry is in `killtest/results/confirm/LOG.md` of this date. No script, test or core source
 changed; nothing run. Nothing decided; no cloud; pushed to `origin/main`.
+
+## 2026-12-03 — EXPLORE-17 and -18 (the revised dynamic design): the plan committed (session 1; the confirmatory record)
+
+The plan for the revised dynamic design is `killtest/results/confirm/explore/PLAN-17-18.md`, checked against the
+repository and committed before any computation. RD is C1 of EXPLORE-16 with six changes (per-node thresholds; a long
+suspicion withheld from its excursion's start; no onset from a falling threshold; re-arm below 0.75 k; a week of
+memory over closed excursions; a curve window per signal). EXPLORE-17 develops it on the confirmatory archive with a
+new script `sigphi/tests/x17_*.py` (`x16_walkforward.py` stays unedited; outputs under `sigphi/tests/out/explore-17/`);
+EXPLORE-18 checks the frozen RD once on the kill-test archive. The full entry is in `killtest/results/confirm/LOG.md`
+of this date. For the sessions that follow: the plan's §10 lists sixteen points for the author's reading, eight of
+them definitions that need a dated note before the script is written; session 3's replication on the kill-test
+archive needs F7 without the peer transform and the kill test's own detection rule (`td_s`, no `td_unit`). No script,
+test or core source changed; nothing run. Nothing decided; no cloud; not pushed.
