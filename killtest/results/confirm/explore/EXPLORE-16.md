@@ -1,5 +1,25 @@
 # EXPLORE-16 (Part C1): the dynamic design, a walk-forward replay with no training days — results (exploratory, labelled; decides nothing)
 
+## Erratum after the independent review, 2026-12-03 (`REVIEW-14-16.md`, commit `0b065cf`)
+
+**What was wrong.** One attribution in the text. The review rebuilt the walk-forward from the plan and found every number of this report as reported, on every row at m = 1.25 and W = 8,640 (`REVIEW-14-16.md` §2). It corrected the reason §3 gives for d01's six F7-rel onsets of day 9 (§3.3), and added two precisions (§3.4 and §3.5). Nothing was re-run for this erratum: the figures below are the review's. No number of the report changes. The gate verdict stands: not met, on condition 1 for both signals.
+
+1. **§3 put d01's six F7-rel onsets of 25 October down to the cap. The cap accounts for one of them.** The review's own walk without the cap gives 5 onsets on d01's day 9 against 6, and on days 7–10 3 for F11 and 8 for F7-rel against 3 and 9, with F7-rel suspected for 29,860 s against 18,200 s. The uncapped walk is not the plan's design: its windows and thresholds differ, since longer suspicions keep more rows out.
+2. **One of the six was raised by the threshold falling at a refit, not by evidence.** The onset at 11:16:10 UTC is the first row after a refit that lowered k from 52.3 to 31.7. The unit was re-armed and stood at φ 50.1, below the old k; the new cap (k + 5 = 36.7) cut φ to 36.7, above the new k, so the row counts as an onset. Its size is +0.03 Δ0, the smallest in the list. This follows from the plan as written ("G carries over; φ is compared with the new k", §5), so it is not an error of the run. None of the other 23 onsets on days 2–10 is of this kind. The review does not say whether this is the onset the uncapped walk lacks.
+3. **What does explain the repeats.** At the first five of the six onsets k was 39.3, 36.0, 43.1, 53.4 and 52.3, and the path crossed from less than 1 φ below (39.2 to 39.4, 35.2 to 36.2, 42.6 to 43.4, 52.9 to 53.8, 51.5 to 52.5). Most of the repeats come from φ standing near a threshold that moves every hour, with a re-arm margin of one φ.
+4. **Condition 1 is not affected.** Uncapped, or without the onset of point 2, F7-rel has 8 onsets against a limit of 3. Condition 1 does not fail because the cap splits excursions.
+
+**Changed statements (old → new):**
+- §3, "What the list shows", second bullet: "The cap re-arms the CUSUM within minutes, so one slow stretch gives several onsets." → "**The cap accounts for one of the six: the same walk without the cap gives 5 on d01's day 9, and 3 (F11) and 8 (F7-rel) on days 7–10. One, the last (11:16:10), was raised by k falling from 52.3 to 31.7 at a refit, not by evidence. At the other five the path crossed from less than 1 φ below a threshold that moves every hour, with a re-arm margin of one φ.**"
+- §5, first bullet under the frozen design's curve: "The counts are not like for like in one respect: the dynamic design is capped, which can split one excursion into several onsets." → the same sentence, followed by "**At m = 1.25 and W = 8,640 that accounts for one of the 9: the same walk without the cap gives 8.**"
+- §8 and C3.8, "EXPLORE-15 … is not in the repository" and "is still not in the repository": true when written. **EXPLORE-15 is now in the repository** (`EXPLORE-15.md`, commit `196982a`, with its tables and script; accepted deviation in `PLAN-14-16.md` §16). A bracket is added to each of the two lines.
+
+**Precisions (added; nothing old is replaced):**
+- **Condition 4, how much the result depends on the statistic** (review §3.4; added under the gate table). The report's measure is the largest change. The review summarised the change at the first refit after the fault's end in two more ways. F11 in episode 1: 0.233 largest, +0.135 median (signed), 0.173 mean absolute, so above 0.1 Δ0 by all three and the outcome does not depend on the choice. F7-rel in episode 2: 0.099 largest, +0.010 median, 0.019 mean absolute, so it passes by 0.001 Δ0 on the largest value while its typical movement is a tenth of that; in the uncapped walk of point 1 the same measure gives 0.112. PLAN §15 point 3 leaves condition 4 undefined, and the gate fails on condition 1 either way.
+- **Faulted rows that entered later windows** (review §3.5; added in §4). "The rows before each onset did" is, in counts, of the 91–92 rows of each fault window on the faulted node: F11 1, 1, 2 and 3 rows (episodes 1, 5, 11, 14); F7-rel 7, 10, 9 and 10 rows (episodes 2, 7, 12, 16). The rest were in state S and never entered a window. Each fault was one unbroken suspicion of the signal, from the detection to 958–1,712 s after the fault's start. For F7-rel about a tenth of each fault is in the next day's baseline.
+
+**Unchanged:** the gate table and its verdict, the list of onsets, every table and every other statement, and Part C3. `tables/x16_report.md`, `x16_summary.json` and the C3 tables carry none of the changed sentences and are not touched. The review's other point on this work, that each script was committed together with its results (§3.6), is a limit of the record and changes no statement here.
+
 **Run 2026-12-02 23:59 to 2026-12-03 00:27 UTC** (the author's 3 December; `sigphi/tests/x16_walkforward.py`; plan `PLAN-14-16.md` §5 C1 with the author's notes §12–§14, committed before any computation). The run at m = 1.25 and W = 8,640 took 121 s and 0.26 GB; the other 13 runs of the plan's grid ran side by side in 575–1,047 s each, at most 0.30 GB. Full output: `tables/x16_report.md`, `tables/x16_summary.json`, `tables/x16_replication.md`; per-row paths, every refit's curves and models, and the alarm rows of each run are in `sigphi/tests/out/explore-16/` (git-ignored). ktlib, the frozen model, the stage files and the archive were read only. Nothing registered changed, and nothing here decides anything. C2 and C3 were not run.
 
 ## The gate (PLAN §6), at m = 1.25 and W = 8,640
@@ -15,6 +35,7 @@
 
 - **Condition 1** counts every onset as written. The comparators' counts are EXPLORE-14's, reproduced by this script: A1 0 and A0 1, the same capped and uncapped.
 - **Condition 4, how it was measured.** The plan does not define the measure. Here it is the largest change in the curve's value at the fault window's own rows, from the curve in force at the onset to each hourly refit up to the first one after the fault's end. For F11 the curve is a rate, so the change is in the log of the rate, held against the same 0.1 Δ0 (0.029 log units, a 2.9 % change in the rate).
+- **Condition 4, how much it depends on the statistic** (added by the erratum; `REVIEW-14-16.md` §3.4). The change at the first refit after the fault's end, as the largest value (the measure above), the signed median and the mean absolute value: F11 in episode 1 0.233, +0.135 and 0.173 Δ0, above 0.1 by all three; F7-rel in episode 2 0.099, +0.010 and 0.019 Δ0, so it passes by 0.001 Δ0 on the largest value. In the review's walk without the cap the report's measure gives 0.112 for F7-rel in episode 2.
 - **Condition 4 for F11 is within ordinary refit movement.** By the same measure, on days 7–10 the F11 curve of a unit moves more than 0.1 Δ0 from one hourly refit to the next in 76 % of unit-hours (median 0.19 Δ0, 576 unit-hours), with no fault. F7-rel's does in 17 % (median 0.04 Δ0). On the faulted node of the 18 episodes that are not network faults, the F11 curve moved up to 0.17 Δ0.
 - **Episode 1's 0.23 Δ0 has a second ingredient.** The refit after that fault is the first to hold a full hour of day 11, whose opening rows (08:07–08:30 UTC, before the fault) carry the F11 burst common to all six nodes that EXPLORE-14 describes: 4.6–7.3 retransmits per 10,000 segments over those rows, against a healthy 2.7–3.8 at the frozen curves' upper end (PLAN §0). The peer adjustment keeps that burst out of the CUSUM, but its rows are trusted and enter the curve.
 - Whether a limit set for a latency curve should apply to a log rate is the author's call. Against the count signal's own design ratio (0.1 ln 3 = 0.11 log units) all four would be inside. The gate fails on condition 1 either way.
@@ -133,7 +154,7 @@ F7's size is the median peer-relative residual in log units and in design shifts
 What the list shows:
 
 - **F11's three alarms on days 7–10 are short**: 30, 50 and 70 s. Two start in a step transient and one in a repair run. All three are under 300 s, so their rows re-joined the window.
-- **Seven of F7-rel's nine are on d01**, six of them on day 9 between 00:54 and 11:16 UTC, with sizes from +0.03 to +0.73 Δ0. The cap re-arms the CUSUM within minutes, so one slow stretch gives several onsets.
+- **Seven of F7-rel's nine are on d01**, six of them on day 9 between 00:54 and 11:16 UTC, with sizes from +0.03 to +0.73 Δ0. The cap accounts for one of the six: the same walk without the cap gives 5 on d01's day 9, and 3 (F11) and 8 (F7-rel) on days 7–10. One, the last (11:16:10), was raised by k falling from 52.3 to 31.7 at a refit, not by evidence. At the other five the path crossed from less than 1 φ below a threshold that moves every hour, with a re-arm margin of one φ (erratum above).
 - The d01 alarm of day 5 (03:15:50, 8,220 s, +1.96 Δ0) is the excursion that sets A0's pooled k, which the author's note (§14) describes.
 
 ## 4. Day 11
@@ -156,7 +177,7 @@ What the list shows:
 - **Detection.** The network faults are found in 16–37 s and the disk-delay faults in 71–110 s. At the frozen threshold the registered analysis found the disk-delay faults in 31–40 s, with 95 alarms on days 7–10; A0 found none.
 - **Continuous equals restarted.** Every faulted unit stood at φ 0.0–0.4 at its onset. The case §13 allowed for, a capped path crossing later than a restarted one, did not occur.
 - **Episode 14 is slower than the comparator** (36.9 s against 26.9 s) at half the threshold: the gain inside the fault is 4.6 φ per interval, the lowest of the four.
-- **Time to trust** is 56–106 s after a network fault and 99–811 s after disk delay. All eight suspicions lasted longer than 300 s, so no row from an onset to its re-arm entered a window. The rows before each onset did.
+- **Time to trust** is 56–106 s after a network fault and 99–811 s after disk delay. All eight suspicions lasted longer than 300 s, so no row from an onset to its re-arm entered a window. The rows before each onset did. In counts (added by the erratum; `REVIEW-14-16.md` §3.5), of the 91–92 rows of each fault window on the faulted node: F11 1, 1, 2 and 3 rows (episodes 1, 5, 11, 14); F7-rel 7, 10, 9 and 10 rows (episodes 2, 7, 12, 16), about a tenth of each fault.
 - **μ0′/μ0 on the faulted node** inside the four network faults averaged 1.28, 1.03, 1.02 and 1.08.
 - **The other 14 episodes.** Neither signal crossed its threshold on the faulted node in any of them, and no other unit had an onset inside any of the 22 fault windows. The full table is in `tables/x16_report.md`.
 
@@ -192,7 +213,7 @@ The frozen design's curve over k (frozen curves, uncapped, CUSUM restarted at ea
 | 150 | 0 | 106.4 | 1 | none (2 of 4) |
 | 183.3 | 0 | 131.4 | 1 | none (0 of 4) |
 
-- **F7-rel: the dynamic design is ahead of the frozen curves at equal alarm counts.** At 9 onsets it detects in 99 s; the frozen curves need k = 40 for 9 alarms and detect in 229 s. At a comparable detection time (84–114 s) the frozen curves raise 12–22 alarms. The counts are not like for like in one respect: the dynamic design is capped, which can split one excursion into several onsets.
+- **F7-rel: the dynamic design is ahead of the frozen curves at equal alarm counts.** At 9 onsets it detects in 99 s; the frozen curves need k = 40 for 9 alarms and detect in 229 s. At a comparable detection time (84–114 s) the frozen curves raise 12–22 alarms. The counts are not like for like in one respect: the dynamic design is capped, which can split one excursion into several onsets. At m = 1.25 and W = 8,640 that accounts for one of the 9: the same walk without the cap gives 8 (erratum above).
 - **F11: the frozen curves with A1 are ahead.** At k = 20 they give no alarm and 16.4 s; the dynamic design at W = 8,640 needs m = 2 for no alarm, at 59 s.
 - **The longer window helps F11 and hurts F7-rel.** At W = 25,920 and m = 1.25, F11 has no onset on days 7–10 and the same 20.4 s. F7-rel has 2 onsets, but its k is 62–67 on day 11 and one disk-delay fault is past 600 s. The gate's four conditions at that setting are in `tables/x16_report.md`, for information.
 
@@ -221,7 +242,7 @@ The frozen design's curve over k (frozen curves, uncapped, CUSUM restarted at ea
 
 - **Session 5.** C3 (slow ramps) runs. C2 (the kill-test archive) does not: the gate is not met. C3 can reuse `x16_walkforward.py`'s `Walk` class and the grid cache `sigphi/tests/out/explore-16/grid.pkl` (rebuilt by the `prep` stage in 31 s); the saved refits of each run are in `<tag>/refits.pkl`.
 - **Session 6.** The readings in "How the plan was carried out" are the places where a reviewer may disagree; the measure for condition 4 is the one that touches a gate condition.
-- **EXPLORE-15 (Part B, session 3) is not in the repository** at this commit. Nothing in C1 depends on it.
+- **EXPLORE-15 (Part B, session 3) is not in the repository** at this commit. Nothing in C1 depends on it. (It is now: `EXPLORE-15.md`, commit `196982a`; erratum above.)
 
 ---
 
@@ -317,4 +338,4 @@ No deviation from the plan. Nothing was tuned after a result was seen.
 
 - The readings in C3.6 are the places where a reviewer may disagree. Item 2's choice of μ0 and item 5's stopping rule matter most.
 - To recompute: `x16_ramps.py run` rebuilds everything from `grid.pkl` and the saved runs of C1 in about an hour; `--designs frozen,C1_W8640` takes 15 minutes.
-- EXPLORE-15 (Part B) is still not in the repository.
+- EXPLORE-15 (Part B) is still not in the repository. (It is now: `EXPLORE-15.md`, commit `196982a`; erratum above.)

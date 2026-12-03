@@ -1083,3 +1083,37 @@ to `EXPLORE-09.md`.
 - Recorded as `explore/PLAN-14-16.md` §16, the text above it unchanged: the deviation of EXPLORE-15 on the config file
   is accepted (`work/config.json`, checked equal in content to `config/confirm.yaml`, in place of the YAML the plan
   names). Checked against §4 and `EXPLORE-15.md`: no contradiction. Nothing run; nothing decided; no cloud.
+
+## 2026-12-03 — Independent review of EXPLORE-14 to -16 (session 6); errata in EXPLORE-14 and EXPLORE-16
+
+- **Review** (`explore/REVIEW-14-16.md`, `0b065cf`): a session that took no part in sessions 1–5, read-only,
+  recomputed the three explorations' numbers with its own scripts (appended to the review; ktlib called for the data
+  assembly, the frozen residuals and the estimators the plan names only). Every headline number recomputed equals
+  the reported one: Part A's thresholds by rule R0 (A0 pooled 183.3 and per unit, A1 24.6, A1m 13.6, F11 V1 166.3,
+  V3 41.2, LINKR 41.4), the alarms on days 7–10, the eight claimed faults' detection times, A1's criterion and A2's
+  times to trust; Part B's nine runs from the saved per-unit files, the derived model, two replays run again with
+  identical files, core tests 70; Part C1 by an own walk-forward written from the plan, equal to the saved run at
+  m = 1.25, W = 8,640 on every row (onsets 3 and 9 on days 7–10), with three more grid cells; Part C3's table tallied
+  again and seven ramps run again. **The gate verdict stands: not met** (condition 1, both signals). Nothing was
+  found that was chosen after a result was seen and not disclosed. Six small points, none changing a result (§3):
+  three on the reports' wording (3.1–3.3), condition 4's dependence on the statistic (3.4), the counts of faulted
+  rows that entered later windows (3.5), and the scripts having been committed together with their results (3.6).
+  The review wrote no LOG entry (its instruction was to change no other file); this is that entry.
+- **Erratum in `explore/EXPLORE-14.md`** (dated section at the top; the two statements also corrected in place;
+  author's request; nothing re-run, the figures are the review's). §4, expectation 3: the tally "7 longer, 1 shorter"
+  → 6 longer (V1 three, V3 three), 2 shorter (episode 11 under V1 and under A1); 4 of 12 inside stays. §1: "LINKR
+  alarms in no network episode" → none of the judged links (those that point at the faulted node) alarms; the
+  faulted node's own outgoing links all do, five in each of the four network episodes, 46.9–512.7 s after the
+  fault's start. No number of the report changes.
+- **Erratum in `explore/EXPLORE-16.md`** (dated section at the top; corrected in place; author's request; nothing
+  re-run). §3: d01's six F7-rel onsets of day 9 were put down to the cap ("one slow stretch gives several onsets") →
+  the cap accounts for one (the review's walk without the cap: 5 on d01's day 9; 3 for F11 and 8 for F7-rel on days
+  7–10), one (11:16:10 UTC) was raised by k falling from 52.3 to 31.7 at a refit, and at the other five the path
+  crossed from less than 1 φ below a threshold that moves every hour. §5: the sentence on the cap splitting
+  excursions now says it accounts for one of the 9. Condition 1 is not affected (8 against a limit of 3). Two
+  precisions added, replacing nothing: condition 4 by three statistics (F11 episode 1 above 0.1 Δ0 by all three;
+  F7-rel episode 2 passes by 0.001 Δ0 on the largest value, 0.112 in the uncapped walk), and the faulted rows that
+  entered later windows (F11 1, 1, 2, 3; F7-rel 7, 10, 9, 10 of 91–92). The two notes that EXPLORE-15 is not in the
+  repository now carry a bracket: it is (`196982a`). No number of the report changes; the tables are untouched.
+- The review's §3.6 (commit a script before its first run) is left for the next plan. Only the two reports and the
+  two LOGs changed. Nothing run; nothing registered changed; decides nothing; no cloud. Pushed to `origin/main`.

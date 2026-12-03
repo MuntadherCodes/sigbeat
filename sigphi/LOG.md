@@ -1320,3 +1320,15 @@ the raw residuals of a run and of its frozen twin. (3) The learning gate held on
 row). (4) Re-baselining at `t_rebase_s` 1,200 adopted every 15-minute network fault as F11's baseline, up to +2.35
 log units, and an adoption at the next fault undid part of an earlier one. (5) A fault the thresholds never detect
 is learned at the drift cap. Nothing decided; no cloud; not pushed.
+
+## 2026-12-03 — Independent review of EXPLORE-14 to -16 (session 6) and the errata (the confirmatory record)
+
+The independent review of the dynamic-baseline replay is `killtest/results/confirm/explore/REVIEW-14-16.md`
+(`0b065cf`); its scripts are under `sigphi/tests/out/review-14-16/` (git-ignored) and appended to the review. Every
+headline number recomputed equals the reported one, the gate stays not met, and `mvn -q -o test` gave 70 tests with
+no failure and the jar's hash unchanged. Its wording points are recorded as dated errata at the top of
+`EXPLORE-14.md` (the expectation-3 tally is 6 longer and 2 shorter; "LINKR alarms in no network episode" holds for
+the judged links only) and of `EXPLORE-16.md` (the cap accounts for one of d01's six F7-rel onsets of day 9 and a
+threshold falling at a refit for one; uncapped, 3 and 8 onsets on days 7–10; two precisions; EXPLORE-15 is now in the
+repository). The full entry is in `killtest/results/confirm/LOG.md` of this date. No script, test or core source
+changed; nothing run. Nothing decided; no cloud; pushed to `origin/main`.

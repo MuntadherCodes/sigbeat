@@ -1,5 +1,18 @@
 # EXPLORE-14 (Part A): three changes on the frozen curves — results (exploratory, labelled; decides nothing)
 
+## Erratum after the independent review, 2026-12-03 (`REVIEW-14-16.md`, commit `0b065cf`)
+
+**What was wrong.** Two statements of wording. The review recomputed every number of this report with its own scripts and found each as reported (`REVIEW-14-16.md` §2); it corrected one count in the text and one sentence that reads too broadly (§3.1 and §3.2). Nothing was re-run for this erratum: the figures below are the review's. No table, threshold, alarm count, detection time or time to trust changes, and neither do the three answers Part C branches on.
+
+1. **The tally in §4, expectation 3 (A2 uncapped, 2–3.5 hours after a network fault), was miscounted.** The twelve uncapped times to trust, in hours: V1 4.80 / 3.74 / 1.93 / 3.71; V3 5.38 / 3.99 / 2.10 / 4.07; A1 2.24 / 3.05 / 1.70 / 2.50 (episodes 1 / 5 / 11 / 14; §3's table in minutes). Four are inside the range, as reported. Six are longer and two are shorter, not seven and one. The table of §3 and the ranges in the same row are right.
+2. **"LINKR alarms in no network episode" (§1) holds for the judged links only.** The 22-episode table judges LINKR on the links that point at the faulted node (`faults.json`; episode 1 lists `d02>d01` … `d06>d01`), and none of those alarms at k = 41.4. The faulted node's own outgoing links do: all five in each of the four network episodes, 46.9–512.7 s after the fault's start (episode 1: `d01>d03` 78.2 s, `d01>d04` and `d01>d05` 68.2 s, `d01>d06` 88.2 s, `d01>d02` 338.2 s). That fits an egress-only fault (PLAN §2), and `EXPLORE-15.md` §5 reports the same from the core.
+
+**Changed statements (old → new):**
+- §4, expectation 3, first row, "Held?": "partly: 4 of 12 inside the range (A1 three, V3 one, V1 none); 7 longer, 1 shorter" → "partly: 4 of 12 inside the range (A1 three, V3 one, V1 none); **6 longer (V1 three, V3 three), 2 shorter (episode 11 under V1 and under A1)**".
+- §1, the reduced set's bullet: "LINKR alarms in no network episode." → "**None of the judged LINKR links (those that point at the faulted node) alarms in a network episode. The faulted node's own outgoing links, which the table does not judge, all do: five in each of the four network episodes, 46.9–512.7 s after the fault's start.**"
+
+**Unchanged:** the counts of that bullet (5 detected, 4 named correctly, episode 4 by one LINKR link at 725.9 s), which rest on the judged links; every other statement and number. `tables/x14_report.md` and `x14_summary.json` carry neither sentence and are not touched.
+
 **Run 2026-12-02 23:28 UTC** (the author's 3 December; `sigphi/tests/x14_frozen_curves.py`, 62 s, peak resident memory 2.44 GB; plan `PLAN-14-16.md` §3, committed `51970c3` with the author's note at `9315e47`, before any computation). Full output: `tables/x14_report.md`, `tables/x14_summary.json`; per-alarm rows and A2's suspected spans in `sigphi/tests/out/explore-14/` (git-ignored). ktlib, the frozen model, the stage files and the archive were read only; nothing registered changed; nothing here decides anything.
 
 ## The three answers Part C branches on
@@ -65,7 +78,7 @@ Days 7–10, exposure 197,359, budget allows 0.36 alarms:
 | 16 | 85 | d04 | 39.9 | none | −38.5 | 23.2 | 149.9 |
 
 - **Gain inside the fault**: 1.57–1.88 φ per interval on average (largest 1.64–1.95). The four faults gathered 145–171 φ in their 15 minutes, below 183.3.
-- **The 22 episodes with the deployed set reduced** to F11 (V1, k 166.3), LINKR (V1, k 41.4) and F7-rel (pooled k 183.3): 5 detected (18 with the frozen full set), 4 named correctly (11). The four are the network faults, by F11 in 92.7–116.9 s. The fifth is episode 4 (cpu_large on d05), named network wrongly because one LINKR link crosses at 725.9 s. No disk-delay episode is detected. LINKR alarms in no network episode. The full 22-row table is in `tables/x14_report.md` §2.
+- **The 22 episodes with the deployed set reduced** to F11 (V1, k 166.3), LINKR (V1, k 41.4) and F7-rel (pooled k 183.3): 5 detected (18 with the frozen full set), 4 named correctly (11). The four are the network faults, by F11 in 92.7–116.9 s. The fifth is episode 4 (cpu_large on d05), named network wrongly because one LINKR link crosses at 725.9 s. No disk-delay episode is detected. None of the judged LINKR links (those that point at the faulted node) alarms in a network episode. The faulted node's own outgoing links, which the table does not judge, all do: five in each of the four network episodes, 46.9–512.7 s after the fault's start. The full 22-row table is in `tables/x14_report.md` §2.
 
 ## 2. A1: peer-adjusted counts for F11
 
@@ -157,7 +170,7 @@ One continuous CUSUM per unit over the false-alarm-set rows of days 7–11, unca
 | 2 | μ0′/μ0 inside fault windows stays under 1.2 | 1.40 in episode 1; 1.02–1.10 in the other three | **no** for episode 1 |
 | 2 | Alarms on days 7–10 at most 2 | 0 (1 with the mask) | yes |
 | 2 | Risk: the cancellation is partial | k is still set by a repair-run excursion (24.6); 13.6 with the mask | present |
-| 3 | A2 uncapped: 2–3.5 hours after a network fault | A1 1.7–3.1 h; V1 1.9–4.8 h; V3 2.1–5.4 h | partly: 4 of 12 inside the range (A1 three, V3 one, V1 none); 7 longer, 1 shorter |
+| 3 | A2 uncapped: 2–3.5 hours after a network fault | A1 1.7–3.1 h; V1 1.9–4.8 h; V3 2.1–5.4 h | partly: 4 of 12 inside the range (A1 three, V3 one, V1 none); 6 longer (V1 three, V3 three), 2 shorter (episode 11 under V1 and under A1) |
 | 3 | Uncapped: 20–45 minutes after disk delay | not measurable at the pooled k; 11.8–36.1 min at the per-unit k (information) | **not evaluable** as planned |
 | 3 | Capped: under 3 minutes at 60–85 % load | 30–76 s (F11); 30–89 s (F7, per-unit k, information) | yes |
 | 3 | Onsets on days 7–10 rise slightly under the cap | unchanged for the four planned variants (0, 2, 0, 1); 24 → 36 at F7's per-unit k (information) | **no** for the planned variants |
