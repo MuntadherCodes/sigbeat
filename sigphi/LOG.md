@@ -1366,3 +1366,10 @@ and tables: `killtest/results/confirm/explore/EXPLORE-17.md`, `tables/x17_report
 full entry is in `killtest/results/confirm/LOG.md` of this date. Outputs under `sigphi/tests/out/explore-17/`
 (git-ignored), with the grid caches `grid_confirm_dedicated.pkl`, `grid_killtest_dedicated.pkl` and
 `grid_killtest_shared.pkl`. Nothing tagged, RD not revised. Nothing decided; no cloud; not pushed.
+
+## 2026-12-03 — PLAN-17-18 §12: revision 1 of RD (R7) recorded (the confirmatory record)
+
+The author's note revising RD after EXPLORE-17 (for F7-rel a design shift of 2 Δ0, with a clip of d/2 + 4.5/d where
+the standardised shift d is above 3) is `killtest/results/confirm/explore/PLAN-17-18.md` §12, in a commit of its own.
+The full entry is in `killtest/results/confirm/LOG.md` of this date. EXPLORE-17's commit `007cba3` is pushed. No
+script changed in this commit; nothing run. Nothing decided; no cloud.

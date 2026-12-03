@@ -1191,3 +1191,16 @@ to `EXPLORE-09.md`.
   `sigphi/tests/out/explore-17/` (git-ignored). Run time 136–338 s a run, peak 0.31 GB (2.58 GB for the grid build).
   ktlib, the frozen models, the stage files and both archives read only; nothing written under `results/killtest/`.
   Nothing decided; no cloud; not pushed.
+
+## 2026-12-03 — PLAN-17-18 §12: the author's revision 1 of RD (R7), after EXPLORE-17
+
+- The bar of §3 was not met (entry above; `007cba3`, since pushed to `origin/main`). Under §3 item 7 the author
+  revised RD by a dated note, recorded word for word as `explore/PLAN-17-18.md` §12 in a commit of its own, before any
+  script change or computation for it. The text of §0–§11 is unchanged.
+- **R7, for F7-rel only:** the CUSUM's design shift is 2 Δ0; the clip stays 3 where the standardised design shift d
+  is at most 3 and is d/2 + 4.5/d above it. Everything else is RD as run. The note gives its reason, a disclosure
+  (the author knows the registered sizes of the disk-delay faults in both archives), a known consequence (C3's ramp
+  results for F7-rel no longer describe RD) and five expectations.
+- Checked before recording: the note's arithmetic holds against `ktlib.analysis.cusum.cont_increments`
+  (increment d (z − d/2), z clipped at 3: at most 4.5 nats, at d = 3; none positive from d = 6). Nothing in it
+  contradicts the committed text; §3 item 7 provides for it. Nothing run; nothing decided; no cloud.
