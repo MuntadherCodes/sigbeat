@@ -1279,3 +1279,17 @@ follow: A1 met its criterion (k 24.6, network faults in 22.7–28.2 s), so Part 
 pooled k for F7-rel is 183.3, which is the F7 threshold of Part B's derived model (h = 183.3 ln 10) and detects no
 disk-delay fault; the cap left detection times unchanged for A1, V1 and F7 and changed one for V3 (episode 1). Nothing
 decided; no cloud; not pushed.
+
+## 2026-12-03 — EXPLORE-16 done (Part C1; session 4; the confirmatory record, the scripts live here)
+
+Part C1 of the dynamic-baseline replay was run and reported: `killtest/results/confirm/explore/EXPLORE-16.md`, tables
+`explore/tables/x16_report.md`, `x16_summary.json` and `x16_replication.md`, scripts here as
+`sigphi/tests/x16_walkforward.py` (stages `prep`, `replicate`, `run`, `scale`, `report`; ktlib read-only) and
+`sigphi/tests/x16_selfcheck.py`; outputs in `sigphi/tests/out/explore-16/` (git-ignored; 14 runs, the m = 1.25,
+W = 8,640 run 121 s and 0.26 GB). The full entry is in `killtest/results/confirm/LOG.md` of this date. For the sessions
+that follow: the gate of PLAN §6 is not met at m = 1.25 and W = 8,640 (alarm onsets on days 7–10: F11 3 against 0,
+F7-rel 9 against 1; all eight claimed faults detected, in 16–37 s and 71–110 s), so session 5 runs C3 and not C2; the
+`Walk` class and the grid cache (`explore-16/grid.pkl`, rebuilt by `prep`) are there for C3. For the core, should the
+design be taken further: the threshold rule k = m × the window's largest φ ratchets on detected faults at m ≥ 2, and
+the A1 adjustment keeps common bursts out of the CUSUM but not out of the curve's window. Nothing decided; no cloud;
+not pushed.

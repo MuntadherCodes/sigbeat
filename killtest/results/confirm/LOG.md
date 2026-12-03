@@ -974,3 +974,36 @@ to `EXPLORE-09.md`.
   unit, suspected span and a size. The numbers were checked against the committed x08 tables and `steps.jsonl` and
   reproduce (the p99 figures with the excursion's own span as the window, which the check paragraph spells out).
   Nothing computed from the interval tables.
+
+## 2026-12-03 — EXPLORE-16 done (Part C1 of the dynamic-baseline replay; exploratory, decides nothing; session 4)
+
+- **EXPLORE-16** (`explore/EXPLORE-16.md`, tables `explore/tables/x16_report.md`, `x16_summary.json`,
+  `x16_replication.md`; scripts `sigphi/tests/x16_walkforward.py` and `x16_selfcheck.py`; full output in
+  `sigphi/tests/out/explore-16/`, git-ignored; plan `PLAN-14-16.md` §5 C1 with §12–§14). A walk-forward replay of F11
+  (with EXPLORE-14's A1 adjustment) and F7-rel from a cold start on day 2: hourly refits by ktlib's own fitters on a
+  window of the last W trusted false-alarm-set rows, host-independent bins, k = max(5, m × the window's largest φ),
+  evidence capped at k + 5. 14 runs: W 8,640 and 25,920, m 0.5 to 3. The m = 1.25, W = 8,640 run took 121 s, 0.26 GB.
+- **Replication first, identical:** the script's replay loop with the frozen curves and thresholds and no refit gives
+  `verdict.json`'s days-7–10 alarms and exposure per unit (F11 518, F7 95), the 44 `td_unit` records of `faults.json`
+  for the two fields, and EXPLORE-14's comparators A1 (k 24.6) and A0 (k 183.3) from `x14_summary.json`. A self-check
+  on four runs recomputed φ, the state, the trusted rows and six refits each from the saved outputs: all agree.
+- **Gate (PLAN §6) at m = 1.25, W = 8,640: not met; frozen stays primary.** Condition 1: F11 3 onsets on days 7–10
+  against A1's 0, F7-rel 9 against A0's 1 (limit: the comparator's + 2), not met for either. Condition 2: all eight
+  claimed faults within 600 s (network 16.0–36.9 s, disk delay 71.3–109.9 s), met. Condition 3: F11 median 20.4 s
+  against 26.4 s, met; F7-rel holds with condition 2, no ratio (the comparator detected none; §13). Condition 4, as
+  measured here (largest change of the curve at the fault's rows up to the first refit after the fault): F7-rel
+  0.007–0.099 Δ0, met; F11 0.23 Δ0 in episode 1 (0.01–0.07 in the other three), not met. By the same measure the F11
+  curve moves more than 0.1 Δ0 between ordinary hourly refits in 76 % of unit-hours on days 7–10.
+- **Other results.** First evidence 1 h after the cold start, alarms possible from 6 h; evidence on days 7–10 99.6–99.8 %
+  of the frozen design's; F7's σ_u 0.92–1.12 times the frozen model's on five nodes, 1.38 on d05. k on days 7–10: F11
+  7.5–12.9, F7-rel 11.6–53.4, set by d01 at 51 of 96 refits. Seven of F7-rel's nine onsets are on d01, six on day 9.
+  At W = 25,920 and m = 1.25: F11 0 onsets and the same detection times; F7-rel 2 onsets, k 62–67 on day 11 and one
+  disk-delay fault past 600 s. The threshold rule ratchets on detected faults at m ≥ 2 (at m = 3 F11's k goes from
+  24.7 to 383 over day 11).
+- **Scope, stated in the report:** the window and the alarm count use the false-alarm set, which still takes `excluded`
+  from the runner's schedule (4.6 % of scheduled rows); the windows hold step transients (15.4 % of their rows); C1
+  drops the training days, the capacity calibration, the host load bin and the transient flag. LINKR was not run.
+- **Readings where the plan leaves a choice** are listed in the report (eleven, plus the `scale` stage added after the
+  first run for information). No deviation from the plan; no definition, criterion, gate condition or expectation
+  changed after a result was seen. C2 and C3 not run. For session 5: C3 runs, C2 does not. Decides nothing; no cloud;
+  nothing registered changed; not pushed.
