@@ -1345,3 +1345,11 @@ of this date. For the sessions that follow: the plan's §10 lists sixteen points
 them definitions that need a dated note before the script is written; session 3's replication on the kill-test
 archive needs F7 without the peer transform and the kill test's own detection rule (`td_s`, no `td_unit`). No script,
 test or core source changed; nothing run. Nothing decided; no cloud; not pushed.
+
+## 2026-12-03 — PLAN-17-18 §11: the author's readings before session 2 (the confirmatory record)
+
+The author's dated note on the sixteen points of the plan's §10 is recorded word for word as
+`killtest/results/confirm/explore/PLAN-17-18.md` §11, in a commit of its own, before any script of EXPLORE-17 was
+written. The text above it is unchanged. The full entry is in `killtest/results/confirm/LOG.md` of this date.
+`4a3c8fa` is now pushed. No script, test or core source changed; nothing run. Nothing decided; no cloud; pushed to
+`origin/main` at the author's word.

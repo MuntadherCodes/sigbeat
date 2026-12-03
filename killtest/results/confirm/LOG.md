@@ -1151,3 +1151,17 @@ to `EXPLORE-09.md`.
     fault, under which I3 can fail by the rule's own arithmetic; the archive is held out from the replay, not unseen).
     One is for session 3: its replication needs code paths that session 2 may not run on the kill-test tables.
 - Nothing decided; no cloud; no analysis run; not pushed.
+
+## 2026-12-03 — PLAN-17-18 §11: the author's readings of the sixteen points, before session 2
+
+- Session 2 found that the plan as committed (`4a3c8fa`) ended at §10 and held no readings, and stopped before any
+  script or computation. The author then gave the dated note in the session; it is recorded word for word as
+  `explore/PLAN-17-18.md` §11, in a commit of its own. The text of §0–§10 is unchanged. `4a3c8fa` is now pushed to
+  `origin/main`.
+- The readings: points 1, 2, 3, 4, 5, 7, 8 and 10 as session 1 proposed; 6 a node-day is 8,640 intervals of the
+  signal's exposure, for λ_M, the suspected-time share and P_A; 9 R3's floor is set once at φ + 1 and does not follow
+  the path, dropped when the unit alarms or at a refit where its φ is below the rule's k; 11 a detection counts only
+  while the fault is present (the kill-test censor stays 300 s) and RD's detection rule on both archives is the
+  confirmatory one; 12 I3 applies to a claimed fault whose suspicion was long; 13, 15 and 16 accepted; 14 session 2
+  runs the frozen replication on the kill-test archive before the script is committed and reads nothing else there.
+- Nothing run; nothing registered changed; decides nothing; no cloud. Pushed to `origin/main` at the author's word.
