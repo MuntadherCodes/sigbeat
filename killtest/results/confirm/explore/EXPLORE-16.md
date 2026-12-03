@@ -222,3 +222,99 @@ The frozen design's curve over k (frozen curves, uncapped, CUSUM restarted at ea
 - **Session 5.** C3 (slow ramps) runs. C2 (the kill-test archive) does not: the gate is not met. C3 can reuse `x16_walkforward.py`'s `Walk` class and the grid cache `sigphi/tests/out/explore-16/grid.pkl` (rebuilt by the `prep` stage in 31 s); the saved refits of each run are in `<tag>/refits.pkl`.
 - **Session 6.** The readings in "How the plan was carried out" are the places where a reviewer may disagree; the measure for condition 4 is the one that touches a gate condition.
 - **EXPLORE-15 (Part B, session 3) is not in the repository** at this commit. Nothing in C1 depends on it.
+
+---
+
+# Part C3: slow ramps on days 7–10 (added 3 December 2026; exploratory, decides nothing)
+
+**Run 2026-12-03 10:17 to 11:17 UTC, with a second run 11:19 to 11:34 UTC** (`sigphi/tests/x16_ramps.py`; plan `PLAN-14-16.md` §5 C3 with the author's notes §12–§15, committed before any computation). 1,440 ramp runs on 10 processes took 60 minutes, at most 0.35 GB per process. Tables: `tables/x16c3_report.md` and `tables/x16c3_summary.json`, which lists every ramp. Full output is in `sigphi/tests/out/explore-16/c3/` (git-ignored). ktlib, the frozen model, the stage files and the archive were read only, and `x16_walkforward.py` was imported unchanged.
+
+**Part C2 was not run.** The gate is not met (above, and PLAN §15 point 4), so the kill-test archive was not read.
+
+## C3.1 Result
+
+A ramp is a drift added to one node's data from an onset, growing at s design shifts (Δ0) an hour. Each cell below is 48 ramps: 6 nodes × 8 onsets. A ramp counts as detected when its unit's signal has an alarm onset within 12 hours.
+
+| signal | rate (Δ0/h) | reaches at 12 h (Δ0) | frozen: detected | median time (h) | C1, W 8,640: detected | median time (h) | C1, W 25,920: detected | median time (h) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F7-rel | 0.02 | 0.24 | 4 of 48 (1) | 7.2 | 5 of 47 (0) | 7.0 | 5 of 48 (2) | 7.3 |
+| F7-rel | 0.05 | 0.60 | 7 of 48 (4) | 7.3 | 18 of 47 (13) | 9.3 | 8 of 48 (5) | 7.4 |
+| F7-rel | 0.1 | 1.20 | 45 of 48 (42) | 8.2 | 47 of 47 (42) | 7.1 | 48 of 48 (45) | 7.9 |
+| F7-rel | 0.2 | 2.40 | 48 of 48 (45) | 4.6 | 47 of 47 (42) | 3.7 | 48 of 48 (45) | 4.3 |
+| F7-rel | 0.5 | 6.00 | 48 of 48 (45) | 2.3 | 47 of 47 (42) | 1.6 | 48 of 48 (45) | 2.0 |
+| F11 | 0.02 | 0.24 | 0 of 48 | — | 2 of 48 (0) | 2.8 | 0 of 48 | — |
+| F11 | 0.05 | 0.60 | 0 of 48 | — | 2 of 48 (0) | 2.8 | 0 of 48 | — |
+| F11 | 0.1 | 1.20 | 0 of 48 | — | 2 of 48 (0) | 2.8 | 0 of 48 | — |
+| F11 | 0.2 | 2.40 | 32 of 48 (32) | 11.2 | 5 of 48 (3) | 6.9 | 16 of 48 (16) | 11.4 |
+| F11 | 0.5 | 6.00 | 48 of 48 (48) | 4.9 | 48 of 48 (46) | 5.0 | 48 of 48 (48) | 5.0 |
+
+- **The number in brackets** counts only units that have no alarm in the same 12 hours without the ramp. It is the stricter count. The first number includes alarms the unramped run raises anyway.
+- **"Frozen"** is the gate's comparator: the frozen curves at A0's pooled k 183.3 for F7-rel and at A1's k 24.6 for F11.
+- **The median time** is over the detected ramps. One C1 cell has 47 ramps because d04 was already suspected at onset 3.
+
+What it shows:
+
+- **Ramps of 0.02 Δ0 an hour are not detected by any design.** With the stricter count, 0 to 2 of 48 are found. The few detections are healthy excursions the ramp nudged over the threshold, not the ramp itself.
+- **F7-rel: the dynamic design is no worse than the frozen one at any rate, and faster.** At 0.05 it finds 13 of 47 against 4 of 48. From 0.1 up, both find nearly all; C1 at W = 8,640 does so in 7.1, 3.7 and 1.6 hours against 8.2, 4.6 and 2.3.
+- **F11: neither design sees a ramp until the rate has about doubled.** At 0.1 and below no design finds any. At 0.5 all three find all 48 in about 5 hours, when the ramp has reached 2.5 Δ0, a factor of 2.0 on the retransmit rate.
+- **F11 at 0.2 is where the moving baseline costs detection.** The frozen curves find 32 of 48 in 11 hours. C1 finds 3 at W = 8,640 and 16 at W = 25,920.
+
+## C3.2 Why the slow ramps go unseen: the 12-hour limit, not absorption
+
+- **The curve followed a fifth of the ramp.** For the ramps not detected, the ramped unit's curve at 12 hours had moved by 21–24 % of the injected shift at W = 8,640 (median; range 4–35 %) and by 7–9 % at W = 25,920. The frozen curves do not move. So about three quarters of a slow ramp was still in the residual when the run ended.
+- **The slow ramps end too small to detect.** A CUSUM designed for a shift of Δ0 gains evidence only once the shift passes Δ0/2. A ramp of 0.02 reaches 0.24 Δ0 in 12 hours and one of 0.05 reaches 0.60 Δ0. The frozen design misses them for the same reason.
+- **F11's count test is designed for a threefold rate.** For a Poisson count it gains evidence only above 1.82 times the expected rate, which is 2.08 Δ0 in log units. A ramp of 0.1 reaches 1.20 Δ0 in 12 hours. One of 0.2 passes 2.08 Δ0 after 10.4 hours, which is why the frozen detections come at 9–12 hours. C1's curve has by then taken up 23 % of the ramp, and that is enough to keep most below the line.
+- **The threshold barely ratchets.** At the end of an undetected ramp the signal's k was 1.00–1.01 times the unramped run's at the median, and at most 1.22 times.
+
+## C3.3 Expectation 6 of PLAN-14-16 §7, checked
+
+| Expectation | Result | Held? |
+| --- | --- | --- |
+| With the 24-hour window, ramps slower than about 0.04 Δ0 an hour are absorbed | Ramps of 0.02 are not detected (0 of 47 for F7-rel, 0 of 48 for F11, stricter count). But the curve took up only 22 % of them in 12 hours, and the frozen design misses them too (1 of 48, 0 of 48). | not evaluable within 12 hours; the measured absorption is partial |
+| Ramps of 0.1 or more are detected within hours | F7-rel: all, in 7.1, 3.7 and 1.6 hours (medians). F11: none at 0.1, 3 of 48 at 0.2, all at 0.5 in 5.0 hours. | yes for F7-rel; **no** for F11 at 0.1 and 0.2 |
+| The frozen design detects every ramp eventually | Within 12 hours it does not: F7-rel 1, 4 and 42 of 48 at 0.02, 0.05 and 0.1; F11 none up to 0.1 and 32 of 48 at 0.2. | not evaluable: the plan stops a ramp at 12 hours |
+
+## C3.4 Other observations
+
+- **Alarms on the other five nodes.** Summed over a cell's 48 ramps, the other nodes' onsets of the same signal during the ramp runs equal the unramped run's in most cells. The exceptions are F7-rel: the frozen design at 0.1 (21 against 13) and at 0.2 (8 against 7), and C1 at W = 8,640 at 0.02 (45 against 40) and 0.05 (43 against 40). Which units and why was not examined. This was not counted for W = 25,920.
+- **The onsets are not evenly spread.** Onsets 1 and 2 are 11 minutes apart on day 7, so they are close to one case. Onset 3 (day 7, 12:33:40 UTC) falls 6 minutes after C1's d04 alarm and 12 minutes before the comparator's, which is the real slowdown PLAN §14 describes. Day 10 has one onset.
+- **Per node.** The frozen design misses three F7-rel ramps at 0.1, all on d01. F11 at 0.2 is found by the frozen design on 3 to 8 of 8 onsets per node. The per-node and per-onset tables are in `tables/x16c3_report.md`.
+
+## C3.5 Replication first
+
+Before any ramp was read:
+
+- the script's base runs of C1 reproduced EXPLORE-16's saved runs exactly on every row of days 2–10 (increments, φ, state, threshold), with 3 and 9 onsets on days 7–10 at W = 8,640 and 0 and 2 at W = 25,920;
+- its base run of the frozen comparators reproduced their onsets and suspected time on days 7–10 (A1 0, A0 1);
+- a ramp of rate 0 from each of the 8 onsets, run through the restore-and-continue path for the full 12 hours, reproduced the base run exactly for every design (48 runs).
+
+The second run repeated the 960 ramps of the frozen design and of C1 at W = 8,640. Every field equalled the first run's.
+
+## C3.6 How the plan was carried out where it leaves a choice
+
+All of these were fixed in the script before the run, except item 9.
+
+1. **Onsets.** Eight times drawn uniformly (seed 1603) between the first row of day 7 and 12 hours before the end of day 10, the same for every node, rate, signal and design: 23 Oct 05:18:20, 05:29:20 and 12:33:40; 23 Oct 21:58:20; 24 Oct 10:25:10 and 22:18:30; 25 Oct 18:15:20; 26 Oct 07:43:10 (UTC).
+2. **The ramp.** t is the time since the onset in hours and the log rate is s·Δ0·t, with Δ0 = 0.2877. F7: that is added to the node's ln latency. F11: Poisson((e^{s·Δ0·t} − 1)·μ0) is added to its retransmit count, with μ0 the frozen curve's expected count, so that every design sees the same data. Sent segments and packets were left as they are.
+3. **Designs.** The frozen design is the gate's comparator, capped as the gate ran it. C1 is at m = 1.25, at W = 8,640 (the gate's setting) and at W = 25,920.
+4. **State at the onset.** Each design's unramped run supplies it: thresholds, CUSUM state, windows and trust. A ramp run then refits both signals on all six units every hour, as C1 does.
+5. **Detection.** The first alarm onset of the ramped signal on the ramped unit. The run stops at the end of that hour, or at 12 hours. A unit already suspected at the onset is not timed (one case).
+6. **Detection time** runs from the onset to the end of the interval that raised the alarm.
+7. **Curve followed.** Over the last hour's rows, the curve in force in the ramp run less the curve in force in the unramped run, as a share of the injected shift at those rows. For F11 it is the log of the rate.
+8. **Not run.** The registered frozen thresholds (the model's own h) were not run; the plan's comparator is the frozen design here.
+9. **Two information columns were redefined after the first tables were read.** The stricter count first let through a detection that came one interval before an unramped alarm; it now requires that the unramped run has no alarm in the 12 hours. The other nodes' onsets were first counted by row, so an onset that moved by one interval counted as new; they are now plain counts, which needed the second run. No detection or time changed.
+
+No deviation from the plan. Nothing was tuned after a result was seen.
+
+## C3.7 Reading (decides nothing)
+
+- **Twelve hours is too short to chart absorption at the slow end.** A ramp of 0.02 or 0.05 Δ0 an hour ends below or just above the size either design can detect. What the run does measure is how fast the curve follows: about a fifth of the shift in 12 hours with a 24-hour window, and under a tenth with a 72-hour one.
+- **For the disk signal the moving baseline cost nothing here.** Its lower threshold more than made up for the curve following the ramp.
+- **For the count signal it cost detection in a narrow band.** That band is where a ramp ends just above the test's break-even rate. The wider window halves the loss.
+- **The count test is blind below a doubling of the rate**, in both designs. That is a property of the design ratio of 3, not of the baseline.
+
+## C3.8 For session 6
+
+- The readings in C3.6 are the places where a reviewer may disagree. Item 2's choice of μ0 and item 5's stopping rule matter most.
+- To recompute: `x16_ramps.py run` rebuilds everything from `grid.pkl` and the saved runs of C1 in about an hour; `--designs frozen,C1_W8640` takes 15 minutes.
+- EXPLORE-15 (Part B) is still not in the repository.

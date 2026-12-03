@@ -1293,3 +1293,15 @@ F7-rel 9 against 1; all eight claimed faults detected, in 16–37 s and 71–110
 design be taken further: the threshold rule k = m × the window's largest φ ratchets on detected faults at m ≥ 2, and
 the A1 adjustment keeps common bursts out of the CUSUM but not out of the curve's window. Nothing decided; no cloud;
 not pushed.
+
+## 2026-12-03 — EXPLORE-16 Part C3 done (slow ramps; session 5; the confirmatory record, the script lives here)
+
+Part C3 of the dynamic-baseline replay was run and appended to `killtest/results/confirm/explore/EXPLORE-16.md` as a
+dated section, with tables `explore/tables/x16c3_report.md` and `x16c3_summary.json`. The script is
+`sigphi/tests/x16_ramps.py` (stages `run` and `report`; it imports `x16_walkforward.py` unchanged and adds a resumable
+form of `Walk.run`'s loop with saved state; ktlib read-only); outputs in `sigphi/tests/out/explore-16/c3/`
+(git-ignored; 1,440 ramp runs, 60 minutes on 10 processes, 0.35 GB each). The full entry is in
+`killtest/results/confirm/LOG.md` of this date. C2 was not run (the gate is not met). For the core, should the design
+be taken further: with a 24-hour window the curve follows about a fifth of a slow drift in 12 hours; that cost
+detection only for F11 at 0.2 Δ0 an hour (3 of 48 against the frozen curves' 32), and the count test with design
+ratio 3 gains no evidence below 1.82 times the expected rate in either design. Nothing decided; no cloud; not pushed.

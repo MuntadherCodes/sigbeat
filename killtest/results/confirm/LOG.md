@@ -1013,3 +1013,28 @@ to `EXPLORE-09.md`.
   definition now (the gate fails on condition 1 either way; a later plan must define curve movement before using it);
   C2 does not run and session 5 runs C3 only. Checked against the committed text before recording: no contradiction.
   Nothing run.
+
+## 2026-12-03 — EXPLORE-16 Part C3 done (slow ramps; exploratory, decides nothing; session 5); C2 not run
+
+- **C3** (`explore/EXPLORE-16.md`, the dated section "Part C3"; tables `explore/tables/x16c3_report.md` and
+  `x16c3_summary.json`; script `sigphi/tests/x16_ramps.py`, which imports `x16_walkforward.py` unchanged; full output
+  in `sigphi/tests/out/explore-16/c3/`, git-ignored; plan `PLAN-14-16.md` §5 C3 with §12–§15). A synthetic drift on
+  one node at a time from 8 seeded onsets on days 7–10 (seed 1603), at 0.02, 0.05, 0.1, 0.2 and 0.5 Δ0 an hour, until
+  detection or 12 hours: 1,440 ramp runs (the frozen comparators A0 k 183.3 / A1 k 24.6; C1 at m = 1.25 with
+  W = 8,640 and W = 25,920; F7-rel and F11; 6 nodes), 60 minutes on 10 processes, at most 0.35 GB each.
+- **Replication first, identical:** the base C1 runs equal EXPLORE-16's saved runs on every row of days 2–10; the base
+  frozen run gives the comparators' onsets and suspected time (A1 0, A0 1); 48 null ramps through the
+  restore-and-continue path equal the base runs. A second run of 960 ramps equalled the first.
+- **Result** (detected of 48, and in brackets on units with no alarm in the same 12 hours unramped; frozen / C1 at
+  W 8,640 / C1 at W 25,920). F7-rel: 0.02 — 4 (1) / 5 of 47 (0) / 5 (2); 0.05 — 7 (4) / 18 of 47 (13) / 8 (5); 0.1 —
+  45 (42) / 47 of 47 (42) / 48 (45), medians 8.2 / 7.1 / 7.9 h; 0.2 — all, 4.6 / 3.7 / 4.3 h; 0.5 — all, 2.3 / 1.6 /
+  2.0 h. F11: none at 0.02–0.1 beyond the unramped run's own alarms; 0.2 — 32 (32) / 5 (3) / 16 (16); 0.5 — all, 4.9 /
+  5.0 / 5.0 h. For the undetected ramps the C1 curve had followed 21–24 % of the shift at 12 hours (W 8,640) and 7–9 %
+  (W 25,920); k at the end was 1.00–1.01 times the unramped run's (median; at most 1.22).
+- **Expectation 6:** "ramps slower than about 0.04 absorbed" and "the frozen design detects every ramp eventually" are
+  not evaluable within the plan's 12 hours (a ramp of 0.02 ends at 0.24 Δ0, and the frozen design misses it too);
+  "ramps of 0.1 or more detected within hours" held for F7-rel and not for F11 at 0.1 and 0.2.
+- **Readings where the plan leaves a choice** are listed in the report (C3.6). Two information columns were redefined
+  after the first tables were read (the stricter count; the other nodes' onset counts); no detection or time changed.
+  No deviation from the plan. **C2 was not run** (PLAN §15 point 4: the gate is not met); the kill-test archive was
+  not read. Decides nothing; no cloud; nothing registered changed; not pushed.
