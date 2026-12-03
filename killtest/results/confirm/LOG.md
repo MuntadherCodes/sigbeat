@@ -1007,3 +1007,9 @@ to `EXPLORE-09.md`.
   first run for information). No deviation from the plan; no definition, criterion, gate condition or expectation
   changed after a result was seen. C2 and C3 not run. For session 5: C3 runs, C2 does not. Decides nothing; no cloud;
   nothing registered changed; not pushed.
+- **Author's note of 3 December after EXPLORE-16** recorded as `PLAN-14-16.md` §15 (the text above it unchanged): the
+  gate is not met at m = 1.25 and W = 8,640 and frozen stays primary, no condition reinterpreted; LINKR stays out of
+  C1 (no dynamic baseline defined for it, and the archive's network fault was outgoing only); condition 4 gets no
+  definition now (the gate fails on condition 1 either way; a later plan must define curve movement before using it);
+  C2 does not run and session 5 runs C3 only. Checked against the committed text before recording: no contradiction.
+  Nothing run.
