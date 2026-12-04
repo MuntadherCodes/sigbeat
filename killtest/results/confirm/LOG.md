@@ -1323,3 +1323,27 @@ to `EXPLORE-09.md`.
   Read only as before; nothing written under `results/killtest/`; nothing in RD changed; nothing tagged; nothing
   decided; no cloud. The review wrote no LOG entry (its instruction was to change no other file); this is that
   entry, added at the author's word. No erratum has been written in `EXPLORE-17.md` or `EXPLORE-18.md`. Not pushed.
+
+## 2026-12-04 — PLAN-17-18 closed after the independent review: errata in EXPLORE-17 and EXPLORE-18, the author's note §14
+
+- **No analysis was run.** The LOG entry for the review itself is the one above (`ed9b31b`). Its last sentence, "No
+  erratum has been written", was true when written; this entry records the errata.
+- **Erratum in `explore/EXPLORE-18.md`** (dated section at the top; five statements also extended in place, in bold;
+  the figures are the review's). Point 1, review §3.1: the one onset behind "I2 holds" on the dedicated arm (d03,
+  F7-rel, 3 October 04:16:10, day 2) comes from the end of calibration, with φ at 19.0 above a k of 15.77 held by
+  R3's floor; I2 holds as written, by 0.02 φ. Point 2, review §3.2: one onset of day 8 outside the fault windows
+  (F11 on d03, 15:57:00, 640 s, k 11.8, 9 min 14 s after episode 8 ended), which is the fifth of the "5 long node
+  suspicions on day 8". No number and no outcome changes; the verdict stands.
+- **Erratum in `explore/EXPLORE-17.md`** (dated section at the top; two statements extended in place). Review §3.2:
+  three short F11 onsets of day 11 outside the fault windows (d03 10:59:10, 80 s; d01 13:40:50, 40 s; d06 16:45:50,
+  70 s), in RD with R7 and, read from the review's saved rows of RD without R7, in the first run too. No number
+  changes; the bar stands as reported.
+- **`explore/PLAN-17-18.md` §14:** the author's note after the review, recorded word for word, the text above it
+  unchanged. The verdict stands; two consequences of revision 1 are stated (the held-out H1 for disk delay was not
+  blind to R7's size; H2's limits for F7-rel moved from 0.878 to 0.616 per node-day and from 2.786 % to 0.892 %);
+  one observation (on days 4–6 the development value was 0.588 per node-day); both archives are now used for this
+  design. The note's numbers and section references were checked against the repository before the commit and
+  agree.
+- The summary tables under `explore/tables/` are as generated and not touched. Read only otherwise; nothing written
+  under `results/killtest/`; nothing tagged; nothing decided; no cloud. Pushed with this commit, at the author's
+  word.

@@ -1,5 +1,27 @@
 # EXPLORE-17: the revised dynamic design (RD), development on the confirmatory archive — results (exploratory, labelled; decides nothing)
 
+## Erratum after the independent review, 2026-12-04 (`REVIEW-17-18.md`, commit `1472d17`)
+
+**What was wrong.** One thing the report left out. The review rebuilt the walk from the plan and found every number of this report as reported, on every row of the thirteen runs it compared (`REVIEW-17-18.md` §2; RD without R7 at m = 1, 1.5 and 2 was not run again). It added three onsets of day 11 that lie outside the fault windows and were in no table (§3.2). Nothing was re-run for this erratum: the figures are the review's, and for the first run they were read from the review's saved rows of RD without R7. No number of the report changes. The bar stands as reported: not met for RD as first run, met for RD with R7 at m = 1.25.
+
+1. **Three short F11 onsets of day 11 lie outside the fault windows.** The suspicion tables stop at day 10 and the day-11 tables list the faulted node inside its window, so they appeared nowhere. RD with R7 (27 October, UTC):
+
+   | unit | onset | suspected | k | where |
+   | --- | --- | --- | --- | --- |
+   | d03 | 10:59:10 | 80 s | 12.1 | between episodes 4 and 5 |
+   | d01 | 13:40:50 | 40 s | 9.9 | between episodes 8 and 9 |
+   | d06 | 16:45:50 | 70 s | 10.4 | in the first interval of episode 14's baseline, 293 s before the fault on d02 |
+
+   - RD as first run (without R7) has the same three onsets with the same lengths, at k 12.1, 9.9 and 10.3.
+   - "No other unit had an onset inside any of the 22 fault windows" is true as worded. No condition of the bar counts transitions on day 11, so D1 to D3 are not touched.
+   - F7-rel has no onset on day 11 outside the four disk-delay faults, in either run.
+
+**Changed statements (old → new; each is the old sentence followed by the words in bold):**
+- §2.4, the other 14 episodes: "No other unit had an onset inside any of the 22 fault windows. The full table is in `tables/x17_report.md`." → the same, followed by "**Outside the fault windows three short F11 onsets fall on day 11, in this run too: d03 at 10:59:10 UTC (80 s), d01 at 13:40:50 (40 s) and d06 at 16:45:50 (70 s) (erratum).**"
+- R1.7, the other 14 episodes: "… no other unit had an onset inside any of the 22 fault windows (`tables/x17r7_report.md`)." → the same, followed by "**Outside the fault windows three short F11 onsets fall on day 11: d03 at 10:59:10 UTC (80 s), d01 at 13:40:50 (40 s) and d06 at 16:45:50 (70 s) (erratum).**"
+
+**Unchanged:** both bar tables, every measure, both lists of suspicions on days 2–10, the tables of the eight claimed faults, the trade-off, and every other statement. `tables/x17_report.md`, `x17_summary.json`, `x17r7_report.md` and `x17r7_summary.json` are as generated and are not touched. The review's other points on this stage (§3.3: H2's limits moved with the revision; §3.5: D2's count is met through R7, with C1 9, R7 alone 6, RD 10 and RD with R7 7, as R1.3's table shows) change no statement here; the first is taken up in the author's note `PLAN-17-18.md` §14.
+
 **Run 2026-12-03 22:44 to 23:12 UTC** (session 2 of the RD sessions; `sigphi/tests/x17_rd.py`, self-check `sigphi/tests/x17_selfcheck.py`; plan `PLAN-17-18.md`, committed before any computation at `4a3c8fa`, with the author's readings in its §11, `d872c4d`). The script was committed at `28ab0bc` after both replications passed and before its first full run; the self-check at `c9fcf45` before its first run. Full tables: `tables/x17_report.md` and `tables/x17_summary.json`. Per-row paths, every refit's curves and models, the excursion lists and the suspicion rows of each run are in `sigphi/tests/out/explore-17/` (git-ignored). ktlib, both frozen models, the stage files, both archives and `x16_walkforward.py` were read only. Nothing registered changed. Nothing here decides anything, and these are development numbers: they are not evidence for RD.
 
 *(Pointer added 3 December 2026 with the section at the end: RD was revised once by the author's note PLAN §12 (R7). The results of RD with R7 are in "Revision 1" at the end of this report; everything from here to that section is the first run, RD without R7, unchanged.)*
@@ -183,7 +205,7 @@ The eight claimed faults (the faulted unit; φ stood at 0.0–0.4 at each fault'
 - Under C1 the same faults took 18.2, 16.0, 22.7 and 36.9 s (F11) and 71.3, 106.1, 91.8 and 109.9 s (F7-rel). The disk-delay faults on d04 are slower under RD (176 and 160 s) because d04's own k is 18.8 against C1's pooled 11.3–12.1.
 - No faulted row is in a later window: under C1, 1 to 3 rows per network fault and 7 to 10 per disk-delay fault were.
 - d01's F11 k rose from 9.9 to 18.7 between episode 1 and episode 11. Its faulted rows are not the cause (none is in a window, and k was 9.9 at the first refit after episode 1's re-arm). Which closed excursion raised it was not examined.
-- **The other 14 episodes.** Neither signal went into S on the faulted node in any of them. No other unit had an onset inside any of the 22 fault windows. The full table is in `tables/x17_report.md`.
+- **The other 14 episodes.** Neither signal went into S on the faulted node in any of them. No other unit had an onset inside any of the 22 fault windows. The full table is in `tables/x17_report.md`. **Outside the fault windows three short F11 onsets fall on day 11, in this run too: d03 at 10:59:10 UTC (80 s), d01 at 13:40:50 (40 s) and d06 at 16:45:50 (70 s) (erratum).**
 
 ### 2.5 The checks on the rules
 
@@ -399,7 +421,7 @@ d = (1 − ρ) · 2Δ0 / σ_u in force, over the rows with evidence: min / media
 
 - The disk-delay faults on d03, at k = 5.0, are found in 21 and 22 s; those on d04, at k = 14.8, in 86 and 90 s. Without R7 they took 61, 176, 62 and 160 s.
 - Time to trust after disk delay is 19–95 s, against 149–811 s without R7.
-- **The other 14 episodes.** Neither signal went into S on the faulted node in any of them, and no other unit had an onset inside any of the 22 fault windows (`tables/x17r7_report.md`).
+- **The other 14 episodes.** Neither signal went into S on the faulted node in any of them, and no other unit had an onset inside any of the 22 fault windows (`tables/x17r7_report.md`). **Outside the fault windows three short F11 onsets fall on day 11: d03 at 10:59:10 UTC (80 s), d01 at 13:40:50 (40 s) and d06 at 16:45:50 (70 s) (erratum).**
 - **I1** holds (24 long node suspicions: 16 on days 2–10 and 8 on day 11; 2–3 rows withdrawn before the onset per network fault, 3–9 per disk-delay fault, 3–430 on healthy days). **I2** holds (no onset on a first row after a refit). **I3** holds in all eight. Two R3 floors were set, both on day 2 on d01.
 
 ## R1.8 Trade-off over m, RD with R7 (for information)

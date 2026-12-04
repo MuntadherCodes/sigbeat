@@ -1,5 +1,32 @@
 # EXPLORE-18: the revised dynamic design (RD), the held-out check on the kill-test archive — results (exploratory, labelled; decides nothing)
 
+## Erratum after the independent review, 2026-12-04 (`REVIEW-17-18.md`, commit `1472d17`)
+
+**What was wrong.** Two things the report left out. The review rebuilt the walk from the plan and found every number of this report as reported, on every row of both arms at every m (`REVIEW-17-18.md` §2). It added how the one onset behind "I2 holds" on the dedicated arm arose (§3.1), and one onset of day 8 that lies outside the fault windows and was in no table (§3.2). Nothing was re-run for this erratum: the figures below are the review's. No number of the report changes. The verdict stands: RD does not carry over, on H2 for F7-rel's λ_M on the dedicated arm.
+
+1. **The one onset on a first row after a refit comes from the end of calibration.** It is d03's F7-rel onset of 3 October 04:16:10 UTC (day 2; the first row of the table in §1.2).
+   - At the refit of 02:16:10 the unit was calibrating (1,741 window rows) and stood at φ 14.77 under a rule k of 9.77, so R3 set a floor of 15.77.
+   - A calibrating unit cannot alarm. φ rose through the floor to the cap (20.77) and stayed at 19.0–20.8 for two hours. §11 point 9 sets the floor once, so k stayed at 15.77.
+   - At 04:16:10 the window passed 2,160 rows (2,461) and the first row became an onset. On that row φ went from 19.013 to 19.032.
+   - I2 as written asks only that φ rose, so it holds, by 0.02 φ. The code follows R3, §11 point 9 and item 6 of EXPLORE-17's readings exactly; the plan and its notes did not foresee the floor and the calibrating flag together.
+   - The suspicion is real by this report's own measure (1,800 s at +1.40 Δ0, at design size). Only its onset time is set by the refit clock. It is on day 2, so H2 is not touched.
+   - Under a stricter reading of I2 (φ crossed k on that row) I2 would fail on this arm, and H3 with it. The verdict is the same either way.
+   - It is the only onset of this kind on either arm and on the development archive.
+2. **One onset of day 8 on the dedicated arm lies outside the fault windows and was in no table.** F11 on d03, 9 October 15:57:00 UTC, suspected for 640 s at k 11.8.
+   - It starts 9 min 14 s after the end of episode 8 (network loss on d02 at 30 %), 4 min after that episode's recovery ended and 13 min before episode 9's baseline. Its size was not computed.
+   - It is the fifth of the "5 long node suspicions on day 8" in §1.4. The other four are the network faults; episode 7's suspicion was short.
+   - "No other unit had an onset inside any of the 18 fault windows" is true as worded. No criterion counts transitions on day 8, so H2 and the verdict are not touched.
+   - The shared arm has no such onset on day 8.
+
+**Changed statements (old → new; each is the old sentence followed by the words in bold):**
+- The verdict table, H3. I2: "holds: one onset falls on a first row after a refit, and φ rose on it" → the same, followed by "**(by 0.02 φ; φ already stood at 19.0 above a k of 15.8, and the onset comes from the end of calibration: erratum, point 1)**".
+- §1.4, I2: "One onset falls on a first row after a refit, and φ rose on it." → the same, followed by "**It is d03's F7-rel onset of 3 October 04:16:10 (day 2). φ rose from 19.013 to 19.032 and had stood above k (15.77, R3's floor) for two hours while the unit was calibrating; the onset comes from the end of calibration. I2 holds as written, by 0.02 φ (erratum, point 1).**"
+- §1.4, I1: "15 long node suspicions (10 on days 2–7, 5 on day 8); 1–802 rows withdrawn before the onset." → the same, followed by "**The five of day 8 are the four network faults and d03's F11 suspicion of 15:57:00, which lies outside every episode; episode 7's suspicion was short (erratum, point 2).**"
+- §1.3, the other thirteen episodes: "No other unit had an onset inside any of the 18 fault windows." → the same, followed by "**Outside the windows there is one onset on day 8: F11 on d03 at 15:57:00 UTC, suspected for 640 s at k 11.8, 9 min 14 s after the end of episode 8 (erratum, point 2).**"
+- §5, first bullet: "One short transition in four days, four network faults within 35 s, and no faulted row in a later window." → the same, followed by "**On day 8 it also had one suspicion of 640 s on d03, a node with no fault at the time (erratum, point 2).**"
+
+**Unchanged:** the verdict and both verdict tables' outcomes, every measure, the list of suspicions, the day-8 tables, the trade-off, and every other statement. `tables/x18_heldout.md` and `.json`, `x18_report_*.md` and `x18_summary_*.json` are as generated and are not touched; the dedicated report's I2 line there ("1 onsets fall on a first row after a refit; φ rose on each") is the same statement without the precision of point 1. The review's other points (§3.3 to §3.5: H2's limits moved with the revision; the verdict under the disputed readings; D2's count met through R7) change no statement here; the first is taken up in the author's note `PLAN-17-18.md` §14.
+
 **Run 2026-12-04 00:12 to 00:15 UTC** (session 3 of the RD sessions; plan `PLAN-17-18.md` §4, with the author's readings in §11, revision 1 in §12 and the freeze in §13). The design is the frozen one: `sigphi/tests/x17_rd.py` at the tag `rd-frozen` (`4b96443`), run by arguments alone with `--changes RD --r7`. The criteria H1–H3 are read from its saved summaries by `sigphi/tests/x17_heldout.py`, committed at `2e41633` before the replication and before any run of RD on this archive. Tables: `tables/x18_heldout.md` and `.json` (the criteria), `tables/x18_report_dedicated.md` and `tables/x18_report_shared.md` (the frozen script's full tables), `tables/x18_summary_dedicated.json` and `tables/x18_summary_shared.json`. Per-row paths, refits and suspicion rows of each run are in `sigphi/tests/out/explore-18/` (git-ignored). ktlib, both frozen models, the stage files, both archives and every earlier script were read only; nothing was written under `killtest/results/killtest/`. Nothing registered changed, and nothing here decides anything.
 
 The kill-test archive is held out from the replay, not unseen: EXPLORE-01 to -06 studied it, and A10's choices came from them (PLAN §11 point 13). Its network faults include one at 30 % load, a level the development faults did not have.
@@ -14,7 +41,7 @@ The kill-test archive is held out from the replay, not unseen: EXPLORE-01 to -06
 | H2. λ_M on days 4–7 | 0.087 (1 transition over 11.45 node-days) against 0.25: met | 0.800 (9 over 11.25) against 0.616: **not met** |
 | H2. Suspected-time share on days 4–7 | 0.016 % (160 s) against 0.5 %: met | 0.270 % (2,620 s) against 0.892 %: met |
 | H3. I1 | holds: 15 long node suspicions, no row from an excursion's start to the re-arm in any later window or record | |
-| H3. I2 | holds: one onset falls on a first row after a refit, and φ rose on it | |
+| H3. I2 | holds: one onset falls on a first row after a refit, and φ rose on it **(by 0.02 φ; φ already stood at 19.0 above a k of 15.8, and the onset comes from the end of calibration: erratum, point 1)** | |
 | H3. I3 | holds in the four network faults, each with a long suspicion (k after over k at onset 0.98–1.01). Not applied to episode 7, whose suspicion was short (§11 point 12; below) | |
 
 - The limit of 0.616 allows 6 transitions over this exposure (6 give 0.534, 7 give 0.622). RD had 9.
@@ -122,12 +149,12 @@ The five claimed faults (the faulted unit; no claimed signal was in S at a start
 
 - **Episode 7 is the case §11 point 12 names.** The disk-delay fault was detected 173 s into a fault of 301 s, so the node's suspicion lasted 210 s and the 300 s rule treated it as a short mistake: all 31 rows of the fault returned to the windows. d02's F7-rel k then went from 20.0 to 43.9 at the next refit (a factor of 2.19) and stayed at 41.9–50.4 to the end of the day. The rise comes from R5's in-sample replay, which is uncapped: with the fault's rows back in the window its largest closed peak is 35.1 φ, against 25.0 (k + 5) in the live record. I3 is not applied to it, by that reading. No later disk-delay fault tests the raised threshold.
 - **The network faults on d02 cross a k of 25.2–25.7,** which d02's own record put there on days 4–7 (its k rose from 15.6 to as much as 29.4). They take 27–35 s against 11–17 s registered. d03's, at k 11.8, takes 13.6 s, the registered time.
-- **The other thirteen episodes** (CPU 1, 2, 3, 11 and 14; disk contention 4, 5, 6 and 12; memory 15 to 18): neither signal went into S on the faulted node in any of them. No other unit had an onset inside any of the 18 fault windows. The kill test's registered F7 `primary` likewise has no detection in the four disk-contention episodes on this arm.
+- **The other thirteen episodes** (CPU 1, 2, 3, 11 and 14; disk contention 4, 5, 6 and 12; memory 15 to 18): neither signal went into S on the faulted node in any of them. No other unit had an onset inside any of the 18 fault windows. **Outside the windows there is one onset on day 8: F11 on d03 at 15:57:00 UTC, suspected for 640 s at k 11.8, 9 min 14 s after the end of episode 8 (erratum, point 2).** The kill test's registered F7 `primary` likewise has no detection in the four disk-contention episodes on this arm.
 
 ### 1.4 The checks on the rules
 
-- **I1 holds.** 15 long node suspicions (10 on days 2–7, 5 on day 8); 1–802 rows withdrawn before the onset.
-- **I2 holds.** One onset falls on a first row after a refit, and φ rose on it.
+- **I1 holds.** 15 long node suspicions (10 on days 2–7, 5 on day 8); 1–802 rows withdrawn before the onset. **The five of day 8 are the four network faults and d03's F11 suspicion of 15:57:00, which lies outside every episode; episode 7's suspicion was short (erratum, point 2).**
+- **I2 holds.** One onset falls on a first row after a refit, and φ rose on it. **It is d03's F7-rel onset of 3 October 04:16:10 (day 2). φ rose from 19.013 to 19.032 and had stood above k (15.77, R3's floor) for two hours while the unit was calibrating; the onset comes from the end of calibration. I2 holds as written, by 0.02 φ (erratum, point 1).**
 - **I3 holds** in the four network faults (0.982, 0.991, 1.010 and 1.000). Episode 7: not applied; k before and after are above.
 
 ## 2. Shared arm: RD at m = 1.25
@@ -201,7 +228,7 @@ The five claimed faults (the faulted unit; no claimed signal was in S at a start
 
 ## 5. Reading (decides nothing)
 
-- **F11 carries over on the dedicated arm.** One short transition in four days, four network faults within 35 s, and no faulted row in a later window. It is slower than the registered record on d02 because d02's own threshold had risen to 25.
+- **F11 carries over on the dedicated arm.** One short transition in four days, four network faults within 35 s, and no faulted row in a later window. **On day 8 it also had one suspicion of 640 s on d03, a node with no fault at the time (erratum, point 2).** It is slower than the registered record on d02 because d02's own threshold had risen to 25.
 - **F7-rel does not, and it fails on the count alone.** On the dedicated arm its nine transitions are short (a mean of 291 s) and mostly below one design shift; the suspected share is well inside its limit. The development archive had the opposite pattern after R7: few transitions, long ones.
 - **The noise differs between the archives.** For F7-rel a shift of 2 Δ0 is 1.8–2.1 standard deviations of the innovation on this arm (medians, days 4–7) and about 1 on the shared arm, against 2.8–4.8 on five of the six development nodes on days 7–10 (d01 there: 1.4). Whether that is why the count differs was not examined.
 - **The 300 s rule and a 300 s fault interact as §10 point 12 foresaw, and more strongly.** A fault detected late is taken for a short mistake, its rows return, and the uncapped replay then more than doubles the threshold.

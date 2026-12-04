@@ -1416,3 +1416,11 @@ the tag's file run again on the kill-test archive gives identical output. Every 
 one; both verdicts stand (the bar met for RD with R7; RD does not carry over); five points, none changing a number.
 The review's scripts and outputs are in `sigphi/tests/out/review-17-18/` (git-ignored) and appended to the review.
 The full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.
+
+## 2026-12-04 — PLAN-17-18 closed after the review (the confirmatory record)
+
+Errata after `REVIEW-17-18.md` at the top of `killtest/results/confirm/explore/EXPLORE-18.md` (the onset behind
+"I2 holds"; one day-8 onset outside the fault windows) and `EXPLORE-17.md` (three day-11 onsets outside the fault
+windows), and the author's closing note as `PLAN-17-18.md` §14. No analysis run, no number changed, no script
+touched; RD does not carry over and frozen stays primary. The full entry is in `killtest/results/confirm/LOG.md` of
+this date.
