@@ -446,3 +446,34 @@ d = (1 − ρ) · 2Δ0 / σ_u in force, over the rows with evidence: min / media
 - **RD with R7 has not been run on the kill-test tables,** and the R7 path has not been run on three nodes.
 - **For the review.** Points a reviewer may dispute: the two-sided clip, d and the clip per row, and that the self-check does not cover R7's arithmetic.
 - **PLAN §3 item 7 allows one more revision.**
+
+---
+
+# The freeze of RD and the two checks before the tag (added 4 December 2026 UTC)
+
+The author froze RD by the note recorded as PLAN §13 (`a9a5901`): R1–R7, m = 1.25, `sigphi/tests/x17_rd.py` run with `--changes RD --r7`. The commit that adds this section carries the tag `rd-frozen`. Nothing above this section is changed.
+
+- **The frozen script.** `x17_rd.py` at the tag is byte for byte the file of `c160f45` and of `c14394c`; it has not changed since before the first run with R7 on.
+- **H2's development values** (days 7–10): λ_M 0.044 (F11) and 0.308 (F7-rel) per node-day; shares 0.003 % and 0.446 %. Limits on each arm: λ_M 0.25 and 0.616; shares 0.5 % and 0.892 %.
+- **The second revision is not used.**
+
+**Check 1, R7's arithmetic on the whole run: pass.** `sigphi/tests/x17_r7check.py increments` (committed at `d844a6d` before its run) does not import `x17_rd.py`. It rebuilds F7-rel's residuals of the saved run of RD with R7 at m = 1.25 from the grid and the saved refits, with the curves evaluated by ktlib's `Curve.predict`, and computes the innovation, the bin, σ, d, the clip and the increment in scalar Python from §12's text.
+
+| | |
+| --- | --- |
+| rows with a saved increment | 469,683 |
+| rows with a recomputed increment | 469,683, the same rows |
+| largest absolute difference | 1.4 × 10⁻¹⁴ nats (tolerance 10⁻⁹, set before the run) |
+| rows with d above 3 | 263,172 (d01 0, d02 49,770, d03 64,206, d04 29,446, d05 56,504, d06 63,246); largest difference the same |
+| of these, innovation beyond ±3 | 4,992; 1,031 at the upper clip |
+| rows with d of 6 or more | 14,136 |
+| largest increment | 4.5 nats |
+| d over the run | 0.33–7.34; equal to the saved d on every row |
+
+This closes the gap named in R1.2 above (the self-check did not cover R7's arithmetic, and d above 3 had been compared on a small example only).
+
+**Check 2, the three-node path with R7: pass, on the whole archive.** `x17_rd.py run --archive confirm --arm dedicated --nodes 3 --peer-min 2 --changes RD --r7 --m 1.25` on days 2–11 ran to the end (exit code 0, `summary.json` written, 63 s). Its output was not read and is not reported.
+
+**Deviation, accepted by the author on 4 December 2026 (PLAN §13's dated line).** The note ordered check 2 on the first two days. `x17_rd.py` has no argument to limit days, so a copy of the grid cut to days 2–3 was used first. That run stopped with exit code 1: the three-node walk finished, and the measures code then raised an `IndexError` at line 987 on the day group 4–6, which the cut copy does not hold. Only the traceback was read. The author replaced "the first two days" by the whole archive; the mode `crash3-full` was added to the check script at `967127e` before its run. The failure belongs to the two-day cut; an archive that holds every day of its groups does not meet it.
+
+**For session 3.** The tagged script is run by arguments alone: `--changes RD --r7`, and `report --r7`. RD with R7 has still not been run on the kill-test tables.

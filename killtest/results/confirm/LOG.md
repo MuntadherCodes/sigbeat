@@ -1238,3 +1238,18 @@ to `EXPLORE-09.md`.
 - **H2's development values** (days 7–10): λ_M 0.044 (F11) and 0.308 (F7-rel) per node-day; shares 0.003 % and
   0.446 %. Limits on each arm: λ_M 0.25 and 0.616; shares 0.5 % and 0.892 %.
 - The tag `rd-frozen` is set only if both checks pass. Nothing run in this commit; no cloud.
+
+## 2026-12-04 — RD frozen: the two checks of PLAN-17-18 §13 pass; tag `rd-frozen`
+
+- **Check 1 (R7's arithmetic), pass.** `sigphi/tests/x17_r7check.py increments` (`d844a6d`, committed before its
+  run; does not import `x17_rd.py`) recomputes F7-rel's increments of the saved run of RD with R7 at m = 1.25 from
+  the grid and the saved refits: 469,683 rows, the same rows as saved, largest difference 1.4e-14 nats (tolerance
+  1e-9); 263,172 of them with d above 3, 4,992 of those with an innovation beyond ±3.
+- **Check 2 (three nodes with R7), pass on the whole archive.** First set up on a copy of the grid cut to days 2–3:
+  exit code 1, an `IndexError` in the measures code (line 987) on the day group 4–6 after the walk had finished; I
+  stopped and told the author. By the author's word (PLAN §13's dated line, `bac3ae1`) the check ran on days 2–11
+  instead (`crash3-full`, `967127e`): exit code 0, `summary.json` written, 63 s. The output was not read.
+- **Frozen:** R1–R7, m = 1.25, `x17_rd.py` as at `c14394c` (identical to `c160f45`), `--changes RD --r7`. The commit
+  with the note in `explore/EXPLORE-17.md` is tagged `rd-frozen`; main and the tag pushed at the author's word.
+- Nothing read from the kill-test tables; `x17_rd.py` not changed. Session 3 runs the tagged script by arguments
+  alone. Nothing decided; no cloud.

@@ -1390,3 +1390,11 @@ this date. Nothing tagged. Nothing decided; no cloud; pushed to `origin/main`.
 The author's freeze note is `killtest/results/confirm/explore/PLAN-17-18.md` §13: RD is R1–R7 at m = 1.25,
 `sigphi/tests/x17_rd.py` as at `c14394c` (identical to `c160f45`), run with `--changes RD --r7`. The tag `rd-frozen`
 follows only if the note's two checks pass. Full entry in `killtest/results/confirm/LOG.md` of this date.
+
+## 2026-12-04 — RD frozen: tag `rd-frozen` (the confirmatory record, the scripts live here)
+
+`sigphi/tests/x17_r7check.py` holds the two checks of PLAN-17-18 §13: `increments` (R7's arithmetic recomputed apart
+from `x17_rd.py`; equal on all 469,683 rows, largest difference 1.4e-14 nats) and `crash3-full` (three nodes, peer
+minimum 2, RD with R7 on days 2–11: ran to the end). Both pass. `x17_rd.py` is unchanged since `c160f45`. The tag
+`rd-frozen` is on the commit with the note in `killtest/results/confirm/explore/EXPLORE-17.md`; the full entry is in
+`killtest/results/confirm/LOG.md` of this date. Pushed with the tag.
