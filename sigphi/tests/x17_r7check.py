@@ -22,6 +22,10 @@ from; nothing is read from the kill-test tables.
       --changes RD --r7 --m 1.25` is started on it as a separate process. Reported: the exit code and whether
       summary.json was written. The output is not read.
 
+  crash3-full
+      The same on the whole confirmatory grid, days 2-11 (PLAN §13's dated line: the two-day cut stops in x17_rd.py's
+      measures code, which asks for every day group of the archive).
+
     killtest/.venv/bin/python sigphi/tests/x17_r7check.py increments sigphi/tests/out/explore-17/confirm_dedicated_n6_RD+R7_m1.25
     killtest/.venv/bin/python sigphi/tests/x17_r7check.py crash3
 """
@@ -148,13 +152,14 @@ def check_increments(od, grid):
     return out["pass"]
 
 
-def crash3():
+def crash3(full=False):
     t0 = time.time()
-    od = os.path.join(OUT, "crash3")
+    od = os.path.join(OUT, "crash3-full" if full else "crash3")
     os.makedirs(od, exist_ok=True)
     D = pickle.load(open(os.path.join(OUT, "grid_confirm_dedicated.pkl"), "rb"))
     N = len(D["G"])
-    days = sorted(set(int(d) for d in D["day"]))[:2]
+    days = sorted(set(int(d) for d in D["day"]))
+    days = days if full else days[:2]
     keep = np.isin(D["day"], days)
     T = {}
     for k_, v in D.items():
@@ -181,8 +186,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "increments":
         od_ = sys.argv[2].rstrip("/")
         ok = check_increments(od_, sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(od_), "grid_confirm_dedicated.pkl"))
-    elif sys.argv[1] == "crash3":
-        ok = crash3()
+    elif sys.argv[1] in ("crash3", "crash3-full"):
+        ok = crash3(full=sys.argv[1] == "crash3-full")
     else:
         raise SystemExit(__doc__)
     raise SystemExit(0 if ok else 1)
