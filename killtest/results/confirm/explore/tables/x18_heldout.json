@@ -1,0 +1,679 @@
+{
+ "development_values_days_7_10": {
+  "lambda_M": {
+   "F11": 0.0436745237000005,
+   "F7": 0.3075499234684797
+  },
+  "share": {
+   "F11": 2.527460862268548e-05,
+   "F7": 0.0044596772963269955
+  }
+ },
+ "limits_stated_in_§13": {
+  "lambda_M": {
+   "F11": 0.25,
+   "F7": 0.616
+  },
+  "share": {
+   "F11": 0.005,
+   "F7": 0.00892
+  }
+ },
+ "limits_unrounded": {
+  "lambda_M": {
+   "F11": 0.25,
+   "F7": 0.6150998469369594
+  },
+  "share": {
+   "F11": 0.005,
+   "F7": 0.008919354592653991
+  }
+ },
+ "arms": {
+  "dedicated": {
+   "m1.25": {
+    "tag": "killtest_dedicated_n3_RD+R7_m1.25",
+    "judged_days": "4–7",
+    "H1": {
+     "F11": {
+      "faults": [
+       {
+        "n": 8,
+        "node": "d02",
+        "load": 30,
+        "td": 35.01872897148132,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       },
+       {
+        "n": 9,
+        "node": "d02",
+        "load": 60,
+        "td": 31.058610677719116,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       },
+       {
+        "n": 10,
+        "node": "d02",
+        "load": 85,
+        "td": 26.802894592285156,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       },
+       {
+        "n": 13,
+        "node": "d03",
+        "load": 60,
+        "td": 13.593149662017822,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       }
+      ],
+      "met": true
+     },
+     "F7": {
+      "faults": [
+       {
+        "n": 7,
+        "node": "d02",
+        "load": 60,
+        "td": 172.75935339927673,
+        "in_s_at_start": false,
+        "limit_s": 300.0,
+        "met": true
+       }
+      ],
+      "met": true
+     }
+    },
+    "H2": {
+     "F11": {
+      "transitions": 1,
+      "node_days": 11.44849537037037,
+      "suspected_s": 160.0,
+      "lambda_M": {
+       "value": 0.08734772279229641,
+       "limit_stated": 0.25,
+       "limit_unrounded": 0.25,
+       "met": true,
+       "met_unrounded": true,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "share": {
+       "value": 0.0001617550422079563,
+       "limit_stated": 0.005,
+       "limit_unrounded": 0.005,
+       "met": true,
+       "met_unrounded": true,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "met": true
+     },
+     "F7": {
+      "transitions": 9,
+      "node_days": 11.245486111111111,
+      "suspected_s": 2620.0,
+      "lambda_M": {
+       "value": 0.80032111649736,
+       "limit_stated": 0.616,
+       "limit_unrounded": 0.6150998469369594,
+       "met": false,
+       "met_unrounded": false,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "share": {
+       "value": 0.0026965552021901793,
+       "limit_stated": 0.00892,
+       "limit_unrounded": 0.008919354592653991,
+       "met": true,
+       "met_unrounded": true,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "met": false
+     }
+    },
+    "H3": {
+     "I1": {
+      "holds": true,
+      "long_suspicions": 15,
+      "violations": 0
+     },
+     "I2": {
+      "holds": true,
+      "onsets_on_a_first_row_after_a_refit": 1,
+      "violations": 0
+     },
+     "I3": {
+      "holds": true,
+      "faults": [
+       {
+        "n": 7,
+        "signal": "F7",
+        "node": "d02",
+        "detected": true,
+        "k_at_onset": 20.04901987902994,
+        "k_after": 43.934390281499624,
+        "ratio": 2.191348532077238,
+        "long": false,
+        "applies": false,
+        "holds": null
+       },
+       {
+        "n": 8,
+        "signal": "F11",
+        "node": "d02",
+        "detected": true,
+        "k_at_onset": 25.706205004301964,
+        "k_after": 25.241508634400024,
+        "ratio": 0.981922793744772,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 9,
+        "signal": "F11",
+        "node": "d02",
+        "detected": true,
+        "k_at_onset": 25.706205004301964,
+        "k_after": 25.48447651042057,
+        "ratio": 0.9913745146806272,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 10,
+        "signal": "F11",
+        "node": "d02",
+        "detected": true,
+        "k_at_onset": 25.241508634400024,
+        "k_after": 25.48447651042057,
+        "ratio": 1.0096257271916553,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 13,
+        "signal": "F11",
+        "node": "d03",
+        "detected": true,
+        "k_at_onset": 11.848380377553394,
+        "k_after": 11.848380377553394,
+        "ratio": 1.0,
+        "long": true,
+        "applies": true,
+        "holds": true
+       }
+      ]
+     },
+     "met": true
+    },
+    "H1_met": true,
+    "H2_met": false,
+    "H3_met": true,
+    "all_met": false,
+    "flag_limits": false
+   },
+   "tradeoff": {
+    "1": {
+     "H1_met": true,
+     "H2_met": false,
+     "H3_met": true
+    },
+    "1.25": {
+     "H1_met": true,
+     "H2_met": false,
+     "H3_met": true
+    },
+    "1.5": {
+     "H1_met": true,
+     "H2_met": true,
+     "H3_met": true
+    },
+    "2": {
+     "H1_met": false,
+     "H2_met": true,
+     "H3_met": true
+    }
+   },
+   "registered": {
+    "alarms": {
+     "F11": {
+      "registered_per_unit": {
+       "d01": 34,
+       "d02": 46,
+       "d03": 47
+      },
+      "registered_exposure": {
+       "d01": 32958,
+       "d02": 32957,
+       "d03": 32939
+      },
+      "reproduced": true
+     },
+     "F7": {
+      "registered_per_unit": {
+       "d01": 85,
+       "d02": 65,
+       "d03": 101
+      },
+      "registered_exposure": {
+       "d01": 32882,
+       "d02": 32879,
+       "d03": 32918
+      },
+      "reproduced": true
+     }
+    },
+    "detection_records": [
+     {
+      "n": 4,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "d02",
+      "registered_td_s": null,
+      "reproduced": true
+     },
+     {
+      "n": 5,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "d02",
+      "registered_td_s": null,
+      "reproduced": true
+     },
+     {
+      "n": 6,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "d02",
+      "registered_td_s": null,
+      "reproduced": true
+     },
+     {
+      "n": 7,
+      "fault": "ddelay",
+      "signal": "F7",
+      "unit": "d02",
+      "registered_td_s": 42.75935339927673,
+      "reproduced": true
+     },
+     {
+      "n": 8,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "d02",
+      "registered_td_s": 15.018728971481323,
+      "reproduced": true
+     },
+     {
+      "n": 9,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "d02",
+      "registered_td_s": 11.058610677719116,
+      "reproduced": true
+     },
+     {
+      "n": 10,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "d02",
+      "registered_td_s": 16.802894592285156,
+      "reproduced": true
+     },
+     {
+      "n": 12,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "d03",
+      "registered_td_s": null,
+      "reproduced": true
+     },
+     {
+      "n": 13,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "d03",
+      "registered_td_s": 13.593149662017822,
+      "reproduced": true
+     }
+    ],
+    "replication_mismatches": []
+   }
+  },
+  "shared": {
+   "m1.25": {
+    "tag": "killtest_shared_n3_RD+R7_m1.25",
+    "judged_days": "4–7",
+    "H1": {
+     "F11": {
+      "faults": [
+       {
+        "n": 8,
+        "node": "n02",
+        "load": 30,
+        "td": 193.89457631111145,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": false
+       },
+       {
+        "n": 9,
+        "node": "n02",
+        "load": 60,
+        "td": 34.98561143875122,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       },
+       {
+        "n": 10,
+        "node": "n02",
+        "load": 85,
+        "td": 48.31014609336853,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       },
+       {
+        "n": 13,
+        "node": "n03",
+        "load": 60,
+        "td": 42.75876045227051,
+        "in_s_at_start": false,
+        "limit_s": 60.0,
+        "met": true
+       }
+      ],
+      "met": false
+     },
+     "F7": {
+      "faults": [
+       {
+        "n": 7,
+        "node": "n02",
+        "load": 60,
+        "td": 276.2191631793976,
+        "in_s_at_start": false,
+        "limit_s": 300.0,
+        "met": true
+       }
+      ],
+      "met": true
+     }
+    },
+    "H2": {
+     "F11": {
+      "transitions": 0,
+      "node_days": 11.448032407407407,
+      "suspected_s": 0.0,
+      "lambda_M": {
+       "value": 0.0,
+       "limit_stated": 0.25,
+       "limit_unrounded": 0.25,
+       "met": true,
+       "met_unrounded": true,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "share": {
+       "value": 0.0,
+       "limit_stated": 0.005,
+       "limit_unrounded": 0.005,
+       "met": true,
+       "met_unrounded": true,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "met": true
+     },
+     "F7": {
+      "transitions": 32,
+      "node_days": 11.339930555555556,
+      "suspected_s": 58280.0,
+      "lambda_M": {
+       "value": 2.8218867693438257,
+       "limit_stated": 0.616,
+       "limit_unrounded": 0.6150998469369594,
+       "met": false,
+       "met_unrounded": false,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "share": {
+       "value": 0.05948334813272503,
+       "limit_stated": 0.00892,
+       "limit_unrounded": 0.008919354592653991,
+       "met": false,
+       "met_unrounded": false,
+       "the_two_limits_differ_in_outcome": false
+      },
+      "met": false
+     }
+    },
+    "H3": {
+     "I1": {
+      "holds": true,
+      "long_suspicions": 49,
+      "violations": 0
+     },
+     "I2": {
+      "holds": true,
+      "onsets_on_a_first_row_after_a_refit": 0,
+      "violations": 0
+     },
+     "I3": {
+      "holds": true,
+      "faults": [
+       {
+        "n": 7,
+        "signal": "F7",
+        "node": "n02",
+        "detected": true,
+        "k_at_onset": 19.759958847333344,
+        "k_after": 19.759958847333344,
+        "ratio": 1.0,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 8,
+        "signal": "F11",
+        "node": "n02",
+        "detected": true,
+        "k_at_onset": 10.348662121523232,
+        "k_after": 10.348662121523232,
+        "ratio": 1.0,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 9,
+        "signal": "F11",
+        "node": "n02",
+        "detected": true,
+        "k_at_onset": 10.348662121523232,
+        "k_after": 10.348662121523232,
+        "ratio": 1.0,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 10,
+        "signal": "F11",
+        "node": "n02",
+        "detected": true,
+        "k_at_onset": 10.348662121523232,
+        "k_after": 10.348662121523232,
+        "ratio": 1.0,
+        "long": true,
+        "applies": true,
+        "holds": true
+       },
+       {
+        "n": 13,
+        "signal": "F11",
+        "node": "n03",
+        "detected": true,
+        "k_at_onset": 6.792041594434491,
+        "k_after": 6.792041594434491,
+        "ratio": 1.0,
+        "long": true,
+        "applies": true,
+        "holds": true
+       }
+      ]
+     },
+     "met": true
+    },
+    "H1_met": false,
+    "H2_met": false,
+    "H3_met": true,
+    "all_met": false,
+    "flag_limits": false
+   },
+   "tradeoff": {
+    "1": {
+     "H1_met": false,
+     "H2_met": false,
+     "H3_met": true
+    },
+    "1.25": {
+     "H1_met": false,
+     "H2_met": false,
+     "H3_met": true
+    },
+    "1.5": {
+     "H1_met": false,
+     "H2_met": false,
+     "H3_met": true
+    },
+    "2": {
+     "H1_met": false,
+     "H2_met": false,
+     "H3_met": true
+    }
+   },
+   "registered": {
+    "alarms": {
+     "F11": {
+      "registered_per_unit": {
+       "n01": 57,
+       "n02": 52,
+       "n03": 59
+      },
+      "registered_exposure": {
+       "n01": 32968,
+       "n02": 32971,
+       "n03": 32970
+      },
+      "reproduced": true
+     },
+     "F7": {
+      "registered_per_unit": {
+       "n01": 2,
+       "n02": 118,
+       "n03": 10
+      },
+      "registered_exposure": {
+       "n01": 32905,
+       "n02": 32925,
+       "n03": 32687
+      },
+      "reproduced": true
+     }
+    },
+    "detection_records": [
+     {
+      "n": 4,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "n02",
+      "registered_td_s": 8.800194263458252,
+      "reproduced": true
+     },
+     {
+      "n": 5,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "n02",
+      "registered_td_s": 6.449216842651367,
+      "reproduced": true
+     },
+     {
+      "n": 6,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "n02",
+      "registered_td_s": 5.754018783569336,
+      "reproduced": true
+     },
+     {
+      "n": 7,
+      "fault": "ddelay",
+      "signal": "F7",
+      "unit": "n02",
+      "registered_td_s": 6.219163179397583,
+      "reproduced": true
+     },
+     {
+      "n": 8,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "n02",
+      "registered_td_s": 83.89457631111145,
+      "reproduced": true
+     },
+     {
+      "n": 9,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "n02",
+      "registered_td_s": 24.98561143875122,
+      "reproduced": true
+     },
+     {
+      "n": 10,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "n02",
+      "registered_td_s": 18.31014609336853,
+      "reproduced": true
+     },
+     {
+      "n": 12,
+      "fault": "disk",
+      "signal": "F7",
+      "unit": "n03",
+      "registered_td_s": null,
+      "reproduced": true
+     },
+     {
+      "n": 13,
+      "fault": "net",
+      "signal": "F11",
+      "unit": "n03",
+      "registered_td_s": 22.758760452270508,
+      "reproduced": true
+     }
+    ],
+    "replication_mismatches": []
+   }
+  }
+ },
+ "verdict": "RD does not carry over: H2 not met on the dedicated arm",
+ "expectation_9": {
+  "dedicated: H1 to H3 hold": false,
+  "shared: H1 holds": false,
+  "shared: H2 (named at risk)": "not met",
+  "shared: H3": "met"
+ }
+}

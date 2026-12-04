@@ -1398,3 +1398,12 @@ from `x17_rd.py`; equal on all 469,683 rows, largest difference 1.4e-14 nats) an
 minimum 2, RD with R7 on days 2–11: ran to the end). Both pass. `x17_rd.py` is unchanged since `c160f45`. The tag
 `rd-frozen` is on the commit with the note in `killtest/results/confirm/explore/EXPLORE-17.md`; the full entry is in
 `killtest/results/confirm/LOG.md` of this date. Pushed with the tag.
+
+## 2026-12-04 — EXPLORE-18: the held-out check of RD (the confirmatory record, the scripts live here)
+
+`sigphi/tests/x17_rd.py` ran as tagged at `rd-frozen` on both arms of the kill-test archive (`--changes RD --r7`,
+three nodes, peer minimum 2), after the frozen replication passed on both. `sigphi/tests/x17_heldout.py` (`2e41633`,
+committed before the runs) reads H1–H3 from the saved summaries. Result: RD does not carry over; on the dedicated arm
+H2 fails for F7-rel's λ_M (0.800 against 0.616), everything else holds there. Report:
+`killtest/results/confirm/explore/EXPLORE-18.md`; the full entry is in `killtest/results/confirm/LOG.md` of this date.
+Outputs in `sigphi/tests/out/explore-18/` (git-ignored). Not pushed.

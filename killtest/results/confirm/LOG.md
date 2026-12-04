@@ -1253,3 +1253,34 @@ to `EXPLORE-09.md`.
   with the note in `explore/EXPLORE-17.md` is tagged `rd-frozen`; main and the tag pushed at the author's word.
 - Nothing read from the kill-test tables; `x17_rd.py` not changed. Session 3 runs the tagged script by arguments
   alone. Nothing decided; no cloud.
+
+## 2026-12-04 — EXPLORE-18: the held-out check of RD on the kill-test archive (exploratory; decides nothing)
+
+- **Session 3 of the RD sessions.** The freeze note (PLAN-17-18 §13) and the tag `rd-frozen` (`4b96443`) were both
+  there. `sigphi/tests/x17_rd.py` ran as tagged (blob `e32ed2c`), by arguments alone:
+  `run --archive killtest --arm <arm> --nodes 3 --peer-min 2 --changes RD --r7 --m <m>`.
+- **A reader for the criteria,** `sigphi/tests/x17_heldout.py`, committed at `2e41633` before the replication and
+  before any run of RD on this archive. It reads H1–H3 from the frozen script's `summary.json` files and imports
+  neither `x17_rd.py` nor ktlib. Its self-test on the development run gives §13's values and limits.
+- **Replication first, both arms: pass.** Frozen model, no refit: the registered alarms and exposure of days 4–7 and
+  the registered `td_s` for F7 `primary` and F11 (dedicated F7 85 / 65 / 101, F11 34 / 46 / 47; shared F7 2 / 118 /
+  10, F11 57 / 52 / 59). 10 s per arm, peak 0.67 GB.
+- **Runs 00:12–00:15 UTC:** m = 1.25 on both arms, read, then m = 1, 1.5 and 2. 47–93 s a run, peak 0.20 GB.
+- **Verdict (PLAN §4): RD does not carry over.** Dedicated arm at m = 1.25: H1 met (network 35.0, 31.1, 26.8 and
+  13.6 s; disk delay 172.8 s against 300 s); **H2 not met for F7-rel's λ_M, 0.800 per node-day (9 transitions over
+  11.25 node-days) against 0.616**; its share 0.270 % against 0.892 % is met; F11 0.087 and 0.016 % met; H3 met
+  (I1, I2 and I3 hold). Frozen stays primary.
+- **Shared arm, beside it:** H1 not met (the network fault at 30 % load takes 193.9 s; the others 35.0, 48.3 and
+  42.8 s; disk delay 276.2 s); H2 not met for F7-rel (32 transitions, λ_M 2.822, share 5.948 %); F11 no transition;
+  H3 met.
+- **Episode 7 on the dedicated arm** is the case of §11 point 12: detected at 173 s of a 301 s fault, the suspicion
+  lasted 210 s, its rows returned, and d02's F7-rel k went from 20.0 to 43.9. I3 was not applied to it.
+- **Expectation 9: not held** for the dedicated arm (H2) and for H1 on the shared arm; the risk named for H2 on the
+  shared arm occurred.
+- **Deviations: none.** Recorded in the report: the frozen script's `report` stage prints the development bar's
+  layout, which is not a criterion here; the first launch of the replications ran both arms at once.
+- Outputs: `explore/EXPLORE-18.md`, `explore/tables/x18_heldout.md` and `.json`, `x18_report_dedicated.md`,
+  `x18_report_shared.md`, `x18_summary_dedicated.json`, `x18_summary_shared.json`; full output in
+  `sigphi/tests/out/explore-18/` (git-ignored). Read only as before; nothing written under `results/killtest/`
+  (no file there is newer than the session's start). Nothing in RD changed; nothing tagged; nothing decided; no
+  cloud. Not pushed.
