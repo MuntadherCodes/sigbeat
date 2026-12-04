@@ -1227,3 +1227,14 @@ to `EXPLORE-09.md`.
   `sigphi/tests/out/explore-17/` (git-ignored). 133–217 s a run, peak 0.31 GB. Read only as before; nothing written
   under `results/killtest/`; the kill-test tables were not read. Nothing decided; no cloud. Pushed to `origin/main`
   at the author's word, with the commits of this session.
+
+## 2026-12-04 — PLAN-17-18 §13: the author's freeze of RD (recorded; the two checks and the tag follow)
+
+- The author froze RD under §3 item 6 by a dated note, recorded word for word as `explore/PLAN-17-18.md` §13 in a
+  commit of its own, before the two checks it orders and before any tag. §0–§12 are unchanged.
+- **Frozen:** R1–R7, m = 1.25, `sigphi/tests/x17_rd.py` as at `c14394c`, run with `--changes RD --r7`. That file is
+  byte for byte the one of `c160f45` (`git diff c160f45 c14394c -- sigphi/tests/x17_rd.py` is empty). The second
+  revision is not used.
+- **H2's development values** (days 7–10): λ_M 0.044 (F11) and 0.308 (F7-rel) per node-day; shares 0.003 % and
+  0.446 %. Limits on each arm: λ_M 0.25 and 0.616; shares 0.5 % and 0.892 %.
+- The tag `rd-frozen` is set only if both checks pass. Nothing run in this commit; no cloud.

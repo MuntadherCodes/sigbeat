@@ -1384,3 +1384,9 @@ d/2 + 4.5/d where d is above 3; off calls ktlib's `cont_increments` unchanged) a
 21–90 s). Report: the section "Revision 1" of `killtest/results/confirm/explore/EXPLORE-17.md`, with
 `tables/x17r7_report.md` and `tables/x17r7_summary.json`; the full entry is in `killtest/results/confirm/LOG.md` of
 this date. Nothing tagged. Nothing decided; no cloud; pushed to `origin/main`.
+
+## 2026-12-04 — PLAN-17-18 §13: the freeze of RD recorded (the confirmatory record)
+
+The author's freeze note is `killtest/results/confirm/explore/PLAN-17-18.md` §13: RD is R1–R7 at m = 1.25,
+`sigphi/tests/x17_rd.py` as at `c14394c` (identical to `c160f45`), run with `--changes RD --r7`. The tag `rd-frozen`
+follows only if the note's two checks pass. Full entry in `killtest/results/confirm/LOG.md` of this date.
