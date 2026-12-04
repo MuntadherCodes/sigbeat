@@ -1284,3 +1284,42 @@ to `EXPLORE-09.md`.
   `sigphi/tests/out/explore-18/` (git-ignored). Read only as before; nothing written under `results/killtest/`
   (no file there is newer than the session's start). Nothing in RD changed; nothing tagged; nothing decided; no
   cloud. Not pushed.
+
+## 2026-12-04 — Independent review of EXPLORE-17 and -18 (session 4 of the RD sessions)
+
+- **Review** (`explore/REVIEW-17-18.md`, `1472d17`): a session that took no part in sessions 1–3, read-only,
+  recomputed both explorations' numbers with its own scripts (appended to the review; ktlib called for the data
+  assembly and the estimators the plan names only). Its own walk-forward with R1–R7 as arguments, built on the walk
+  of REVIEW-14-16, gives the same state on every row as the saved runs of `x17_rd.py` in 21 runs: C1, each of R1–R6
+  alone, R7 alone, RD, and RD with R7 at m = 1, 1.25, 1.5 and 2 on the development archive and on both kill-test
+  arms (largest difference 7e-11). The walk was written after `x17_rd.py` had been read and takes the reports'
+  readings, so it tests the code against the plan, not the readings.
+- **Every headline number recomputed equals the reported one:** the bar D1–D3 for RD with R7 (F11 1 transition and
+  0.003 %; F7-rel 7 and 0.446 %; the eight detection times; I1–I3) and for RD as first run (F7-rel 10 and 1.393 %);
+  H1–H3 on both arms (dedicated: F7-rel 9 transitions over 11.25 node-days, λ_M 0.800, share 0.270 %, disk delay
+  172.8 s; shared: 32, 2.822, 5.948 %, the 30 % network fault 193.9 s); R7's arithmetic on all 469,683 rows.
+  **Both verdicts stand:** the bar is met for RD with R7 at m = 1.25; RD does not carry over (H2, F7-rel's λ_M on
+  the dedicated arm).
+- **The script does what the plan and its notes say for each of R1–R7. The held-out run used the tagged script:**
+  the tag's file (blob `e32ed2c`), run again on both arms at m = 1.25, gives identical arrays, and the frozen
+  replication passes again. Each plan text and script was committed before the output that depends on it.
+- **Nothing was found that was chosen after a result was seen and not disclosed.** PLAN §12 and §13 disclose what
+  was chosen for R7, when and from what. Two consequences are not spelled out: the design shift of 2 Δ0 was set with
+  the kill-test dedicated arm's disk-delay size (1.995 Δ0) known, so the held-out H1 for disk delay is not blind to
+  it; and R7 moved H2's limits for F7-rel from 0.878 to 0.616 and from 2.786 % to 0.892 %, against RD.
+- **Five points, none changing a number or a verdict (§3):**
+  - 3.1: the one onset behind "I2 holds" on the dedicated arm (d03, day 2, 3 October 04:16:10) comes from the end of
+    calibration, with φ at 19.0 above a k of 15.8 held by R3's fixed floor; I2 holds by 0.02 φ.
+  - 3.2: four onsets on the fault days fall outside the fault windows and are in neither report (kill-test dedicated,
+    day 8: F11 on d03, 640 s, 9 minutes after episode 8 ended; development day 11: three F11 ones of 40–80 s).
+  - 3.3: H2's limits moved with the revision.
+  - 3.4: the held-out verdict under the disputed readings (a calendar node-day: 0.750 against 0.583; the analysis
+    settings of `killtest.yaml`: 8 transitions, 0.711; the other reading of R5 (a): unchanged).
+  - 3.5: D2's count is met through R7, not R1–R6 (C1 9, R7 alone 6, RD 10, RD with R7 7).
+- **Not done:** the kill test's registered record was not recomputed with the review's own code (the tagged
+  script's replication was run again); RD without R7 was not run on the kill-test archive. Three of the four variant
+  walks of 3.4 ran on the kill-test archive as checks of the reported verdict; nothing is to be chosen from them.
+- Outputs: `explore/REVIEW-17-18.md`; scripts, logs and walks in `sigphi/tests/out/review-17-18/` (git-ignored).
+  Read only as before; nothing written under `results/killtest/`; nothing in RD changed; nothing tagged; nothing
+  decided; no cloud. The review wrote no LOG entry (its instruction was to change no other file); this is that
+  entry, added at the author's word. No erratum has been written in `EXPLORE-17.md` or `EXPLORE-18.md`. Not pushed.

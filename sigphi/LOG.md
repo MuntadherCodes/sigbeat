@@ -1407,3 +1407,12 @@ committed before the runs) reads H1–H3 from the saved summaries. Result: RD do
 H2 fails for F7-rel's λ_M (0.800 against 0.616), everything else holds there. Report:
 `killtest/results/confirm/explore/EXPLORE-18.md`; the full entry is in `killtest/results/confirm/LOG.md` of this date.
 Outputs in `sigphi/tests/out/explore-18/` (git-ignored). Not pushed.
+
+## 2026-12-04 — Independent review of EXPLORE-17 and -18 (the confirmatory record, the scripts live here)
+
+The independent review of the revised dynamic design is `killtest/results/confirm/explore/REVIEW-17-18.md`
+(`1472d17`). Its own walk with R1–R7 equals the saved runs of `sigphi/tests/x17_rd.py` on every row in 21 runs, and
+the tag's file run again on the kill-test archive gives identical output. Every headline number equals the reported
+one; both verdicts stand (the bar met for RD with R7; RD does not carry over); five points, none changing a number.
+The review's scripts and outputs are in `sigphi/tests/out/review-17-18/` (git-ignored) and appended to the review.
+The full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.
