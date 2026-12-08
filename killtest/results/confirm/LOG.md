@@ -1634,3 +1634,30 @@ to `EXPLORE-09.md`.
   same request-rate effect; why C-I reads low; compaction was not examined.
 - The other tables under `explore/tables/` are as generated and not touched. Read only otherwise; nothing written
   under `results/killtest/`; nothing tagged; nothing decided; no cloud. PLAN-19-20 is closed. Not pushed.
+
+## 2026-12-08 — PLAN-21-22 committed: slowed resources read passively, on the two archives (exploratory; decides nothing)
+
+Session 1 of the slowdown sessions (`/out/SIG-phi_Slowdown_Sessions.md`), Part A. The draft plan
+(`/out/SIG-phi_Slowdown_Plan.md`, written outside the repository from the clone at `fbf04f2`) was checked against the
+repository and the data on the author's PC and committed as `killtest/results/confirm/explore/PLAN-21-22.md` before
+any computation. It follows PLAN-19-20 (closed, `fbf04f2`): the design must choose, for a slowed disk and a slowed
+network, between reading the kernel's counters and an active probe.
+
+- **Read for the check:** the header rows of the twelve interval tables and the twelve link tables; one record per
+  raw archive at a 10-s boundary, key names only (`d04-20261016T130000.jsonl.gz`, the kill test's
+  `d02-20261002T130000.jsonl.gz`); both fault logs; both `faults.json`; the twelve commissioning files; `DAY1.md`,
+  `DAY3.md`; `EXPLORE-08`, `-11`, `-14`, `-19`, `-20`; the kernel boot lines of the six nodes and d03's journal lines
+  of the fault tool (`confirm-hostinfo-…tar`, `confirm-hostdata-…tar`). Nothing computed.
+- **Found:** every path, column and fault parameter as the draft has them; the frozen design's records as quoted.
+  The tick rate is 1,000 Hz on the six confirmatory nodes, from BogoMIPS × 500,000 ÷ lpj in the boot lines (no
+  `CONFIG_HZ` line exists). The dm-delay table has one delay class. Timeouts are `d_j_cr_read_timeouts` and
+  `d_j_cr_write_timeouts`; dropped messages `d_j_drop_mutation` and `d_j_drop_read`. One raw record holds what
+  session 2 needs (`tcp`, the nine `tcpx` counters, the `ss` list every 10 s).
+- **Corrections (§11):** the header; healthy time per I/O 0.17–0.30 ms, not 0.35 (`EXPLORE-08`); the raw path
+  `raw/<node>/`; the wording of the `ddelay` row and of `EXPLORE-19`'s finding; a pointer for the tick. No
+  definition, level, minimum, rule or expectation changed.
+- **Readings (§12):** 27 points, fixed before any computation. Those that could matter to the rule: the link
+  measures take no `ok` (point 6); the day of a slot for R\* (4); the order of the outcomes of a class and the open
+  d01 case (13); "set aside" (14); what the replication compares (17).
+- No conflict with `SPEC.md`, A10, `PREREG.md`, `CLAUDE_CONFIRM.md` or an earlier plan. Both archives' tables are
+  present. Next: `sigphi/tests/x21_slowdown.py`, replicated and committed before its first full run.

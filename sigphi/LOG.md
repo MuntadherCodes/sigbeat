@@ -1495,3 +1495,12 @@ finer windows' onset lists of C-S, C-U, M-A, M-F and D-F committed under `explor
 number of the rule changed, no script touched. The outcome decides only that the capacity-heartbeat proposal gets a
 design and new runs; nothing in `sigphi/` as built changes and the frozen design stays the registered design. The
 full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.
+
+## 2026-12-08 — PLAN-21-22 committed: slowed resources read passively (the confirmatory record)
+
+The plan for EXPLORE-21 and -22 is `killtest/results/confirm/explore/PLAN-21-22.md`: the time per I/O of the data
+device, the peers' round-trip time and the retransmitted share, each against a fixed level, on the two archives. It
+was checked against the repository and the data and committed before any computation; corrections in its §11,
+readings in its §12. The full entry is in `killtest/results/confirm/LOG.md` of this date. The scripts will live here
+(`sigphi/tests/x21_slowdown.py`, `x22_slowdown_raw.py`). Nothing in `sigphi/` as built changes. Exploratory;
+decides nothing; not pushed.
