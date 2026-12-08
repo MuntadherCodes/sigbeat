@@ -14,6 +14,7 @@ configs, both archives and the earlier scripts are read only; ktlib and x19_ledg
     $P $X fault     --archive ... --arm ... --out $O                 # M-F, D-F and the finer windows on the fault day
     $P $X healthy   --archive ... --arm ... --out $O                 # levels, onsets, rates; finer windows on the judged days
     $P $X note2     --out $O                                         # §14 points 2 and 3, from the interval tables only
+    $P $X note2-load --out $O                                        # §14 point 3: the request rate by hour (added after the first full run)
     $P $X report    --out $O                                         # the go-on rule, E8-E10, the committed tables
 
 Measures (PLAN §3), per 10-s interval of the interval tables, from the raw boundary records:
@@ -859,6 +860,58 @@ def cmd_note2(args):
     print(f"note2 -> {out}  {usage()}")
 
 
+# ADDED AFTER THE FIRST FULL RUN (8 December 2026, disclosed in EXPLORE-20.md §2): the screen of cmd_note2 showed that on
+# day 2 and part of day 3 each nominal load level carried about twice the request rate of days 4-10. This table follows
+# it by hour and by the actual request rate. Descriptive, from the interval tables only; no rule, no gate.
+RUNNER_REARMED = dt.datetime(2026, 10, 19, 7, 36, 9, tzinfo=dt.timezone.utc).timestamp()   # killtest/results/confirm/DAY3.md
+
+
+def cmd_note2_load(args):
+    out = os.path.join(args.out, "note2")
+    a = ARCHIVES["confirm"]
+    cfg = KC.load(a["config"])
+    O = pd.read_csv(os.path.join(EXPL, "tables", "x19_confirm_dedicated_onsets.csv"))
+    O = O[(O["measure"] == "C-S") & (O["group"] == "other")]
+    ot = O["utc"].map(lambda u: dt.datetime.strptime(u, "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp())
+    hours, bins, summ = [], [], []
+    summ.append({"what": "C-S onsets on days 2-6, run completed before the runner was re-armed (19 Oct 07:36:09 UTC)", "value": int((ot < RUNNER_REARMED).sum())})
+    summ.append({"what": "C-S onsets on days 2-6, after it", "value": int((ot >= RUNNER_REARMED).sum())})
+    for n in cfg["arms"]["dedicated"]["nodes"]:
+        iv = table_measures(a, n, [2, 3, 4, 5, 6, 7, 8, 9, 10])
+        iv = iv[iv["ok"].astype(bool) & ~iv["idle"].astype(bool) & np.isfinite(iv["level_pct"].to_numpy(float)) & np.isfinite(iv["C-S"].to_numpy(float))].copy()
+        iv["hour_utc"] = pd.to_datetime(iv["t0"], unit="s", utc=True).dt.strftime("%Y-%m-%d %H")
+        iv["req_per_pct"] = iv["x_req"] / iv["level_pct"]
+        on = O[O["node"] == n]["utc"].str.slice(0, 13).value_counts()
+        early = iv[iv["day"].isin([2, 3])]
+        for (d, h), q in early.groupby(["day", "hour_utc"]):
+            hours.append({"node": n, "day": int(d), "hour_utc": h, "intervals": len(q), "x_req_per_nominal_pct": float(q["req_per_pct"].median()),
+                          "load_pct_median": float(q["load_pct"].median()), "level_pct_median": float(q["level_pct"].median()),
+                          "CS_median": float(q["C-S"].median()), "CU_median": float(q["C-U"].median()),
+                          "sys_part_median": float(q["sys_part"].median()), "CS_onsets_completed": int(on.get(h, 0))})
+        iv["period"] = np.where(iv["t0"] < RUNNER_REARMED, "before the runner was re-armed (day 2, day 3 to 07:36)", "after (day 3 from 07:36, days 4-10)")
+        iv["x_req_bin"] = (np.floor(iv["x_req"] / 500.0) * 500).astype(int)
+        for (per, b), q in iv.groupby(["period", "x_req_bin"]):
+            bins.append({"node": n, "period": per, "x_req_from": int(b), "x_req_to": int(b) + 500, "intervals": len(q),
+                         "CS_median": float(q["C-S"].median()), "CS_p99": float(np.percentile(q["C-S"], 99)),
+                         "CS_share_at_or_above_0.10": float((q["C-S"] >= 0.10).mean()), "CU_median": float(q["C-U"].median()),
+                         "CU_share_at_or_above_0.10": float((q["C-U"] >= 0.10).mean()), "sys_part_median": float(q["sys_part"].median()),
+                         "cass_median": float(q["cass"].median()), "level_pct_median": float(q["level_pct"].median())})
+        for per, q in iv.groupby("period"):
+            summ.append({"what": f"{n}: median of x_req / level_pct, {per}", "value": float(q["req_per_pct"].median())})
+            summ.append({"what": f"{n}: largest x_req (99.9th percentile), {per}", "value": float(np.percentile(q["x_req"], 99.9))})
+    pd.DataFrame(hours).to_csv(os.path.join(out, "point3_load_by_hour.csv"), index=False)
+    pd.DataFrame(bins).to_csv(os.path.join(out, "point3_CS_by_request_rate.csv"), index=False)
+    pd.DataFrame(summ).to_csv(os.path.join(out, "point3_load_summary.csv"), index=False)
+    tab = os.path.join(EXPL, "tables")
+    for name in ("point3_load_by_hour", "point3_CS_by_request_rate", "point3_load_summary"):
+        pd.read_csv(os.path.join(out, name + ".csv")).to_csv(os.path.join(tab, f"x20_note2_{name}.csv"), index=False)
+    print(pd.DataFrame(summ).to_string(index=False))
+    B = pd.DataFrame(bins)
+    print(B.groupby(["period", "x_req_from"]).agg(nodes=("node", "size"), intervals=("intervals", "sum"), CS_lo=("CS_median", "min"), CS_hi=("CS_median", "max"),
+                                                    CU_lo=("CU_median", "min"), CU_hi=("CU_median", "max"), sys_lo=("sys_part_median", "min"), sys_hi=("sys_part_median", "max"),
+                                                    share_hi=("CS_share_at_or_above_0.10", "max")).round(4).to_string())
+
+
 # ---------------------------------------------------------------------------------------------- self-test
 def cmd_selftest(args):
     """The builder, the boundary pairs, the window code and the two measures on made-up records. Reads no archive."""
@@ -1401,7 +1454,7 @@ def main():
     p = sub.add_parser("journal")
     p.add_argument("--dir", required=True)
     p.add_argument("--out", required=True)
-    for name in ("note2", "report"):
+    for name in ("note2", "note2-load", "report"):
         p = sub.add_parser(name)
         p.add_argument("--out", required=True)
         p.add_argument("--dry", action="store_true", help="a crash test on training days only (report: into <out>/dry-tables)")
@@ -1412,6 +1465,8 @@ def main():
         return cmd_journal(args)
     if args.cmd == "note2":
         return cmd_note2(args)
+    if args.cmd == "note2-load":                              # added after the first full run (see cmd_note2_load)
+        return cmd_note2_load(args)
     if args.cmd == "report":
         return cmd_report(args)
     if args.arm not in ARCHIVES[args.archive]["arms"]:

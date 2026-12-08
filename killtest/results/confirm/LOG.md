@@ -1541,3 +1541,39 @@ to `EXPLORE-09.md`.
       time" is given in a table of its own. §14 point 5 says session 2 has nothing to do for that point; nothing
       is computed from it and no expectation is re-read.
 - Nothing run, nothing computed. Read only; no cloud. Not pushed.
+
+## 2026-12-08 — EXPLORE-20: the capacity ledger on the raw 1-s records (session 2; exploratory, decides nothing)
+
+- **Script.** `sigphi/tests/x20_ledger_raw.py`, committed alone before its first full run (`e1f69d5`). Deviation from
+  the session's order: the commit came after the build and the replication on training days only (confirmatory days
+  4–6, kill test shared arm days 2–3); the full build and the full replication ran after it. No raw record of a
+  judged or fault day was read before the commit.
+- **Builder.** Per-node 1-s tables, one node at a time, detached: confirmatory 244 files and about 870,000 records a
+  node, 74–77 s, 0.96 GB peak; kill test 171 files and about 600,000 records, 49–51 s, 0.70 GB. They stay under
+  `sigphi/tests/out/explore-20/tables1s/` (git-ignored). The raw files were read only.
+- **Replication: passed** on both archives (exact equality with the interval tables on every row of the days used;
+  EXPLORE-06's eight ratios to six decimals).
+- **Outcome by the go-on rule on the confirmatory archive: go on.** CPU met with C-S (EXPLORE-19); memory met with
+  M-F (16.5, 13.7, 12.2, 19.7 s; rise ÷ H 1.0010, 1.0010, 1.0010, 1.0009; 0 onsets on days 7–10); disk met with D-F
+  (17.5, 21.0, 19.3, 17.8 s; 0.2499, 0.5001, 0.2499, 0.5002; 0 onsets). The CPU line is written as §14 point 1 has
+  it, with the author's reading that C-U is the form to carry forward. Kill test, beside: both arms read "go on"
+  with C-U.
+- **Expectations.** E8 held. E9 not held by one part (the data device's rate rises by 89 I/Os per s in episode 8).
+  E10 not held as read for C-S, C-U and C-I (episode 6 is an alarm at onset with 1-s windows); with the count
+  restarted at the onset window all six episodes are detected in 1.3–1.9 s.
+- **Finer windows**, judged-day onsets at 1, 2, 5, 10 s: C-S 84, 43, 10, 2; C-U 70, 35, 4, 0; C-I 8,047, 3,018, 815,
+  311; M-A 0 at each; M-F 0 at each; D-F 1, 0, 0, 0.
+- **§14 point 2.** C-I rises as C-S does in all eight `ddelay` and `disk` episodes. `ddelay`: all system time outside
+  Cassandra. `disk`: C-S's rise is 79–95% of fio's own CPU time from the journal.
+- **§14 point 3.** Each nominal load level carried about twice the request rate before the runner was re-armed with
+  the re-derived capacity file (19 October 07:36:09 UTC, `DAY3.md`); 313 of C-S's 321 onsets on days 2–6 complete
+  before it. Not explained: d02 has none.
+- **Deviations beside the order of the commit:** the builder also read the other healthy days (reading 1); one
+  subcommand (`note2-load`) was added to the script after the first full run, for §14 point 3, and its first version
+  had a wrong time conversion that was fixed before use; the generated report and summary are byte-identical when
+  regenerated; N is taken from the unit's "Started" line (no "mem: hog" line exists); the units' consumed CPU time
+  is given as a share of the two vCPUs (beyond reading 15, marked in the report); one ad-hoc reading of 1-s windows
+  around `fault_start` in episodes 1, 4 and 6.
+- **Files.** `explore/EXPLORE-20.md`, `explore/tables/x20_*`; no figure. Full outputs in
+  `sigphi/tests/out/explore-20/` (git-ignored). Read only on both archives, `ktlib/`, the frozen models, the configs
+  and the earlier reports; no cloud. Nothing decided. Not pushed.

@@ -1,0 +1,19 @@
+archive,arm,n,fault,level_pct,node,injected_resource,primary_rules_fired
+killtest,shared,1,cpu,30,n02,CPU,"C-S, C-U, C-I"
+killtest,shared,2,cpu,60,n02,CPU,"C-S, C-U, C-I"
+killtest,shared,3,cpu_large,60,n02,CPU,"C-S, C-U, C-I"
+killtest,shared,4,disk,30,n02,disk,"C-S, C-I, D-F"
+killtest,shared,5,disk,60,n02,disk,"C-S, C-I (at onset), D-F"
+killtest,shared,6,disk,85,n02,disk,"C-S (at onset), C-U, C-I (at onset), D-F"
+killtest,shared,7,ddelay,60,n02,none (control),"C-S, C-I"
+killtest,shared,8,net,30,n02,none (control),none
+killtest,shared,9,net,60,n02,none (control),C-I
+killtest,shared,10,net,85,n02,none (control),"C-S, C-I"
+killtest,shared,11,cpu,60,n03,CPU,"C-S, C-U, C-I"
+killtest,shared,12,disk,60,n03,disk,"C-S, C-I, D-F"
+killtest,shared,13,net,60,n03,none (control),none
+killtest,shared,14,cpu,85,n02,CPU,"C-S, C-U, C-I (at onset)"
+killtest,shared,15,mem,30,n02,memory,"C-I, M-A, M-F"
+killtest,shared,16,mem,60,n02,memory,"C-S, C-I (at onset), M-A, M-F"
+killtest,shared,17,mem,85,n02,memory,"C-S, C-I (at onset), M-A, M-F"
+killtest,shared,18,mem,60,n03,memory,"C-I, M-A, M-F"

@@ -1466,3 +1466,13 @@ forward), two short sections for EXPLORE-20 from the interval tables (C-S's rise
 episodes; days 2 and 3), and the finer windows also for M-A, M-F and D-F. Nothing run;
 `sigphi/tests/x20_ledger_raw.py` is written next. The full entry, with the readings taken, is in
 `killtest/results/confirm/LOG.md` of this date.
+
+## 2026-12-08 — EXPLORE-20: the capacity ledger on the raw 1-s records (session 2)
+
+`sigphi/tests/x20_ledger_raw.py` (committed before its first full run, `e1f69d5`; one subcommand, `note2-load`, added
+after it and disclosed). Replication passed on both archives. Outcome by the go-on rule on the confirmatory archive:
+**go on** — CPU met with C-S (the author's reading: C-U is the form to carry forward), memory met with M-F, disk met
+with D-F. E8 held; E9 not held by one part; E10 not held as read. Report:
+`killtest/results/confirm/explore/EXPLORE-20.md` with `tables/x20_*`; the full entry is in
+`killtest/results/confirm/LOG.md` of this date. Outputs in `sigphi/tests/out/explore-20/` (git-ignored). Nothing in
+`sigphi/` as built changes. Nothing decided; not pushed.

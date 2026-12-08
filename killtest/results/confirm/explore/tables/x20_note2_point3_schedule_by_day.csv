@@ -1,0 +1,118 @@
+node,day,seg,phase,mix,rows,levels,in_repair,idle
+d01,2,block,,normal,5281,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,2,buffer,,normal,97,50,0,0
+d01,2,burst,drain,normal,180,40,0,0
+d01,2,burst,write-heavy,burst,59,80,0,0
+d01,2,diurnal,,normal,1438,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,2,hotspot,,normal,119,20,0,0
+d01,2,mix,,change,180,50,0,0
+d01,2,repair,,normal,360,50,47,0
+d01,2,spikes,base,normal,179,40,0,0
+d01,2,spikes,spike,normal,55,95,0,0
+d01,2,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,2,trough,idle,normal,59,0,0,59
+d01,2,trough,,normal,121,5,0,0
+d01,3,block,,normal,5281,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,3,buffer,,normal,96,50,0,0
+d01,3,burst,drain,normal,180,40,0,0
+d01,3,burst,write-heavy,burst,60,80,0,0
+d01,3,diurnal,,normal,1440,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,3,hotspot,,normal,121,20,0,0
+d01,3,mix,,change,180,50,0,0
+d01,3,repair,,normal,360,50,25,0
+d01,3,spikes,base,normal,180,40,0,0
+d01,3,spikes,spike,normal,54,95,0,0
+d01,3,sweep,,normal,509,20 30 40 50 60 70 80 90 95,0,0
+d01,3,trough,idle,normal,47,0,0,47
+d01,3,trough,,normal,121,5,0,0
+d01,4,block,,normal,5279,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,4,buffer,,normal,96,50,0,0
+d01,4,burst,drain,normal,181,40,0,0
+d01,4,burst,write-heavy,burst,60,80,0,0
+d01,4,diurnal,,normal,1440,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,4,hotspot,,normal,120,20,0,0
+d01,4,mix,,change,180,50,0,0
+d01,4,repair,,normal,360,50,16,0
+d01,4,spikes,base,normal,180,40,0,0
+d01,4,spikes,spike,normal,53,95,0,0
+d01,4,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,4,trough,idle,normal,59,0,0,59
+d01,4,trough,,normal,121,5,0,0
+d01,5,block,,normal,5280,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,5,buffer,,normal,95,50,0,0
+d01,5,burst,drain,normal,179,40,0,0
+d01,5,burst,write-heavy,burst,61,80,0,0
+d01,5,diurnal,,normal,1440,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,5,hotspot,,normal,120,20,0,0
+d01,5,mix,,change,180,50,0,0
+d01,5,repair,,normal,360,50,20,0
+d01,5,spikes,base,normal,181,40,0,0
+d01,5,spikes,spike,normal,53,95,0,0
+d01,5,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,5,trough,idle,normal,59,0,0,59
+d01,5,trough,,normal,121,5,0,0
+d01,6,block,,normal,5278,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,6,buffer,,normal,97,50,0,0
+d01,6,burst,drain,normal,180,40,0,0
+d01,6,burst,write-heavy,burst,60,80,0,0
+d01,6,diurnal,,normal,1440,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,6,hotspot,,normal,120,20,0,0
+d01,6,mix,,change,181,50,0,0
+d01,6,repair,,normal,360,50,21,0
+d01,6,spikes,base,normal,180,40,0,0
+d01,6,spikes,spike,normal,54,95,0,0
+d01,6,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,6,trough,idle,normal,59,0,0,59
+d01,6,trough,,normal,121,5,0,0
+d01,7,block,,normal,5280,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,7,buffer,,normal,95,50,0,0
+d01,7,burst,drain,normal,179,40,0,0
+d01,7,burst,write-heavy,burst,60,80,0,0
+d01,7,diurnal,,normal,1439,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,7,hotspot,,normal,121,20,0,0
+d01,7,mix,,change,180,50,0,0
+d01,7,repair,,normal,360,50,19,0
+d01,7,spikes,base,normal,181,40,0,0
+d01,7,spikes,spike,normal,53,95,0,0
+d01,7,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,7,trough,idle,normal,59,0,0,59
+d01,7,trough,,normal,121,5,0,0
+d01,8,block,,normal,5279,5 10 20 30 40 50 60 70 80 90 95,0,0
+d01,8,buffer,,normal,96,50,0,0
+d01,8,burst,drain,normal,180,40,0,0
+d01,8,burst,write-heavy,burst,60,80,0,0
+d01,8,diurnal,,normal,1440,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,8,hotspot,,normal,120,20,0,0
+d01,8,mix,,change,180,50,0,0
+d01,8,repair,,normal,361,50,18,0
+d01,8,spikes,base,normal,181,40,0,0
+d01,8,spikes,spike,normal,53,95,0,0
+d01,8,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,8,trough,idle,normal,59,0,0,59
+d01,8,trough,,normal,121,5,0,0
+d01,9,block,,normal,5281,5 10 20 30 40 50 60 70 80 90 95,1,0
+d01,9,buffer,,normal,96,50,0,0
+d01,9,burst,drain,normal,180,40,0,0
+d01,9,burst,write-heavy,burst,60,80,0,0
+d01,9,diurnal,,normal,1440,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,9,hotspot,,normal,121,20,0,0
+d01,9,mix,,change,180,50,0,0
+d01,9,repair,,normal,359,50,24,0
+d01,9,spikes,base,normal,180,40,0,0
+d01,9,spikes,spike,normal,54,95,0,0
+d01,9,sweep,,normal,509,20 30 40 50 60 70 80 90 95,0,0
+d01,9,trough,idle,normal,59,0,0,59
+d01,9,trough,,normal,121,5,0,0
+d01,10,block,,normal,5282,5 10 20 30 40 50 60 70 80 90 95,1,0
+d01,10,buffer,,normal,96,50,0,0
+d01,10,burst,drain,normal,179,40,0,0
+d01,10,burst,write-heavy,burst,61,80,0,0
+d01,10,diurnal,,normal,1439,25 26 29 34 40 47 55 63 70 76 81 84 85,0,0
+d01,10,hotspot,,normal,120,20,0,0
+d01,10,mix,,change,180,50,0,0
+d01,10,repair,,normal,359,50,18,0
+d01,10,spikes,base,normal,180,40,0,0
+d01,10,spikes,spike,normal,54,95,0,0
+d01,10,sweep,,normal,510,20 30 40 50 60 70 80 90 95,0,0
+d01,10,trough,idle,normal,59,0,0,59
+d01,10,trough,,normal,121,5,0,0

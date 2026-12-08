@@ -1,0 +1,23 @@
+archive,arm,n,fault,level_pct,node,injected_resource,primary_rules_fired
+confirm,dedicated,1,net,60,d01,none (control),none
+confirm,dedicated,2,ddelay,60,d03,none (control),"C-S, C-I"
+confirm,dedicated,3,disk,60,d04,disk,"C-S, C-I, D-F"
+confirm,dedicated,4,cpu_large,60,d05,CPU,"C-S, C-U, C-I"
+confirm,dedicated,5,net,60,d02,none (control),none
+confirm,dedicated,6,cpu,60,d01,CPU,"C-S, C-U, C-I"
+confirm,dedicated,7,ddelay,60,d04,none (control),"C-S, C-I"
+confirm,dedicated,8,disk,60,d05,disk,"C-S, C-I, D-F"
+confirm,dedicated,9,cpu,60,d03,CPU,"C-S, C-U, C-I"
+confirm,dedicated,10,cpu_large,60,d06,CPU,"C-S, C-U, C-I"
+confirm,dedicated,11,net,85,d01,none (control),none
+confirm,dedicated,12,ddelay,85,d03,none (control),"C-S, C-I"
+confirm,dedicated,13,disk,85,d04,disk,"C-S, C-I, D-F"
+confirm,dedicated,14,net,85,d02,none (control),none
+confirm,dedicated,15,cpu,85,d01,CPU,"C-S, C-U, C-I"
+confirm,dedicated,16,ddelay,85,d04,none (control),"C-S, C-I (at onset)"
+confirm,dedicated,17,disk,85,d05,disk,"C-S, C-I, D-F"
+confirm,dedicated,18,cpu,85,d03,CPU,"C-S, C-U, C-I"
+confirm,dedicated,19,mem,60,d02,memory,"M-A, M-F"
+confirm,dedicated,20,mem,60,d06,memory,"M-A, M-F"
+confirm,dedicated,21,mem,85,d02,memory,"M-A, M-F"
+confirm,dedicated,22,mem,85,d06,memory,"C-I, M-A, M-F"

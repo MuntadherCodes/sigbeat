@@ -1,0 +1,27 @@
+what,value
+"C-S onsets on days 2-6, run completed before the runner was re-armed (19 Oct 07:36:09 UTC)",313.0
+"C-S onsets on days 2-6, after it",8.0
+"d01: median of x_req / level_pct, after (day 3 from 07:36, days 4-10)",14.065978723404257
+"d01: largest x_req (99.9th percentile), after (day 3 from 07:36, days 4-10)",2369.0449000000067
+"d01: median of x_req / level_pct, before the runner was re-armed (day 2, day 3 to 07:36)",31.61
+"d01: largest x_req (99.9th percentile), before the runner was re-armed (day 2, day 3 to 07:36)",5107.308400000053
+"d02: median of x_req / level_pct, after (day 3 from 07:36, days 4-10)",23.25211111111111
+"d02: largest x_req (99.9th percentile), after (day 3 from 07:36, days 4-10)",2801.5161000000007
+"d02: median of x_req / level_pct, before the runner was re-armed (day 2, day 3 to 07:36)",47.76722362385086
+"d02: largest x_req (99.9th percentile), before the runner was re-armed (day 2, day 3 to 07:36)",5509.425600000007
+"d03: median of x_req / level_pct, after (day 3 from 07:36, days 4-10)",32.730000000000004
+"d03: largest x_req (99.9th percentile), after (day 3 from 07:36, days 4-10)",3263.216100000001
+"d03: median of x_req / level_pct, before the runner was re-armed (day 2, day 3 to 07:36)",61.085
+"d03: largest x_req (99.9th percentile), before the runner was re-armed (day 2, day 3 to 07:36)",6768.654400000002
+"d04: median of x_req / level_pct, after (day 3 from 07:36, days 4-10)",24.635
+"d04: largest x_req (99.9th percentile), after (day 3 from 07:36, days 4-10)",2594.216100000001
+"d04: median of x_req / level_pct, before the runner was re-armed (day 2, day 3 to 07:36)",49.18
+"d04: largest x_req (99.9th percentile), before the runner was re-armed (day 2, day 3 to 07:36)",5062.351329872768
+"d05: median of x_req / level_pct, after (day 3 from 07:36, days 4-10)",27.1
+"d05: largest x_req (99.9th percentile), after (day 3 from 07:36, days 4-10)",2908.5966000000044
+"d05: median of x_req / level_pct, before the runner was re-armed (day 2, day 3 to 07:36)",53.848
+"d05: largest x_req (99.9th percentile), before the runner was re-armed (day 2, day 3 to 07:36)",5919.200800000002
+"d06: median of x_req / level_pct, after (day 3 from 07:36, days 4-10)",28.89
+"d06: largest x_req (99.9th percentile), after (day 3 from 07:36, days 4-10)",3192.728800000006
+"d06: median of x_req / level_pct, before the runner was re-armed (day 2, day 3 to 07:36)",57.1725
+"d06: largest x_req (99.9th percentile), before the runner was re-armed (day 2, day 3 to 07:36)",6342.962173655093
