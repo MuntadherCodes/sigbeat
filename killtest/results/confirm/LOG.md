@@ -1761,3 +1761,35 @@ network, between reading the kernel's counters and an active probe.
   10. *Note 1 e:* the D-S onsets of d04 on day 7 (session 1: all 20 lie on 23 October UTC).
   11. *Scope:* additions a, c, d and e are run on the confirmatory archive; b, as item 5 extended, on both.
 - Next: build the judged days and the fault day, replicate on them, then run in the order of the sessions page.
+
+## 2026-12-08 — EXPLORE-22: slowed resources read passively on the raw 1-s records, with the five additions of note 1 (session 2; exploratory, decides nothing)
+
+- **Changes no outcome of §5.** The three classes stay "not met" on the confirmatory archive.
+- **Built** after the script's commit (`ae75f3b`): the judged days and the fault day, one node at a time, detached
+  (40–90 s and 0.7–0.9 GB per node). **Replication on every day built passed on all three arms** (42 s and 2.9 GB
+  on the confirmatory archive). The 10-s windows rebuilt from the raw records give session 1's detection times and
+  judged-day onsets exactly.
+- **Finer windows (confirmatory).** D-S at 1, 2, 5, 10 s: detection 0.9–1.8, 3.3–4.1, 6.1–9.9, 16.1–21.8 s;
+  judged-day onsets 2,054, 969, 482, 369. N-L: 1.7–2.2, 2.9–4.7, 7.7–13.2, 16.9–26.0 s; onsets 617, 188, 20, 8.
+- **What the retransmissions are.** On the judged days 99.5% of the retransmitted segments are tail-loss probes
+  (0.661 at 5% load, 0.966–1.000 at every other level); in the `net` faults fast retransmissions are 0.22–0.25% of
+  the segments, from zero. N-F: 0 onsets on the judged and reference days, rise 0.216–0.238 points, detection
+  28.2, 116.0, 22.7, 26.9 s (the level 0.2% is at the edge of its size).
+- **The round trip per connection** (the smallest `rtt` per pair): N-P at 2 and N-PA at 0.4 ms have 0 onsets in
+  23.54 judged node-days; detection 18.2, 16.0, 12.7, 16.9 s; N-PA rises by 1.011–1.017 ms; no rule of the form
+  fires in a control or on another node. Read after the mean had failed; no rule of the plan; decides nothing. On
+  the kill test: dedicated arm the same (0 onsets, 13.6–21.1 s); shared arm not quiet (1,593 onsets).
+- **E14, E15, E16 held.**
+- **Additions.** (a) disk onsets go with slower local reads (median ratio 1.53; random 0.98), round-trip onsets with
+  none (1.01). (b) `minrtt` steps by 0.9 ms only 268–303 s into the fault. (c) at 5–10% load a pair has two sending
+  connections; the busy one's `rtt` swings (median 5.0 × R\* in the onsets, 1.17 in random intervals), the other
+  reads 0.8 × R\*; the smallest is at or above 2 × R\* in 0.6% and 0.2%. (d) in repair runs fast retransmissions
+  are 0.028% of the segments against 0.00004%, outgoing bytes 1.2 times; all 22 N-O onsets and 5 of N-L's 8 lie
+  there; the two trough onsets have no internode retransmission and 17–20 times the usual outgoing bytes. (e) d04's
+  20 onsets of 23 October are bursts of slow writes (2.4–10.4 ms) on `dm-0`, `loop0` and `vda` alike.
+- **One line of the script changed after its first full run** (disclosed in the report's §2): the column `NO_pct`
+  of the per-onset table was 100 times too large. The stage was rerun on all three arms; every other output file is
+  byte for byte the same.
+- Run time and peak memory of the stages: confirmatory 30–219 s and 0.8–3.5 GB; kill test 15–115 s and 1.3–1.6 GB.
+- Report `explore/EXPLORE-22.md`, tables `explore/tables/x22_*`. No figure (the plan asks for none). The 1-s tables,
+  the connection rows of addition c and d04's 1-s rows stay under `sigphi/tests/out/explore-22/`. Not pushed.

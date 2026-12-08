@@ -1,0 +1,465 @@
+archive,arm,n,fault,level_pct,node,measure,c,m,td_s,alarm_at_onset,uses_baseline,td_restart_s,first_interval_at_level_s,frozen_judged_s,frozen_any_s,frozen_any_field,frozen_fields_td_s
+confirm,dedicated,1,net,60,d01,N-P,2.0,2,278.1574876308441,False,False,278.1574876308441,268.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-PA,0.4,2,278.1574876308441,False,False,278.1574876308441,268.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-S,2.0,2,308.1574876308441,False,False,308.1574876308441,298.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-SA,0.4,2,308.1574876308441,False,False,308.1574876308441,298.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-P@reg,2.0,2,278.1574876308441,False,False,278.1574876308441,268.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-PA@reg,0.4,2,278.1574876308441,False,False,278.1574876308441,268.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-S@reg,2.0,2,308.1574876308441,False,False,308.1574876308441,298.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,1,net,60,d01,N-SA@reg,0.4,2,308.1574876308441,False,False,308.1574876308441,298.1574876308441,8.157487630844116,8.157487630844116,F11,"{""F7"": [438.1574876308441], ""D7"": [null], ""F10"": [null], ""F11"": [8.157487630844116], ""LINKR"": [758.1574876308441, 258.1574876308441, null, null, 88.15748763084412], ""LINK"": [378.1574876308441, 68.15748763084412, 68.15748763084412, 48.157487630844116, 38.157487630844116]}"
+confirm,dedicated,2,ddelay,60,d03,N-P,2.0,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-PA,0.4,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-S,2.0,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-SA,0.4,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-P@reg,2.0,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-PA@reg,0.4,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-S@reg,2.0,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,2,ddelay,60,d03,N-SA@reg,0.4,2,,False,False,,,31.269360542297363,31.269360542297363,F7,"{""F7"": [31.269360542297363], ""D7"": [null], ""F10"": [null], ""F11"": [551.2693605422974], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 571.2693605422974, null, 571.2693605422974, null]}"
+confirm,dedicated,3,disk,60,d04,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,3,disk,60,d04,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 207.48757028579712, null]}"
+confirm,dedicated,4,cpu_large,60,d05,N-P,2.0,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-PA,0.4,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-S,2.0,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-SA,0.4,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-P@reg,2.0,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-PA@reg,0.4,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-S@reg,2.0,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,4,cpu_large,60,d05,N-SA@reg,0.4,2,,False,False,,,645.9060554504395,55.90605545043945,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [55.90605545043945, 75.90605545043945, 55.90605545043945, 65.90605545043945, 55.90605545043945], ""LINK"": [75.90605545043945, 225.90605545043945, 95.90605545043945, 475.90605545043945, 105.90605545043945]}"
+confirm,dedicated,5,net,60,d02,N-P,2.0,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-PA,0.4,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-S,2.0,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-SA,0.4,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-P@reg,2.0,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-PA@reg,0.4,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-S@reg,2.0,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,5,net,60,d02,N-SA@reg,0.4,2,305.96729135513306,False,False,305.96729135513306,295.96729135513306,5.967291355133057,5.967291355133057,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [5.967291355133057], ""LINKR"": [null, null, null, null, null], ""LINK"": [45.96729135513306, 75.96729135513306, 55.96729135513306, 75.96729135513306, 65.96729135513306]}"
+confirm,dedicated,6,cpu,60,d01,N-P,2.0,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-PA,0.4,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-S,2.0,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-SA,0.4,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-P@reg,2.0,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-PA@reg,0.4,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-S@reg,2.0,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,6,cpu,60,d01,N-SA@reg,0.4,2,,False,False,,,759.8323805332184,759.8323805332184,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-P,2.0,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-PA,0.4,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-S,2.0,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-SA,0.4,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-P@reg,2.0,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-PA@reg,0.4,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-S@reg,2.0,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,7,ddelay,60,d04,N-SA@reg,0.4,2,,False,False,,,36.06512069702149,36.06512069702149,F7,"{""F7"": [36.065120697021484], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,8,disk,60,d05,N-P,2.0,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-PA,0.4,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-S,2.0,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-SA,0.4,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-P@reg,2.0,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-PA@reg,0.4,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-S@reg,2.0,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,8,disk,60,d05,N-SA@reg,0.4,2,,False,False,,,,661.0182936191559,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [661.0182936191559, null, null, null, null], ""LINK"": [711.0182936191559, null, 271.0182936191559, null, 331.0182936191559]}"
+confirm,dedicated,9,cpu,60,d03,N-P,2.0,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-PA,0.4,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-S,2.0,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-SA,0.4,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-P@reg,2.0,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-PA@reg,0.4,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-S@reg,2.0,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,9,cpu,60,d03,N-SA@reg,0.4,2,,False,False,,,,49.34338402748108,F4,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null], ""LINK"": [249.34338402748108, 889.3433840274811, null, null, 39.34338402748108]}"
+confirm,dedicated,10,cpu_large,60,d06,N-P,2.0,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-PA,0.4,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-S,2.0,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-SA,0.4,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-P@reg,2.0,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-PA@reg,0.4,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-S@reg,2.0,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,10,cpu_large,60,d06,N-SA@reg,0.4,2,,False,False,,,,596.6306533813477,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 596.6306533813477, null, null], ""LINK"": [226.63065338134766, 406.63065338134766, 146.63065338134766, 766.6306533813477, null]}"
+confirm,dedicated,11,net,85,d01,N-P,2.0,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-PA,0.4,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-S,2.0,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-SA,0.4,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-P@reg,2.0,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-PA@reg,0.4,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-S@reg,2.0,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,11,net,85,d01,N-SA@reg,0.4,2,312.7165801525116,False,False,312.7165801525116,302.7165801525116,12.716580152511597,12.716580152511597,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [12.716580152511597], ""LINKR"": [null, null, null, null, null], ""LINK"": [552.7165801525116, 82.7165801525116, 62.7165801525116, 52.7165801525116, 52.7165801525116]}"
+confirm,dedicated,12,ddelay,85,d03,N-P,2.0,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-PA,0.4,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-S,2.0,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-SA,0.4,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-P@reg,2.0,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-PA@reg,0.4,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-S@reg,2.0,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,12,ddelay,85,d03,N-SA@reg,0.4,2,,False,False,,,31.803016662597656,31.803016662597656,F7,"{""F7"": [31.803016662597656], ""D7"": [141.80301666259766], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,13,disk,85,d04,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,14,net,85,d02,N-P,2.0,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-PA,0.4,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-S,2.0,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-SA,0.4,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-P@reg,2.0,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-PA@reg,0.4,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-S@reg,2.0,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,14,net,85,d02,N-SA@reg,0.4,2,306.9252960681915,False,False,306.9252960681915,296.9252960681915,6.925296068191528,6.925296068191528,F11,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [6.925296068191528], ""LINKR"": [null, 706.9252960681915, null, null, null], ""LINK"": [86.92529606819153, 86.92529606819153, 86.92529606819153, 116.92529606819153, 86.92529606819153]}"
+confirm,dedicated,15,cpu,85,d01,N-P,2.0,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-PA,0.4,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-S,2.0,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-SA,0.4,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-P@reg,2.0,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-PA@reg,0.4,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-S@reg,2.0,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,15,cpu,85,d01,N-SA@reg,0.4,2,,False,False,,,793.9208629131317,793.9208629131317,F3,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 353.9208629131317, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-P,2.0,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-PA,0.4,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-S,2.0,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-SA,0.4,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-P@reg,2.0,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-PA@reg,0.4,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-S@reg,2.0,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,16,ddelay,85,d04,N-SA@reg,0.4,2,,False,False,,,39.88873648643494,39.88873648643494,F7,"{""F7"": [39.88873648643494], ""D7"": [469.88873648643494], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, 499.88873648643494, null]}"
+confirm,dedicated,17,disk,85,d05,N-P,2.0,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-PA,0.4,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-S,2.0,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-SA,0.4,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-P@reg,2.0,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-PA@reg,0.4,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-S@reg,2.0,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,17,disk,85,d05,N-SA@reg,0.4,2,,False,False,,,,137.82574820518494,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, 137.82574820518494, 137.82574820518494, 147.82574820518494], ""LINK"": [347.82574820518494, null, 277.82574820518494, null, 297.82574820518494]}"
+confirm,dedicated,18,cpu,85,d03,N-P,2.0,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-PA,0.4,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-S,2.0,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-SA,0.4,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-P@reg,2.0,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-PA@reg,0.4,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-S@reg,2.0,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,18,cpu,85,d03,N-SA@reg,0.4,2,,False,False,,,,127.84404301643372,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [127.84404301643372, 137.84404301643372, 127.84404301643372, 127.84404301643372, 127.84404301643372], ""LINK"": [297.8440430164337, 447.8440430164337, 527.8440430164337, 257.8440430164337, 107.84404301643372]}"
+confirm,dedicated,19,mem,60,d02,N-P,2.0,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-PA,0.4,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-S,2.0,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-SA,0.4,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-P@reg,2.0,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-PA@reg,0.4,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-S@reg,2.0,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,19,mem,60,d02,N-SA@reg,0.4,2,,False,False,,,,16.492045164108276,F5,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, 66.49204516410828, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-P,2.0,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-PA,0.4,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-S,2.0,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-SA,0.4,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-P@reg,2.0,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-PA@reg,0.4,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-S@reg,2.0,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,20,mem,60,d06,N-SA@reg,0.4,2,,False,False,,,,733.6540474891663,LINKR,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [733.6540474891663, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,21,mem,85,d02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+confirm,dedicated,22,mem,85,d06,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null], ""D7"": [null], ""F10"": [null], ""F11"": [null], ""LINKR"": [null, null, null, null, null], ""LINK"": [null, null, null, null, null]}"
+killtest,dedicated,1,cpu,30,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,1,cpu,30,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,2,cpu,60,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,3,cpu_large,60,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,4,disk,30,d02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,4,disk,30,d02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,5,disk,60,d02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,6,disk,85,d02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,7,ddelay,60,d02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,7,ddelay,60,d02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [42.75935339927673]}"
+killtest,dedicated,8,net,30,d02,N-P,2.0,2,,False,False,,,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-PA,0.4,2,,False,False,,,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-S,2.0,2,,False,False,,295.0187289714813,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-SA,0.4,2,,False,False,,295.0187289714813,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-P@reg,2.0,2,,False,False,,,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-S@reg,2.0,2,,False,False,,295.0187289714813,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,8,net,30,d02,N-SA@reg,0.4,2,,False,False,,295.0187289714813,,,,"{""F11"": [15.018728971481323], ""LINK"": [45.01872897148132, 65.01872897148132], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-P,2.0,2,,False,False,,291.0606107711792,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-PA,0.4,2,,False,False,,291.0606107711792,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-S,2.0,2,,False,False,,,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-SA,0.4,2,,False,False,,,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-P@reg,2.0,2,,False,False,,291.0606107711792,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-PA@reg,0.4,2,,False,False,,291.0606107711792,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-S@reg,2.0,2,,False,False,,,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,9,net,60,d02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F11"": [11.058610677719116], ""LINK"": [41.058610677719116, 121.05861067771912], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-P,2.0,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-PA,0.4,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-S,2.0,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-SA,0.4,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-P@reg,2.0,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-PA@reg,0.4,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-S@reg,2.0,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,10,net,85,d02,N-SA@reg,0.4,2,,False,False,,296.8028945922852,,,,"{""F11"": [16.802894592285156], ""LINK"": [86.80289459228516, 96.80289459228516], ""LINKR"": [null, null]}"
+killtest,dedicated,11,cpu,60,d03,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,11,cpu,60,d03,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,12,disk,60,d03,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,12,disk,60,d03,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,dedicated,13,net,60,d03,N-P,2.0,2,,False,False,,,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-PA,0.4,2,,False,False,,,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-S,2.0,2,,False,False,,293.5931496620178,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-SA,0.4,2,,False,False,,293.5931496620178,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-P@reg,2.0,2,,False,False,,,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-PA@reg,0.4,2,,False,False,,,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-S@reg,2.0,2,,False,False,,293.5931496620178,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,13,net,60,d03,N-SA@reg,0.4,2,,False,False,,293.5931496620178,,,,"{""F11"": [13.593149662017822], ""LINK"": [43.59314966201782, 33.59314966201782], ""LINKR"": [null, null]}"
+killtest,dedicated,14,cpu,85,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,14,cpu,85,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,15,mem,30,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,16,mem,60,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,17,mem,85,d02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-P,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-S,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,dedicated,18,mem,60,d03,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,1,cpu,30,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,2,cpu,60,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,3,cpu_large,60,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,4,disk,30,n02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,4,disk,30,n02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [8.800194263458252]}"
+killtest,shared,5,disk,60,n02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,5,disk,60,n02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [6.449216842651367]}"
+killtest,shared,6,disk,85,n02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,6,disk,85,n02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [5.754018783569336]}"
+killtest,shared,7,ddelay,60,n02,N-P,2.0,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-S,2.0,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,7,ddelay,60,n02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [6.219163179397583]}"
+killtest,shared,8,net,30,n02,N-P,2.0,2,,False,False,,,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-PA,0.4,2,,False,False,,293.89457631111145,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-S,2.0,2,,False,False,,,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-SA,0.4,2,283.89457631111145,False,False,283.89457631111145,273.8955762386322,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-PA@reg,0.4,2,,False,False,,293.89457631111145,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,8,net,30,n02,N-SA@reg,0.4,2,283.89457631111145,False,False,283.89457631111145,273.8955762386322,,,,"{""F11"": [83.89457631111145], ""LINK"": [283.89457631111145, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-P,2.0,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-PA,0.4,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-S,2.0,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-SA,0.4,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,9,net,60,n02,N-SA@reg,0.4,2,,False,False,,,,,,"{""F11"": [24.98561143875122], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-P,2.0,2,,False,False,,,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-PA,0.4,2,,False,False,,,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-S,2.0,2,,False,False,,,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-SA,0.4,2,,False,False,,298.3111460208893,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-P@reg,2.0,2,,False,False,,,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-PA@reg,0.4,2,,False,False,,,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-S@reg,2.0,2,,False,False,,,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,10,net,85,n02,N-SA@reg,0.4,2,,False,False,,298.3111460208893,,,,"{""F11"": [18.31014609336853], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,11,cpu,60,n03,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,11,cpu,60,n03,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,12,disk,60,n03,N-P,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-PA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-S,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-SA,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-P@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-PA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-S@reg,2.0,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,12,disk,60,n03,N-SA@reg,0.4,2,,False,False,,,,,,"{""F7"": [null]}"
+killtest,shared,13,net,60,n03,N-P,2.0,2,,False,False,,292.7587604522705,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-PA,0.4,2,,False,False,,292.7587604522705,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-S,2.0,2,,False,False,,,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-SA,0.4,2,,False,False,,292.7587604522705,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-P@reg,2.0,2,,False,False,,292.7587604522705,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-PA@reg,0.4,2,,False,False,,292.7587604522705,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-S@reg,2.0,2,,False,False,,,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,13,net,60,n03,N-SA@reg,0.4,2,,False,False,,292.7587604522705,,,,"{""F11"": [22.758760452270508], ""LINK"": [null, null], ""LINKR"": [null, null]}"
+killtest,shared,14,cpu,85,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,14,cpu,85,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,15,mem,30,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,16,mem,60,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,17,mem,85,n02,N-SA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-P,2.0,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-PA,0.4,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-S,2.0,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-SA,0.4,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-P@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-PA@reg,0.4,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-S@reg,2.0,2,,False,False,,,,,,{}
+killtest,shared,18,mem,60,n03,N-SA@reg,0.4,2,,False,False,,,,,,{}

@@ -605,7 +605,7 @@ def cmd_retrans(args):
                 per_onset.append({"archive": U.archive, "arm": U.arm, "node": n, "measure": m, "utc": utc(o["t_onset"]),
                                   "run_start_utc": utc(o["t_start"]), "length_s": o["length_s"], "peak": o["peak"], "level_pct": L,
                                   "in_repair": bool(r["in_repair"]), "transient": bool(r["transient"]), **ks,
-                                  "NO_pct": 100 * float(np.nansum(iv["N-O"].to_numpy(float)[k] * iv["segs_own"].to_numpy(float)[k]))
+                                  "NO_pct": float(np.nansum(iv["N-O"].to_numpy(float)[k] * iv["segs_own"].to_numpy(float)[k]))
                                   / float(np.nansum(iv["segs_own"].to_numpy(float)[k])) if np.nansum(iv["segs_own"].to_numpy(float)[k]) else None,
                                   "segs_own": float(np.nansum(iv["segs_own"].to_numpy(float)[k])),
                                   "tx_Bps_same_level_outside_repair_median": float(np.nanmedian(iv["tx_Bps"].to_numpy(float)[cmp_])) if cmp_.any() else None,

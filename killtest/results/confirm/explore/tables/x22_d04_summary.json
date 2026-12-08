@@ -1,0 +1,116 @@
+{
+ "day": 7,
+ "onsets": 20,
+ "day_medians_valid_intervals": {
+  "ios_per_s": 1936.3,
+  "bytes_per_io": 66847.30935251799,
+  "ms_per_read": 0.1768675820339772,
+  "ms_per_write": 1.434782608695652,
+  "loop0_ms_per_io": 0.17929419635390534,
+  "psi_io_frac": 0.0963092697710652,
+  "cp_bytes_per_s": 0.0,
+  "local_read_ms": 1.0671653085198396
+ },
+ "rows_1s": 56960,
+ "from_utc": "2026-10-23 00:46:00",
+ "to_utc": "2026-10-23 16:35:20",
+ "seconds": {
+  "in an onset's run": {
+   "seconds": 530,
+   "dm": {
+    "ios_per_s_median": 1108.0,
+    "ios_per_s_p99": 2280.26,
+    "ms_per_io_total": 0.5321922078966953,
+    "ms_per_io_1s_median": 0.2738551406213572,
+    "ms_per_io_1s_p99": 4.0385742261469595,
+    "ms_per_io_1s_max": 8.711711711711711,
+    "share_of_seconds_at_2_Dstar": 0.2689393939393939,
+    "write_share": 0.02192073804399568,
+    "bytes_per_io": 77453.89324912337,
+    "ms_per_read": 0.38172934882078946,
+    "ms_per_write": 7.2456797675485545
+   },
+   "sl": {
+    "ios_per_s_median": 1109.0,
+    "ios_per_s_p99": 2287.6500000000005,
+    "ms_per_io_total": 0.6265318822202967,
+    "ms_per_io_1s_median": 0.2652730352841526,
+    "ms_per_io_1s_p99": 4.851192592923305,
+    "ms_per_io_1s_max": 12.614168247944338,
+    "share_of_seconds_at_2_Dstar": 0.26136363636363635,
+    "write_share": 0.025082218958370275,
+    "bytes_per_io": 77299.503922756,
+    "ms_per_read": 0.37725806451612903,
+    "ms_per_write": 10.315526210484194
+   },
+   "vda": {
+    "ios_per_s_median": 1148.5,
+    "ios_per_s_p99": 2328.0700000000006,
+    "ms_per_io_total": 0.7400413163459213,
+    "ms_per_io_1s_median": 0.20419311161885417,
+    "ms_per_io_1s_p99": 5.592321705426357,
+    "ms_per_io_1s_max": 15.319863680623174,
+    "share_of_seconds_at_2_Dstar": 0.21022727272727273,
+    "write_share": 0.04915444296770152,
+    "bytes_per_io": 75299.73491977715,
+    "ms_per_read": 0.308910093509304,
+    "ms_per_write": 9.079861340376361
+   },
+   "vda_minus_loop0_ios_per_s": {
+    "median": 4.0,
+    "p99": 311.1300000000001,
+    "max": 473.0
+   }
+  },
+  "outside": {
+   "seconds": 56430,
+   "dm": {
+    "ios_per_s_median": 1702.0,
+    "ios_per_s_p99": 6213.709999999999,
+    "ms_per_io_total": 0.1961533154190706,
+    "ms_per_io_1s_median": 0.18040987130900837,
+    "ms_per_io_1s_p99": 0.5179724343755421,
+    "ms_per_io_1s_max": 8.271823988644428,
+    "share_of_seconds_at_2_Dstar": 0.01825791359017472,
+    "write_share": 0.0030583214875664656,
+    "bytes_per_io": 67377.62545245915,
+    "ms_per_read": 0.18844382036027055,
+    "ms_per_write": 2.709269407252572
+   },
+   "sl": {
+    "ios_per_s_median": 1702.0,
+    "ios_per_s_p99": 6213.709999999999,
+    "ms_per_io_total": 0.19932216173054554,
+    "ms_per_io_1s_median": 0.1781279847182426,
+    "ms_per_io_1s_p99": 0.5748596958481776,
+    "ms_per_io_1s_max": 12.409432672590567,
+    "share_of_seconds_at_2_Dstar": 0.017637812545693816,
+    "write_share": 0.002516307322606073,
+    "bytes_per_io": 67424.07568105725,
+    "ms_per_read": 0.18864637651559,
+    "ms_per_write": 4.43128602511738
+   },
+   "vda": {
+    "ios_per_s_median": 1712.0,
+    "ios_per_s_p99": 6243.0,
+    "ms_per_io_total": 0.17312627939345926,
+    "ms_per_io_1s_median": 0.1483230987246103,
+    "ms_per_io_1s_p99": 0.6448941504030792,
+    "ms_per_io_1s_max": 16.705205479452054,
+    "share_of_seconds_at_2_Dstar": 0.016238925929308614,
+    "write_share": 0.005639505409090808,
+    "bytes_per_io": 67132.44317593191,
+    "ms_per_read": 0.15495450430108795,
+    "ms_per_write": 3.3771830109142087
+   },
+   "vda_minus_loop0_ios_per_s": {
+    "median": 3.0,
+    "p99": 195.0,
+    "max": 1531.0
+   }
+  }
+ },
+ "dry": false,
+ "run_s": 36.2,
+ "peak_rss_mb": 1709.0
+}

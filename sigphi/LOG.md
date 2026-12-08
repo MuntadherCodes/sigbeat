@@ -1527,3 +1527,12 @@ without a rule. Nothing run. The full entry is in `killtest/results/confirm/LOG.
 PLAN-21-22 §8 with the five additions of the author's note 1 (§13). Built and replicated on the reference days only
 (all three arms passed); dry runs on the reference days. Committed before any judged or fault day is read. The
 readings taken are in `killtest/results/confirm/LOG.md` of this date. Not pushed.
+
+## 2026-12-08 — EXPLORE-22: slowed resources read passively, the raw 1-s records (session 2; the script lives here)
+
+`sigphi/tests/x22_slowdown_raw.py` built the per-node 1-s tables and connection rows, replicated the interval and
+link tables on every day built, and ran PLAN-21-22 §8 with the five additions of §13 on both archives. It changes no
+outcome of §5. E14 to E16 held. Beside the rule: the smallest `rtt` per pair has no judged-day onset and detects the
+four `net` episodes in 12.7–18.2 s; N-F (retransmissions without tail-loss probes) has no judged-day onset. One line
+of the script was changed after the first full run (a column 100 times too large in one table; nothing else moved).
+The full entry is in `killtest/results/confirm/LOG.md` of this date. Nothing in `sigphi/` as built changes. Not pushed.
