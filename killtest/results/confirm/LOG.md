@@ -1709,3 +1709,55 @@ network, between reading the kernel's counters and an active probe.
   load (connections, segments, `rtt`, `rttvar`); (d) what the repair runs retransmit; (e) d04 on 23 October.
 - Nothing computed; no script touched. Next: `sigphi/tests/x22_slowdown_raw.py`, built on the reference days,
   replicated, committed before its first full run.
+
+## 2026-12-08 — `sigphi/tests/x22_slowdown_raw.py` committed before its first full run (session 2; nothing read on a judged or fault day)
+
+- **Script.** Two parts: the builder of per-node tables (1-s rows of `dm-0`, `loop0`, `vda`, `tcp`, the nine `tcpx`
+  counters; and, per pair of successive socket lists, one row per outgoing internode connection) and the analysis
+  (`replicate`, `finer`, `retrans`, `conn`, `real`, `loud`, `d04`, `report`). ktlib and `x21_slowdown.py` are called,
+  never edited. Self-test on made-up records: the link rows rebuilt equal `ingest.link_intervals`'s.
+- **Built before this commit: the reference days only** (confirmatory 4–6, kill test 2–3), one node at a time,
+  detached: 17–34 s and 430–642 MB per node.
+- **Replication on the reference days passed on all three arms** (`replication-*-ref.json`): every interval-table row
+  has its boundary pair; the six columns of §8 item 2 equal row for row (confirmatory 25,918 rows per node); the 1-s
+  differences summed over an interval's seconds equal the table; the link rows rebuilt from the socket lists equal the
+  link tables (129,590 per confirmatory node; 34,562 and 34,558 per kill-test node), none on one side only.
+- **Dry runs before this commit, on the reference days only** (`--dry`: the reference days stand in for the judged
+  days, the episodes are moved back five days onto a reference day): every stage ran. They showed reference-day
+  numbers of every stage, the additions included. The 10-s windows rebuilt from the raw records give x21's
+  reference-day onset counts (D-S 237, N-L 2; kill test 190, 4 and 387, 378), and `real` finds x21's reference-day
+  onsets (237, 458, 410, 69).
+- **Readings taken, fixed here before any judged or fault day is read.**
+  1. *Days built:* the reference days, the judged days and the fault day. Days 2–3 of the confirmatory archive are
+     not built; the per-connection forms are given on the judged and the reference days.
+  2. *Replication (§8 item 2):* the difference between successive boundary records against the table's column,
+     exactly; beside it the 1-s differences summed where all records of the interval are present. The link rows are
+     rebuilt as `ingest.link_intervals` builds them and compared on every (target, `g`) of the days built: `rtt_ms`
+     within a relative 10⁻⁹, the counts exactly, and no row on one side only. One difference fails it.
+  3. *Finer windows (§8 item 3):* a window is valid with both end records present, the same pid and device, a length
+     of 0.5 w to 1.5 w and its minimum (100 w I/Os; 500 w segments). D\* is session 1's constant. The day, load level
+     and flags of a window are those of the table row that holds its end second. Exposure: valid windows × w ÷ 86,400.
+     The 10-s windows are rebuilt from the raw records as a check on session 1. Detection: the end of the second
+     window of the first run inside the fault, minus `fault_start`. Every episode of a node is run for both measures.
+  4. *What the retransmissions are (§8 item 4):* the differences of the `tcpx` counters over the same boundary pair
+     as the table row; shares pooled as sums over the intervals in which N-L is valid. For E16, "more than half of the
+     retransmitted segments" is ΣΔTCPLossProbes ÷ ΣΔRetransSegs above 0.5 in every load-level row of the six nodes
+     pooled on the judged days (the idle row apart). N-F is valid where N-L is valid and its counters are finite.
+  5. *The round trip per connection (§8 item 5):* the smallest `rtt` among the pair's connections that are in both
+     lists and sent a segment. A pair value is usable as in §3. R\* is rebuilt the same way on the reference days.
+     x21's own fault-day and healthy-day code is run on it unchanged.
+  6. *Note 1 b:* the smallest `minrtt` among the same connections, as N-PA (the peers' view; N-SA beside) against its
+     own reference. "Risen by 0.5 ms": the first valid interval wholly inside the fault whose value minus the baseline
+     mean is at least 0.5 ms; the time is its `t1` minus `fault_start`.
+  7. *Note 1 a:* the latency over an onset is Σ total ÷ Σ count over the valid intervals of its whole run; the 60
+     slots are those before the run's first interval. Valid: `ok` true and a count above 0. The random intervals:
+     1,000 per node, among its judged-day rows with `ok` true outside every run of the four rules, each as a run of
+     one interval; one generator seeded with the config's `detection.seed` (4242), nodes in the arm's order.
+  8. *Note 1 c:* the onsets whose completing interval is at load level 5 or 10; every interval of the run; all five
+     monitors. The random intervals: 1,000 over the six nodes pooled, among non-idle judged-day rows at level 5 or 10
+     outside every N-P run; a generator of its own with the same seed.
+  9. *Note 1 d:* the split of an onset is over the intervals of its run. The comparison for the outgoing bytes: the
+     same node's judged-day intervals at the same load level, not idle, not in repair.
+  10. *Note 1 e:* the D-S onsets of d04 on day 7 (session 1: all 20 lie on 23 October UTC).
+  11. *Scope:* additions a, c, d and e are run on the confirmatory archive; b, as item 5 extended, on both.
+- Next: build the judged days and the fault day, replicate on them, then run in the order of the sessions page.

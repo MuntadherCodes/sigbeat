@@ -1520,3 +1520,10 @@ Exploratory; decides nothing; not pushed.
 The author's note after EXPLORE-21 is `killtest/results/confirm/explore/PLAN-21-22.md` §13, word for word: the
 outcome stands; the probe line of §5 cannot be carried out for loss; five additions (a to e) to session 2, each
 without a rule. Nothing run. The full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.
+
+## 2026-12-08 — `x22_slowdown_raw.py` committed (EXPLORE-22, session 2; the script lives here)
+
+`sigphi/tests/x22_slowdown_raw.py`: the builder of per-node 1-s tables and connection rows, and the analysis of
+PLAN-21-22 §8 with the five additions of the author's note 1 (§13). Built and replicated on the reference days only
+(all three arms passed); dry runs on the reference days. Committed before any judged or fault day is read. The
+readings taken are in `killtest/results/confirm/LOG.md` of this date. Not pushed.
