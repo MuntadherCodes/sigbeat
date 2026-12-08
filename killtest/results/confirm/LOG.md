@@ -1461,3 +1461,83 @@ to `EXPLORE-09.md`.
 - **Outputs.** `explore/EXPLORE-19.md`, `explore/tables/x19_*` (the report as generated, the summary, the tables per
   archive and arm), `explore/figs/x19_cpu_ledger.png`; copies in `/out/ledger/`. No raw record read. Read only
   otherwise; nothing written under `results/killtest/`; nothing tagged; nothing decided; no cloud. Not pushed.
+
+## 2026-12-08 — PLAN-19-20 §14: author's note 2 recorded, before session 2 (nothing computed)
+
+- **What.** `explore/PLAN-19-20.md` §14: the author's note 2 of 8 December 2026, word for word from
+  `/out/SIG-phi_Ledger_Note_2.md`; the text above it unchanged. Written by the author knowing session 1's closing
+  message. It changes no definition, level, condition or expectation. Its numbers (240 and 980; 5 and 321; the six
+  CPU episodes; the four `ddelay` and four `disk` episodes; 0.017–0.040) agree with `EXPLORE-19.md`.
+- **What it adds to session 2.** (1) The CPU line of the outcome: met with C-S by the rule, and beside it the
+  author's reading that C-U is the form to carry forward. (2) A section on C-S's rises in the `ddelay` and `disk`
+  episodes: the three forms side by side with the system-time part C-S − C-U, and whether C-I rises as C-S does.
+  (3) A section on days 2 and 3: C-S's 321 onsets by day, node, step and load level, and what differs from days
+  4–10. (4) E10 read per form; the finer windows (1, 2, 5 s) also for M-A, M-F and D-F. (5) For a new run only.
+- **What was looked at before this entry** (to fix the readings; nothing computed): `x19_ledger.py`, `ingest.py`,
+  `kt-fault.sh`, `EXPLORE-06.md` with `q6_contention.py` and its table; the header and the key names of one
+  training-day raw file per archive (confirmatory d04 of 20 October 13:00, day 4; kill test n02 of 3 October 13:00,
+  day 2); the six nodes' journals in `confirm-hostdata-…tar`, for the fault tool's lines of 27 October only (§13
+  point 11). Found there: no "mem: hog of N MB" line (the tool writes it to the ssh call's stderr, which no archive
+  kept), but systemd's lines for the tool's units `kt-fault-*`: "Started … `--vm-bytes Nm`" (N, exactly),
+  "Started … `--rate_iops=`" (the cap), the start and stop times, and "Consumed … CPU time" at the stop. The kill-test
+  archive holds no node journal.
+- **Readings this session takes** (fixed here, before `sigphi/tests/x20_ledger_raw.py` is written or anything is
+  computed; given again in `EXPLORE-20.md`):
+  1. *Days built.* §8 item 1 names the fault day and the judged days; §8 item 3 asks for §7's tables, which give the
+     other healthy days beside. Taken: the builder also reads the other healthy days (confirmatory 2–6, kill test
+     2–3); they are reported beside and enter no condition. Dry runs before the script's commit use training days
+     only.
+  2. *The 10-s grid from the raw records* is built as `ingest.py` builds it: boundary records (those with `thr` or
+     `jmx`), consecutive pairs, `g` = round(s0 ÷ 10). A raw interval is joined to its table row by `g`; `ok`, the
+     day, the load level and the flags are the table's. M-F is read at the end record; D-F over the interval,
+     ÷ the table's `dt`.
+  3. *Replication (§8 item 2).* Passes if on every table row of the days used (`ok` or not, where both sides are
+     finite) the raw boundary differences equal `d_cpu_user`, `d_cpu_sys`, `d_proc_ut`, `d_proc_st` exactly and the
+     end record's MemAvailable equals `mem_avail` exactly, and every table row of those days has its raw pair; and
+     if the sum of the 1-s differences inside each interval equals the boundary difference. EXPLORE-06: its own
+     method (windows by record time, its `KT_DISK_IOPS`) on the 1-s tables; passes if each of the eight ratios
+     equals `q6_contention.csv` to six decimals.
+  4. *M-F, valid:* the table row's `ok`, and AnonPages, the cgroup's `anon` and MemTotal finite at the end record.
+     *D-F, valid:* `ok`, both devices present at both ends, no counter going back.
+  5. *The measured IOPS* in D-F is `iops_qd4.iops` of the node's `fio-baseline.json` (33,172.9 on d04; §12 point 15).
+  6. *H.* The size condition for M-F uses N of the unit's "Started" line where the journal has it (confirmatory
+     archive), as §13 point 11 says; the plan's H (MemAvailable at the last record with `t` < `fault_start`, less
+     300 × 2^20 bytes) is given beside. On the kill-test archive, which has no journal, the plan's H is used.
+  7. *D-F, size.* Injected 0.25 (d04) and 0.50 (d05), and 0.25 in every kill-test episode. Met: the rise is within
+     ±15%. Not decidable: the rise is below 85% (§5). Not met: above 115%.
+  8. *A class whose size is "not decidable".* §5 names met, not met and not testable. Taken: if speed or quiet
+     fails, the class is not met; if both hold and the size is not decidable, the class is "not decidable on
+     size" and is not counted as "not met" in the outcome. The report gives the outcome under both readings if
+     this decides it.
+  9. *D-F in bytes* (sectors × 512 ÷ dt, MB/s) and the data device's own I/O rate are reported beside, with no rule.
+  10. *E8* holds if in each of the four `mem` episodes the rise of M-F is within ±10% of H ÷ MemTotal (H as in 6),
+      the detection time is at most 30 s, and M-F has no judged-day onset. *E9* holds if the rise of D-F is within
+      0.2375–0.2625 in episodes 3 and 13, all four `disk` episodes are detected within 30 s, the data device's mean
+      I/O rate over fault minutes 2–5 is not above its baseline mean in any of the four, and D-F has at most 3
+      judged-day onsets. Each part is reported on its own.
+  11. *Finer windows.* Window k of width w ends at the record with `s` = k·w and begins at the record with
+      `s` = k·w − w. Its length is the difference of the two records' `t`; the CPU forms are ÷ (that length × 2 ×
+      `clk_tck`). Valid: both records present, the same Cassandra pid, the length within 0.5–1.5 × w, every input
+      finite, no counter going back. M-A and M-F are read at the end record; D-F over the window. Consecutive:
+      successive k; a missing window ends a run. A window belongs to the table row whose interval holds its end
+      second (`g` = (s − 1) div 10) and takes its day from it; windows with no row are in no day. Exposure:
+      valid windows × w ÷ 86,400 node-days. Detection times as §4 and §12 point 3, from the end record's `t`.
+      Computed on the fault day and the judged days. The onset counts per node and day are committed; the lists
+      of the finer windows' onsets stay under `sigphi/tests/out/explore-20/`.
+  12. *E10, per form* (§14 point 4): for each of C-S, C-U, C-I, held if with 1-s windows all six CPU episodes are
+      detected within 5 s and the judged-day onsets per node-day are more than with 10-s windows.
+  13. *§14 point 2.* The eight episodes from `tables/x19`'s code (`x19_ledger.add_measures`, the same windows):
+      baseline, first full interval, mean over fault minutes 2–5 and rise of C-S, C-U, C-I and of
+      C-S − C-U = (Δcpu_sys − Δproc_st) ÷ K, with the iowait, irq + softirq and own shares beside. "C-I rises as
+      C-S does" is read on the rise over minutes 2–5; the difference of the two rises is the change of the
+      shortfall. The kill-test archive's `ddelay` and `disk` episodes are in the table file, beside.
+  14. *§14 point 3.* From the interval tables: the onset list of `x19` regrouped; then, per day and load level
+      (medians per node, lowest to highest node), the quantities the note names and every other numeric column of
+      the tables (counters as a rate per second). The screen ranks the columns by the difference between days 2–3
+      and days 4–10 at the same node and load level, in units of the spread of the daily medians of days 4–10.
+      Whether the tables "explain" the difference is a judgement stated in the report, not a rule.
+  15. *The journals.* "The fault tool's own lines" are read as the lines of the tool's sudo call and of its units
+      `kt-fault-*` on 27 October. Their start times are given beside `fault_start`; the units' "Consumed … CPU
+      time" is given in a table of its own. §14 point 5 says session 2 has nothing to do for that point; nothing
+      is computed from it and no expectation is re-read.
+- Nothing run, nothing computed. Read only; no cloud. Not pushed.

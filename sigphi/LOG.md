@@ -1457,3 +1457,12 @@ judged days); C-U meets it too, C-I fails quiet. On the kill-test archive C-S fa
 reads "met with C-U". Report: `killtest/results/confirm/explore/EXPLORE-19.md`, with `tables/x19_*` and
 `figs/x19_cpu_ledger.png`; the full entry is in `killtest/results/confirm/LOG.md` of this date. Outputs in
 `sigphi/tests/out/explore-19/` (git-ignored). Nothing in `sigphi/` as built changes. Nothing decided; not pushed.
+
+## 2026-12-08 — PLAN-19-20 §14: author's note 2 before session 2 (the confirmatory record)
+
+The author's note 2, written after EXPLORE-19, is `killtest/results/confirm/explore/PLAN-19-20.md` §14, word for
+word: the CPU line of the outcome (met with C-S by the rule; the author's reading that C-U is the form to carry
+forward), two short sections for EXPLORE-20 from the interval tables (C-S's rises in the `ddelay` and `disk`
+episodes; days 2 and 3), and the finer windows also for M-A, M-F and D-F. Nothing run;
+`sigphi/tests/x20_ledger_raw.py` is written next. The full entry, with the readings taken, is in
+`killtest/results/confirm/LOG.md` of this date.
