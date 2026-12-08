@@ -1,0 +1,2285 @@
+{
+ "confirm/dedicated": {
+  "classes": {
+   "disk delay": {
+    "primary": {
+     "class": "disk delay",
+     "rule": "D-S",
+     "level": 2.0,
+     "episodes": [
+      {
+       "n": 2,
+       "level_pct": 60,
+       "node": "d03",
+       "td": "21.3",
+       "td_s": 21.269360542297363,
+       "td_restart_s": 21.269360542297363,
+       "first_interval_at_level_s": 11.269360542297363,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8446984651443488,
+       "size_ok": true,
+       "baseline": 0.982611099486556,
+       "first_full": 5.921224429488904,
+       "mean_min2_5": 5.817060934837917,
+       "max_fault": 9.675596296818846
+      },
+      {
+       "n": 7,
+       "level_pct": 60,
+       "node": "d04",
+       "td": "16.1",
+       "td_s": 16.065120697021484,
+       "td_restart_s": 16.065120697021484,
+       "first_interval_at_level_s": 6.065120697021484,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8261534292880555,
+       "size_ok": true,
+       "baseline": 1.2144846534950555,
+       "first_full": 5.751503071721617,
+       "mean_min2_5": 5.833736304435201,
+       "max_fault": 11.254145396863276
+      },
+      {
+       "n": 12,
+       "level_pct": 85,
+       "node": "d03",
+       "td": "21.8",
+       "td_s": 21.803016662597656,
+       "td_restart_s": 21.803016662597656,
+       "first_interval_at_level_s": 11.803016662597656,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8527856628074686,
+       "size_ok": true,
+       "baseline": 1.0622397518335591,
+       "first_full": 6.057046273887657,
+       "mean_min2_5": 5.942974922158555,
+       "max_fault": 9.237943121376649
+      },
+      {
+       "n": 16,
+       "level_pct": 85,
+       "node": "d04",
+       "td": "19.9",
+       "td_s": 19.888736486434937,
+       "td_restart_s": 19.888736486434937,
+       "first_interval_at_level_s": 9.888736486434937,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8815313860135924,
+       "size_ok": true,
+       "baseline": 1.0307087509562056,
+       "first_full": 5.855087144003699,
+       "mean_min2_5": 5.95959382949172,
+       "max_fault": 13.983486355864796
+      }
+     ],
+     "band": [
+      0.5,
+      1.15
+     ],
+     "size_measure": "D-T",
+     "speed": true,
+     "size": true,
+     "onsets": 369,
+     "node_days": 21.686342592592595,
+     "by_node": {
+      "d01": 329,
+      "d02": 1,
+      "d03": 0,
+      "d04": 35,
+      "d05": 4,
+      "d06": 0
+     },
+     "rate": 17.015317286652078,
+     "onsets_aside": 308,
+     "node_days_aside": 18.37962962962963,
+     "quiet_max": 3,
+     "expo_min": 12.0,
+     "quiet": false,
+     "testable": true,
+     "met": false,
+     "onsets_d01": 329,
+     "onsets_d02_d06": 40
+    },
+    "second": {
+     "class": "disk delay",
+     "rule": "D-A",
+     "level": 0.4,
+     "episodes": [
+      {
+       "n": 2,
+       "level_pct": 60,
+       "node": "d03",
+       "td": "21.3",
+       "td_s": 21.269360542297363,
+       "td_restart_s": 21.269360542297363,
+       "first_interval_at_level_s": 11.269360542297363,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8446984651443488,
+       "size_ok": true,
+       "baseline": -0.0030382728282433,
+       "first_full": 0.8598601420626862,
+       "mean_min2_5": 0.8416601923161057,
+       "max_fault": 1.515842159028685
+      },
+      {
+       "n": 7,
+       "level_pct": 60,
+       "node": "d04",
+       "td": "16.1",
+       "td_s": 16.065120697021484,
+       "td_restart_s": 16.065120697021484,
+       "first_interval_at_level_s": 6.065120697021484,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8261534292880555,
+       "size_ok": true,
+       "baseline": 0.0383605928848963,
+       "first_full": 0.8498066036684969,
+       "mean_min2_5": 0.8645140221729519,
+       "max_fault": 1.8339545069627756
+      },
+      {
+       "n": 12,
+       "level_pct": 85,
+       "node": "d03",
+       "td": "21.8",
+       "td_s": 21.803016662597656,
+       "td_restart_s": 21.803016662597656,
+       "first_interval_at_level_s": 11.803016662597656,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8527856628074686,
+       "size_ok": true,
+       "baseline": 0.0108748305671376,
+       "first_full": 0.8835915918458163,
+       "mean_min2_5": 0.863660493374606,
+       "max_fault": 1.4393732787730051
+      },
+      {
+       "n": 16,
+       "level_pct": 85,
+       "node": "d04",
+       "td": "19.9",
+       "td_s": 19.888736486434937,
+       "td_restart_s": 19.888736486434937,
+       "first_interval_at_level_s": 9.888736486434937,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.8815313860135924,
+       "size_ok": true,
+       "baseline": 0.0054922619135631,
+       "first_full": 0.8683326210847696,
+       "mean_min2_5": 0.8870236479271552,
+       "max_fault": 2.322097297909558
+      }
+     ],
+     "band": [
+      0.5,
+      1.15
+     ],
+     "size_measure": "D-T",
+     "speed": true,
+     "size": true,
+     "onsets": 643,
+     "node_days": 21.686342592592595,
+     "by_node": {
+      "d01": 639,
+      "d02": 1,
+      "d03": 0,
+      "d04": 2,
+      "d05": 1,
+      "d06": 0
+     },
+     "rate": 29.649997331483156,
+     "onsets_aside": 553,
+     "node_days_aside": 18.37962962962963,
+     "quiet_max": 3,
+     "expo_min": 12.0,
+     "quiet": false,
+     "testable": true,
+     "met": false,
+     "onsets_d01": 639,
+     "onsets_d02_d06": 4
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict",
+    "open_d01_case": false,
+    "second_except_d01": false
+   },
+   "network delay": {
+    "primary": {
+     "class": "network delay",
+     "rule": "N-P",
+     "level": 2.0,
+     "episodes": [
+      {
+       "n": 1,
+       "level_pct": 60,
+       "node": "d01",
+       "td": "8.2*",
+       "td_s": 8.157487630844116,
+       "td_restart_s": 18.15748763084412,
+       "first_interval_at_level_s": 8.157487630844116,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.0483504830917876,
+       "size_ok": true,
+       "baseline": 1.1691089384752449,
+       "first_full": 5.442982456140354,
+       "mean_min2_5": 5.481177539214971,
+       "max_fault": 7.145935357492655
+      },
+      {
+       "n": 5,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "16.0",
+       "td_s": 15.967291355133057,
+       "td_restart_s": 15.967291355133057,
+       "first_interval_at_level_s": 5.967291355133057,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.0134947526236882,
+       "size_ok": true,
+       "baseline": 0.9832293969428532,
+       "first_full": 4.921658986175116,
+       "mean_min2_5": 5.679971757441273,
+       "max_fault": 6.883289124668435
+      },
+      {
+       "n": 11,
+       "level_pct": 85,
+       "node": "d01",
+       "td": "12.7",
+       "td_s": 12.716580152511597,
+       "td_restart_s": 12.716580152511597,
+       "first_interval_at_level_s": 2.7165801525115967,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.044590954522739,
+       "size_ok": true,
+       "baseline": 0.9533211750325504,
+       "first_full": 4.226305609284332,
+       "mean_min2_5": 5.315314724603026,
+       "max_fault": 6.223684210526319
+      },
+      {
+       "n": 14,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "16.9",
+       "td_s": 16.92529606819153,
+       "td_restart_s": 16.92529606819153,
+       "first_interval_at_level_s": 6.925296068191528,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.9799910044977512,
+       "size_ok": true,
+       "baseline": 1.048956830387732,
+       "first_full": 6.020089285714286,
+       "mean_min2_5": 5.6018241399333615,
+       "max_fault": 7.12962962962963
+      }
+     ],
+     "band": [
+      0.85,
+      1.15
+     ],
+     "size_measure": "N-PA",
+     "speed": true,
+     "size": true,
+     "onsets": 614,
+     "node_days": 23.53923611111111,
+     "by_node": {
+      "d01": 215,
+      "d02": 74,
+      "d03": 56,
+      "d04": 118,
+      "d05": 74,
+      "d06": 77
+     },
+     "rate": 26.084108978803123,
+     "onsets_aside": 499,
+     "node_days_aside": 19.941782407407405,
+     "quiet_max": 3,
+     "expo_min": 12.0,
+     "quiet": false,
+     "testable": true,
+     "met": false,
+     "onsets_d01": 215,
+     "onsets_d02_d06": 399
+    },
+    "second": {
+     "class": "network delay",
+     "rule": "N-PA",
+     "level": 0.4,
+     "episodes": [
+      {
+       "n": 1,
+       "level_pct": 60,
+       "node": "d01",
+       "td": "18.2",
+       "td_s": 18.15748763084412,
+       "td_restart_s": 18.15748763084412,
+       "first_interval_at_level_s": 8.157487630844116,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.0483504830917876,
+       "size_ok": true,
+       "baseline": 0.0422944444444444,
+       "first_full": 1.2165,
+       "mean_min2_5": 1.090644927536232,
+       "max_fault": 1.5855
+      },
+      {
+       "n": 5,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "16.0",
+       "td_s": 15.967291355133057,
+       "td_restart_s": 15.967291355133057,
+       "first_interval_at_level_s": 5.967291355133057,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.0134947526236882,
+       "size_ok": true,
+       "baseline": -0.003103448275862,
+       "first_full": 0.8510000000000001,
+       "mean_min2_5": 1.010391304347826,
+       "max_fault": 1.138
+      },
+      {
+       "n": 11,
+       "level_pct": 85,
+       "node": "d01",
+       "td": "12.7",
+       "td_s": 12.716580152511597,
+       "td_restart_s": 12.716580152511597,
+       "first_interval_at_level_s": 2.7165801525115967,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.044590954522739,
+       "size_ok": true,
+       "baseline": -0.0122068965517241,
+       "first_full": 0.793,
+       "mean_min2_5": 1.0323840579710148,
+       "max_fault": 1.2500000000000002
+      },
+      {
+       "n": 14,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "16.9",
+       "td_s": 16.92529606819153,
+       "td_restart_s": 16.92529606819153,
+       "first_interval_at_level_s": 6.925296068191528,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.9799910044977512,
+       "size_ok": true,
+       "baseline": 0.0104655172413792,
+       "first_full": 1.0085000000000002,
+       "mean_min2_5": 0.9904565217391306,
+       "max_fault": 1.324
+      }
+     ],
+     "band": [
+      0.85,
+      1.15
+     ],
+     "size_measure": "N-PA",
+     "speed": true,
+     "size": true,
+     "onsets": 106,
+     "node_days": 23.53923611111111,
+     "by_node": {
+      "d01": 62,
+      "d02": 18,
+      "d03": 4,
+      "d04": 6,
+      "d05": 11,
+      "d06": 5
+     },
+     "rate": 4.503119791128878,
+     "onsets_aside": 89,
+     "node_days_aside": 19.941782407407405,
+     "quiet_max": 3,
+     "expo_min": 12.0,
+     "quiet": false,
+     "testable": true,
+     "met": false,
+     "onsets_d01": 62,
+     "onsets_d02_d06": 44
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   },
+   "network loss": {
+    "primary": {
+     "class": "network loss",
+     "rule": "N-L",
+     "level": 0.2,
+     "episodes": [
+      {
+       "n": 1,
+       "level_pct": 60,
+       "node": "d01",
+       "td": "18.2",
+       "td_s": 18.15748763084412,
+       "td_restart_s": 18.15748763084412,
+       "first_interval_at_level_s": 8.157487630844116,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2777564204165845,
+       "size_ok": true,
+       "baseline": 0.0497379066941476,
+       "first_full": 0.344905151083452,
+       "mean_min2_5": 0.3274943271107322,
+       "max_fault": 0.4036763380789331
+      },
+      {
+       "n": 5,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "26.0",
+       "td_s": 25.967291355133057,
+       "td_restart_s": 25.967291355133057,
+       "first_interval_at_level_s": 15.967291355133057,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2929971623614415,
+       "size_ok": true,
+       "baseline": 0.0262072063297541,
+       "first_full": 0.315357931251971,
+       "mean_min2_5": 0.3192043686911957,
+       "max_fault": 0.4048920983428643
+      },
+      {
+       "n": 11,
+       "level_pct": 85,
+       "node": "d01",
+       "td": "22.7",
+       "td_s": 22.7165801525116,
+       "td_restart_s": 22.7165801525116,
+       "first_interval_at_level_s": 12.716580152511597,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2973507934298653,
+       "size_ok": true,
+       "baseline": 0.0281706952651405,
+       "first_full": 0.3156358872048357,
+       "mean_min2_5": 0.3255214886950059,
+       "max_fault": 0.4510768187213838
+      },
+      {
+       "n": 14,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "16.9",
+       "td_s": 16.92529606819153,
+       "td_restart_s": 16.92529606819153,
+       "first_interval_at_level_s": 6.925296068191528,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2905755766855994,
+       "size_ok": true,
+       "baseline": 0.0259292351045389,
+       "first_full": 0.2763511223505488,
+       "mean_min2_5": 0.3165048117901384,
+       "max_fault": 0.3971382683603445
+      }
+     ],
+     "band": [
+      0.25,
+      0.575
+     ],
+     "size_measure": "N-L",
+     "speed": true,
+     "size": true,
+     "onsets": 8,
+     "node_days": 21.72650462962963,
+     "by_node": {
+      "d01": 3,
+      "d02": 1,
+      "d03": 1,
+      "d04": 2,
+      "d05": 1,
+      "d06": 0
+     },
+     "rate": 0.36821385383316374,
+     "onsets_aside": 3,
+     "node_days_aside": 18.44236111111111,
+     "quiet_max": 3,
+     "expo_min": 12.0,
+     "quiet": false,
+     "testable": true,
+     "met": false,
+     "onsets_d01": 3,
+     "onsets_d02_d06": 5
+    },
+    "second": {
+     "class": "network loss",
+     "rule": "N-O",
+     "level": 0.2,
+     "episodes": [
+      {
+       "n": 1,
+       "level_pct": 60,
+       "node": "d01",
+       "td": "18.2",
+       "td_s": 18.15748763084412,
+       "td_restart_s": 18.15748763084412,
+       "first_interval_at_level_s": 8.157487630844116,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4666180491798924,
+       "size_ok": true,
+       "baseline": 0.1142617157687159,
+       "first_full": 0.5355446143214996,
+       "mean_min2_5": 0.5808797649486084,
+       "max_fault": 0.7673700892484777
+      },
+      {
+       "n": 5,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "16.0",
+       "td_s": 15.967291355133057,
+       "td_restart_s": 15.967291355133057,
+       "first_interval_at_level_s": 5.967291355133057,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4858853441341203,
+       "size_ok": true,
+       "baseline": 0.0599037795883611,
+       "first_full": 0.4799548277809147,
+       "mean_min2_5": 0.5457891237224815,
+       "max_fault": 0.7574227428802263
+      },
+      {
+       "n": 11,
+       "level_pct": 85,
+       "node": "d01",
+       "td": "12.7",
+       "td_s": 12.716580152511597,
+       "td_restart_s": 12.716580152511597,
+       "first_interval_at_level_s": 2.7165801525115967,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4981103467840125,
+       "size_ok": true,
+       "baseline": 0.0652293492308715,
+       "first_full": 0.5535055350553506,
+       "mean_min2_5": 0.5633396960148841,
+       "max_fault": 0.7950819672131147
+      },
+      {
+       "n": 14,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "16.9",
+       "td_s": 16.92529606819153,
+       "td_restart_s": 16.92529606819153,
+       "first_interval_at_level_s": 6.925296068191528,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4863968201241002,
+       "size_ok": true,
+       "baseline": 0.0594555847913144,
+       "first_full": 0.4609711124769514,
+       "mean_min2_5": 0.5458524049154146,
+       "max_fault": 0.7115682682823729
+      }
+     ],
+     "band": [
+      0.425,
+      0.575
+     ],
+     "size_measure": "N-O",
+     "speed": true,
+     "size": true,
+     "onsets": 22,
+     "node_days": 19.17037037037037,
+     "by_node": {
+      "d01": 11,
+      "d02": 2,
+      "d03": 2,
+      "d04": 3,
+      "d05": 3,
+      "d06": 1
+     },
+     "rate": 1.1476043276661514,
+     "onsets_aside": 0,
+     "node_days_aside": 16.46990740740741,
+     "quiet_max": 3,
+     "expo_min": 12.0,
+     "quiet": false,
+     "testable": true,
+     "met": false,
+     "onsets_d01": 11,
+     "onsets_d02_d06": 11
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   }
+  },
+  "expectations": {
+   "E1": {
+    "held": true,
+    "DT_rise": [
+     0.8446984651443488,
+     0.8261534292880555,
+     0.8527856628074686,
+     0.8815313860135924
+    ]
+   },
+   "E2": {
+    "held": true,
+    "DS_td": [
+     "21.3",
+     "16.1",
+     "21.8",
+     "19.9"
+    ],
+    "DA_td": [
+     "21.3",
+     "16.1",
+     "21.8",
+     "19.9"
+    ],
+    "DS_first_full": [
+     5.921224429488904,
+     5.751503071721617,
+     6.057046273887657,
+     5.855087144003699
+    ]
+   },
+   "E4": {
+    "held": true,
+    "NPA_rise": [
+     1.0483504830917876,
+     1.0134947526236882,
+     1.044590954522739,
+     0.9799910044977512
+    ],
+    "NSA_rise": [
+     1.0017927536231883,
+     0.9579790104947526,
+     0.9948500749625186,
+     0.9691724137931036
+    ]
+   },
+   "E5": {
+    "held": true,
+    "NP_td": [
+     "8.2*",
+     "16.0",
+     "12.7",
+     "16.9"
+    ],
+    "NS_td": [
+     "18.2",
+     "16.0",
+     "12.7",
+     "16.9"
+    ]
+   },
+   "E6": {
+    "held": false,
+    "others_fired": {
+     "1": {
+      "d06": [
+       "N-P",
+       "N-S"
+      ]
+     },
+     "5": {
+      "d03": [
+       "N-P",
+       "N-S"
+      ],
+      "d04": [
+       "N-P"
+      ],
+      "d05": [
+       "N-P"
+      ]
+     },
+     "11": {
+      "d03": [
+       "N-P"
+      ],
+      "d04": [
+       "N-P",
+       "N-S"
+      ],
+      "d05": [
+       "N-P"
+      ]
+     },
+     "14": {
+      "d01": [
+       "N-S"
+      ],
+      "d03": [
+       "N-P"
+      ],
+      "d04": [
+       "N-P"
+      ],
+      "d06": [
+       "N-P"
+      ]
+     }
+    }
+   },
+   "E7": {
+    "held": null,
+    "note": "no prediction"
+   },
+   "E8": {
+    "held": false,
+    "NL_rise": [
+     0.2777564204165845,
+     0.2929971623614415,
+     0.2973507934298653,
+     0.2905755766855994
+    ],
+    "NO_rise": [
+     0.4666180491798924,
+     0.4858853441341203,
+     0.4981103467840125,
+     0.4863968201241002
+    ],
+    "NL_part": false,
+    "NO_part": true
+   },
+   "E9": {
+    "held": true,
+    "NL_td": [
+     "18.2",
+     "26.0",
+     "22.7",
+     "16.9"
+    ],
+    "NO_td": [
+     "18.2",
+     "16.0",
+     "12.7",
+     "16.9"
+    ]
+   },
+   "E11": {
+    "held": false,
+    "cpu_disk_primary_fired": {
+     "6": [
+      "D-S"
+     ],
+     "9": [
+      "N-P"
+     ],
+     "18": [
+      "N-P"
+     ],
+     "4": [
+      "N-P"
+     ],
+     "10": [
+      "N-P"
+     ],
+     "8": [
+      "N-P"
+     ],
+     "17": [
+      "N-P"
+     ]
+    },
+    "disk_DS_max_fault": {
+     "3": 1.5464043801817724,
+     "8": 1.249622768818459,
+     "13": 1.970391942806497,
+     "17": 1.0955231215036263
+    },
+    "disk_DS_mean_min2_5": {
+     "3": 0.9908845815464344,
+     "8": 0.989462591708068,
+     "13": 1.0052774327145264,
+     "17": 0.9751109001476214
+    },
+    "ddelay_network_fired": {
+     "16": [
+      "N-S"
+     ]
+    },
+    "net_DS_fired": {
+     "1": [
+      "D-S"
+     ]
+    },
+    "mem_fired": {
+     "19": [],
+     "20": [],
+     "21": [],
+     "22": [
+      "N-P"
+     ]
+    }
+   },
+   "E3": {
+    "held": false,
+    "d01": 329,
+    "d02_d06": 40,
+    "part_a": false,
+    "onsets_1000": 369,
+    "onsets_10": 1002,
+    "onsets_10_idle": 1,
+    "part_b": false
+   },
+   "E10": {
+    "held": false,
+    "onsets": 8,
+    "in_transient": 0,
+    "run_any_transient": 1,
+    "in_repair": 5,
+    "NO_onsets": 22
+   },
+   "E12": {
+    "held": false,
+    "part_a": false,
+    "part_b": true,
+    "valid_share": {
+     "D-S": {
+      "5": 0.6778826425933525,
+      "10": 0.8553264604810997,
+      "20": 0.8764073371283998,
+      "25": 0.8772663877266388,
+      "26": 0.8819444444444445,
+      "29": 0.8990953375086987,
+      "30": 0.9189460670684593,
+      "34": 0.8870408870408871,
+      "40": 0.9317698100851343,
+      "47": 0.9227557411273486,
+      "50": 0.9217940529415939,
+      "55": 0.9140679140679141,
+      "60": 0.9349442379182156,
+      "63": 0.9413194444444445,
+      "70": 0.9381332320162108,
+      "76": 0.9625000000000001,
+      "80": 0.9589936057825967,
+      "81": 0.948263888888889,
+      "84": 0.9725121781489214,
+      "85": 0.9695712309820194,
+      "90": 0.9770408163265307,
+      "95": 0.9674380655689067,
+      "idle": 0.0
+     },
+     "N-P": {
+      "5": 0.9909725071809602,
+      "10": 0.9993986254295533,
+      "20": 0.8481340923466161,
+      "25": 1.0,
+      "26": 1.0,
+      "29": 1.0,
+      "30": 1.0,
+      "34": 1.0,
+      "40": 0.9997953503601835,
+      "47": 1.0,
+      "50": 1.0,
+      "55": 1.0,
+      "60": 0.9996902106567535,
+      "63": 1.0,
+      "70": 1.0,
+      "76": 1.0,
+      "80": 0.9999304976369197,
+      "81": 1.0,
+      "84": 1.0,
+      "85": 1.0,
+      "90": 0.9997680890538034,
+      "95": 1.0,
+      "idle": 0.0
+     },
+     "N-L": {
+      "5": 0.009984954178634986,
+      "10": 0.781786941580756,
+      "20": 0.9674256799493991,
+      "25": 0.9728033472803347,
+      "26": 0.9701388888888889,
+      "29": 0.9756437021572723,
+      "30": 0.9938185751815793,
+      "34": 0.9851004851004851,
+      "40": 0.996357236411264,
+      "47": 0.9961725817675713,
+      "50": 0.998048399687744,
+      "55": 0.9993069993069993,
+      "60": 0.9975991325898389,
+      "63": 1.0,
+      "70": 0.9969604863221885,
+      "76": 1.0,
+      "80": 0.997150403113706,
+      "81": 1.0,
+      "84": 1.0,
+      "85": 1.0,
+      "90": 0.9972943722943723,
+      "95": 0.9959946595460614,
+      "idle": 0.0
+     }
+    },
+    "worst_node_at_50_up": {
+     "D-S": [
+      0.49688149688149696,
+      "d01",
+      "55"
+     ],
+     "N-P": [
+      0.9995353159851302,
+      "d01",
+      "60"
+     ],
+     "N-L": [
+      0.9946595460614153,
+      "d01",
+      "95"
+     ]
+    },
+    "node_alone_changes_a": false
+   }
+  },
+  "fault_run": {
+   "archive": "confirm",
+   "arm": "dedicated",
+   "episodes": 22,
+   "day": 11,
+   "rows": {
+    "d01": 5244,
+    "d02": 5244,
+    "d03": 5244,
+    "d04": 5244,
+    "d05": 5244,
+    "d06": 5244
+   },
+   "link_duplicates": {
+    "d01": 0,
+    "d02": 0,
+    "d03": 0,
+    "d04": 0,
+    "d05": 0,
+    "d06": 0
+   },
+   "run_s": 34.7,
+   "peak_rss_mb": 599.0
+  },
+  "healthy_run": {
+   "archive": "confirm",
+   "arm": "dedicated",
+   "groups": {
+    "judged": [
+     7,
+     8,
+     9,
+     10
+    ],
+    "reference": [
+     4,
+     5,
+     6
+    ],
+    "days 2-3": [
+     2,
+     3
+    ]
+   },
+   "run_s": 47.0,
+   "peak_rss_mb": 937.9
+  }
+ },
+ "killtest/dedicated": {
+  "classes": {
+   "disk delay": {
+    "primary": {
+     "class": "disk delay",
+     "rule": "D-S",
+     "level": 2.0,
+     "episodes": [
+      {
+       "n": 7,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "172.8",
+       "td_s": 172.75935339927673,
+       "td_restart_s": 172.75935339927673,
+       "first_interval_at_level_s": 162.75935339927673,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": false,
+       "size_measure": "D-T",
+       "rise": 0.6493613889609061,
+       "size_ok": true,
+       "baseline": 1.0415127474542163,
+       "first_full": 1.8733233992530405,
+       "mean_min2_5": 2.028655123440325,
+       "max_fault": 5.6469311146254
+      }
+     ],
+     "band": [
+      0.5,
+      1.15
+     ],
+     "size_measure": "D-T",
+     "speed": false,
+     "size": true,
+     "onsets": 256,
+     "node_days": 11.42199074074074,
+     "by_node": {
+      "d01": 154,
+      "d02": 58,
+      "d03": 44
+     },
+     "rate": 22.412905579312163,
+     "onsets_aside": 222,
+     "node_days_aside": 9.709722222222222,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "second": {
+     "class": "disk delay",
+     "rule": "D-A",
+     "level": 0.4,
+     "episodes": [
+      {
+       "n": 7,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "22.8",
+       "td_s": 22.759353399276733,
+       "td_restart_s": 22.759353399276733,
+       "first_interval_at_level_s": 12.759353399276732,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.6493613889609061,
+       "size_ok": true,
+       "baseline": 0.027307889927757,
+       "first_full": 0.5744890598830846,
+       "mean_min2_5": 0.676669278888663,
+       "max_fault": 3.056841359874176
+      }
+     ],
+     "band": [
+      0.5,
+      1.15
+     ],
+     "size_measure": "D-T",
+     "speed": true,
+     "size": true,
+     "onsets": 785,
+     "node_days": 11.42199074074074,
+     "by_node": {
+      "d01": 530,
+      "d02": 167,
+      "d03": 88
+     },
+     "rate": 68.72707374906268,
+     "onsets_aside": 670,
+     "node_days_aside": 9.709722222222222,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   },
+   "network delay": {
+    "primary": {
+     "class": "network delay",
+     "rule": "N-P",
+     "level": 2.0,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "d02",
+       "td": "15.0",
+       "td_s": 15.018728971481323,
+       "td_restart_s": 15.018728971481323,
+       "first_interval_at_level_s": 5.018728971481323,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.0176446776611694,
+       "size_ok": true,
+       "baseline": 0.9028060092760638,
+       "first_full": 5.385964912280704,
+       "mean_min2_5": 5.401659038901603,
+       "max_fault": 6.129385964912284
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "11.1",
+       "td_s": 11.058610677719116,
+       "td_restart_s": 11.058610677719116,
+       "first_interval_at_level_s": 1.0586106777191162,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.9869432471264368,
+       "size_ok": true,
+       "baseline": 0.857099213551119,
+       "first_full": 4.67543859649123,
+       "mean_min2_5": 5.221369395711502,
+       "max_fault": 5.982222222222222
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "6.8*",
+       "td_s": 6.802894592285156,
+       "td_restart_s": 16.802894592285156,
+       "first_interval_at_level_s": 6.802894592285156,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.9862061469265369,
+       "size_ok": true,
+       "baseline": 1.1245442629562412,
+       "first_full": 5.26,
+       "mean_min2_5": 5.456676837020089,
+       "max_fault": 6.506578947368424
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "d03",
+       "td": "13.6",
+       "td_s": 13.593149662017822,
+       "td_restart_s": 13.593149662017822,
+       "first_interval_at_level_s": 3.5931496620178223,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.029282608695652,
+       "size_ok": true,
+       "baseline": 0.9013298726980594,
+       "first_full": 5.270967741935486,
+       "mean_min2_5": 5.427869721053453,
+       "max_fault": 6.746666666666666
+      }
+     ],
+     "band": [
+      0.85,
+      1.15
+     ],
+     "size_measure": "N-PA",
+     "speed": true,
+     "size": true,
+     "onsets": 125,
+     "node_days": 11.79351851851852,
+     "by_node": {
+      "d01": 50,
+      "d02": 24,
+      "d03": 51
+     },
+     "rate": 10.599042160634372,
+     "onsets_aside": 109,
+     "node_days_aside": 10.055671296296296,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "second": {
+     "class": "network delay",
+     "rule": "N-PA",
+     "level": 0.4,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "d02",
+       "td": "15.0",
+       "td_s": 15.018728971481323,
+       "td_restart_s": 15.018728971481323,
+       "first_interval_at_level_s": 5.018728971481323,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.0176446776611694,
+       "size_ok": true,
+       "baseline": -0.0218620689655172,
+       "first_full": 1.0,
+       "mean_min2_5": 0.9957826086956522,
+       "max_fault": 1.162
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "11.1",
+       "td_s": 11.058610677719116,
+       "td_restart_s": 11.058610677719116,
+       "first_interval_at_level_s": 1.0586106777191162,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.9869432471264368,
+       "size_ok": true,
+       "baseline": -0.0321724137931034,
+       "first_full": 0.8380000000000002,
+       "mean_min2_5": 0.9547708333333332,
+       "max_fault": 1.121
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "6.8*",
+       "td_s": 6.802894592285156,
+       "td_restart_s": 16.802894592285156,
+       "first_interval_at_level_s": 6.802894592285156,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.9862061469265369,
+       "size_ok": true,
+       "baseline": 0.0282068965517241,
+       "first_full": 0.9585,
+       "mean_min2_5": 1.014413043478261,
+       "max_fault": 1.2555
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "d03",
+       "td": "13.6",
+       "td_s": 13.593149662017822,
+       "td_restart_s": 13.593149662017822,
+       "first_interval_at_level_s": 3.5931496620178223,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.029282608695652,
+       "size_ok": true,
+       "baseline": -0.0224999999999999,
+       "first_full": 0.993,
+       "mean_min2_5": 1.0067826086956522,
+       "max_fault": 1.293
+      }
+     ],
+     "band": [
+      0.85,
+      1.15
+     ],
+     "size_measure": "N-PA",
+     "speed": true,
+     "size": true,
+     "onsets": 25,
+     "node_days": 11.79351851851852,
+     "by_node": {
+      "d01": 10,
+      "d02": 1,
+      "d03": 14
+     },
+     "rate": 2.119808432126874,
+     "onsets_aside": 23,
+     "node_days_aside": 10.055671296296296,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   },
+   "network loss": {
+    "primary": {
+     "class": "network loss",
+     "rule": "N-L",
+     "level": 0.2,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "d02",
+       "td": "25.0",
+       "td_s": 25.018728971481323,
+       "td_restart_s": 25.018728971481323,
+       "first_interval_at_level_s": 15.018728971481323,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2785773470637405,
+       "size_ok": true,
+       "baseline": 0.0128600599152759,
+       "first_full": 0.2175264139216905,
+       "mean_min2_5": 0.2914374069790164,
+       "max_fault": 0.3557483731019523
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "21.1",
+       "td_s": 21.05861067771912,
+       "td_restart_s": 21.05861067771912,
+       "first_interval_at_level_s": 11.058610677719116,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.277801822554235,
+       "size_ok": true,
+       "baseline": 0.0234250871978863,
+       "first_full": 0.2642916621411245,
+       "mean_min2_5": 0.3012269097521213,
+       "max_fault": 0.3812497730656112
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "16.8",
+       "td_s": 16.802894592285156,
+       "td_restart_s": 16.802894592285156,
+       "first_interval_at_level_s": 6.802894592285156,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2970041636308668,
+       "size_ok": true,
+       "baseline": 0.0227273483979425,
+       "first_full": 0.296140619029423,
+       "mean_min2_5": 0.3197315120288094,
+       "max_fault": 0.3950167122455181
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "d03",
+       "td": "23.6",
+       "td_s": 23.59414958953857,
+       "td_restart_s": 23.59414958953857,
+       "first_interval_at_level_s": 13.593149662017822,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2815219341215194,
+       "size_ok": true,
+       "baseline": 0.0166063717714237,
+       "first_full": 0.2974845609278506,
+       "mean_min2_5": 0.2981283058929432,
+       "max_fault": 0.3366141012037613
+      }
+     ],
+     "band": [
+      0.25,
+      0.575
+     ],
+     "size_measure": "N-L",
+     "speed": true,
+     "size": true,
+     "onsets": 0,
+     "node_days": 10.442013888888889,
+     "by_node": {
+      "d01": 0,
+      "d02": 0,
+      "d03": 0
+     },
+     "rate": 0.0,
+     "onsets_aside": 0,
+     "node_days_aside": 8.916898148148148,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": true,
+     "testable": true,
+     "met": true
+    },
+    "second": {
+     "class": "network loss",
+     "rule": "N-O",
+     "level": 0.2,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "d02",
+       "td": "15.0",
+       "td_s": 15.018728971481323,
+       "td_restart_s": 15.018728971481323,
+       "first_interval_at_level_s": 5.018728971481323,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.468835861925345,
+       "size_ok": true,
+       "baseline": 0.0292541786894409,
+       "first_full": 0.3244997295835586,
+       "mean_min2_5": 0.4980900406147859,
+       "max_fault": 0.6481188744862473
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "d02",
+       "td": "21.1",
+       "td_s": 21.05861067771912,
+       "td_restart_s": 21.05861067771912,
+       "first_interval_at_level_s": 11.058610677719116,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4566532355696224,
+       "size_ok": true,
+       "baseline": 0.0530463806682215,
+       "first_full": 0.4925659034935692,
+       "mean_min2_5": 0.509699616237844,
+       "max_fault": 0.7314524555903866
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "d02",
+       "td": "16.8",
+       "td_s": 16.802894592285156,
+       "td_restart_s": 16.802894592285156,
+       "first_interval_at_level_s": 6.802894592285156,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4461849376482076,
+       "size_ok": true,
+       "baseline": 0.0481327622623348,
+       "first_full": 0.4854368932038835,
+       "mean_min2_5": 0.4943176999105425,
+       "max_fault": 0.6047488700744796
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "d03",
+       "td": "13.6",
+       "td_s": 13.593149662017822,
+       "td_restart_s": 13.593149662017822,
+       "first_interval_at_level_s": 3.5931496620178223,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4672453007831325,
+       "size_ok": true,
+       "baseline": 0.0401615940563156,
+       "first_full": 0.513183507343833,
+       "mean_min2_5": 0.5074068948394481,
+       "max_fault": 0.6367263774513966
+      }
+     ],
+     "band": [
+      0.425,
+      0.575
+     ],
+     "size_measure": "N-O",
+     "speed": true,
+     "size": true,
+     "onsets": 10,
+     "node_days": 9.157407407407408,
+     "by_node": {
+      "d01": 5,
+      "d02": 3,
+      "d03": 2
+     },
+     "rate": 1.0920121334681496,
+     "onsets_aside": 6,
+     "node_days_aside": 7.921990740740741,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "outcome": "met",
+    "means": "the agent's first version reads this quantity from the kernel's counters whenever the service gives it enough work, and probes only in the blind intervals"
+   }
+  },
+  "expectations": {
+   "E13": {
+    "held": false,
+    "NP_speed": true,
+    "NP_size": true,
+    "NL_speed": true,
+    "NL_size": true,
+    "NP": [
+     [
+      8,
+      "15.0",
+      1.0176446776611694
+     ],
+     [
+      9,
+      "11.1",
+      0.9869432471264368
+     ],
+     [
+      10,
+      "6.8*",
+      0.9862061469265369
+     ],
+     [
+      13,
+      "13.6",
+      1.029282608695652
+     ]
+    ],
+    "NL": [
+     [
+      8,
+      "25.0",
+      0.2785773470637405
+     ],
+     [
+      9,
+      "21.1",
+      0.277801822554235
+     ],
+     [
+      10,
+      "16.8",
+      0.2970041636308668
+     ],
+     [
+      13,
+      "23.6",
+      0.2815219341215194
+     ]
+    ],
+    "DS_max_fault": [
+     5.6469311146254
+    ],
+    "DS_mean_min2_5": [
+     2.028655123440325
+    ],
+    "DA_td": [
+     "22.8"
+    ],
+    "DS_td": [
+     "172.8"
+    ]
+   }
+  },
+  "fault_run": {
+   "archive": "killtest",
+   "arm": "dedicated",
+   "episodes": 18,
+   "day": 8,
+   "rows": {
+    "d01": 3592,
+    "d02": 3597,
+    "d03": 3600
+   },
+   "link_duplicates": {
+    "d01": 0,
+    "d02": 0,
+    "d03": 0
+   },
+   "run_s": 14.7,
+   "peak_rss_mb": 443.2
+  },
+  "healthy_run": {
+   "archive": "killtest",
+   "arm": "dedicated",
+   "groups": {
+    "judged": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "reference": [
+     2,
+     3
+    ]
+   },
+   "run_s": 13.0,
+   "peak_rss_mb": 480.8
+  }
+ },
+ "killtest/shared": {
+  "classes": {
+   "disk delay": {
+    "primary": {
+     "class": "disk delay",
+     "rule": "D-S",
+     "level": 2.0,
+     "episodes": [
+      {
+       "n": 7,
+       "level_pct": 60,
+       "node": "n02",
+       "td": "6.2*",
+       "td_s": 6.219163179397583,
+       "td_restart_s": 16.219163179397583,
+       "first_interval_at_level_s": 6.219163179397583,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.7107843316224565,
+       "size_ok": true,
+       "baseline": 2.097926145162863,
+       "first_full": 3.99742370820438,
+       "mean_min2_5": 4.531101534557604,
+       "max_fault": 7.444289879552048
+      }
+     ],
+     "band": [
+      0.5,
+      1.15
+     ],
+     "size_measure": "D-T",
+     "speed": true,
+     "size": true,
+     "onsets": 1606,
+     "node_days": 11.419444444444444,
+     "by_node": {
+      "n01": 812,
+      "n02": 433,
+      "n03": 361
+     },
+     "rate": 140.63731452201412,
+     "onsets_aside": 1338,
+     "node_days_aside": 9.731365740740742,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "second": {
+     "class": "disk delay",
+     "rule": "D-A",
+     "level": 0.4,
+     "episodes": [
+      {
+       "n": 7,
+       "level_pct": 60,
+       "node": "n02",
+       "td": "6.2*",
+       "td_s": 6.219163179397583,
+       "td_restart_s": 16.219163179397583,
+       "first_interval_at_level_s": 6.219163179397583,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "D-T",
+       "rise": 0.7107843316224565,
+       "size_ok": true,
+       "baseline": 0.320728503445257,
+       "first_full": 0.8756137417431828,
+       "mean_min2_5": 1.0315128350677136,
+       "max_fault": 1.882519564673953
+      }
+     ],
+     "band": [
+      0.5,
+      1.15
+     ],
+     "size_measure": "D-T",
+     "speed": true,
+     "size": true,
+     "onsets": 2282,
+     "node_days": 11.419444444444444,
+     "by_node": {
+      "n01": 868,
+      "n02": 282,
+      "n03": 1132
+     },
+     "rate": 199.8345901240574,
+     "onsets_aside": 1933,
+     "node_days_aside": 9.731365740740742,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   },
+   "network delay": {
+    "primary": {
+     "class": "network delay",
+     "rule": "N-P",
+     "level": 2.0,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "n02",
+       "td": "243.9",
+       "td_s": 243.89457631111145,
+       "td_restart_s": 243.89457631111145,
+       "first_interval_at_level_s": 33.89457631111145,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": false,
+       "size_measure": "N-PA",
+       "rise": 1.1955029985007497,
+       "size_ok": false,
+       "baseline": 0.8460534778840924,
+       "first_full": 1.355683040516314,
+       "mean_min2_5": 1.786037197645399,
+       "max_fault": 2.6389386877016854
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "n02",
+       "td": "215.0",
+       "td_s": 214.986611366272,
+       "td_restart_s": 214.986611366272,
+       "first_interval_at_level_s": 74.98561143875122,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": false,
+       "size_measure": "N-PA",
+       "rise": 0.7554325337331332,
+       "size_ok": false,
+       "baseline": 1.0998260688398835,
+       "first_full": 1.4904983865184651,
+       "mean_min2_5": 1.6630169175529477,
+       "max_fault": 2.268913589100036
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "n02",
+       "td": "178.3",
+       "td_s": 178.31014609336853,
+       "td_restart_s": 178.31014609336853,
+       "first_interval_at_level_s": 48.31014609336853,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": false,
+       "size_measure": "N-PA",
+       "rise": 1.3174905797101448,
+       "size_ok": false,
+       "baseline": 1.3966236141927928,
+       "first_full": 1.4933667981355323,
+       "mean_min2_5": 2.353430977587657,
+       "max_fault": 6.189673718178559
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "n03",
+       "td": "none",
+       "td_s": null,
+       "td_restart_s": null,
+       "first_interval_at_level_s": 2.758760452270508,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": false,
+       "size_measure": "N-PA",
+       "rise": 0.6543785607196403,
+       "size_ok": false,
+       "baseline": 1.1121457023666006,
+       "first_full": 1.3431455004205213,
+       "mean_min2_5": 1.6427273340282196,
+       "max_fault": 3.195963302752294
+      }
+     ],
+     "band": [
+      0.85,
+      1.15
+     ],
+     "size_measure": "N-PA",
+     "speed": false,
+     "size": false,
+     "onsets": 2544,
+     "node_days": 11.80011574074074,
+     "by_node": {
+      "n01": 1097,
+      "n02": 699,
+      "n03": 748
+     },
+     "rate": 215.59110570557024,
+     "onsets_aside": 2117,
+     "node_days_aside": 10.101273148148149,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "second": {
+     "class": "network delay",
+     "rule": "N-PA",
+     "level": 0.4,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "n02",
+       "td": "13.9",
+       "td_s": 13.89457631111145,
+       "td_restart_s": 13.89457631111145,
+       "first_interval_at_level_s": 3.89457631111145,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.1955029985007497,
+       "size_ok": false,
+       "baseline": -0.2376551724137931,
+       "first_full": 0.496,
+       "mean_min2_5": 0.9578478260869564,
+       "max_fault": 2.277
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "n02",
+       "td": "25.0",
+       "td_s": 24.98561143875122,
+       "td_restart_s": 24.98561143875122,
+       "first_interval_at_level_s": 14.98561143875122,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.7554325337331332,
+       "size_ok": false,
+       "baseline": 0.0952413793103448,
+       "first_full": 0.6839999999999999,
+       "mean_min2_5": 0.8506739130434781,
+       "max_fault": 1.4915
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "n02",
+       "td": "18.3",
+       "td_s": 18.31014609336853,
+       "td_restart_s": 18.31014609336853,
+       "first_interval_at_level_s": 8.31014609336853,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 1.3174905797101448,
+       "size_ok": false,
+       "baseline": 0.4726833333333333,
+       "first_full": 0.688,
+       "mean_min2_5": 1.7901739130434782,
+       "max_fault": 7.237000000000001
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "n03",
+       "td": "2.8*",
+       "td_s": 2.758760452270508,
+       "td_restart_s": 12.758760452270508,
+       "first_interval_at_level_s": 2.758760452270508,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "N-PA",
+       "rise": 0.6543785607196403,
+       "size_ok": false,
+       "baseline": 0.1515344827586207,
+       "first_full": 0.4079999999999999,
+       "mean_min2_5": 0.805913043478261,
+       "max_fault": 2.992
+      }
+     ],
+     "band": [
+      0.85,
+      1.15
+     ],
+     "size_measure": "N-PA",
+     "speed": true,
+     "size": false,
+     "onsets": 5734,
+     "node_days": 11.80011574074074,
+     "by_node": {
+      "n01": 2170,
+      "n02": 1771,
+      "n03": 1793
+     },
+     "rate": 485.9274371524134,
+     "onsets_aside": 4926,
+     "node_days_aside": 10.101273148148149,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   },
+   "network loss": {
+    "primary": {
+     "class": "network loss",
+     "rule": "N-L",
+     "level": 0.2,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "n02",
+       "td": "23.9",
+       "td_s": 23.8955762386322,
+       "td_restart_s": 23.8955762386322,
+       "first_interval_at_level_s": 13.89457631111145,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.282738762632769,
+       "size_ok": true,
+       "baseline": 0.0720607137236119,
+       "first_full": 0.4302453313804467,
+       "mean_min2_5": 0.3547994763563809,
+       "max_fault": 0.4632152588555858
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "n02",
+       "td": "25.0",
+       "td_s": 24.98561143875122,
+       "td_restart_s": 24.98561143875122,
+       "first_interval_at_level_s": 14.98561143875122,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2623960431878187,
+       "size_ok": true,
+       "baseline": 0.0717023720422331,
+       "first_full": 0.3370245546461242,
+       "mean_min2_5": 0.3340984152300518,
+       "max_fault": 0.403548666047465
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "n02",
+       "td": "8.3*",
+       "td_s": 8.31014609336853,
+       "td_restart_s": 18.31014609336853,
+       "first_interval_at_level_s": 8.31014609336853,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2947070239152105,
+       "size_ok": true,
+       "baseline": 0.1260744249855702,
+       "first_full": 0.5297211396571947,
+       "mean_min2_5": 0.4207814489007807,
+       "max_fault": 0.693765878444401
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "n03",
+       "td": "12.8",
+       "td_s": 12.758760452270508,
+       "td_restart_s": 12.758760452270508,
+       "first_interval_at_level_s": 2.758760452270508,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-L",
+       "rise": 0.2415193627469019,
+       "size_ok": false,
+       "baseline": 0.1014114490788324,
+       "first_full": 0.4540529384448686,
+       "mean_min2_5": 0.3429308118257343,
+       "max_fault": 0.4573484069886948
+      }
+     ],
+     "band": [
+      0.25,
+      0.575
+     ],
+     "size_measure": "N-L",
+     "speed": true,
+     "size": false,
+     "onsets": 2162,
+     "node_days": 10.684722222222224,
+     "by_node": {
+      "n01": 741,
+      "n02": 644,
+      "n03": 777
+     },
+     "rate": 202.34498895099438,
+     "onsets_aside": 1785,
+     "node_days_aside": 9.189351851851852,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "second": {
+     "class": "network loss",
+     "rule": "N-O",
+     "level": 0.2,
+     "episodes": [
+      {
+       "n": 8,
+       "level_pct": 30,
+       "node": "n02",
+       "td": "none",
+       "td_s": null,
+       "td_restart_s": null,
+       "first_interval_at_level_s": null,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": false,
+       "size_measure": "N-O",
+       "rise": null,
+       "size_ok": false,
+       "baseline": 0.1403273024923603,
+       "first_full": 0.5008635578583766,
+       "mean_min2_5": null,
+       "max_fault": null
+      },
+      {
+       "n": 9,
+       "level_pct": 60,
+       "node": "n02",
+       "td": "15.0",
+       "td_s": 14.98561143875122,
+       "td_restart_s": 14.98561143875122,
+       "first_interval_at_level_s": 4.986611366271973,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.4056578534345902,
+       "size_ok": false,
+       "baseline": 0.1224084505972398,
+       "first_full": 0.5359988410835869,
+       "mean_min2_5": 0.5280663040318301,
+       "max_fault": 0.67690516049203
+      },
+      {
+       "n": 10,
+       "level_pct": 85,
+       "node": "n02",
+       "td": "8.3*",
+       "td_s": 8.31014609336853,
+       "td_restart_s": 18.31014609336853,
+       "first_interval_at_level_s": 8.31014609336853,
+       "alarm_at_onset": false,
+       "uses_baseline": true,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.3936717210784874,
+       "size_ok": false,
+       "baseline": 0.1439039485668846,
+       "first_full": 0.7498897220996912,
+       "mean_min2_5": 0.5375756696453721,
+       "max_fault": 0.7498897220996912
+      },
+      {
+       "n": 13,
+       "level_pct": 60,
+       "node": "n03",
+       "td": "12.8",
+       "td_s": 12.758760452270508,
+       "td_restart_s": 12.758760452270508,
+       "first_interval_at_level_s": 2.758760452270508,
+       "alarm_at_onset": false,
+       "uses_baseline": false,
+       "speed_ok": true,
+       "size_measure": "N-O",
+       "rise": 0.3637549825024156,
+       "size_ok": false,
+       "baseline": 0.174963685678266,
+       "first_full": 0.75807953185264,
+       "mean_min2_5": 0.5387186681806817,
+       "max_fault": 0.75807953185264
+      }
+     ],
+     "band": [
+      0.425,
+      0.575
+     ],
+     "size_measure": "N-O",
+     "speed": false,
+     "size": false,
+     "onsets": 6122,
+     "node_days": 9.36412037037037,
+     "by_node": {
+      "n01": 2190,
+      "n02": 1851,
+      "n03": 2081
+     },
+     "rate": 653.7720317405384,
+     "onsets_aside": 5300,
+     "node_days_aside": 8.106597222222222,
+     "quiet_max": 1,
+     "expo_min": 6.0,
+     "quiet": false,
+     "testable": true,
+     "met": false
+    },
+    "outcome": "not met",
+    "means": "the active probe is the primary measurement of the class, and the passive reading is carried only to explain a verdict"
+   }
+  },
+  "expectations": {
+   "E13": {
+    "held": false,
+    "NP_max_fault": [
+     2.6389386877016854,
+     2.268913589100036,
+     6.189673718178559,
+     3.195963302752294
+    ],
+    "NP_mean_min2_5": [
+     1.786037197645399,
+     1.6630169175529477,
+     2.353430977587657,
+     1.6427273340282196
+    ],
+    "NP_below_2": 0,
+    "NPA_td": [
+     "13.9",
+     "25.0",
+     "18.3",
+     "2.8*"
+    ],
+    "NP_td": [
+     "243.9",
+     "215.0",
+     "178.3",
+     "none"
+    ],
+    "DS_td": [
+     "6.2*"
+    ],
+    "DS_max_fault": [
+     7.444289879552048
+    ]
+   }
+  },
+  "fault_run": {
+   "archive": "killtest",
+   "arm": "shared",
+   "episodes": 18,
+   "day": 8,
+   "rows": {
+    "n01": 3648,
+    "n02": 3648,
+    "n03": 3648
+   },
+   "link_duplicates": {
+    "n01": 0,
+    "n02": 0,
+    "n03": 0
+   },
+   "run_s": 14.7,
+   "peak_rss_mb": 443.4
+  },
+  "healthy_run": {
+   "archive": "killtest",
+   "arm": "shared",
+   "groups": {
+    "judged": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "reference": [
+     2,
+     3
+    ]
+   },
+   "run_s": 37.9,
+   "peak_rss_mb": 489.9
+  }
+ }
+}

@@ -1504,3 +1504,13 @@ was checked against the repository and the data and committed before any computa
 readings in its §12. The full entry is in `killtest/results/confirm/LOG.md` of this date. The scripts will live here
 (`sigphi/tests/x21_slowdown.py`, `x22_slowdown_raw.py`). Nothing in `sigphi/` as built changes. Exploratory;
 decides nothing; not pushed.
+
+## 2026-12-08 — EXPLORE-21: slowed resources read passively, interval and link tables (the confirmatory record, the script lives here)
+
+`sigphi/tests/x21_slowdown.py` (committed `17e610b` before its first full run, unchanged since) replicated ktlib's
+field parts row for row and ran on both archives. By the plan's rule on the confirmatory archive all three classes
+(disk delay, network delay, network loss) are "not met": each meets speed and size in its four episodes and fails
+only the quiet condition (D-S 369, N-P 614, N-L 8 onsets on days 7–10). Full outputs under
+`sigphi/tests/out/explore-21/` (git-ignored); report, tables and figure under `killtest/results/confirm/explore/`.
+The full entry is in `killtest/results/confirm/LOG.md` of this date. Nothing in `sigphi/` as built changes.
+Exploratory; decides nothing; not pushed.

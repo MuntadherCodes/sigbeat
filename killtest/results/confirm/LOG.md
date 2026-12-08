@@ -1661,3 +1661,35 @@ network, between reading the kernel's counters and an active probe.
   d01 case (13); "set aside" (14); what the replication compares (17).
 - No conflict with `SPEC.md`, A10, `PREREG.md`, `CLAUDE_CONFIRM.md` or an earlier plan. Both archives' tables are
   present. Next: `sigphi/tests/x21_slowdown.py`, replicated and committed before its first full run.
+
+## 2026-12-08 — EXPLORE-21: slowed resources read passively on the interval and link tables (session 1; exploratory, decides nothing)
+
+- **Script:** `sigphi/tests/x21_slowdown.py`, committed before its first full run (`17e610b`), not changed since.
+  Before that commit, on reference days only: the replication, the reference constants, and dry runs of the fault,
+  healthy and report code with the episodes moved onto a reference day (they showed the rules' reference-day onset
+  counts; one crash fixed, a column name held twice).
+- **Replication passed** on all three arms: episodes equal `faults.json`; `stages._slowed` gives the eight slowed
+  records to the last digit; D-T against `f7_primary` on 154,520 rows, N-L against `f11_primary` on 155,508, the
+  pair values against `link_rtt` and `link_retrans` on 777,480 link rows, none differing; no duplicate slot.
+- **Reference constants:** D\* d01 1.048, d02 0.306, d03 0.175, d04 0.179, d05 0.258, d06 0.181 ms; R\* for 30 of
+  30 pairs, 0.142–0.510 ms. Kill test: D\* 0.613–0.969 (dedicated), 0.292–1.226 (shared); R\* 0.215–0.240 and
+  1.02–1.39 ms.
+- **The rule, confirmatory archive: all three classes "not met", each failing only quiet.**
+  - Disk delay: D-S detects in 21.3, 16.1, 21.8, 19.9 s; D-T rises by 0.845, 0.826, 0.853, 0.882 ms; 369 onsets
+    on days 7–10 in 21.69 node-days (d01 329, d02–d06 40). D-A: same times, 643 onsets (d02–d06 4).
+  - Network delay: N-P 8.2, 16.0, 12.7, 16.9 s; N-PA rises by 1.048, 1.013, 1.045, 0.980 ms; N-P 614 onsets in
+    23.54 node-days, N-PA 106.
+  - Network loss: N-L 18.2, 26.0, 22.7, 16.9 s; rises 0.278, 0.293, 0.297, 0.291 points; 8 onsets in 21.73
+    node-days (5 in repair runs; 3 with the flagged intervals set aside). N-O: rises 0.467–0.498, 22 onsets, all
+    in repair runs.
+  - Meaning, in the plan's words, for each class: the active probe is the primary measurement and the passive
+    reading is carried only to explain a verdict.
+- **Kill test (beside):** dedicated arm, network loss met (N-L 0 onsets in 10.44 node-days), disk delay and
+  network delay not met; shared arm, nothing met.
+- **Expectations:** E1, E2, E4, E5, E9 held; E3, E6, E8 (N-L part), E10, E11, E12 (D-S part), E13 not held; E7 no
+  prediction.
+- **No deviation.** No raw record read beyond the plan check's one per archive; nothing of EXPLORE-22 run. The
+  onset list was gzipped by hand (`tables/x21_onsets.csv.gz`, 21 MB as text).
+- Run time and peak memory: replication 59.6 s / 1,322 MB (confirmatory), 19.3–19.6 s / 682 MB (kill test); fault
+  day 34.7 s / 599 MB; healthy days 47.0 s / 938 MB; kill-test stages 13.0–37.9 s / 443–490 MB.
+- Report `explore/EXPLORE-21.md`, tables `explore/tables/x21_*`, figure `explore/figs/x21_slowdown.png`. Not pushed.
