@@ -1432,3 +1432,10 @@ computation: how much of each node's CPU, memory and disk is taken by something 
 the two archives. Nothing in `sigphi/` as built changes; the scripts will live in `sigphi/tests/` (`x19_ledger.py`,
 `x20_ledger_raw.py`), outputs under `sigphi/tests/out/explore-19/` and `explore-20/` (git-ignored). The full entry
 is in `killtest/results/confirm/LOG.md` of this date.
+
+## 2026-12-08 — EXPLORE-19 stopped at the replication (the confirmatory record)
+
+`sigphi/tests/x19_ledger.py` is written and not committed. Its replication (PLAN-19-20 §7 item 2) fails on the third
+check: the eight `/proc/stat` columns sum to 0.91–0.97 of two vCPUs per node-day on both archives, against the
+plan's 0.98–1.02. No measure was computed on a judged or fault day. The full entry is in
+`killtest/results/confirm/LOG.md` of this date.

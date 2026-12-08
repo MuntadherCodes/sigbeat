@@ -1363,3 +1363,28 @@ to `EXPLORE-09.md`.
   plan §11 (four; no definition, level, rule or expectation changed). Readings where the text allows more than one:
   plan §12 (fifteen points, each fixed before any computation).
 - **Nothing computed.** Read only; nothing written under `results/killtest/`; nothing tagged; no cloud. Not pushed.
+
+## 2026-12-08 — EXPLORE-19 stopped at the replication: the CPU-time basis does not hold (no measure computed on a judged or fault day)
+
+- **What ran.** `sigphi/tests/x19_ledger.py` was written (not committed: the plan commits it after the replication)
+  and its `replicate` step run on both archives, training days only (confirmatory 4–6, kill test 2–3), as
+  PLAN-19-20 §7 item 2 orders. Run time 37 s and 0.73 GB (confirmatory), 7 s and 0.45 GB per kill-test arm. Outputs:
+  `sigphi/tests/out/explore-19/replication-*.json` and `replicate-*.log` (git-ignored).
+- **Checks 1 and 2 pass.** The episodes of both fault logs equal those of `work/stages/faults.json` (22; 18 per
+  arm). `stages._slowed` reproduces the eight recorded `slowed` records of the confirmatory archive to the last
+  digit (the kill test's `faults.json` holds none).
+- **Check 3 fails, on every node-day of both archives.** T ÷ (dt × 2 × `clk_tck`), ratio of the sums per node-day:
+  confirmatory 0.914–0.932 (18 node-days); kill test dedicated 0.924–0.941, shared 0.927–0.970 (6 node-days each).
+  The plan asks for 0.98–1.02. Per interval: 98.7–99.1% of valid intervals lie outside the band on the confirmatory
+  nodes (minimum 0.838, maximum 1.005); on the shared arm single intervals reach 1.11–1.20. The eight `/proc/stat`
+  columns add up to the two vCPUs only when the node is idle (median 0.995 in the idle steps of d04) and to
+  0.90–0.92 from 20% load upward. The other half of the check holds exactly: (Δproc_ut + Δproc_st) ÷ `clk_tck`
+  equals `d_cg_usage_us` ÷ 10^6 to five digits on every node-day.
+- **Seen with it, training days only.** Cassandra's own time is larger than the system's user + nice + system time
+  at low and middle load (d04, medians as a share of the two vCPUs: 0.0925 against 0.0775 at 5%, 0.3675 against
+  0.3390 at 60%; they meet near 90%), so C-S's numerator is negative there before any fault. On the kill test's
+  shared n02 the gap is 0.058 at 5% load.
+- **Stopped** by session rule 4 and plan §12 point 12, before the script's commit. Nothing was computed on days 7–11
+  of the confirmatory archive or days 4–8 of the kill test beyond what the replication's first two checks read (the
+  fault logs, and `_slowed` on the eight recorded episodes). The author decides how to go on; no definition was
+  changed. Read only otherwise; nothing written under `results/killtest/`; no cloud. Not pushed.
