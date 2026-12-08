@@ -1388,3 +1388,43 @@ to `EXPLORE-09.md`.
   of the confirmatory archive or days 4–8 of the kill test beyond what the replication's first two checks read (the
   fault logs, and `_slowed` on the eight recorded episodes). The author decides how to go on; no definition was
   changed. Read only otherwise; nothing written under `results/killtest/`; no cloud. Not pushed.
+
+## 2026-12-08 — PLAN-19-20 §13: author's note 1 recorded, after the stop at the replication (nothing computed)
+
+- **What.** `explore/PLAN-19-20.md` §13: the author's note 1 of 8 December 2026, word for word from
+  `/out/SIG-phi_Ledger_Note_1.md`; the text above it unchanged. Written by the author knowing what the stop reported
+  from the training days (confirmatory days 4–6, kill test days 2–3) and nothing from a judged or fault day. The
+  numbers of its point 1 agree with the stop's record (the entry above; `replication-*.json`).
+- **What it fixes.** The divisor K = dt × 2 × `clk_tck` for C-S, C-U and every share beside them, with the forms as
+  first written (÷ T) reported beside as C-S/T and C-U/T, deciding nothing; a third form C-I (the idle-clock form),
+  with the same primary rule, grid, tables and figure; the go-on rule for CPU read in the order C-S, C-U, C-I, the
+  first form that meets all three conditions; the replication's "T ÷ K within 0.98–1.02" withdrawn as a condition
+  and reported as a finding, and in its place the median of T ÷ K on the idle steps of the training days within
+  0.98–1.02 on every node (a failure on the confirmatory archive stops; on the kill-test archive it is reported);
+  the shortfall 1 − T ÷ K per episode; the dead zone of C-S and C-U; E11 (three parts); `fault_start` kept as the
+  reference; three points for session 2.
+- **Readings this session takes where the note needs one to be coded** (fixed here, before the script is changed,
+  committed or run on a judged or fault day; given again in `EXPLORE-19.md`):
+  1. *Shares beside.* Cassandra's own share, steal, irq + softirq, iowait and the collector's share are ÷ K. C-S/T
+     and C-U/T get the same rule, grid and tables as the judged forms and enter no condition and no expectation.
+  2. *Valid interval* for a ÷ K form: `ok` true, every input finite, and K > 0.
+  3. *Point 6, the idle steps:* the valid intervals with `idle` true on the training days, all training days of a
+     node together, one median per node. "No idle step" is read per archive and arm; then the lowest `level_pct`
+     row is reported and no check applied.
+  4. *Shortfall* 1 − T ÷ K is computed per interval; a window's value is the mean over its valid intervals, as for
+     every other measure.
+  5. *Dead zone.* For each node and load level of the judged days where the median of C-S or C-U is below zero:
+     0.10 − median, the use by others (as a share of the two vCPUs) that would bring the form's median to the level,
+     if others' use added to the form one for one.
+  6. *E11.* The rise is the mean over fault minutes 2–5 less the baseline mean. (a) holds if in each of the six
+     episodes 0 < rise of C-S − injected share ≤ 0.09, and each `cpu_large` excess is larger than each `cpu`
+     excess (the two means are given beside); (b) if |rise of C-I − injected share| ≤ 0.02 in each; (c) if the mean
+     shortfall over fault minutes 2–5 is below the baseline mean in each. Each part is reported on its own.
+  7. *E1–E7* are read with the ÷ K forms C-S and C-U as written; C-I enters none of E1–E7. The kill-test archive is
+     read by the same three forms in the same order, per arm.
+  8. *The finding of point 6:* per node and load level of the training days, the median of T ÷ K, of Cassandra's own
+     share and of the user + nice + system share, each ÷ K.
+  9. *The figure* draws the three judged forms (C-S, C-U, C-I); the ÷ T forms are in the tables only.
+- The kernel on the six confirmatory nodes is 6.8.0-142-generic (`DAY1.md`), as the note's point 2 assumes; the
+  kernel's source was not read here. Nothing run, nothing computed; `sigphi/tests/x19_ledger.py` still untracked.
+  Read only; no cloud. Not pushed.

@@ -1439,3 +1439,11 @@ is in `killtest/results/confirm/LOG.md` of this date.
 check: the eight `/proc/stat` columns sum to 0.91–0.97 of two vCPUs per node-day on both archives, against the
 plan's 0.98–1.02. No measure was computed on a judged or fault day. The full entry is in
 `killtest/results/confirm/LOG.md` of this date.
+
+## 2026-12-08 — PLAN-19-20 §13: author's note 1 after the stop (the confirmatory record)
+
+The author's note after EXPLORE-19's stop at the replication is `killtest/results/confirm/explore/PLAN-19-20.md` §13,
+word for word: the divisor K = dt × 2 × `clk_tck`, a third CPU form C-I (the idle-clock form), the go-on rule for CPU
+in the order C-S, C-U, C-I, the withdrawn replication check replaced by one on the idle steps, and E11. Nothing run;
+`sigphi/tests/x19_ledger.py` is changed to the note next and committed before its first full run. The full entry,
+with the readings taken, is in `killtest/results/confirm/LOG.md` of this date.
