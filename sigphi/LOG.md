@@ -1424,3 +1424,11 @@ Errata after `REVIEW-17-18.md` at the top of `killtest/results/confirm/explore/E
 windows), and the author's closing note as `PLAN-17-18.md` §14. No analysis run, no number changed, no script
 touched; RD does not carry over and frozen stays primary. The full entry is in `killtest/results/confirm/LOG.md` of
 this date.
+
+## 2026-12-08 — PLAN-19-20: the capacity ledger on the two archives (the confirmatory record)
+
+The plan for EXPLORE-19 and -20 is `killtest/results/confirm/explore/PLAN-19-20.md`, committed before any
+computation: how much of each node's CPU, memory and disk is taken by something other than Cassandra, computed from
+the two archives. Nothing in `sigphi/` as built changes; the scripts will live in `sigphi/tests/` (`x19_ledger.py`,
+`x20_ledger_raw.py`), outputs under `sigphi/tests/out/explore-19/` and `explore-20/` (git-ignored). The full entry
+is in `killtest/results/confirm/LOG.md` of this date.

@@ -1347,3 +1347,19 @@ to `EXPLORE-09.md`.
 - The summary tables under `explore/tables/` are as generated and not touched. Read only otherwise; nothing written
   under `results/killtest/`; nothing tagged; nothing decided; no cloud. Pushed with this commit, at the author's
   word.
+
+## 2026-12-08 — PLAN-19-20 committed: the capacity ledger on the two archives (exploratory; decides nothing)
+
+- **What.** `explore/PLAN-19-20.md`: the plan for EXPLORE-19 (the 10-s interval tables) and EXPLORE-20 (the raw 1-s
+  records). Question: if each node reported how much of its CPU, memory and disk is taken by something other than
+  Cassandra, would the injected interference show at its true size within seconds, with quiet healthy days and no
+  training? Measures C-S, C-U, M-A (tables) and M-F, D-F (raw); the go-on rule of its §5; expectations E1–E10 as the
+  author's draft has them, word for word. Session 1 of the ledger sessions (`/out/SIG-phi_Ledger_Sessions.md`).
+- **Before the commit** the draft (written outside the repository from the clone at `d90362c`) was checked against
+  the repository and the data on the author's PC (plan §10): paths, the twelve tables' header rows (187 columns,
+  every column the plan names), both fault logs, `kt-fault.sh`, the measured IOPS and the caps, the stage records
+  quoted, the raw folders (2.7 GB and 1.7 GB; one file header and the key structure of one record per archive read).
+  fio's own logs of day 11 were not found in the archive or the backups. Corrections of a path, a name or a number:
+  plan §11 (four; no definition, level, rule or expectation changed). Readings where the text allows more than one:
+  plan §12 (fifteen points, each fixed before any computation).
+- **Nothing computed.** Read only; nothing written under `results/killtest/`; nothing tagged; no cloud. Not pushed.
