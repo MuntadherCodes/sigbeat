@@ -1514,3 +1514,9 @@ only the quiet condition (D-S 369, N-P 614, N-L 8 onsets on days 7–10). Full o
 `sigphi/tests/out/explore-21/` (git-ignored); report, tables and figure under `killtest/results/confirm/explore/`.
 The full entry is in `killtest/results/confirm/LOG.md` of this date. Nothing in `sigphi/` as built changes.
 Exploratory; decides nothing; not pushed.
+
+## 2026-12-08 — PLAN-21-22 §13: author's note 1 before session 2 (the confirmatory record)
+
+The author's note after EXPLORE-21 is `killtest/results/confirm/explore/PLAN-21-22.md` §13, word for word: the
+outcome stands; the probe line of §5 cannot be carried out for loss; five additions (a to e) to session 2, each
+without a rule. Nothing run. The full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.

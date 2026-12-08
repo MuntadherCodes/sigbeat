@@ -1693,3 +1693,19 @@ network, between reading the kernel's counters and an active probe.
 - Run time and peak memory: replication 59.6 s / 1,322 MB (confirmatory), 19.3–19.6 s / 682 MB (kill test); fault
   day 34.7 s / 599 MB; healthy days 47.0 s / 938 MB; kill-test stages 13.0–37.9 s / 443–490 MB.
 - Report `explore/EXPLORE-21.md`, tables `explore/tables/x21_*`, figure `explore/figs/x21_slowdown.png`. Not pushed.
+
+## 2026-12-08 — PLAN-21-22 §13: author's note 1 recorded, after EXPLORE-21 and before session 2 (nothing computed)
+
+- **What.** `explore/PLAN-21-22.md` §13: the author's note 1 of 8 December 2026, word for word from
+  `/out/SIG-phi_Slowdown_Note_1.md` (heading levels one lower); the text above it unchanged. Written by the author
+  knowing session 1's closing message; `EXPLORE-21.md` itself not read by the author. The numbers of its point 1
+  agree with `EXPLORE-21.md` §1.
+- **What it says.** The outcome stands as the rule gives it (three classes not met). The §5 line "the active probe
+  is the primary measurement" cannot be carried out for loss (a 1-per-second probe meets a lost packet about once in
+  200 s at 0.5%); what the design does with the loss reading is the author's decision, outside this plan. Five
+  additions to session 2, each exploratory and without a rule: (a) were the judged-day onsets real (latency ratios
+  against the 60 slots before, with 1,000 random intervals per node beside); (b) the smallest-`rtt` forms in all 22
+  episodes and on the judged days by load, with the smallest `minrtt` per pair beside; (c) why N-P is loud at 5–10%
+  load (connections, segments, `rtt`, `rttvar`); (d) what the repair runs retransmit; (e) d04 on 23 October.
+- Nothing computed; no script touched. Next: `sigphi/tests/x22_slowdown_raw.py`, built on the reference days,
+  replicated, committed before its first full run.
