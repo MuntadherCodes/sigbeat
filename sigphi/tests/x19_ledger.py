@@ -1089,10 +1089,10 @@ def figure(base):
     for ax in axes[:, 0]:
         ax.set_ylabel("share of the two vCPUs (÷ K)", fontsize=9, color=ink2)
     h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncol=3, frameon=False, fontsize=9)
+    fig.legend(h, l, loc="upper left", bbox_to_anchor=(0.005, 0.955), ncol=3, frameon=False, fontsize=9)
     fig.suptitle("CPU used by others, per 10-s interval, in the six CPU episodes of the confirmatory archive (EXPLORE-19)",
                  fontsize=11, color=ink, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.tight_layout(rect=(0, 0, 1, 0.91))
     out = os.path.join(EXPL, "figs", "x19_cpu_ledger.png")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     fig.savefig(out, dpi=140)

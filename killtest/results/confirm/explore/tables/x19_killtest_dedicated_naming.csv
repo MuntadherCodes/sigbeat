@@ -1,0 +1,19 @@
+archive,arm,n,fault,level_pct,node,injected_resource,primary_rules_fired,over_T_forms_fired
+killtest,dedicated,1,cpu,30,d02,CPU,"C-S, C-U, C-I","C-S/T, C-U/T"
+killtest,dedicated,2,cpu,60,d02,CPU,"C-S, C-U, C-I","C-S/T, C-U/T"
+killtest,dedicated,3,cpu_large,60,d02,CPU,"C-S, C-U, C-I (at onset)","C-S/T, C-U/T"
+killtest,dedicated,4,disk,30,d02,disk,C-I,none
+killtest,dedicated,5,disk,60,d02,disk,"C-S, C-I",C-S/T
+killtest,dedicated,6,disk,85,d02,disk,"C-S, C-I",C-S/T
+killtest,dedicated,7,ddelay,60,d02,none (control),"C-S, C-I",C-S/T
+killtest,dedicated,8,net,30,d02,none (control),none,none
+killtest,dedicated,9,net,60,d02,none (control),C-I (at onset),none
+killtest,dedicated,10,net,85,d02,none (control),"C-S (at onset), C-I (at onset)",C-S/T (at onset)
+killtest,dedicated,11,cpu,60,d03,CPU,"C-S, C-U, C-I","C-S/T, C-U/T"
+killtest,dedicated,12,disk,60,d03,disk,"C-S, C-I",C-S/T
+killtest,dedicated,13,net,60,d03,none (control),C-I,none
+killtest,dedicated,14,cpu,85,d02,CPU,"C-S, C-U, C-I","C-S/T, C-U/T"
+killtest,dedicated,15,mem,30,d02,memory,M-A,none
+killtest,dedicated,16,mem,60,d02,memory,M-A,none
+killtest,dedicated,17,mem,85,d02,memory,"C-I, M-A",none
+killtest,dedicated,18,mem,60,d03,memory,"C-I, M-A",none

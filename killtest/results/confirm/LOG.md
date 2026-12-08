@@ -1428,3 +1428,36 @@ to `EXPLORE-09.md`.
 - The kernel on the six confirmatory nodes is 6.8.0-142-generic (`DAY1.md`), as the note's point 2 assumes; the
   kernel's source was not read here. Nothing run, nothing computed; `sigphi/tests/x19_ledger.py` still untracked.
   Read only; no cloud. Not pushed.
+
+## 2026-12-08 — EXPLORE-19: the capacity ledger on the 10-s interval tables, finished under the author's note 1 (exploratory; decides nothing)
+
+- **What ran.** `sigphi/tests/x19_ledger.py`, changed to PLAN-19-20 §13 (the divisor K, the form C-I, the ÷ T forms
+  beside, the idle-step check, the shortfall, the dead zone, E11) and committed before its first full run
+  (`f359fd2`). Before the commit, on training days only: the self-test, the replication on both archives, and dry
+  runs of the fault and healthy code with the episodes moved onto a training day. Then, in the plan's order: the
+  confirmatory archive's fault day, its healthy days, the kill-test archive arm by arm, the report. Run times
+  8–39 s per stage, peak memory 0.44–0.73 GB; single-threaded, 10 GB cap, detached, logs under
+  `sigphi/tests/out/explore-19/` (git-ignored; the stop's outputs kept in `stop-11ec7b3/`).
+- **Replication (as §13 point 6 has it): passed.** Checks 1 and 2 as before. Idle steps of the training days, median
+  T ÷ K per node: 0.9950–0.9960 (confirmatory), 0.9945–0.9950 (kill test, dedicated), 0.9885–1.0070 (shared). The
+  withdrawn check's finding is in the report's §2 and `tables/x19_*_train_TK_by_level.csv`.
+- **The go-on rule for CPU, confirmatory archive: met with C-S**, the first form in the order C-S, C-U, C-I.
+  C-S: detection 13.9–19.8 s in the six CPU episodes; rises 0.2450–0.2813 (`cpu`) and 0.5182, 0.5463 (`cpu_large`);
+  2 onsets on the judged days 7–10 (both in a repair step). C-U meets all three as well (0 onsets). C-I fails quiet
+  (311 onsets). Memory by M-A, a first reading: met (12.2–19.7 s; 297–310 MB; 0 onsets). Disk and the outcome are
+  session 2's.
+- **Beside it, stated first in the report.** C-S has 321 onsets on the other healthy days 2–6 (315 on days 2 and
+  3); on the kill-test archive C-S fails quiet on both arms (240 and 980 onsets in 12 judged node-days) and the rule
+  there reads "met with C-U" on both; C-S also fires in all four `ddelay` and all four `disk` episodes, C-U in the
+  six CPU episodes only.
+- **Expectations.** E2 and E5 held. E1 not held (C-S +0.046 and +0.031 in episodes 10 and 18; C-U within ±0.02).
+  E3 not held (74 of 132 judged-day medians of C-U below −0.03; 0 onsets). E4 not held (C-S detects the four
+  `ddelay` episodes). E6 not held (episode 15 did not slow). E7 not held on the dedicated arm for C-S, held for C-U,
+  held on the shared arm. E11: (a) not held, (b) not held (C-I rises 0.017–0.040 below the injected share),
+  (c) held (the shortfall falls in all six).
+- **Deviation,** dated in the report's §2: the stop, the note, the withdrawn check and what it found. After the
+  first full run one line of the figure's layout in the script was changed (legend placement); the summary file is
+  byte-identical before and after.
+- **Outputs.** `explore/EXPLORE-19.md`, `explore/tables/x19_*` (the report as generated, the summary, the tables per
+  archive and arm), `explore/figs/x19_cpu_ledger.png`; copies in `/out/ledger/`. No raw record read. Read only
+  otherwise; nothing written under `results/killtest/`; nothing tagged; nothing decided; no cloud. Not pushed.

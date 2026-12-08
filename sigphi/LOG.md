@@ -1447,3 +1447,13 @@ word for word: the divisor K = dt × 2 × `clk_tck`, a third CPU form C-I (the i
 in the order C-S, C-U, C-I, the withdrawn replication check replaced by one on the idle steps, and E11. Nothing run;
 `sigphi/tests/x19_ledger.py` is changed to the note next and committed before its first full run. The full entry,
 with the readings taken, is in `killtest/results/confirm/LOG.md` of this date.
+
+## 2026-12-08 — EXPLORE-19: the capacity ledger on the interval tables (the confirmatory record, the script lives here)
+
+`sigphi/tests/x19_ledger.py` (`f359fd2`, committed before its first full run; changed to PLAN-19-20 §13) ran on both
+archives after its replication passed. On the confirmatory archive the go-on rule for CPU is met with C-S, the first
+form in the order C-S, C-U, C-I (detection 13.9–19.8 s, rises within ±15% of the injected share, 2 onsets on the
+judged days); C-U meets it too, C-I fails quiet. On the kill-test archive C-S fails quiet on both arms and the rule
+reads "met with C-U". Report: `killtest/results/confirm/explore/EXPLORE-19.md`, with `tables/x19_*` and
+`figs/x19_cpu_ledger.png`; the full entry is in `killtest/results/confirm/LOG.md` of this date. Outputs in
+`sigphi/tests/out/explore-19/` (git-ignored). Nothing in `sigphi/` as built changes. Nothing decided; not pushed.
