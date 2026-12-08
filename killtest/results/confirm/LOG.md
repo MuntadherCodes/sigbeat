@@ -1577,3 +1577,60 @@ to `EXPLORE-09.md`.
 - **Files.** `explore/EXPLORE-20.md`, `explore/tables/x20_*`; no figure. Full outputs in
   `sigphi/tests/out/explore-20/` (git-ignored). Read only on both archives, `ktlib/`, the frozen models, the configs
   and the earlier reports; no cloud. Nothing decided. Not pushed.
+
+## 2026-12-08 — Independent review of EXPLORE-19 and -20 (session 3 of the ledger sessions)
+
+- **Review** (`explore/REVIEW-19-20.md`, `f02e6cd`): a session that took no part in sessions 1 and 2, read-only,
+  recomputed the numbers with its own scripts (appended to the review; they import nothing from the reviewed
+  scripts or `ktlib`). This entry is written by the closing session, from the review's text; the review changed no
+  file but its own.
+- **What it read:** the interval tables of all twelve nodes on every healthy day and the fault day; the raw 1-s
+  files of the fault day and one judged day of each node; the `kt-fault-*` unit lines of the six nodes' journals.
+  Its scripts were written after the reviewed ones had been read and take the reports' readings, so they test the
+  code against the plan, not the readings.
+- **Result:** every headline number equals the reported one: the go-on rule line by line on the confirmatory
+  archive, the kill-test archive per arm, the units' and fio's CPU time, the 1-s rows of the finer windows for C-U,
+  M-F and D-F, the request rates of days 2–3 against days 4–10, and 313 of C-S's 321 onsets before the re-arm. The
+  committed scripts run again give the saved outputs byte for byte, the dry runs included. The outcome stands: go
+  on by the rule.
+- **Seven points** (review §4), none changing a number of the rule or an expectation: 1. two digits in
+  `EXPLORE-20.md`; 2. the finer windows' fault-day onsets outside the faults are in the tables and not in the
+  report; 3. the finer windows' onset lists are not committed; 4. the builder read the hours between the last judged
+  day and the fault day; 5. `DAY3.md`'s factor is 2.000 and the day-3 column is a mix; 6. which line ends a unit's
+  run; 7. the kill test's N can be read from Mlocked.
+- **Not done by the review** (its §8): the other judged days from the raw files, the trade-off grids and E6, the
+  tool's sudo lines, the kernel's source.
+- Outputs in `sigphi/tests/out/review-19-20/` (git-ignored). Nothing decided. Not pushed.
+
+## 2026-12-08 — PLAN-19-20 closed after the independent review: the author's note §15, errata in EXPLORE-20, the onset lists
+
+- **No analysis was run.** Counts were read from committed tables; files were copied.
+- **`explore/PLAN-19-20.md` §15:** the author's note 3 (closing), recorded word for word from
+  `/out/SIG-phi_Ledger_Note_3.md`, the text above it unchanged. Outcome by the rule of §5 with notes 1 and 2: go on
+  (CPU met with C-S by the rule's letter, memory with M-F, disk with D-F; the author's reading stands that C-U is
+  the form to carry forward). It decides only that the capacity-heartbeat proposal gets a design and new runs; no
+  registered word, verdict, model, config or report changes. E11 (b) stays "not held": the co-tenant used its quota
+  and C-I reads 0.017–0.039 below it; why is not known. The note's numbers were checked against `EXPLORE-20.md`,
+  `REVIEW-19-20.md` and `DAY3.md` before the commit and agree.
+- **Errata in `explore/EXPLORE-20.md`** (dated section at the top; statements corrected in place and marked):
+  - review point 1: §9's "75–86%" reads 75–85%, and §4's "1.4–1.5 MB above N" reads 1.3–1.5 MB;
+  - review point 2: a new §7.4 with the finer windows' onsets on the fault day outside the faults, from
+    `explore/tables/x20_report.md`. Confirmatory, kill test dedicated, kill test shared: C-U at 1 s 10, 8, 4, at
+    2 s 1, 1, 0, at 5 s none; C-S at 1 s 19, 674, 2,082, at 2 s 4, 332, 949, at 5 s 0, 113, 337; D-F at 1 s 0, 0, 1;
+    M-A and M-F none; C-I's counts beside. Where they fall is given as the review's reading;
+  - review point 5: §10.2's day-3 column mixes both periods; `DAY3.md` gives level × 9,144.59 op/s before the
+    switch and level × 4,572.30 after it, a factor of 2.000.
+- **Deviations added to `EXPLORE-20.md` §2:** point 8 (review point 4), the builder also read the hours between
+  the last judged day and the fault day, and no measure uses them; point 9, the onset lists below.
+- **Onset lists committed** (review point 3; the author accepts this as a deviation from rule 7 of the session
+  instructions, since they hold onsets and no raw record): the judged-day lists of the finer windows for C-S, C-U,
+  M-A, M-F and D-F, taken from `sigphi/tests/out/explore-20/*/healthy/finer_onsets.csv.gz` without C-I's rows:
+  `explore/tables/x20_confirm_dedicated_finer_onsets.csv` (249 onsets), `x20_killtest_dedicated_finer_onsets.csv.gz`
+  (5,321) and `x20_killtest_shared_finer_onsets.csv.gz` (20,884). The rows per measure and window equal the
+  reported counts (C-S 84, 43, 10, 2 and C-U 70, 35, 4 and D-F 1 on the confirmatory archive). M-A and M-F have no
+  onset, so no row. C-I's lists stay uncommitted.
+- **Review points 6 and 7** are noted and need no change.
+- **Left open by the note:** why d02 has no C-S onset on days 2 and 3; whether the kill test's C-S onsets are the
+  same request-rate effect; why C-I reads low; compaction was not examined.
+- The other tables under `explore/tables/` are as generated and not touched. Read only otherwise; nothing written
+  under `results/killtest/`; nothing tagged; nothing decided; no cloud. PLAN-19-20 is closed. Not pushed.

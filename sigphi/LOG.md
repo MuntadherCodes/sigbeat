@@ -1476,3 +1476,22 @@ with D-F. E8 held; E9 not held by one part; E10 not held as read. Report:
 `killtest/results/confirm/explore/EXPLORE-20.md` with `tables/x20_*`; the full entry is in
 `killtest/results/confirm/LOG.md` of this date. Outputs in `sigphi/tests/out/explore-20/` (git-ignored). Nothing in
 `sigphi/` as built changes. Nothing decided; not pushed.
+
+## 2026-12-08 — Independent review of EXPLORE-19 and -20 (the confirmatory record, the scripts live here)
+
+The independent review of the capacity ledger is `killtest/results/confirm/explore/REVIEW-19-20.md` (`f02e6cd`),
+written by a session that took no part in sessions 1 and 2. Every headline number recomputed with its own scripts
+equals the reported one; the committed `sigphi/tests/x19_ledger.py` and `x20_ledger_raw.py`, run again, give the
+saved outputs byte for byte. The outcome stands: go on by the rule. Seven points, none changing a number of the
+rule or an expectation. The review's scripts and outputs are in `sigphi/tests/out/review-19-20/` (git-ignored) and
+appended to the review. The full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.
+
+## 2026-12-08 — PLAN-19-20 closed after the review (the confirmatory record)
+
+The author's closing note is `killtest/results/confirm/explore/PLAN-19-20.md` §15, word for word. Errata after
+`REVIEW-19-20.md` at the top of `EXPLORE-20.md` (two digits; the finer windows' fault-day onsets outside the
+faults, from the committed tables; the day-3 column of §10.2 is a mix), two deviations added to its §2, and the
+finer windows' onset lists of C-S, C-U, M-A, M-F and D-F committed under `explore/tables/`. No analysis run, no
+number of the rule changed, no script touched. The outcome decides only that the capacity-heartbeat proposal gets a
+design and new runs; nothing in `sigphi/` as built changes and the frozen design stays the registered design. The
+full entry is in `killtest/results/confirm/LOG.md` of this date. Not pushed.

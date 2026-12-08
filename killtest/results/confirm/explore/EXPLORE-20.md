@@ -1,5 +1,43 @@
 # EXPLORE-20: the capacity ledger on the raw 1-s records — results (exploratory, labelled; decides nothing)
 
+## Errata after the independent review, 2026-12-08 (`REVIEW-19-20.md`, commit `f02e6cd`)
+
+**What was wrong.** Two digits in two sentences, one thing the report left out, and one column that was not marked as a mix. The review recomputed every headline number with its own scripts and found each as reported (`REVIEW-19-20.md` §1–§3). Nothing was re-run for these errata. The counts of erratum 3 are read from the committed tables (`tables/x20_report.md`, `tables/x20_*_finer_fault_day_onsets.csv`); the ratios of errata 1 and 2, the places of erratum 3 and the split of erratum 4 are the review's. No number of the go-on rule and no expectation changes. The outcome stands as reported: go on by the rule.
+
+1. **§9, one digit (review §4.1).** "C-I's rises are 75–86% of it" was wrong. C-I's rises in the four `disk` episodes (0.0991, 0.1438, 0.0995, 0.1345) against fio's shares (0.1209, 0.1684, 0.1330, 0.1738) are 82.0%, 85.4%, 74.8% and 77.4%: **75–85%**. The sentence on C-S beside it (79–95%) is right.
+2. **§4, one digit (review §4.1).** "M-F's rise is 1.4–1.5 MB above N" was wrong. The rise less N is 1.48, 1.47, 1.47 and 1.28 MB in episodes 19–22 (`tables/x20_confirm_dedicated_mem_H.csv`): **1.3–1.5 MB**. The ratios 1.0010, 1.0010, 1.0010 and 1.0009 are right.
+3. **The finer windows' onsets on the fault day outside the faults were in the tables and not in the report (review §4.2).** Plan §12 point 14 has the report list every onset of a primary rule on the fault day as inside or outside a fault. §5 does this on the 10-s grid. For the finer windows, onsets outside any fault, all nodes (of all onsets on the fault day):
+
+   | measure, window | confirmatory | kill test, dedicated | kill test, shared |
+   |---|---|---|---|
+   | C-S, 1 s | 19 (of 325) | 674 (of 798) | 2,082 (of 2,232) |
+   | C-S, 2 s | 4 (of 145) | 332 (of 397) | 949 (of 1,033) |
+   | C-S, 5 s | 0 (of 45) | 113 (of 130) | 337 (of 375) |
+   | C-U, 1 s | 10 (of 22) | 8 (of 16) | 4 (of 50) |
+   | C-U, 2 s | 1 (of 8) | 1 (of 7) | 0 (of 19) |
+   | C-U, 5 s | 0 (of 6) | 0 (of 5) | 0 (of 12) |
+   | C-I, 1 s | 2,260 (of 2,404) | 3,394 (of 3,511) | 3,689 (of 3,871) |
+   | C-I, 2 s | 771 (of 836) | 1,586 (of 1,661) | 1,650 (of 1,743) |
+   | C-I, 5 s | 190 (of 210) | 447 (of 477) | 659 (of 703) |
+   | D-F, 1 s | 0 (of 68) | 0 (of 33) | 1 (of 20) |
+   | D-F, 2 and 5 s | 0 | 0 | 0 |
+   | M-A, M-F, 1, 2 and 5 s | 0 | 0 | 0 |
+
+   - With 10-s windows, computed again from the raw records, the same tables give C-S 0, 61 and 165, C-U 0 on all three, and C-I 69, 195 and 326.
+   - Where they fall, by the review (§4.2; its figures, not recomputed here). Of C-U's 10 on the confirmatory archive, three lie within 0.4 s of a `fault_start` or `fault_end`, two lie 602 s after a `fault_end`, where the recovery ends, and five lie between 08:25 and 09:19 UTC, before the node's first episode, one on each of d02–d06; the review did not look for the cause of these five. Of C-U's 12 on the kill test, six lie within 0.2 s of a fault's start or end, three at the end of a recovery, two at 20:20 UTC on nodes that have no episode (d01, n01), and one 367 s before episode 6. D-F's one is on n03, 9 October 17:37:43 UTC, 3 s, peak 0.196, 305 s after episode 11's `fault_end`.
+   - So most of C-U's sit at the moments the fault tool or the orchestrator calls the node, which is §7.1's reading.
+4. **§10.2, the day-3 column mixes both periods (review §4.5).** The runner was re-armed at 07:36:09 UTC on 19 October, inside day 3, so the column "day 3" holds hours at the old rate and hours at the new one. The review's split: at 80%, 3,919 is 4,141 before the re-arm and 2,050 after; at 50%, 1,433 is 2,608 and 1,278. `DAY3.md` gives the offered rate as level × 9,144.59 op/s before the switch and level × 4,572.30 after it: a factor of 2.000. The report's "about twice" and "1.9–2.2" are the nodes' served rate per nominal percent and are right.
+
+**Changed statements (old → new; additions in bold and marked "(erratum)"):**
+- §9: "C-I's rises are 75–86% of it." → "C-I's rises are **75–85%** of it **(erratum)**."
+- §4: "M-F's rise is 1.4–1.5 MB above N." → "M-F's rise is **1.3–1.5 MB** above N **(erratum)**."
+- §7: a new §7.4 with the table above.
+- §10.2: the line under the table is followed by the sentences on the day-3 column and `DAY3.md`'s factor.
+- §2: two deviations added, both dated 8 December 2026. Point 8 (review §4.4): the builder also read the hours between the last judged day and the fault day, and no measure uses them. Point 9 (review §4.3, the author's note 3): the finer windows' onset lists of C-S, C-U, M-A, M-F and D-F are committed.
+- §12: the line on the finer windows' onset lists says what is now committed.
+
+**Unchanged:** the go-on rule and its table, every measure, every detection time and onset count, the expectations, and every other statement. `tables/x20_report.md`, `tables/x20_summary.json` and the other tables are as generated and are not touched; three files are added (`tables/x20_confirm_dedicated_finer_onsets.csv`, `tables/x20_killtest_dedicated_finer_onsets.csv.gz`, `tables/x20_killtest_shared_finer_onsets.csv.gz`). The review's points 6 and 7 (§4.6: which line ends a unit's run; §4.7: the kill test's N read from Mlocked) are noted and change nothing here. The author's closing note is `PLAN-19-20.md` §15.
+
 **8 December 2026 (UTC), session 2 of the ledger sessions.** Plan: `PLAN-19-20.md` (`32c7824`) with the author's note 1, its §13 (`2d62fd6`), and note 2, its §14 (`c482046`). Script: `sigphi/tests/x20_ledger_raw.py`, committed before its first full run (`e1f69d5`). Tables as generated: `tables/x20_report.md` (every episode, every onset), `tables/x20_summary.json`, `tables/x20_*.csv`. Exploratory: it changes no registered word, verdict, model, config or report. The frozen design stays primary.
 
 M-F = (AnonPages − the `anon` of Cassandra's cgroup) ÷ MemTotal at an interval's end record. D-F = (I/Os of `vda` − I/Os of `loop0`) per second ÷ the node's measured IOPS. Both are read on the 10-s grid of the interval tables, from the raw boundary records. Primary rules: 0.10 in 2 consecutive intervals. Rise = mean over fault minutes 2–5 less the baseline mean. Detection times are from `fault_start`.
@@ -54,6 +92,8 @@ On the shared arm the steal share during the fault is below 0.05 in every episod
    - dry runs of the fault, healthy, note-2 and report code with the episodes moved onto day 6 (confirmatory) and day 3 (kill test, shared arm). They showed the training-day levels: M-F 0.025–0.026, D-F 0.0001–0.0003, no onset of either; and the finer windows' training-day counts (1-s windows: C-S 83, C-U 73, C-I 3,289 onsets in 18 node-days);
    - the fault tool's journal lines of 27 October (allowed by §13 point 11). They hold no ledger measure.
    - Nothing was changed after the dry runs except the dry-run switch of the note-2 code itself.
+8. **(Added 8 December 2026, erratum; `REVIEW-19-20.md` §4.4.) The builder also read the hours between the last judged day and the fault day.** It takes one span from the first to the last day used. On the confirmatory archive this is 26 October 21:00 to 27 October 08:07 UTC, on the kill test 8 October 21:00 to 9 October 11:41 (the review's times). No measure uses these records: a window takes its day from a table row, and no row lies there.
+9. **(Added 8 December 2026, with the author's note 3, `PLAN-19-20.md` §15 point 5.) The finer windows' onset lists of C-S, C-U, M-A, M-F and D-F are committed.** They are the rows of `sigphi/tests/out/explore-20/*/healthy/finer_onsets.csv.gz` as saved on 8 December, without C-I's rows, copied and not recomputed. Rule 7 of the session instructions keeps tables built from the raw 1-s files under `sigphi/tests/out/`. The lists hold onsets (node, measure, window, day, time, length, peak) and no raw record, and the author accepts this as a deviation from that rule.
 
 ## 3. The builder and the replication (plan §8 items 1 and 2)
 
@@ -72,7 +112,7 @@ On the shared arm the steal share during the fault is below 0.05 in every episod
 | 22 | 85%, d06 | 1,449.0 | 1,445 | 0.3690 | 0.0261 | 0.3955 | 0.3955 | 0.3693 | 1.0009 | 0.9981 | 19.7 | 9.7 |
 
 - **H.** The size condition uses N, the tool's own figure (§13 point 11). The plan's H (MemAvailable at the last record before `fault_start`, less 300 MB) differs from N by −22 to +4 MB. With either H the size condition is met.
-- **The rise is the hog.** Mlocked rises by N + 0.02 MB in each episode. M-F's rise is 1.4–1.5 MB above N.
+- **The rise is the hog.** Mlocked rises by N + 0.02 MB in each episode. M-F's rise is **1.3–1.5 MB** above N **(erratum)**.
 - **After the fault** M-F is back at its baseline in the first interval after `fault_end` (0.0261–0.0264).
 - **In the other 18 episodes** M-F moves by at most 0.0015 (the four `disk` episodes; 0.0007–0.0008 in the six CPU episodes) and its rule never fires.
 - **M-A beside** (from `EXPLORE-19.md`): detection at the same times (16.5, 13.7, 12.2, 19.7 s), 297–310 MB over fault minutes 2–5.
@@ -196,6 +236,30 @@ Detection times in the class's four episodes in order, then the judged days.
 
 M-A, M-F and D-F have no judged-day onset at 2, 5 or 10 s on either arm. The shared arm's one 1-s onset of D-F is on n03, 6 October 18:07:36 UTC, 2 s, peak 0.371; n03's measured IOPS is 6,193. All rows: `tables/x20_report.md`.
 
+### 7.4 The fault day outside the faults (added 8 December 2026, erratum)
+
+Onsets of each rule on the fault day that lie outside any fault, all nodes (of all onsets on the fault day). From `tables/x20_report.md` and `tables/x20_*_finer_fault_day_onsets.csv`; nothing was run for this section.
+
+| measure, window | confirmatory | kill test, dedicated | kill test, shared |
+|---|---|---|---|
+| C-S, 1 s | 19 (of 325) | 674 (of 798) | 2,082 (of 2,232) |
+| C-S, 2 s | 4 (of 145) | 332 (of 397) | 949 (of 1,033) |
+| C-S, 5 s | 0 (of 45) | 113 (of 130) | 337 (of 375) |
+| C-U, 1 s | 10 (of 22) | 8 (of 16) | 4 (of 50) |
+| C-U, 2 s | 1 (of 8) | 1 (of 7) | 0 (of 19) |
+| C-U, 5 s | 0 (of 6) | 0 (of 5) | 0 (of 12) |
+| C-I, 1 s | 2,260 (of 2,404) | 3,394 (of 3,511) | 3,689 (of 3,871) |
+| C-I, 2 s | 771 (of 836) | 1,586 (of 1,661) | 1,650 (of 1,743) |
+| C-I, 5 s | 190 (of 210) | 447 (of 477) | 659 (of 703) |
+| D-F, 1 s | 0 (of 68) | 0 (of 33) | 1 (of 20) |
+| D-F, 2 and 5 s | 0 | 0 | 0 |
+| M-A, M-F, 1, 2 and 5 s | 0 | 0 | 0 |
+
+- **C-U with 1-s windows has 10, 8 and 4 onsets outside a fault; with 2-s windows 1, 1 and 0; with 5-s windows none.** By the review (`REVIEW-19-20.md` §4.2) most of them lie within a second of a fault's start or end or at the end of a recovery, where the fault tool or the orchestrator calls the node. Five on the confirmatory archive lie between 08:25 and 09:19 UTC, before the node's first episode, and their cause was not looked for.
+- **C-S on the kill test is not quiet outside the faults at any width,** as on its judged days (§7.3).
+- **D-F's one** is on n03, 9 October 17:37:43 UTC, 3 s, peak 0.196, 305 s after episode 11's `fault_end` (the review's reading). n03's measured IOPS is 6,193.
+- With 10-s windows the same tables give C-S 0, 61 and 165, C-U 0 on all three, and C-I 69, 195 and 326.
+
 ## 8. The fault tool's own lines in the node journals (27 October; §13 point 11)
 
 Read for the tool's sudo call and its units `kt-fault-*` only. Every line kept is in `sigphi/tests/out/explore-20/journal_fault_lines.txt`; the table is `tables/x20_journal_fault_lines.csv`.
@@ -240,7 +304,7 @@ The three forms side by side, with the system-time part C-S − C-U = (Δcpu_sys
 
 **`ddelay`: the whole rise is system time outside Cassandra.** C-U falls in all four (−0.019 to −0.050). The system-time part rises by 0.145–0.316. The system's sys share rises while Cassandra's own sys share falls. This fits the note's reading, a kernel thread that runs while delayed requests are pending. The tables cannot name the thread: they hold no per-thread record for kernel threads.
 
-**`disk`: about half user time and half system time, and it matches fio's own CPU use.** C-U rises by 0.049–0.078 and the system-time part by 0.047–0.084. The journal gives fio's own CPU time as 0.121, 0.168, 0.133 and 0.174 of the two vCPUs (§8, episodes 3, 8, 13, 17). C-S's rises are 0.096, 0.160, 0.107 and 0.162: 79–95% of it. C-I's rises are 75–86% of it.
+**`disk`: about half user time and half system time, and it matches fio's own CPU use.** C-U rises by 0.049–0.078 and the system-time part by 0.047–0.084. The journal gives fio's own CPU time as 0.121, 0.168, 0.133 and 0.174 of the two vCPUs (§8, episodes 3, 8, 13, 17). C-S's rises are 0.096, 0.160, 0.107 and 0.162: 79–95% of it. C-I's rises are **75–85%** of it **(erratum)**.
 
 **So C-S's rises in these eight episodes are real CPU use by the fault's own machinery, and C-I rises with it,** as the note's point 2 proposed. For the `disk` episodes the journal shows it directly. For the `ddelay` episodes the tables show system time outside Cassandra and less idle time, and do not show which kernel thread.
 
@@ -282,6 +346,8 @@ By step: on day 2 the onsets fall in 32 steps (block, spikes, sweep, diurnal, an
 | 95 | 4,892 | 3,373 | 2,350–2,520 |
 
 (Median over the six nodes of the per-node medians, requests per second served by the node.)
+
+**The "day 3" column mixes both periods (erratum).** The runner was re-armed inside day 3, so the column holds hours at the old rate and hours at the new one. By the review's split (`REVIEW-19-20.md` §4.5), 3,919 at 80% is 4,141 before the re-arm and 2,050 after it, and 1,433 at 50% is 2,608 and 1,278. `DAY3.md` gives the offered rate as level × 9,144.59 op/s before the switch and level × 4,572.30 after it: a factor of 2.000.
 
 - **By hour** (`tables/x20_note2_point3_load_by_hour.csv`): the request rate per nominal percent is 31.6–61.1 on the six nodes up to the hour 19 October 07 UTC and 14.1–32.7 from the hour 08 on, a factor of 1.9–2.2 on each node.
 - **The cause is on record.** `DAY3.md` ("The switch"): the runner was stopped and re-armed at 07:36:09 UTC on 19 October with the capacity file re-derived from the burn-in. Before it the runner used the day-1 calibration.
@@ -339,7 +405,7 @@ Beside, on the kill-test archive (the plan asks E8–E10 of the confirmatory arc
 - **The kill test's H.** That archive has no node journal; the plan's H was used.
 - **A tight false-alarm bound.** With no onset in 24 node-days the 95% upper bound is 0.125 per node-day.
 - **One level of each memory and disk fault per node.** Memory was always "all but 300 MB"; disk was 0.25 or 0.50 of measured IOPS. Small or bursty use by others was not injected.
-- **The finer windows' onset lists** are not committed. The counts per node are in `tables/x20_*_finer_onset_counts.csv`; the lists are in `sigphi/tests/out/explore-20/*/healthy/finer_onsets.csv.gz`.
+- **The finer windows' onset lists** were not committed with this report. **Since 8 December 2026 the judged-day lists of C-S, C-U, M-A, M-F and D-F are committed (erratum; §2 point 9):** `tables/x20_confirm_dedicated_finer_onsets.csv` (249 onsets), `tables/x20_killtest_dedicated_finer_onsets.csv.gz` (5,321) and `tables/x20_killtest_shared_finer_onsets.csv.gz` (20,884). M-A and M-F have no judged-day onset, so no row. C-I's lists stay uncommitted, in `sigphi/tests/out/explore-20/*/healthy/finer_onsets.csv.gz`. The counts per node are in `tables/x20_*_finer_onset_counts.csv`.
 - **§14 point 5** is for a new run. Nothing was done for it beyond the journal table of §8.
 - Both archives were known, and the levels were set knowing the injected sizes.
 
